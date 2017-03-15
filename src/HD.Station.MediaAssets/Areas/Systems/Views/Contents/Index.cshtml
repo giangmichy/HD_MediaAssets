@@ -1,0 +1,153 @@
+@model ContentsIndexViewModel
+
+@{
+    ViewData["Title"] = "Content";
+    ViewData["SubTitle"] = "List of Content";
+}
+
+<div class="flextable table-actions">
+    @*<div class="flextable-item flextable-primary">
+        <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+            <span class="icon icon-search"></span>
+            <input type="search" id="filterText" class="form-control input-block " value="@Model.Filter" placeholder="@Localizer["Search..."]">
+        </div>
+        <div class="btn-toolbar-item input-with-icon">
+            <button id="clearFilter" class="btn btn-primary-outline" icon-name="erase"></button>
+        </div>
+    </div>*@
+    <div class="flextable-item">
+        <div class="checkbox custom-control custom-checkbox">
+            <label>
+                <input id="filterArchived" type="checkbox" class="form-control" value="@Model.IncludeArchived" />
+                <span class="custom-control-indicator"></span>
+                @Localizer["Include Archived"]
+            </label>
+        </div>
+    </div>
+</div>
+@(Html.Kendo().Grid<ContentViewModel>()
+        .Name("grid")
+        .Events(events => events
+            .Change("onChange"))
+        .Columns(c =>
+        {
+            c.Bound(m => m.Name).Width(200).Title("Name");
+            c.Bound(m => m.Description).Title("Description");
+            c.Bound(m => m.Duration).Title("Duration");
+            c.Bound(m => m.Status).Title("Status");
+            c.Bound(m => m.Archived).Title("Archived");
+            c.Bound(m => m.Code).Width(100).Title("Code");
+            c.Bound(m => m.ProgrammeName).Title("ProgrammeName");
+            c.Bound(m => m.Revision).Title("Revision");
+
+
+            //var baseUrl = Url.Action("Index");
+
+            //var details = string.Format("<a class='btn btn-sm btn-info-outline' href='{0}/#: Id #'><span class='icon icon-action-detail'></span>{1}</a>",
+            //baseUrl, Localizer["Details"].Value);
+
+            //var edit = string.Format("<a class='btn btn-sm btn-primary-outline' href='{0}/#: Id #/Edit'><span class='icon icon-action-edit'></span>{1}</a>",
+            //baseUrl, Localizer["Edit"].Value);
+
+            //var delete = string.Format("<a class='btn btn-sm btn-danger-outline' href='{0}/#: Id #/Delete'><span class='icon icon-action-delete'></span>{1}</a>",
+            //baseUrl, Localizer["Delete"].Value);
+
+            //c.Bound(m => m.Id)
+            //    .Title(" ")
+            //    .HtmlAttributes(new { @class = "action-col" })
+            //    .ClientTemplate("<div class='btn-group'>" + edit + details + delete + "</div>");
+        })
+        .HtmlAttributes(new { @class = "k-grid-dynamic" })
+        .Scrollable(scroll => scroll
+            .Enabled(true)
+        )
+        .Pageable(pageable => pageable
+            .Refresh(true)
+            .PageSizes(false)
+            .ButtonCount(5)
+        )
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Read(read => read.Action("Index", "Contents"))
+            .PageSize(20)
+        )
+        .Deferred()
+
+)
+
+<grid>
+    <header></header>
+    <body>
+    </body>
+    <footer></footer>
+</grid>
+
+<style>
+    /* Medium Devices, Desktops */
+    @@media only screen and (min-width : 992px) {
+        #grid {
+            height: calc(100% - 120px) !important;
+        }
+    }
+</style>
+
+@section scripts {
+    <cache>
+        <script>
+            require(['kendo.grid.min', 'kendo.aspnetmvc.min'], function () {
+                @Html.Kendo().DeferredScriptsFor("grid", false)
+            });
+        </script>
+    </cache>
+    <script>
+        require(['jquery', 'domReady!'], function ($) {
+            // Binding external form value to kendo post data
+            var getData = function () {
+                return {
+                    filterText: $("#filterText").val(),
+                    includeDisabled: $("#filterArchived").is(':checked')
+                }
+            }
+
+            var refreshData = function () {
+                var grid = $("#grid").data("kendoGrid");
+                grid.dataSource.transport.options.read.data = getData;
+                $("#grid").data("kendoGrid").dataSource.read();
+                $("#grid").data("kendoGrid").refresh();
+            }
+
+            $("#filterArchived").change(refreshData);
+            $("#filterText").keypress(function (e) {
+                var keyCode = e.keyCode ? e.keyCode : e.which;
+                if (keyCode == 13 || keyCode == 10) {
+                    refreshData();
+                }
+
+            });
+
+            $("#clearFilter").click(function () {
+                $("#filterText").val("");
+                refreshData();
+            });
+        });
+
+
+        function onChange(arg) {
+            var selected = $.map(this.select(), function (item) {
+                return $(item).text();
+            });
+
+            console.log("Selected: " + selected.length + " item(s), [" + selected.join(", ") + "]");
+        }
+
+    </script>
+}
+
+@section navigation {
+    <a asp-action="Create" icon-name="action-create" class="btn btn-primary-outline">
+        @Localizer["Create "]
+    </a>
+    <a asp-action="Create" icon-name="action-delete" class="btn btn-danger-outline">
+        @Localizer["Delete"]
+    </a>
+}

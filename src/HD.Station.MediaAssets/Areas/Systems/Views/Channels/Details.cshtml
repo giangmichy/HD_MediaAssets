@@ -1,0 +1,42 @@
+@model ChannelsDetailsViewModel
+
+@{
+    ViewData["Title"] = "Channel";
+    ViewData["SubTitle"] = "Details";
+}
+
+<div class="hr-divider">
+    <h3 class="hr-divider-content hr-divider-heading">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<div class="content col-md-10 col-md-offset-1 col-lg-8 col-lg-offset-2">
+    <div class="form-horizontal">
+        @Html.DisplayFor(m => m.Channel)
+
+        <hr />
+
+        <div class="form-group">
+            <div class="form-actions col-md-offset-3 col-md-9">
+                <a asp-action="Index" icon-name="action-back" class="btn btn-default">
+                    @Localizer["Back"]
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section navigation {
+    <a asp-action="Edit" icon-name="action-edit" class="btn btn-primary-outline">
+        @Localizer["Edit"]
+    </a>
+
+    <a asp-action="Delete" icon-name="action-delete" class="btn btn-danger-outline">
+        @Localizer["Delete"]
+    </a>
+
+    <a asp-action="Index" icon-name="action-back" class="btn btn-default-outline">
+        @Localizer["Back"]
+    </a>
+}

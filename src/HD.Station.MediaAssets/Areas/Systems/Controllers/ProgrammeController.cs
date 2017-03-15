@@ -1,0 +1,224 @@
+using HD.Station.Areas.Systems.Models.Programmes;
+using HD.Station.Areas.Systems.Services;
+using HD.Station.Security;
+using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace HD.Station.Areas.Systems.Controllers
+{
+    [Area("Systems")]
+    [Route("[area]/[controller]")]
+    public class ProgrammesController : Controller
+    {
+        public ProgrammeBusiness Business { get; set; }
+
+        public ILogger Logger { get; set; }
+
+        public IAuthorizationService Authorizer { get; set; }
+
+        public ProgrammesController(ProgrammeBusiness business, ILogger<ProgrammesController> logger)
+        {
+            this.Business = business;
+            this.Logger = logger;
+        }
+
+        // GET: Programme
+        [HttpGet]
+        [AdminMenu(Name = "Programmes", Group = "Contents", DisplayOrder = 110)]
+        public IActionResult Index(string filter, bool includeDisabled)
+        {
+            var vm = new ProgrammesIndexViewModel
+            {
+                Filter = filter,
+                IncludeDisabled = includeDisabled
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public IActionResult Index([DataSourceRequest]DataSourceRequest request, [FromForm] string filterText, [FromForm] bool includeDisabled)
+        {
+            var query = Business.GetProgrammes(HttpContext.User, includeDisabled);
+
+            if (!string.IsNullOrWhiteSpace(filterText))
+            {
+                query = query.Where(g => g.Name.Contains(filterText) || g.Description.Contains(filterText));
+            }
+
+            return Json(query.ToDataSourceResult(request));
+        }
+
+        [HttpGet("{id:guid}")]
+        // GET: Programme/283FB2D5-6B32-4AEC-8D2B-2C9D72F17B3D
+        public async Task<IActionResult> Details(Guid id)
+        {
+            var model = await Business.GetByIdAsync(id);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            if (await Authorizer.AuthorizeAsync(HttpContext.User, model, Permission.Access))
+            {
+                var vm = new ProgrammesDetailsViewModel
+                {
+                    Programme = ProgrammeViewModel.FromModel(model)
+                };
+
+                return View(vm);
+            }
+            else
+            {
+                return Unauthorized();
+            }
+        }
+
+        // GET: Programme/Create
+        [HttpGet("[action]")]
+        public IActionResult Create()
+        {
+            var vm = new ProgrammesEditViewModel
+            {
+                Programme = new ProgrammeViewModel()
+            };
+
+            return View(vm);
+        }
+
+        // POST: Programme/Create
+        [HttpPost("[action]")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Code,Name,Description,Disabled")] ProgrammeViewModel Programme)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await Business.AddAsync(HttpContext.User, Programme.ToModel());
+
+                if (result.Succeeded)
+                {
+                    return RedirectToAction("Index");
+                }
+
+                // TODO: populate the Business error to ModelState
+                ModelState.AddModelError(string.Empty, result.ToString());
+            }
+
+            // Re-prepare list item for list control
+            var vm = new ProgrammesEditViewModel
+            {
+                Programme = Programme
+            };
+
+            return View(vm);
+        }
+
+        // GET: Programme/283FB2D5-6B32-4AEC-8D2B-2C9D72F17B3D/Edit
+        [HttpGet("{id:guid}/[action]")]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            var model = await Business.GetByIdAsync(id);
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            if (await Authorizer.AuthorizeAsync(HttpContext.User, model, permission: Permission.Update))
+            {
+                var vm = new ProgrammesEditViewModel
+                {
+                    Programme = ProgrammeViewModel.FromModel(model)
+                };
+
+                return View(vm);
+            }
+            else
+            {
+                return Unauthorized();
+            }
+        }
+
+        // POST: Programme/283FB2D5-6B32-4AEC-8D2B-2C9D72F17B3D/Edit
+        [HttpPost("{id:guid}/[action]")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Guid id, [Bind("Id,Code,Name,Description,Disabled,Revision")] ProgrammeViewModel Programme)
+        {
+            if (id != Programme.Id)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var result = await Business.UpdateAsync(HttpContext.User, Programme.ToModel());
+                if (result.Succeeded)
+                {
+                    return RedirectToAction("Index");
+                }
+
+                // TODO: map error to modal state
+                ModelState.AddModelError(string.Empty, result.ToString());
+            }
+
+            var vm = new ProgrammesEditViewModel
+            {
+                Programme = Programme
+            };
+
+            return View(vm);
+        }
+
+        // GET: Programme/283FB2D5-6B32-4AEC-8D2B-2C9D72F17B3D/Asset
+        [HttpGet("{id:guid}/[action]")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var model = await Business.GetByIdAsync(id);
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            if (await Authorizer.AuthorizeAsync(HttpContext.User, model, permission: Permission.Delete))
+            {
+                var vm = new ProgrammesDetailsViewModel
+                {
+                    Programme = ProgrammeViewModel.FromModel(model)
+                };
+
+                return View(vm);
+            }
+            else
+            {
+                return Unauthorized();
+            }
+        }
+
+        // POST: Programme/Delete/5
+        [ActionName("Delete")]
+        [HttpPost("{id:guid}/[action]")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
+        {
+            var model = await Business.GetByIdAsync(id);
+            var result = await Business.DeleteIdAsync(HttpContext.User, model);
+            if (result.Succeeded)
+            {
+                return RedirectToAction("Index");
+            }
+
+            // TODO: map error to modal state
+            ModelState.AddModelError(string.Empty, result.ToString());
+
+            return await Delete(id);
+        }
+    }
+}

@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.26228.9
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{03B6879A-ADEF-4D83-8E6E-BDB1E07BE259}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{6C378390-9EE4-490B-B1CC-45AF087C2072}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		NuGet.Config = NuGet.Config
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HD.Station.MediaAssets", "src\HD.Station.MediaAssets\HD.Station.MediaAssets.csproj", "{C6290D67-0365-476E-9D36-24E7277F2410}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C6290D67-0365-476E-9D36-24E7277F2410}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6290D67-0365-476E-9D36-24E7277F2410}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6290D67-0365-476E-9D36-24E7277F2410}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6290D67-0365-476E-9D36-24E7277F2410}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C6290D67-0365-476E-9D36-24E7277F2410} = {03B6879A-ADEF-4D83-8E6E-BDB1E07BE259}
+	EndGlobalSection
+EndGlobal

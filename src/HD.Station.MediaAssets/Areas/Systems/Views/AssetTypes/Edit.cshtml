@@ -1,0 +1,39 @@
+@model AssetTypesEditViewModel
+
+@{
+    ViewData["Title"] = Localizer["AssetType"];
+    ViewData["SubTitle"] = Localizer["Edit"];
+}
+
+<div class="hr-divider">
+    <h3 class="hr-divider-content hr-divider-heading">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<div class="content col-md-10 col-md-offset-1 col-lg-8 col-lg-offset-2">
+    <form asp-action="Edit" class="form-horizontal">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        @Html.EditorFor(vm => vm.AssetType)
+
+        <hr />
+
+        <div class="form-group">
+            <div class="form-actions col-md-offset-3 col-md-9">
+                <button type="submit" icon-name="action-save" class="btn btn-primary">
+                    @Localizer["Save"]
+                </button>
+                <a asp-action="Index" icon-name="action-back" class="btn btn-default">
+                    @Localizer["Back"]
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section navigation {
+    <a asp-action="Index" icon-name="action-back" class="btn btn-default-outline">
+        @Localizer["Back"]
+    </a>
+}

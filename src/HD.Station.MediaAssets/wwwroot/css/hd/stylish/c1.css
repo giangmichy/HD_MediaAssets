@@ -1,0 +1,33 @@
+/*
+    Document   : c
+    Created on : Jan 10, 2014, 2:38:56 PM
+    Author     : DucTran-PC
+    Description:
+        Purpose of the stylesheet follows.
+*/
+body{
+    background: rgba(255, 255, 255, 0.2);
+    color:#000;
+}
+body p{
+    margin: 0;
+}
+
+body .cke_panel_list{
+    background: rgba(20, 80, 20, 0.3);
+}
+.cke_panel_listItem a:hover{
+    border: 1px #00733c solid;
+    background: rgba(150, 150, 150, 0.5) !important;
+    color: white;
+}
+.cke_panel_listItem a{
+    border: none;
+}
+.custom-editor .cke_panel_listItem a:hover{
+    border: 1px #00733c solid;
+    background: rgba(150, 150, 150, 0.5) !important;
+}
+.cke_panel_list .cke_selected a{
+    background: rgba(80, 110, 80, 0.6) !important;
+}

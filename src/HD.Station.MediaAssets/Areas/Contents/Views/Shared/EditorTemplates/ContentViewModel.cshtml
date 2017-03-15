@@ -1,0 +1,105 @@
+﻿@using HD.Station.Areas.Contents.Models.Contents
+@model ContentViewModel
+
+<input type="hidden" asp-for="Id" />
+<div class="form-group">
+    <label asp-for="Name" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Description" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Code" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <textarea asp-for="Code" class="form-control"></textarea>
+        <span asp-validation-for="Code" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Duration" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input type="number" asp-for="Duration" class="form-control" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Status" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input type="number" asp-for="Status" class="form-control" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="ProgrammeId" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+      
+        <select asp-for="ProgrammeId" class="form-control" 
+                asp-items="@(new SelectList(Model.ProgrammeView,"Id","Name")) ">
+            <option>Please select one</option> 
+        </select>
+       
+        <span asp-validation-for="ProgrammeId" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="GenreIds" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        @(Html.Kendo().MultiSelect()
+                            .Name("SelectedGenres")
+                            .BindTo(new SelectList(Model.Genre, "Id", "Name"))
+                            .Events(e => e.Change("AddGenre").DataBound("onDataBoundGenre"))
+                            .Value(Model.GenreIds)
+                            .Deferred()
+
+        )
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="SubjectIds" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        @(Html.Kendo().MultiSelect()
+                            .Name("SelectedSubjects")
+                            .BindTo(new SelectList(Model.Subject, "Id", "Name"))
+                            .Events(e => e.Change("AddSubject").DataBound("onDataBoundSubject"))
+                            .Value(Model.SubjectIds)
+                            .Deferred()
+
+        )
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="TargetAudienceIds" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        @(Html.Kendo().MultiSelect()
+                            .Name("SelectedTargetAudiences")
+                            .BindTo(new SelectList(Model.TargetAudience, "Id", "Name"))
+                            .Events(e => e.Change("AddTargetAudience").DataBound("onDataBoundAudience"))
+                            .Value(Model.TargetAudienceIds)
+                            .Deferred()
+
+        )
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Archived" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <div class="checkbox custom-control custom-checkbox">
+            <label>
+                <input type="checkbox" asp-for="Archived" class="form-control" />
+                <span class="custom-control-indicator"></span>
+            </label>
+        </div>
+    </div>
+</div>
+@*<div class="form-group">
+    <label asp-for="Revision" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input type="number" asp-for="Revision" class="form-control" />
+    </div>
+</div>*@

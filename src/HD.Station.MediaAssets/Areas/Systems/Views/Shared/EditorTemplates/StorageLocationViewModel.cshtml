@@ -1,0 +1,43 @@
+﻿@using HD.Station.Areas.Systems.Models.StorageLocations
+@using HD.Station.Data
+@model StorageLocationViewModel
+
+<input type="hidden" asp-for="Id" />
+<div class="form-group">
+    <label asp-for="Name" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Description" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="Path" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <input asp-for="Path" class="form-control" />
+        <span asp-validation-for="Path" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="UncPath" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        <textarea asp-for="UncPath" class="form-control"></textarea>
+        <span asp-validation-for="UncPath" class="text-danger" />
+    </div>
+</div>
+<div class="form-group">
+    <label asp-for="StorageType" class="col-md-3 control-label"></label>
+    <div class="col-md-9">
+        @*<input asp-for="StorageType" class="form-control" />*@
+        @*@Html.DropDownListFor(model => model.StorageType, Model.StorageTypeView, new {@class = "form-control" })*@
+        @Html.DropDownListFor(model => model.StorageType, Html.GetEnumSelectList<StorageType>(), new { @class = "form-control" })
+        <span asp-validation-for="StorageType" class="text-danger" />
+    </div>
+</div>
+
