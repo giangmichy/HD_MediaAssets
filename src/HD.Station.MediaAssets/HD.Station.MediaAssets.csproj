@@ -21,10 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="HD.Station.Mvc" Version="4.0.0-beta*" />
+    <PackageReference Include="HD.Station.Mvc" Version="4.0.0-20170318.6" />
   </ItemGroup>
   
-  <Target Name="PrepublishScript" BeforeTargets="PrepareForPublish">
+  <Target Name="PrepublishScript" BeforeTargets="PrepareForPubbbblish">
   </Target>
 
   <ItemGroup>
