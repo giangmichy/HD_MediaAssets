@@ -79,7 +79,7 @@
                 read: {
                     type: "GET",
                     dataType: "json",
-                    url: "/Manager/Asset/GetAllFileType",
+                    url: "/Manage/MAM/GetAllFileType",
                 }
             }
         }
@@ -133,7 +133,7 @@
             $.ajax(
                 {
                     type: 'GET',
-                    url: '/Manager/Asset/GetAssetType',
+                    url: '/Manage/MAM/GetAssetType',
                     dataType: 'json',
                     data: { id: assetTypeItemId },
                     success: function (result) {
@@ -163,14 +163,14 @@
         $.ajax(
             {
                 type: 'POST',
-                url: '/Manager/Asset/CreateAssetType',
+                url: '/Manage/MAM/CreateAssetType',
                 dataType: 'json',
                 data: { viewModel: dataObj },
                 success: function (result) {
                     alert(result.message);
                     var newDs = new kendo.data.DataSource({
                         transport: {
-                            read: '/Manager/Asset/GetAllAssetType'
+                            read: '/Manage/MAM/GetAllAssetType'
                         }
                     });
                     $("#gridAssetType").data('kendoGrid').setDataSource(newDs);
@@ -195,14 +195,14 @@
             $.ajax(
                 {
                     type: 'POST',
-                    url: '/Manager/Asset/EditAssetType',
+                    url: '/Manage/MAM/EditAssetType',
                     dataType: 'json',
                     data: { viewModel: dataObj },
                     success: function (result) {
                         alert(result.message);
                         var newDs = new kendo.data.DataSource({
                             transport: {
-                                read: '/Manager/Asset/GetAllAssetType'
+                                read: '/Manage/MAM/GetAllAssetType'
                             }
                         });
                         $("#gridAssetType").data('kendoGrid').setDataSource(newDs);
@@ -219,14 +219,14 @@
                 $.ajax(
                     {
                         type: 'POST',
-                        url: '/Manager/Asset/DeleteAssetType',
+                        url: '/Manage/MAM/DeleteAssetType',
                         dataType: 'json',
                         data: { id: assetTypeItemId },
                         success: function (result) {
                             alert(result.message);
                             var newDs = new kendo.data.DataSource({
                                 transport: {
-                                    read: '/Manager/Asset/GetAllAssetType'
+                                    read: '/Manage/MAM/GetAllAssetType'
                                 }
                             });
                             $("#gridAssetType").data('kendoGrid').setDataSource(newDs);

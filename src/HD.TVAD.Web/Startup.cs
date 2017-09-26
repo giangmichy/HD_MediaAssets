@@ -150,7 +150,7 @@ namespace HD.MediaAssets.Web
                     s.CookieName = "HDTVAD";
                 });
 
-            Bootstrapper.Initital();
+            //Bootstrapper.Initital();
 		}
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

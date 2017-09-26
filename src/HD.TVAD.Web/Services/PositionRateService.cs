@@ -13,7 +13,7 @@ namespace HD.MediaAssets.Web.Services
 	[Service(ServiceType = typeof(IPositionRateService))]
 	public class PositionRateService : Service<PositionRate, IPositionRateRepository>, IPositionRateService
 	{
-		private IPositionRateRepository _repository;
+		private new IPositionRateRepository _repository;
 		public PositionRateService(IPositionRateRepository repository) : base(repository)
 		{
 			_repository = repository;

@@ -1,10 +1,4 @@
-﻿using HD.MediaAssets.ApplicationCore.Repositories;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using HD.MediaAssets.ApplicationCore.Repositories;
-using HD.MediaAssets.ApplicationCore.Entities;
+﻿using Microsoft.Extensions.DependencyInjection;
 
 namespace HD.MediaAssets.Web
 {

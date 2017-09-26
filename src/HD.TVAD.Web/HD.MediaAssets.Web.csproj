@@ -49,16 +49,5 @@
   <ItemGroup>
     <Folder Include="wwwroot\js\asset\" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Update="Features\Manage\TemplateItem\Views\Delete.cshtml">
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
-    <Content Update="Features\Manage\Template\Views\Delete.cshtml">
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
-    <Content Update="Features\Manage\TimeBandBaseScheduleTemplate\Views\Delete.cshtml">
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
-  </ItemGroup>
 
 </Project>

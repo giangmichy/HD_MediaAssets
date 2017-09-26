@@ -79,7 +79,7 @@
             $.ajax(
                 {
                     type: 'GET',
-                    url: '/Manager/Asset/GetRegister',
+                    url: '/Manage/MAM/GetRegister',
                     dataType: 'json',
                     data: { id: registerItemId },
                     success: function (result) {
@@ -104,14 +104,14 @@
         $.ajax(
             {
                 type: 'POST',
-                url: '/Manager/Asset/CreateRegister',
+                url: '/Manage/MAM/CreateRegister',
                 dataType: 'json',
                 data: { viewModel: reObj },
                 success: function (result) {
                     alert(result.message);
                     var newDs = new kendo.data.DataSource({
                         transport: {
-                            read: '/Manager/Asset/GetAllRegister'
+                            read: '/Manage/MAM/GetAllRegister'
                         }
                     });
                     $("#gridRegister").data('kendoGrid').setDataSource(newDs);                    
@@ -134,14 +134,14 @@
             $.ajax(
                 {
                     type: 'POST',
-                    url: '/Manager/Asset/EditRegister',
+                    url: '/Manage/MAM/EditRegister',
                     dataType: 'json',
                     data: { viewModel: reObj },
                     success: function (result) {
                         alert(result.message);
                         var newDs = new kendo.data.DataSource({
                             transport: {
-                                read: '/Manager/Asset/GetAllRegister'
+                                read: '/Manage/MAM/GetAllRegister'
                             }
                         });
                         $("#gridRegister").data('kendoGrid').setDataSource(newDs);
@@ -158,14 +158,14 @@
                 $.ajax(
                     {
                         type: 'POST',
-                        url: '/Manager/Asset/DeleteRegister',
+                        url: '/Manage/MAM/DeleteRegister',
                         dataType: 'json',
                         data: { id: registerItemId },
                         success: function (result) {
                             alert(result.message);
                             var newDs = new kendo.data.DataSource({
                                 transport: {
-                                    read: '/Manager/Asset/GetAllRegister'
+                                    read: '/Manage/MAM/GetAllRegister'
                                 }
                             });
                             $("#gridRegister").data('kendoGrid').setDataSource(newDs);

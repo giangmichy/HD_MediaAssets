@@ -1,6 +1,6 @@
 ﻿@model List<HD.MediaAssets.Web.Models.AssetViewModel>
 @{
-    ViewBag.Title = "ASSET MANAGEMENT";
+    ViewBag.Title = "Media assets management";
 }
 
 <head>
@@ -9,7 +9,7 @@
 </head>
 <body>
     <div class="container-vertical-flex">
-        <div class="flex flex-0"><h6 style="padding:0 20px 0 20px;">@Localizer["Data"]>@Localizer["Asset Management"]</h6></div>
+        <div class="flex flex-0"><h6 style="padding:0 20px 0 20px;">@Localizer["Data"]>@Localizer["Media assets Management"]</h6></div>
         <div class="flex flex-1">
             <div class="container-flex">
                 <div class="flex flex-1">
@@ -311,7 +311,7 @@
                     read: {
                         type: "GET",
                         dataType: "json",
-                        url: "/Manager/Asset/GetAllArea",
+                        url: "/Manage/MAM/GetAllArea",
                     }
                 }
             }
@@ -325,7 +325,7 @@
                     read: {
                         type: "GET",
                         dataType: "json",
-                        url: "/Manager/Asset/GetAllAssetType",
+                        url: "/Manage/MAM/GetAllAssetType",
                     }
                 }
             }
@@ -339,7 +339,7 @@
                     read: {
                         type: "GET",
                         dataType: "json",
-                        url: "/Manager/Asset/GetAllProducer",
+                        url: "/Manage/MAM/GetAllProducer",
                     }
                 }
             }
@@ -353,7 +353,7 @@
                     read: {
                         type: "GET",
                         dataType: "json",
-                        url: "/Manager/Asset/GetAllRegister",
+                        url: "/Manage/MAM/GetAllRegister",
                     }
                 }
             }
@@ -367,7 +367,7 @@
                     read: {
                         type: "GET",
                         dataType: "json",
-                        url: "/Manager/Asset/GetAllProductGroup",
+                        url: "/Manage/MAM/GetAllProductGroup",
                     }
                 }
             }
@@ -463,7 +463,7 @@
                 width: "1600px",
                 height: "800px",
                 title: "Register Management",
-                content: "/Manager/Asset/RegisterManagement"
+                content: "/Manage/MAM/RegisterManagement"
             }).data("kendoWindow").center().open();
         });
         $("#btnManageProducer").click(function (e) {
@@ -473,7 +473,7 @@
                 width: "1600px",
                 height: "800px",
                 title: "Producer Management",
-                content: "/Manager/Asset/ProducerManagement"
+                content: "/Manage/MAM/ProducerManagement"
             }).data("kendoWindow").center().open();
         });
         $("#btnManageType").click(function (e) {
@@ -483,7 +483,7 @@
                 width: "1600px",
                 height: "800px",
                 title: "Asset Type Management",
-                content: "/Manager/Asset/TypeManagement"
+                content: "/Manage/MAM/TypeManagement"
             }).data("kendoWindow").center().open();
         });
         $("#btnManageProductGroup").click(function (e) {
@@ -493,7 +493,7 @@
                 width: "1600px",
                 height: "800px",
                 title: "Product Group Management",
-                content: "/Manager/Asset/ProductGroupManagement"
+                content: "/Manage/MAM/ProductGroupManagement"
             }).data("kendoWindow").center().open();
         });
         ///////////////////////////////////////////////////////
@@ -509,7 +509,7 @@
                     height: "800px",
                     title: "File Upload Management",
                     content: {
-                        url: "/Manager/Asset/UploadManagement", data: { AssetId: assetItemId }
+                        url: "/Manage/MAM/UploadManagement", data: { AssetId: assetItemId }
                     }
                 }).data("kendoWindow").center().open();
             }
@@ -523,7 +523,7 @@
                     width: "1600px",
                     height: "800px",
                     title: "Preview and Approve",
-                    content: { url: "/Manager/Asset/PreviewAndApprove", data: { AssetId: assetItemId } }
+                    content: { url: "/Manage/MAM/PreviewAndApprove", data: { AssetId: assetItemId } }
                 }).data("kendoWindow").center().open();
             }
         };
@@ -535,14 +535,14 @@
                     $.ajax(
                         {
                             type: 'POST',
-                            url: '/Manager/Asset/Delete',
+                            url: '/Manage/MAM/Delete',
                             dataType: 'json',
                             data: { id: assetItemId },
                             success: function (result) {
                                 alert(result.message);
                                 var newDs = new kendo.data.DataSource({
                                     transport: {
-                                        read: '/Manager/Asset/GetAllAsset'
+                                        read: '/Manage/MAM/GetAllAsset'
                                     }
                                 });
                                 $("#grid").data('kendoGrid').setDataSource(newDs);
@@ -596,14 +596,14 @@
             $.ajax(
                 {
                     type: 'POST',
-                    url: '/Manager/Asset/Create',
+                    url: '/Manage/MAM/Create',
                     dataType: 'json',
                     data: { viewModel: vmObj },
                     success: function (result) {
                         alert(result.message);
                         var newDs = new kendo.data.DataSource({
                             transport: {
-                                read: '/Manager/Asset/GetAllAsset'
+                                read: '/Manage/MAM/GetAllAsset'
                             }
                         });
                         $("#grid").data('kendoGrid').setDataSource(newDs);
@@ -643,14 +643,14 @@
                 $.ajax(
                     {
                         type: 'POST',
-                        url: '/Manager/Asset/Edit',
+                        url: '/Manage/MAM/Edit',
                         dataType: 'json',
                         data: { viewModel: vmObj },
                         success: function (result) {
                             alert(result.message);
                             var newDs = new kendo.data.DataSource({
                                 transport: {
-                                    read: '/Manager/Asset/GetAllAsset'
+                                    read: '/Manage/MAM/GetAllAsset'
                                 }
                             });
                             $("#grid").data('kendoGrid').setDataSource(newDs);
@@ -671,7 +671,7 @@
                 $.ajax(
                     {
                         type: 'GET',
-                        url: '/Manager/Asset/GetAsset',
+                        url: '/Manage/MAM/GetAsset',
                         dataType: 'json',
                         data: { id: assetItemId },
                         success: function (result) {
