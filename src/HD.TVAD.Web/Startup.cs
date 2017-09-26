@@ -205,8 +205,8 @@ namespace HD.MediaAssets.Web
 			{
 				routes.MapAreaRoute(
 					name: "ManagerDefaultRoute",
-					areaName: "Manager",
-					template: "Manager/{controller}/{action=Index}/{id?}"
+					areaName: "Manage",
+					template: "Manage/{controller}/{action=Index}/{id?}"
 
 				);
 				routes.MapAreaRoute(
