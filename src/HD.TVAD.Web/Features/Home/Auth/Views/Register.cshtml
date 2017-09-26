@@ -1,0 +1,72 @@
+﻿@using HD.MediaAssets.Web.Features.Home.Auth.Models
+
+@model RegisterModel
+
+@{
+    ViewData["Title"] = Localizer["Log In"].Value;
+}
+
+<div class="col-lg-offset-4 col-lg-4 col-sm-offset-3 col-sm-6">
+    <section>
+        <div class="text-center h2">@Localizer["Create a New Account"]</div>
+        <p class="text-center">@Localizer["Use the form below to create a new account."]</p>
+        <p style="color:red">@ViewData.ModelState.GetFullErrorMessage()</p>
+        <hr />
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="dx-fieldset">
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.UserName)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.UserName)
+                    .Placeholder(Localizer["User name"].Value)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.Email)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.Email)
+                    .Placeholder(Localizer["Email address"].Value)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.Password)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.Password)
+                    .Placeholder(Localizer["Password"].Value)
+                    .Mode(TextBoxMode.Password)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.ConfirmPassword)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.ConfirmPassword)
+                    .Placeholder(Localizer["Confirm password"].Value)
+                    .Mode(TextBoxMode.Password)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right"></div>
+                    <div class="dx-field-value">
+                        <div>
+                            @(Html.DevExtreme().Button()
+                        .Text(Localizer["Register"].Value)
+                        .Type(ButtonType.Normal)
+                        .UseSubmitBehavior(true))
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+</div>

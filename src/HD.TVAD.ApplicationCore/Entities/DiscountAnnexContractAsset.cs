@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace HD.MediaAssets.ApplicationCore.Entities
+{
+    public partial class DiscountAnnexContractAsset
+    {
+        public Guid DiscountId { get; set; }
+        public Guid AssetId { get; set; }
+
+        public virtual Asset Asset { get; set; }
+        public virtual DiscountAnnexContract Discount { get; set; }
+    }
+}

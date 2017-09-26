@@ -1,0 +1,159 @@
+﻿@*
+	For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model SpotBookingIndexViewModel
+@{
+	Layout = null;
+}
+
+
+<div class="flex flex-1">
+	<div class="panel panel-flex">
+		<div class="panel-heading">
+		</div>
+
+		<div id="create-spotBooking-panel" class="panel-body">
+			Create panel here
+		</div>
+	</div>
+</div>
+<div class="flex flex-3">
+	<div class="panel panel-flex">
+		<div class="panel-heading">
+			<div class="dashhead">
+				<div class="dashhead-titles">
+					<div class="dashhead-title">
+						<h4>Danh sách book phát sóng trong phụ lục</h4>
+					</div>
+				</div>
+				<div class="dashhead-toolbar btn-toolbar">
+					<button id="btn-add-spotBooking" class="btn btn-primary-outline"> <span class="icon icon-plus"></span> Thêm book phát sóng </button>
+				</div>
+			</div>
+		</div>
+
+		<div class="panel-body">
+			<div id="grid-spotBooking"></div>
+		</div>
+	</div>
+</div>
+
+<script id="approve-template" type="text/x-kendo-template">
+	#if(approve == null){#
+	<div class="label label-warning"><span class="icon icon-clock"></span></div>
+	#}else{#
+	#if(approve == true){#
+	<div class="label label-success"><span class="icon icon-check"></span></div>
+	#}else{#
+	<div class="label label-danger"><span class="icon icon-block"></span></div>
+	#}#
+	#}#
+</script>
+<script id="edit-bookphatsong-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm" role="delete"> Xoá</button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm" role="edit"> Sửa</button>
+		<button data-id="#: id #" class="btn btn-success-outline btn-sm" role="approve"> Duyệt</button>
+	</div>
+</script>
+<script id="SignDate-template" type="text/x-kendo-template">
+	#: kendo.toString(kendo.parseDate(SignDate), "dd/MM/yyyy")  #
+</script>
+<script id="ReceiveDate-template" type="text/x-kendo-template">
+	#: kendo.toString(kendo.parseDate(ReceiveDate), "dd/MM/yyyy")  #
+</script>
+<script>
+		//	require();
+		require(["jquery", "kendo.all.min"], function () {
+			//	debugger;
+
+			$("#grid-spotBooking").kendoGrid({
+				dataSource: {
+					transport: {
+						read: {
+							url: "Manager/SpotBooking" + "/GetAllByAnnexContractAssetId/" + "@Model.AnnexContractAssetId",
+							dataType: "JSON",
+							type: "GET",
+						}
+					},
+					schema: {
+						model: {
+							id: 'Id',
+							fields: {
+							}
+						},
+						data: "data",
+						total: "total"
+					},
+				},
+				columns: [
+					{ field: "broadcastDate" },
+					{ field: "timeBandName"},
+					{ field: "timeBandSliceName"},
+					{ field: "position" },
+					{ field: "assetCode"},
+					{ field: "PositionCost" },
+					{ field: "cardRateSet" },
+					{ field: "discountRateSet" },
+					{
+						field: "approveOnAir",
+						title: "Duyệt",
+						template: function (dataItem) {
+						//	return kendo.template($('#approve-template').html())({ approve: dataItem.ApprovedOnAir });
+						}
+					},
+					{
+						field: "",
+						title: "Chỉnh sửa",
+						template: kendo.template($("#edit-bookphatsong-template").html()),
+						width: "180px",
+					}
+				],
+				selectable: "single",
+				dataBound: onGirdspotBookingBound,
+				change: onGirdspotBookingChange,
+
+			});
+
+			$("#btn-add-spotBooking").bind("click", function () {
+				$("#modal .modal-content").load("Manager/SpotBooking" + "/Create/" + "@Model.AnnexContractAssetId", function () {
+
+					$("#modal").modal("show");
+				});
+			});
+
+
+			function onGirdspotBookingBound() {
+
+				$("button[role='edit']").bind("click", function () {
+					$("#modal .modal-content").load("Manager/SpotBooking/" + this.dataset.id + "/Edit", function () {
+
+						$("#modal").modal("show");
+					});
+				});
+				$("button[role='delete']").bind("click", function () {
+					$("#modal .modal-content").load("Manager/SpotBooking/" + this.dataset.id + "/Delete", function () {
+
+						$("#modal").modal("show");
+					});
+				});
+				$("button[role='approve']").bind("click", function () {
+					$("#modal .modal-content").load("Manager/SpotBooking/" + "Approve/" + this.dataset.id, function () {
+
+						$("#modal").modal("show");
+					});
+				});
+
+			};
+			function onGirdspotBookingChange(arg) {
+				var grid = arg.sender;
+				var selected = grid.dataItem(this.select());
+				//	$("#grid-annexDetail").load("Manager/SpotBooking/" + selected.id + "/AnnexContractDetail");
+			};
+
+
+			$("#create-spotBooking-panel").load("Manager/SpotBooking" + "/Create/" + "@Model.AnnexContractAssetId");
+
+		});
+
+</script>

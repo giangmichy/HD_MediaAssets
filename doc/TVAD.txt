@@ -1,0 +1,6 @@
+* File xuất cho đài:
+ - HD50i: 50bits/s
+ - HD50i: 35bits/s
+* Thêm lựa chọn khi book TVC phát kèm trailer nào, khi hủy trailer tự hủy TVC, thông báo cho người duyệt.
+* Copy pase từ report ra word hoặc excel
+* 

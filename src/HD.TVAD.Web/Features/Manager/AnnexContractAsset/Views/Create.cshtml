@@ -1,0 +1,149 @@
+﻿@{
+	Layout = null;
+	ViewBag.Title = "";
+}
+@model AnnexContractAssetCreateViewModel
+
+@inject IGetTypeService _getTypeService
+@{
+	var typeDetailSelectItems = await _getTypeService.GetTypeDetails().Select(c => new SelectListItem()
+	{
+		Value = c.Id.ToString(),
+		Text = c.Name,
+	}).ToListAsync();
+}
+<form id="add-tape-form" asp-area="Manager" asp-controller="AnnexContractAsset" asp-action="Create" method="post" enctype="multipart/form-data" class="form-horizontal">
+
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">@Localizer["Add asset"]</h4>
+	</div>
+	<div class="modal-body">
+		<div class="row">
+			<div class="col-md-6">
+				<div id="grid-tape" style="height: 400px"></div>
+			</div>
+			<div class="col-md-6">
+				<input type="hidden" asp-for="AnnexContractId"/>
+				<input type="hidden" asp-for="AssetId"/>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="AssetId"></label>
+					</div>
+					<div class="col-md-8">
+						<input class="form-control" id="asset-code"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="PriceTypeDetailId"></label>
+					</div>
+					<div class="col-md-8">
+						<select class="form-control" asp-for="PriceTypeDetailId" asp-items="typeDetailSelectItems"></select>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="Content"></label>
+					</div>
+					<div class="col-md-8">
+						<input class="form-control" asp-for="Content" placeholder="" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="Price"></label>
+					</div>
+					<div class="col-md-8">
+						<input class="form-control" asp-for="Price" type="number" placeholder="" />
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<div class="col-md-12 text-center">
+				<button id="submit" type="submit" class="btn btn-primary"><span class="icon icon-action-create"></span> @Localizer["Add"] </button>
+				<button type="button" class="btn btn-primary" data-dismiss="modal"><span class="icon icon-action-back"></span> @Localizer["Back"] </button>
+			</div>
+		</div>
+
+	</div>
+</form>
+
+<script>
+
+	$('#add-tape-form').submit(function () { // catch the form's submit event
+		$.ajax({ // create an AJAX call...
+			data: $(this).serialize(), // get the form data
+			type: $(this).attr('method'), // GET or POST
+			url: $(this).attr('action'), // the file to call
+			success: function (response) { // on success..
+				console.log(typeof response);
+				if (typeof response == "object") {
+					console.log(response);
+					$('#modal').modal('hide');
+					setTimeout(function () {
+						$("#grid-annexDetail").data("kendoGrid").dataSource.read();
+					}, 300);
+
+					$("#div-spotBooking").css("opacity", '1');
+				} else {
+
+					$('#modal').modal('hide');
+				}
+			}
+		});
+		return false; // cancel original event to prevent form submitting
+	});
+
+
+
+
+	$("#grid-tape").kendoGrid({
+		dataSource: {
+			transport: {
+				read: {
+					url: "Manager/Asset/GetAllAsset",
+					dataType: "JSON",
+					type: "GET",
+				}
+			},
+			schema: {
+				model: {
+					id: 'id',
+					fields: {
+					}
+				},
+			//	data: "data",
+			//	total: "total"
+			},
+		},
+		columns: [
+				{ field: "code", title: "@Localizer["Code"]" },
+				{ field: "productName",  title: "@Localizer["Product"]" },
+				{ field: "blockDuration", title: "@Localizer["Duration"]" },
+		],
+		selectable: "single",
+		dataBound: onGirdTapeBound,
+		change: onGirdTapeChange,
+
+	});
+	function onGirdTapeBound() {
+
+		var grid = this;
+		if (grid.dataSource.at(0)) {
+			var uid = grid.dataSource.at(0).uid;
+			grid.select("tr[data-uid='" + uid + "']");
+
+		}
+	};
+
+	function onGirdTapeChange(arg) {
+		var grid = arg.sender;
+		var selected = grid.dataItem(this.select());
+
+		$("#AssetId").val(selected.id);
+		$("#asset-code").val(selected.code);
+	};
+</script>
+

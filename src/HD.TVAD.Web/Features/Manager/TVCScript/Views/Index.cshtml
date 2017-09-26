@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "TVC Script";
+    Layout = "_Manager_Layout";
+}
+<div class="panel panel-flex">
+    <div class="panel-heading">
+        <div class="dashhead">
+            <div class="dashhead-titles">
+                <div class="dashhead-title">
+                    <h2> Kịch bản</h2>
+                </div>
+            </div>
+            <div class="dashhead-toolbar btn-toolbar">
+                <button id="btn-create" class="btn btn-primary-outline"> <span class="icon icon-plus"></span> Thêm kịch bản </button>
+            </div>
+        </div>
+        <div class="flextable table-actions">
+            <div class="flextable-item flextable-primary">
+                <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+                    <span class="icon icon-search"></span>
+                    <input type="search" id="filterText" class="form-control input-block " placeholder="Tìm kiếm...">
+                </div>
+                <div class="btn-toolbar-item input-with-icon">
+                    <button id="clearFilter" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
+                </div>
+            </div>
+            <div class="flextable-item">
+                <div class="checkbox custom-control custom-checkbox">
+                    <label>
+                        <input id="filterDisabled" type="checkbox" class="form-control">
+                        <span class="custom-control-indicator"></span>
+                        Include Disabled
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+
+
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        </div>
+    </div>
+</div>
+
+<script id="edit-template" type="text/x-kendo-template">
+    <div class="btn-group">
+        <button data-id="#: id #" class="btn btn-danger-outline btn-sm" role="delete"> Xoá</button>
+        <button data-id="#: id #" class="btn btn-warning-outline btn-sm" role="edit"> Sửa</button>
+    </div>
+</script>
+
+<script>
+
+</script>

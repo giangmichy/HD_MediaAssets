@@ -1,0 +1,84 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "_Layout";
+}
+
+<div class="container-flex">
+    <div class="flex flex-1">
+		<div class="panel panel-flex panel-default">
+			<div class="panel-heading">
+				<div class="sidebar-header">
+					<button class="nav-toggler nav-toggler-sm sidebar-toggler" type="button" data-toggle="collapse" data-target="#nav-toggleable-sm">
+						<span class="sr-only">Toggle nav</span>
+					</button>
+					<a class="sidebar-brand img-responsive" href="index.html">
+						<span class="icon icon-home sidebar-brand-icon"></span>
+					</a>
+				</div>
+			</div>
+			<div class="panel-body">
+
+				<div class="collapse nav-toggleable-sm" id="nav-toggleable-sm">
+					<form class="sidebar-form">
+						<input class="form-control" type="text" placeholder="Search...">
+						<button type="submit" class="btn-link">
+							<span class="icon icon-search"></span>
+						</button>
+					</form>
+					<ul class="nav nav-pills nav-stacked">
+						<li class="nav-header">Dashboards</li>
+						<li>
+							<a href="/Home">Overview</a>
+						</li>
+						<li>
+							<a asp-area="Booking" asp-controller="Spot" asp-action="Index">Spot Approval</a>
+						</li>
+						<li class="nav-header">More</li>
+
+						<li>
+							<a asp-controller="Customer" asp-action="Index">Customer</a>
+						</li>
+						<li>
+							<a asp-controller="AnnexContract" asp-action="Index">Contract</a>
+						</li>
+						<li class="nav-header">System</li>
+						<li>
+							<a asp-controller="SpotBlock" asp-action="Index">Block</a>
+						</li>
+						<li>
+							<a asp-controller="Channel" asp-action="Index">Channel</a>
+						</li>
+						<li>
+							<a asp-controller="TimeBand" asp-action="Index">TimeBand</a>
+						</li>
+
+					</ul>
+					<hr class="visible-xs m-t">
+				</div>
+			</div>
+		</div>
+    </div>
+    <div class="flex flex-4">
+        @RenderBody()
+    </div>
+</div>
+
+
+<script>
+	require(['jquery'], function () {
+		var path = location.pathname;
+		var controller = path.split('/')[2];
+		$("ul.nav.nav-pills.nav-stacked>li>a").each(function (i, v) {
+			//	debugger;
+			var href = $(v).attr("href");
+			if (href.includes(controller))
+			{
+		//		debugger;
+				$(v).closest('li').addClass("active");
+			}
+		 });
+
+	 });
+</script>

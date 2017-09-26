@@ -1,0 +1,142 @@
+﻿@using HD.MediaAssets.ApplicationCore.Identity
+@inject Microsoft.ApplicationInsights.AspNetCore.JavaScriptSnippet JavaScriptSnippet
+
+<!DOCTYPE html>
+@{
+    var culture = @System.Globalization.CultureInfo.CurrentUICulture.Name;
+}
+<html style="" lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @{
+        string title = string.IsNullOrWhiteSpace(ViewData["Title"] as string) ? "" : (ViewData["Title"] as string) + " - ";
+    }
+    <title>@(title)Advertising</title>
+    <base href="/" />
+    <link rel="icon" href="/favicon.ico?">
+
+    @* Kendo UI Style *@
+    @{ var theme = ViewBag.Theme ?? "toolkit-inverse"; }
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.common-@(theme).min.css" async />
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.@(theme).min.css" async />
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.@(theme).mobile.min.css" async />
+
+    <link rel="stylesheet" href="~/lib/dashboard/dist/@(theme).min.css" id="dashboard-css" media="all" async />
+    <link rel="stylesheet" href="~/css/kendo.@(theme).css" />
+    <link rel="stylesheet" href="~/css/station-@(theme).css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <link rel="stylesheet" href="~/lib/flag-icon-css/css/flag-icon.min.css" async />
+
+    <link href="~/lib/devextreme/css/dx.common.css" rel="stylesheet" />
+    <link href="~/lib/devextreme/css/dx.spa.css" rel="stylesheet" />
+    @{
+        string devtheme = "dark.hd";
+        string themeName = "generic." + devtheme;
+    }
+    <link rel="stylesheet" href="~/lib/devextreme/css/dx.@(devtheme).css" />
+
+    @Html.Raw(JavaScriptSnippet.FullScript)
+
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+
+    <link rel="stylesheet" href="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.12.1/themes/ui-lightness/jquery-ui.css"
+          asp-fallback-href="~/lib/jquery-ui/themes/base/jquery-ui.min.css"
+          asp-fallback-test-class="ui-resizable" asp-fallback-test-property="position" asp-fallback-test-value="relative" />
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery.ui/1.12.1/jquery-ui.js" asp-fallback-src="~/lib/jquery-ui/jquery-ui.js" asp-fallback-test="window.jQuery.ui"></script>
+    <script src="https://ajax.aspnetcdn.com/ajax/knockout/knockout-3.4.0.js" asp-fallback-src="~/lib/knockout/dist/knockout.js" asp-fallback-test="window.ko"></script>
+
+    <script src="~/lib/devextreme/js/cldr.min.js"></script>
+    <script src="~/lib/devextreme/js/cldr/event.min.js"></script>
+    <script src="~/lib/devextreme/js/cldr/supplemental.min.js"></script>
+    <script src="~/lib/devextreme/js/cldr/unresolved.min.js"></script>
+
+    <script src="~/lib/devextreme/js/globalize.min.js"></script>
+    <script src="~/lib/devextreme/js/globalize/number.min.js"></script>
+    <script src="~/lib/devextreme/js/globalize/currency.min.js"></script>
+    <script src="~/lib/devextreme/js/globalize/date.min.js"></script>
+
+    <script src="~/lib/devextreme/js/dx.all.js"></script>
+    <script src="~/lib/devextreme/js/vectormap-data/world.js"></script>
+    <script src="~/lib/devextreme/js/vectormap-data/usa.js"></script>
+
+    <script src="~/lib/devextreme-aspnet-data/js/dx.aspnet.data.js"></script>
+    <script src="~/lib/devextreme/js/aspnet/dx.aspnet.mvc.js"></script>
+
+    <script src="~/lib/xtrareportsjs/js/dx-designer.js"></script>
+    <link rel="stylesheet" href="~/lib/xtrareportsjs/css/web-document-viewer-dark-hd.min.css" />
+    <script type="text/html" src="~/lib/xtrareportsjs/html/web-document-viewer.html">
+    </script>
+    <script src="~/lib/xtrareportsjs/js/web-document-viewer.js"></script>
+    <script src="~/lib/xtrareportsjs/js/localization/web-document-viewer.en.js"></script>
+
+    <script src="~/lib/requirejs/require.js"></script>
+    <script src="~/js/config.js"></script>
+	<script src="~/js/site.js"></script>
+    <style>
+    </style>
+</head>
+<body class="dx-viewport" style="background-color: #252830">
+    <nav class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="#">TVAD</a>
+            </div>
+            <div id="navbar" class="navbar-collapse collapse">
+                @Html.Partial("MenuPartial")
+
+                @Html.Partial("_LoginPartial")
+            </div>
+
+        </div>
+    </nav>
+
+    <div class="container-fluid content" style="width:100%;overflow-x:hidden;">
+        @RenderBody()
+    </div>
+
+	<span id="notification" style="display:none;"></span>
+
+		@Html.Partial("_KendoTemplate")
+		@Html.Partial("_CommonDOM")
+    <footer class="footer navbar-inverse navbar-fixed-bottom">
+        <div class="hidden-xs hidden-sm hidden-print" style="width:auto">
+            <vc:culture-select></vc:culture-select>
+        </div>
+        <div class="text-center">
+            <span class="text-muted credit">&copy;HD TVAD - @Localizer["Powered by"] HDVietNam</span>
+            <a asp-area="" asp-controller="Home" asp-action="Subscribe">@Localizer["Subscribe"]</a>
+        </div>
+    </footer>
+    <environment names="Development">
+        @*<script src="~/lib/jquery/dist/jquery.js"></script>*@
+        <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        @*<script src="https://ajax.aspnetcdn.com/ajax/jquery/jquery-2.2.0.min.js"
+                    asp-fallback-src="~/lib/jquery/dist/jquery.min.js"
+                    asp-fallback-test="window.jQuery"
+                    crossorigin="anonymous"
+                    integrity="sha384-K+ctZQ+LL8q6tP7I94W+qzQsfRV2a+AfHIi9k8z8l9ggpc8X+Ytst4yBo/hH+8Fk">
+            </script>*@
+        <script src="https://ajax.aspnetcdn.com/ajax/bootstrap/3.3.7/bootstrap.min.js"
+                asp-fallback-src="~/lib/bootstrap/dist/js/bootstrap.min.js"
+                asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"
+                crossorigin="anonymous"
+                integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa">
+        </script>
+        <script src="~/js/site.min.js" asp-append-version="true"></script>
+    </environment>
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

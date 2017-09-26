@@ -1,0 +1,22 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@(Html.Kendo().PanelBar()
+    .Name("customerLeftNav")
+    .Items(t =>
+    {
+        t.Add().Text("Khách hàng")
+            .Expanded(true)
+            .Items(i =>
+            {
+                i.Add().Text("Quản lý khách hàng").Action("Index", "Customer");
+                i.Add().Text("Kiểu khách hàng").Action("", "");
+                i.Add().Text("Giảm giá khách hàng").Action("", "");
+            });
+    })
+    .Deferred()
+    )
+
+

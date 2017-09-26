@@ -1,0 +1,89 @@
+﻿@{
+	ViewBag.Title = "";
+	Layout = null;
+}
+@model TimeBandSliceIndexViewModel
+<div class="panel panel-flex panel-default">
+	<div class="panel-heading">
+		<div class="dashhead">
+			<div class="dashhead-titles">
+				<div class="dashhead-title">
+					<h3> @Localizer["Timeband description"]</h3>
+				</div>
+			</div>
+			<div class="dashhead-toolbar btn-toolbar">
+				<button class="btn btn-sm btn-primary-outline create timeBandDescription"> <span class="icon icon-plus"></span> @Localizer["Add"] </button>
+			</div>
+		</div>
+	</div>
+	<div class="panel-body">
+		<div id="grid-timeBandDescription"></div>
+	</div>
+</div>
+
+
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+
+		</div>
+	</div>
+</div>
+
+<script id="edit-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm delete timeBandDescription"> @Localizer["Delete"]</button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm edit timeBandDescription"> @Localizer["Edit"]</button>
+	</div>
+</script>
+
+<script>
+    require(['module/timeband-description'], function (module) {
+    	module.init({
+        	url: {
+        		controller: "TimeBandDescription",
+        		getAll: "GetAllTimeBandDescriptionByTimeBandId",
+        		id: "@Model.TimeBandId",
+        	},
+        	DOMid: {
+        		grid: 'grid-timeBandDescription',
+        	},
+        	DOMclass: {
+        		entity: ".timeBandDescription",
+        	},
+        	data: {
+				timeBandId : "@Model.TimeBandId"
+        	},
+    		model: {
+    			id: 'id',
+    			fields: {
+    				startDate: { type: "date" },
+    				endDate: { type: "date" },
+    			},
+    		},
+            columns: [
+				{ field: "description" },
+				{
+					field: "startDate",
+					template: function (dataItem) {
+						return kendo.template($("#date-template").html())({ date: dataItem.startDate });
+					}
+				},
+				{
+					field: "endDate",
+					template: function (dataItem) {
+						return kendo.template($("#date-template").html())({ date: dataItem.endDate });
+					}
+				},
+				{
+					field: "",
+					title: "Edit",
+					template: kendo.template($("#edit-template").html()),
+					width: "200px",
+				}
+
+            ]
+        });
+    });
+
+</script>

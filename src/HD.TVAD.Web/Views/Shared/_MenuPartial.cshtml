@@ -1,0 +1,156 @@
+﻿<ul class="nav navbar-nav navbar-left">
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Dữ liệu
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            @*<li class=""><a href="~/Manager/Tape"> Quản lý Băng</a></li>*@
+            <li class=""><a href="~/Manager/Asset"> Quản lý Băng</a></li>
+            <li class=""><a href="~/Manager/Customer"> Quản lý khách hàng</a></li>
+            <li class=""><a href="~/Manager/IndividualCustomer"> Quản lý khách hàng lẻ</a></li>
+            <li class=""><a href="~/Manager/SponsorProgram"> Quản lý chương trình</a></li>
+            <li class=""><a href="~/Manager/SpotBooking"> Quản lý Book phát sóng </a></li>
+            <li class=""><a href="~/Manager/IndividualSpotBooking"> Quản lý Book phát sóng thu lẻ </a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a href="~/Manager/AnnexContract"> Quản lý hợp đồng </a></li>
+            <li class=""><a href="~/Manager/IndividualContract"> Quản lý hợp đồng thu lẻ </a></li>
+            <li class=""><a href="~/Manager/SpotBooking/Create"> Nhập book phát sóng </a></li>
+            <li class=""><a href="~/Manager/IndividualSpotBooking/Create"> Nhập book phát sóng thu lẻ </a></li>
+        </ul>
+    </li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Tổng hợp
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a asp-area="Report" asp-controller="SpotReport" asp-action="NormalReport">  Lịch phát sóng thông thường</a></li>
+            <li class=""><a asp-area="Report" asp-controller="SpotReport" asp-action="SimplyReport"> Lịch phát sóng giờ tin đơn giản</a></li>
+            <li class=""><a asp-area="Report" asp-controller="AssetReport" asp-action="IngestedTVC"> TVC đã nhập</a></li>
+            <li class=""><a asp-area="Report" asp-controller="AssetReport" asp-action="IngestedTVCWithCustomer"> TVC đã nhập kèm khách hàng</a></li>
+            <li class=""><a asp-area="Report" asp-controller="SpotTimeReport" asp-action="SpotTime"> Theo dõi thời lượng quảng cáo</a></li>
+            <li class=""><a asp-area="Report" asp-controller="SpotTimeReport" asp-action="SpotTimeWithCost"> Theo dõi thời lượng, giá trị quảng cáo</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Phiếu bàn giao băng (5)</a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Danh sách phát sóng không duyệt phát sóng </a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Duyệt nhanh phát sóng theo phụ lục</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Sửa nhanh tính tiền cho khách hàng</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Điều chỉnh áp dụng tăng, giảm giá phát sóng</a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Tổng hợp phát sóng và đối chiếu kiêm nhận nợ (1)</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> THPS theo sản phẩm hoặc nội dung hợp đồng (4)</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Tổng hợp phát sóng theo nhà sản xuất</a></li>
+            <li role="separator" class="divider"></li>
+
+            <li class="dropdown-submenu">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">Tổng hợp giá trị quảng cáo (15+16+17+21B+25)</a>
+                <ul class="dropdown-menu">
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Khách hàng thường xuyên (15) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Khách hàng không thường xuyên (16) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Chương trình tài trợ (21B) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Khách hàng thu lẻ (17+25) </a></li>
+                </ul>
+            </li>
+            <li class="dropdown-submenu">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">Tổng hợp chung (7+8+9+11+12+13+14)</a>
+                <ul class="dropdown-menu">
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Theo từng kênh (7+8+9) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Theo loại hợp đồng (14) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Theo các mã giờ (12) </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Theo từng mã giờ </a></li>
+                    <li class=""><a asp-area="Report" asp-controller="Report" asp-action="Index"> Theo nhóm khách hàng (13, A-E)  </a></li>
+                </ul>
+            </li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp doanh số khách hàng theo kênh</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Thống kê thời lượng phát sóng</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp phát sóng vị trí ưu tiên</a></li>
+            <li role="separator" class="divider"></li>
+
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp TVC phát sóng theo thời lượng tính tiền</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp đối chiếu phụ lục hợp đồng theo khách hàng</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp đối chiếu phụ lục hợp đồng theo chương trình</a></li>
+            <li class=""><a asp-area="Report" asp-controller="Report"> Tổng hợp thời lượng, doanh số chương trình tài trợ theo loại quảng cáo</a></li>
+        </ul>
+    </li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Kiểm duyệt
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a href="~/Booking/Spot"> Duyệt phát sóng</a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a href="~/Manager/Asset"> Duyệt băng </a></li>
+        </ul>
+    </li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Kế toán
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a href="~/Manager/PositionRate"> Tỉ lệ giá chọn vị trí</a></li>
+            <li class=""><a href="~/Manager/PositionRate/IndexPositionRateTimeBand"> Tỉ lệ giá chọn vị trí mã giờ</a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a href="~/Manager/DiscountCustomer"> Giảm giá khách hàng </a></li>
+            <li class=""><a href="~/Manager/DiscountAnnexContract"> Giảm giá phụ lục </a></li>
+            <li class=""><a href="~/Manager/DiscountSponsorProgram"> Giảm giá chương trình </a></li>
+        </ul>
+    </li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Quản lý
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a href="~/Manager/SpotBlock"> Quản lý Block</a></li>
+            <li class=""><a href="~/Manager/Channel"> Quản lý Kênh</a></li>
+            <li class=""><a href="~/Manager/TimeBand"> Quản lý Mã Giờ</a></li>
+            <li role="separator" class="divider"></li>
+            <li class=""><a href="~/Manager/TimeBandPrice"> Quản lý đơn giá mã giờ  </a></li>
+            <li class=""><a href="~/Manager/RetailPrice"> Đơn giá quảng cáo lẻ </a></li>
+            <li class=""><a href="~/Manager/SpotBlockRate"> Tỉ lệ giá block so với giá gốc </a></li>
+            <li class=""><a href="~/Manager/RateSpotBlock"> Tỉ lệ giá block </a></li>
+            <li class=""><a href="~/Manager/TimeBandSliceForType"> Thông tin đơn giản </a></li>
+            <li role="separator" class="divider"></li>
+            <li class="dropdown-submenu">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown"> Giá đặc biệt cho 1 phụ lục</a>
+                <ul class="dropdown-menu">
+                    <li class=""><a href="~/Manager/AnnexContractPartnerPriceAtSignDate"> Giá theo ngày ký</a></li>
+                    <li class=""><a href="~/Accounting/GeneralPositionRate"> Phần trăm giá theo quảng cáo hiện hành</a></li>
+                    <li class=""><a href="~/Accounting/GeneralPositionRate"> Giá riêng</a></li>
+                </ul>
+            </li>
+            <li class=""><a href="~/Accounting/SimplyInfo"> Giá đặc biệt theo khách hàng </a></li>
+            <li class=""><a href="~/Accounting/SimplyInfo"> Giá đặc biệt tài trợ theo khách hàng, chương trình </a></li>
+        </ul>
+    </li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Kịch bản QC
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a asp-area="Manager" asp-controller="TVCScript" asp-action="Create"> Gửi kịch bản</a></li>
+            <li class=""><a asp-area="Manager" asp-controller="Template" asp-action="Index">  Quản lý kịch bản</a></li>
+            <li role="separator" class="divider"></li>
+        </ul>
+    </li>
+    <li class=""><a asp-area="Booking" asp-controller="Evidence" asp-action="Index"> Xem bằng chứng PS</a></li>
+    <li><a href="#">Công cụ</a></li>
+    <li class="dropdown">
+        <a class="dropdown-toggle" data-toggle="dropdown" href="~/Manager">
+            Cài đặt
+            <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li class=""><a href="~/Manager/UserGroup"> Quản lý nhóm người dùng</a></li>
+            <li class=""><a href="~/Manager/User"> Quản lý người dùng </a></li>
+            <li class=""><a href="~/Manager/User"> Cấu hình </a></li>
+            <li class=""><a href="~/Language"> Dịch </a></li>
+        </ul>
+    </li>
+    <li><a href="#">Trợ giúp</a></li>
+    <li class=""><a asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+</ul>

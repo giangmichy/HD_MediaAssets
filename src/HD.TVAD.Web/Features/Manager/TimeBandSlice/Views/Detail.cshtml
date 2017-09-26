@@ -1,0 +1,104 @@
+﻿
+@model TimeBandSliceViewModel
+@{
+	ViewBag.Title = "";
+	Layout = "_Layout";
+}
+<div class="container-flex">
+<div class="flex flex-2">
+	<div class="container-fluid">
+		<div class="container-vertical-flex">
+			<div class="flex flex-2">
+
+				<div class="panel panel-flex panel-default">
+					<div class="panel-heading">
+						<div class="dashhead">
+							<div class="dashhead-titles">
+								<div class="dashhead-title">
+									<h3> @Localizer["Timeband slice detail"] </h3>
+								</div>
+							</div>
+							<div class="dashhead-toolbar">
+								<button id="btn-add-timeband" class="btn btn-primary-outline" onclick="goBack()"> <span class="icon icon-back"></span> @Localizer["Back"] </button>
+
+
+							</div>
+						</div>
+					</div>
+					<div class="panel-body">
+								<form class="form-horizontal">
+										<div class="form-group">
+											<div class="col-md-4 control-label">
+												<label asp-for="Name"></label>
+											</div>
+											<div class="col-md-8">
+												<input asp-for="Name" class="form-control" type="text" />
+											</div>
+										</div>
+										<div class="form-group">
+											<div class="col-md-4 control-label">
+												<label asp-for="TimeBandName"></label>
+											</div>
+											<div class="col-md-8">
+												<input asp-for="TimeBandName" class="form-control" type="text" />
+											</div>
+										</div>
+										<div class="form-group">
+											<div class="col-md-4 control-label">
+												<label asp-for="Description"></label>
+											</div>
+											<div class="col-md-8">
+												<input asp-for="Description" class="form-control" type="text" />
+											</div>
+										</div>
+										<div class="form-group">
+											<div class="col-md-4 control-label">
+												<label asp-for="MaxDuration"></label>
+											</div>
+											<div class="col-md-8">
+												<input asp-for="MaxDuration" class="form-control" type="text" />
+											</div>
+										</div>
+								</form>
+					</div>
+				</div>
+			</div>
+			<div id="timebandsliceDescription-panel" class="flex flex-3">
+
+			</div>
+		</div>
+
+	</div>
+</div>
+	<div class="flex flex-3">
+		<div class="container-fluid">
+			<div class="container-vertical-flex">
+				<div class="flex flex-3" id="timebandslice-duration">
+
+				</div>
+				<div class="flex flex-2" id="timebandsliceDurationByType">
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+
+		</div>
+	</div>
+</div>
+<script>
+	require(["jquery", "kendo.all.min"], function () {
+
+		$("#timebandslice-duration").load("Manager/TimeBandSliceDuration/" + "Index/" + "@Model.Id");
+
+		$("#timebandsliceDescription-panel").load("Manager/TimeBandSliceDescription/" + "Index/" + "@Model.Id");
+
+	});
+
+</script>

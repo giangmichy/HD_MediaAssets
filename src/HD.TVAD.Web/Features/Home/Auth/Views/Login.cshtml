@@ -1,0 +1,56 @@
+﻿@using HD.MediaAssets.Web.Features.Home.Auth.Models
+
+@model LoginModel
+
+@{
+    ViewData["Title"] = Localizer["Log In"].Value;
+}
+
+<div class="col-lg-offset-4 col-lg-4 col-sm-offset-3 col-sm-6">
+    <section>
+        <div class="text-center h2">@Localizer["Log in"]</div>
+        <p>
+            @Localizer["Please enter your username and password."] @Html.ActionLink(Localizer["Register"].Value, "Register")
+            @Localizer["if you don't have an account."]
+        </p>
+        <p style="color:red">@ViewData.ModelState.GetFullErrorMessage()</p>
+        <hr />
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken();
+
+            <div class="dx-fieldset">
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.UserName)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.UserName)
+                    .Placeholder(Localizer["Your user name"].Value)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right">@Html.DisplayNameFor(m => m.Password)</div>
+                    <div class="dx-field-value">
+                        @(Html.DevExtreme()
+                    .TextBoxFor(m => m.Password)
+                    .Placeholder(Localizer["Your password"].Value)
+                    .Mode(TextBoxMode.Password)
+                    .ShowClearButton(true))
+                    </div>
+                </div>
+                <div class="dx-field">
+                    <div class="dx-field-label text-right"></div>
+                    <div class="dx-field-value">
+                        <div>
+                            @(Html.DevExtreme().Button()
+                        .Text(Localizer["Log In"].Value)
+                        .Type(ButtonType.Normal)
+                        .UseSubmitBehavior(true))
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+</div>

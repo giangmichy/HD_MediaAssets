@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace HD.MediaAssets.Web.Models
+{
+    public class AnnexContractAssetCreateViewModel
+	{
+		public Guid AnnexContractId { get; set; }
+		[Display(Name = "Asset")]
+		public Guid AssetId { get; set; }
+		[Display(Name = "Price Type")]
+		public Guid PriceTypeDetailId { get; set; }
+		[Display(Name = "Content")]
+		public string Content { get; set; }
+		[Display(Name = "Price")]
+		public decimal? Price { get; set; }
+	}
+}

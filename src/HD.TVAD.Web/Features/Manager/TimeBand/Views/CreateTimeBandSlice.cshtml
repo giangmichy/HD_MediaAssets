@@ -1,0 +1,151 @@
+﻿
+@{
+	Layout = null;
+	ViewBag.Title = "Thêm lát cắt";
+}
+@model TimeBandSliceCreateViewModel
+
+
+<form id="add-spotOrder-form" asp-area="Manager" asp-controller="TimeBand" asp-action="CreateTimeBandSlice" method="post" enctype="multipart/form-data" class="form-horizontal">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">Thêm Lát Cắt</h4>
+	</div>
+	<div class="modal-body">
+
+		<h3 class="text-center text-danger"> @ViewBag.Message</h3>
+
+		<input type="hidden" name="TimeBandId" value="@Model.TimeBandId"/>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Thứ tự:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="number" name="DisplayOrder" data-val="true" data-val-required="Mời nhập thứ tự." placeholder="Nhập thứ tự" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="DisplayOrder" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Tên:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="text" name="Name" data-val="true" data-val-required="Mời nhập tên." placeholder="Nhập tên" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="Name" data-valmsg-replace="true"></div>
+			</div>
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Mô tả:
+			</div>
+			<div class="col-md-6">
+				<textarea class="form-control" type="text" name="Name" data-val="true" data-val-required="Mời nhập mô tả." placeholder="Nhập mô tả" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="Name" data-valmsg-replace="true"></div>
+			</div>
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Tối đa tài trợ:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="text" name="MaxDurationSponsor" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="MaxDurationSponsor" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Được quá tài trợ:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="text" name="MaxDurationSponsored" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="LichDangKy" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Tối đa quảng cáo:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="text" name="MaxDurationAds" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="MaxDurationAds" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Được quá quảng cáo:
+			</div>
+			<div class="col-md-6">
+				<input class="form-control" type="text" name="MaxDurationAdsed" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="MaxDurationAdsed" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Từ ngày:
+			</div>
+			<div class="col-md-6">
+				<input id="from-date" class="form-control" type="text" name="FromDate" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="FromDate" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-6 control-label">
+				Đến ngày:
+			</div>
+			<div class="col-md-6">
+				<input id="to-date" class="form-control" type="text" name="ToDate" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+				<div class="field-validation-valid text-danger" data-valmsg-for="FromDate" data-valmsg-replace="true"></div>
+			</div>
+
+		</div>
+		<div class="form-group">
+			<div class="col-md-12 text-center">
+				<button id="submit" type="submit" value="" class="btn btn-primary" onclick=""><span class="icon icon-plus"></span> Thêm </button>
+				<button type="button" class="btn btn-primary" data-dismiss="modal"><span class="icon icon-back"></span> Trở về</button>
+			</div>
+		</div>
+		<div class="modal-footer">
+		</div>
+
+
+	</div>
+</form>
+
+
+
+<script>
+	$("#from-date").kendoDatePicker();
+	$("#to-date").kendoDatePicker();
+
+
+	$('#add-spotOrder-form').submit(function () { // catch the form's submit event
+		$.ajax({ // create an AJAX call...
+			data: $(this).serialize(), // get the form data
+			type: $(this).attr('method'), // GET or POST
+			url: $(this).attr('action'), // the file to call
+			success: function (response) { // on success..
+				console.log(typeof response);
+				if (typeof response == "object") {
+					console.log(response);
+					$('#AddModal').modal('hide');
+					setTimeout(function () {
+						$("#grid-spotOrder").data("kendoGrid").dataSource.read();
+					}, 300);
+				} else {
+
+					$('#AddModal').modal('hide');
+				}
+			}
+		});
+		return false; // cancel original event to prevent form submitting
+	});
+
+</script>
+
+

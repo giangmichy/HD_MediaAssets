@@ -1,0 +1,51 @@
+﻿@using HD.MediaAssets.Web.Views.Shared.Components.CultureSelect
+
+@model CultureSelectViewModel
+
+<div id="@Model.Id" class="dropdown culture-select">
+    <button class="btn btn-link" data-toggle="dropdown" aria-expanded="false">
+        <span class="flag-icon flag-icon-@Model.CurentCulture.RegionCode"></span>
+        <span>@Model.CurentCulture.DisplayName</span>
+        <span class="caret"></span>
+    </button>
+    <ul class="dropdown-menu">
+        @foreach (var culture in Model.SupportedCulture)
+        {
+            <li>
+                <a href="#" data-language="@culture.Culture">
+                    <span class="flag-icon flag-icon-@culture.RegionCode"></span>
+                    <span>@culture.DisplayName</span>
+                </a>
+            </li>
+        }
+    </ul>
+</div>
+
+<script>
+    $(function () {
+        $("a[data-language").click(function (e) {
+            e.preventDefault();
+            var lang = $(this).data("language");
+
+            //document.cookie = ".AspNetCore.Culture=c=" + lang + "|uic=" + lang + ";path=/";
+            //window.location.reload();
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Content("~/home/auth/setLanguage")',
+                dataType:  "json",
+                data: JSON.stringify({
+                    culture: lang
+                }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (e) {
+                    DevExpress.ui.notify('@Localizer["Change language success."]');
+                    window.location.reload();
+                },
+                error: function (e) {
+                    DevExpress.ui.notify('@Localizer["Could not change language."]');
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,144 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+
+@{
+	ViewBag.Title = "Quản lý nhóm người dùng";
+}
+
+
+<div class="panel panel-flex">
+    <div class="panel-heading">
+        <div class="dashhead">
+            <div class="dashhead-titles">
+                <div class="dashhead-title">
+                    <h2> NHÓM NGƯỜI DÙNG </h2>
+                </div>
+            </div>
+            <div class="dashhead-toolbar btn-toolbar">
+                <a href="~/Manager/UserGroup/Create" id="" class="btn btn-primary-outline btn-add"> <span class="icon icon-plus"></span> Thêm nhóm </a>
+            </div>
+        </div></div>
+    <div class="panel-body">
+        <div class="container-flex">
+            <div class="flex flex-3">
+                <div id="list-view-group"></div>
+
+            </div>
+            <div class="flex flex-2" id="permission"></div>
+        </div>
+    </div>
+</div>
+
+
+
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+
+		</div>
+	</div>
+</div>
+
+
+<script id="edit-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm"> Xoá</button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm"> Sửa</button>
+		<button data-id="#: id #" class="btn btn-success-outline btn-sm create-group"> Thêm nhóm</button>
+	</div>
+</script>
+<script id="ReceiveDate-template" type="text/x-kendo-template">
+	#: kendo.toString(kendo.parseDate(ReceiveDate), "dd/MM/yyyy")  #
+</script>
+<script id="ExpiryDate-template" type="text/x-kendo-template">
+	#: kendo.toString(kendo.parseDate(ExpiryDate), "dd/MM/yyyy")  #
+</script>
+<script>
+	//	require();
+	require(["jquery", "kendo.all.min"], function () {
+	//	debugger;
+
+		$("#list-view-group").kendoTreeList({
+			dataSource: {
+				transport: {
+					read: {
+						url: "Manager/UserGroup/GetAllUserGroup",
+						dataType: "JSON",
+						type: "GET"
+					}
+				},
+				schema: {
+					model: {
+						id: "id",
+						fields: {
+							//parentId: { field: "UserGroupParentID", type: "guid", nullable: true },
+							//UserGroupID: { field: "UserGroupID", type: "guid" },
+							////Extension: { field: "Extension", type: "number" }
+						},
+					data: "Data",
+					total: "Total"
+					},
+				},
+			},
+			columns: [
+				{ field: "userGroupName", title: "Tên nhóm" },
+				{ field: "userGroupDescription", title: "Mô tả" },
+				{
+					field: "",
+					title: "Chỉnh sửa",
+					template: kendo.template($("#edit-template").html()),
+					width: "200px",
+				}
+			],
+			selectable: "single",
+			dataBound: onGirdBound,
+			change: onGirdChange,
+
+		});
+
+		$("#btn-add").bind("click", function () {
+			$("#modal .modal-content").load("Manager/Asset/Create", function () {
+
+				$("#modal").modal("show");
+			});
+		});
+
+
+		function onGirdBound() {
+
+			$("button[role='edit']").bind("click", function () {
+				$("#modal .modal-content").load("Manager/Asset/" + this.dataset.id + "/Edit", function () {
+
+					$("#modal").modal("show");
+				});
+			});
+			$("button[role='delete']").bind("click", function () {
+				$("#modal .modal-content").load("Manager/Asset/" + this.dataset.id + "/Delete", function () {
+
+					$("#modal").modal("show");
+				});
+			});
+			$("button.create-group").bind("click", function () {
+				$("#modal .modal-content").load("Manager/UserGroup/Create/" + this.dataset.id, function () {
+
+					$("#modal").modal("show");
+				});
+			});
+
+			//var grid = this;
+			//var uid = grid.dataSource.at(0).uid;
+			//grid.select("tr[data-uid='" + uid + "']");
+		};
+
+		function onGirdChange(arg) {
+			var grid = arg.sender;
+			var selected = grid.dataItem(this.select());
+			$("#permission").load("Manager/UserGroup" + "/LoadPermission/" + selected.id);
+		};
+	});
+
+
+	
+</script>

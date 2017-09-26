@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "Template";
+  //  Layout = "_Manager_Layout";
+}
+
+<div class="container-flex">
+	<div class="flex flex-3">
+		<div class="container-vertical-flex">
+			<div class="flex flex-2">
+				<div class="panel panel-flex panel-default">
+					<div class="panel-heading">
+						<div class="dashhead">
+							<div class="dashhead-titles">
+								<div class="dashhead-title">
+									<h3> @Localizer["Schedule template"]</h3>
+								</div>
+							</div>
+							<div class="dashhead-toolbar btn-toolbar">
+								<button class="btn btn-sm btn-primary-outline create template"> <span class="icon icon-plus"></span> @Localizer["Add"]   </button>
+							</div>
+						</div>
+					</div>
+					<div class="panel-body">
+						<div id="grid-template"></div>
+					</div>
+				</div>
+			</div>
+			<div id="TimeBandBaseScheduleTemplate-panel" class="flex flex-3">
+
+			</div>
+		</div>
+	</div>
+	<div class="flex flex-5">
+
+		<div class="container-vertical-flex">
+			<div id="template-item-panel" class="flex flex-3">
+
+			</div>
+			<div id="template-item-asset-type-panel" class="flex flex-2">
+			</div>
+	</div>
+</div>
+</div>
+
+
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        </div>
+    </div>
+</div>
+
+<script id="edit-template" type="text/x-kendo-template">
+    <div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm delete template"><span class="icon icon-action-delete"></span> </button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm edit template"><span class="icon icon-action-edit"></span> </button>
+    </div>
+</script>
+
+<script>
+	require(['module/template'], function (template) {
+		template.init({
+        	url: {
+        		controller: "Template",
+                getAll: "GetAll",
+        	},
+        	DOMclass: {
+        		entity: '.template',
+        	},
+        	DOMid: {
+        		grid: "grid-template"
+        	},
+            columns: [
+				{ field: "name", title: "@Localizer["Name"]" },
+			//	{ field: "description", title: "@Localizer["Description"]" },
+				{
+					field: "",
+					title: "Edit",
+					template: kendo.template($("#edit-template").html()),
+					width: "120px",
+				}
+
+            ],
+            function: {
+            	onChange: function (arg) {
+            		//debugger;
+            		var grid = arg.sender;
+            		var selected = grid.dataItem(this.select());
+            		$("#template-item-panel").load("Manager/TemplateItem" + "/Index/" + selected.id); 
+            		$("#TimeBandBaseScheduleTemplate-panel").load("Manager/TimeBandBaseScheduleTemplate" + "/Index/" + selected.id);
+            	 }
+            }
+        });
+    });
+
+</script>

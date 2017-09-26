@@ -1,0 +1,105 @@
+﻿
+@model TimeBandSliceIndexViewModel
+@{
+	ViewBag.Title = "";
+	Layout = null;
+}
+<div class="panel-heading">
+    <div class="dashhead">
+        <div class="dashhead-titles">
+            <div class="dashhead-title">
+                <h3> LÁT CẮT </h3>
+            </div>
+        </div>
+        <div class="dashhead-toolbar">
+            <button id="btn-add-timeBandSlice" class="btn btn-primary-outline"> <span class="icon icon-plus"></span> Thêm Lát cắt </button>
+
+        </div>
+    </div>
+</div>
+<div class="panel-body">
+    <div id="grid-timeBandSlice"></div>
+</div>
+
+
+<script id="edit-timeBandSlice-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm spot-order" role="delete-timeBandSlice"> Xoá</button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm spot-order" role="edit-timeBandSlice"> Sửa</button>
+	</div>
+</script>
+
+<script>
+	require(["jquery", "kendo.all.min"], function () {
+		$("#grid-timeBandSlice").kendoGrid({
+			dataSource: {
+				transport: {
+					read: {
+						url: "Manager/TimeBand/GetAllTimeBandSliceByTimeBandId",
+						dataType: "JSON",
+						type: "GET",
+						data: {TimeBandId: "@Model.TimeBandId"}
+					}
+				},
+				schema: {
+					model: {
+						id: 'id',
+						fields: {
+						}
+					},
+					data: "data",
+					total: "total"
+				},
+			},
+			columns: [
+				{ field: "name", title: "Tên" },
+				{ field: "description", title: "Mô tả" },
+				{
+					field: "",
+					title: "Chỉnh sửa",
+					template: kendo.template($("#edit-timeBandSlice-template").html()),
+					width: "120px",
+				}
+			],
+			selectable: 'single',
+			dataBound: onGirdTimeBandSlideBound,
+			change: onGirdTimeBandSlideChange,
+
+		});
+
+		$("#btn-add-timeBandSlice").bind("click", function () {
+			$("#modal .modal-content").load("Manager/TimeBandSlice" + "/Create/" + "@Model.TimeBandId", function () {
+
+		        $("#modal").modal("show");
+			});
+		});
+
+
+		function onGirdTimeBandSlideBound() {
+			var grid = this;
+			var uid = grid.dataSource.at(0).uid;
+			grid.select("tr[data-uid='" + uid + "']");
+
+			$("button[role='edit-timeBandSlice']").bind("click", function () {
+			    $("#timeband-slice-modal .modal-content").load("Manager/TimeBandSlice" + "/Edit/" + this.dataset.id, function () {
+
+			        $("#timeband-slice-modal").modal("show");
+				});
+			});
+			$("button[role='delete-timeBandSlice']").bind("click", function () {
+			    $("#timeband-slice-modal .modal-content").load("Manager/TimeBandSlice" + "/Delete/" + this.dataset.id, function () {
+
+			        $("#timeband-slice-modal").modal("show");
+				});
+			});
+
+		};
+
+		function onGirdTimeBandSlideChange(arg) {
+			var grid = arg.sender;
+			var selected = grid.dataItem(this.select());
+			$("#timebandslice-duration").load("Manager/TimeBandSliceDuration/" + "Index/" + selected.id);
+		};
+	});
+
+</script>

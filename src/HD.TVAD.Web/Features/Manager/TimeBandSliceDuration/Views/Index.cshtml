@@ -1,0 +1,129 @@
+﻿
+@model TimeBandSliceDurationIndexViewModel
+@{
+	Layout = null;
+}
+
+<div class="panel panel-flex panel-default">
+	<div class="panel-heading">
+		<div class="dashhead">
+			<div class="dashhead-titles">
+				<div class="dashhead-title">
+					<h3>@Localizer["Maximun duration"]  </h3>
+				</div>
+			</div>
+			<div class="dashhead-toolbar">
+				<button class="btn btn-primary-outline create timeBandSliceDuration"> <span class="glyphicon glyphicon-plus"></span> @Localizer["Add"] </button>
+			</div>
+		</div>
+	</div>
+	<div class="panel-body">
+
+		<div id="grid-timeBandSliceDuration"></div>
+	</div>
+</div>
+
+<script id="timeBandSliceDuration-edit-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm delete timeBandSliceDuration"><span class="icon icon-action-delete"></span></button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm edit timeBandSliceDuration"><span class="icon icon-action-edit"></span></button>
+	</div>
+</script>
+
+<script>
+	require(['module/timeband-slice-duration'], function (module) {
+
+		function onGirdTimeBandSlideDurationChange(arg) {
+			var grid = arg.sender;
+			var selected = grid.dataItem(this.select());
+			debugger;
+			$("#timebandsliceDurationByType").load("Manager/TimeBandSliceDurationByType/" + "Index/" + selected.id);
+		};
+
+		module.init({
+			url: {
+				controller: "TimeBandSliceDuration",
+				getAll: "GetAllTimeBandSliceDurationByTimeBandSliceId",
+				id: "@Model.TimeBandSliceId",
+			},
+			DOMid: {
+				grid: 'grid-timeBandSliceDuration',
+			},
+			DOMclass: {
+				entity: ".timeBandSliceDuration",
+			},
+			data: {
+				timeBandSliceId: "@Model.TimeBandSliceId"
+			},
+			model: {
+				id: 'id',
+				fields: {
+					startDate: { type: "date" },
+					endDate: { type: "date" },
+				},
+			},
+			columns: [
+				{
+					field: 'startDate', title: "@Localizer["Start Date"]",
+					template: function (dataItem) {
+						return kendo.template($("#date-template").html())({ date: dataItem.startDate });
+					}
+				},
+				{
+					field: 'endDate', title: "@Localizer["End Date"]",
+				template: function (dataItem) {
+					return kendo.template($("#date-template").html())({ date: dataItem.endDate });
+				}
+				},
+				{ field: "duration" },
+				{
+					field: "",
+					title: "Edit",
+					template: kendo.template($("#timeBandSliceDuration-edit-template").html()),
+					width: "120px",
+				}
+
+			],
+			function: {
+				onChange: onGirdTimeBandSlideDurationChange,
+				detailInit: detailInit
+			}
+		});
+		function detailInit(e) {
+			//debugger;
+			$("<div/>").appendTo(e.detailCell).kendoGrid({
+				dataSource: {
+					transport: {
+						read: {
+							url: "Manager/TimeBandSliceDurationByType/GetAllTimeBandSliceDurationByTypeByTimeBandSliceDurationId",
+								data: { timeBandSliceDurationId: e.data.id },
+								dataType: "JSON",
+								type: "GET",
+						},
+					},
+					schema: {
+						model: {
+							id: 'id',
+							fields: {
+							}
+						},
+						data: "data",
+						total: "total"
+					},
+				//	serverPaging: true,
+				//	serverSorting: true,
+				//	serverFiltering: true,
+					pageSize: 10,
+				//	filter: { field: "timeBandSliceDurationId", operator: "eq", value: e.data.id }
+				},
+				scrollable: false,
+				sortable: true,
+			//	pageable: true,
+				columns: [
+					{ field: "bookingTypeName" },
+					{ field: "duration" },
+				]
+			});
+		}
+	});
+</script>

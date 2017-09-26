@@ -1,0 +1,167 @@
+﻿@{
+	Layout = "_Layout";
+	ViewBag.Title = "";
+}
+@model AnnexContractAssetCreateViewModel
+@inject IGetTypeService _getTypeService
+@{
+	var typeDetailSelectItems = await _getTypeService.GetTypeDetails().Select(c => new SelectListItem()
+	{
+		Value = c.Id.ToString(),
+		Text = c.Name,
+	}).ToListAsync();
+}
+<form id="add-tape-form" asp-area="Manager" asp-controller="AnnexContractAsset" asp-action="CreateAnnexContractAsset" method="post" enctype="multipart/form-data" class="form-horizontal">
+
+	<div class="panel panel-flex panel-default">
+		<div class="panel-heading">
+			<div class="dashhead">
+				<div class="dashhead-titles">
+					<div class="dashhead-title">
+						<h2> @Localizer["Add Asset for booking"]</h2>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="panel-body"> 
+
+			<div class="order-details__state js-shipping-state-container">
+				<div class="order-details__progress">
+					<div class="order-details__progress-bar">
+						<div class="order-details__progress-bar-item order-details__progress-bar-item_highlighted"></div>
+						<div class="order-details__progress-bar-item is-active order-details__progress-bar-item_highlighted"></div>
+						<div class="order-details__progress-bar-item is-active order-details__progress-bar-item_highlighted"></div>
+						<div class="order-details__progress-bar-item  order-details__progress-bar-item_highlighted"></div>
+					</div>
+
+					<div class="order-details__progress-states">
+						<div class="order-details__progress-state is-active order-details__progress-state_highlighted">
+							<div class="order-details__progress-state__name is-active">
+								@Localizer["Create customer"]
+							</div>
+						</div>
+						<div class="order-details__progress-state is-active order-details__progress-state_highlighted">
+							<div class="order-details__progress-state__name is-active">
+								@Localizer["Create annex contract"]
+							</div>
+						</div>
+						<div class="order-details__progress-state is-active is-current order-details__progress-state_highlighted">
+							<div class="order-details__progress-state__name">
+								@Localizer["Select asset"]
+							</div>
+						</div>
+						<div class="order-details__progress-state  order-details__progress-state_highlighted">
+							<div class="order-details__progress-state__name ">
+								@Localizer["Booking spot"]
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-4">
+					<div id="grid-tape" style="height: 400px"></div>
+				</div>
+				<div class="col-md-8">
+					<input type="hidden" asp-for="AnnexContractId"/>
+					<input type="hidden" asp-for="AssetId" />
+
+					<div class="form-group">
+						<div class="col-md-4 control-label">
+							<label asp-for="AssetId"></label>
+						</div>
+						<div class="col-md-8">
+							<input class="form-control" id="AssetCode"/>
+							@* TODO: load from database *@
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-md-4 control-label">
+							<label asp-for="PriceTypeDetailId"></label>
+						</div>
+						<div class="col-md-8">
+							<select class="form-control" asp-for="PriceTypeDetailId" asp-items="typeDetailSelectItems">
+							</select>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-md-4 control-label">
+							<label asp-for="Content"></label>
+						</div>
+						<div class="col-md-8">
+							<textarea class="form-control" asp-for="Content"></textarea>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-md-4 control-label">
+							<label asp-for="Price"></label>
+						</div>
+						<div class="col-md-8">
+							<input class="form-control" asp-for="Price" type="number" placeholder="" />
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="panel-footer">
+			<div class="text-center">
+				<button id="submit" type="submit" value="" class="btn btn-primary-outline" onclick=""><span class="icon icon-plus"></span> @Localizer["Next"] </button>
+				<button type="button" class="btn btn-default-outline" data-dismiss="modal" onclick="goBack()"><span class="icon icon-back"></span> @Localizer["Back"] </button>
+			</div>
+		</div>
+	</div>
+</form>
+
+<script>
+
+	require(['module/manager'], function (manager) {
+
+		$("#grid-tape").kendoGrid({
+			dataSource: {
+				transport: {
+					read: {
+						url: "Manager/Asset/GetAllAsset",
+						dataType: "JSON",
+						type: "GET",
+					}
+				},
+				schema: {
+					model: {
+						id: 'id',
+						fields: {
+						}
+					},
+			//		data: "data",
+			//		total: "total"
+				},
+			},
+			columns: [
+				{ field: "code", title: "@Localizer["Code"]" },
+				{ field: "productName", title: "@Localizer["Product"]" },
+				{ field: "spotDuration", title: "@Localizer["Duration"]" },
+			],
+			selectable: "single",
+			dataBound: onGirdTapeBound,
+			change: onGirdTapeChange,
+
+		});
+		function onGirdTapeBound() {
+
+			var grid = this;
+			if (grid.dataSource.at(0)) {
+				var uid = grid.dataSource.at(0).uid;
+				grid.select("tr[data-uid='" + uid + "']");
+
+			}
+		};
+		function onGirdTapeChange(arg) {
+			var grid = arg.sender;
+			var selected = grid.dataItem(this.select());
+
+			$("#AssetId").val(selected.id);
+			$("#AssetCode").val(selected.code);
+		};
+	});
+</script>
+

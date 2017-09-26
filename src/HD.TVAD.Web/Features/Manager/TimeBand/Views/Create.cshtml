@@ -1,0 +1,121 @@
+﻿@using HD.TVAD.Web.Services
+@{
+	Layout = null;
+}
+@model TimeBandCreateIndexViewModel
+@inject ITimeBandService _timeBandService
+@inject IChannelService _channelService
+
+@{
+	var channelSelectItems = await _channelService.GetAll().Select(a => new SelectListItem()
+	{
+		Value = a.Id.ToString(),
+		Text = a.TimeBandBase.Name
+	}).ToListAsync();
+}
+
+<form id="create-block-form" asp-area="Manager" asp-controller="TimeBand" asp-action="Create" method="post" enctype="multipart/form-data" class="form-horizontal">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">@Localizer["Create Timeband"]</h4>
+	</div>
+	<div class="modal-body">
+
+		<h3 class="text-center text-danger"> @ViewBag.Message</h3>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="Name"></label>
+					</div>
+					<div class="col-md-8">
+						<input asp-for="Name" class="form-control" type="text" />
+						<span asp-validation-for="Name" class="text-danger"></span>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="ParentId"></label>
+					</div>
+					<div class="col-md-8">
+						<select asp-for="ParentId" class="form-control" type="text" asp-items="channelSelectItems"></select>
+						<span asp-validation-for="ParentId" class="text-danger"></span>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="TimeBandDescription.Description"></label>
+					</div>
+					<div class="col-md-8">
+						<textarea class="form-control" type="text" asp-for="TimeBandDescription.Description"></textarea>
+						<span asp-validation-for="TimeBandDescription.Description" class="text-danger"></span>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="TimeBandDay"></label>
+					</div>
+					<div class="col-md-8">
+						<input asp-for="TimeBandDay.DayOfWeekView.Monday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Monday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Tuesday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Tuesday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Wednesday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Wednesday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Thursday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Thursday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Friday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Friday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Saturday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Saturday"></label>
+						<input asp-for="TimeBandDay.DayOfWeekView.Sunday" type="checkbox" />
+						<label asp-for="TimeBandDay.DayOfWeekView.Sunday"></label>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="TimeBandTime.StartTimeOfDay"></label>
+					</div>
+					<div class="col-md-8">
+						<input asp-for="TimeBandTime.StartTimeOfDay" class="form-control" type="time">
+						<span asp-validation-for="TimeBandTime.StartTimeOfDay" class="text-danger"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						<label asp-for="TimeBandTime.EndTime"></label>
+					</div>
+					<div class="col-md-8">
+						<input asp-for="TimeBandTime.EndTime" class="form-control" type="time" />
+						<span asp-validation-for="TimeBandTime.EndTime" class="text-danger"></span>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+					</div>
+					<div class="col-md-8">
+						<input asp-for="TimeBandTime.NextDay" type="checkbox" /> <label asp-for="TimeBandTime.NextDay"></label>
+					</div>
+				</div>
+
+		<div class="modal-footer">
+			<div class="text-center">
+				<button id="submit" type="submit" value="" class="btn btn-primary" onclick=""><span class="icon icon-plus"></span> @Localizer["Create"] </button>
+				<button type="button" class="btn btn-primary" data-dismiss="modal"><span class="icon icon-back"></span>@Localizer["Back"]</button>
+			</div>
+		</div>
+
+	</div>
+</form>
+
+
+<script>
+	require(['module/manager'], function (manager) {
+		manager.common.submitForm.init({
+			formId: 'create-block-form',
+		});
+	});
+</script>
+
+
+

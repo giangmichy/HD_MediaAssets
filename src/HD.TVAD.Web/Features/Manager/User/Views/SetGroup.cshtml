@@ -1,0 +1,176 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+	Layout = null;
+}
+@model SetGroupIndexViewModel
+<div class="modal-header">
+	<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+	<h4 class="modal-title">Phân quyền</h4>
+</div>
+<div class="modal-body" style="height: 500px">
+		@*<div class="row">
+			<div class="form-group">
+				<div class="col-md-4">
+					<label class="form-control-static">Chọn nhóm</label>
+				</div>
+				<div class="col-md-8">
+					<select size="10" multiple id="groups" class="form-control"></select>
+				</div>
+			</div>
+
+		</div>*@
+
+	<div id="left-panel-tree-view" style="height: 100%"></div>
+
+</div>
+<div class="modal-footer">
+	<div class="text-center">
+		<button id="save" type="submit" value="" class="btn btn-primary" onclick=""><span class="icon icon-plus"></span> Set </button>
+		<button type="button" class="btn btn-primary" data-dismiss="modal"><span class="icon icon-back"></span> Trở về</button>
+	</div>
+</div>
+
+
+<script id="group-check-template" type="text/x-kendo-template">
+	#if(false){#
+	<div class="checkbox custom-control custom-checkbox">
+		<label>
+			<input type="checkbox" checked name="group" value="#= id#" />
+			<span class="custom-control-indicator"></span>
+		</label>
+	</div>
+	#}else{#
+	<div class="checkbox custom-control custom-checkbox">
+		<label>
+			<input type="checkbox" name="group" value="#= id#" />
+			<span class="custom-control-indicator"></span>
+		</label>
+	</div>
+	#}#
+</script>
+<script>
+	$("#left-panel-tree-view").kendoTreeList({
+		dataSource: {
+			transport: {
+				read: {
+					url: "Manager/UserGroup/GetAllGroupOfCurentUserCanSet",
+					dataType: "JSON",
+					type: "GET",
+					data: { UserId : "@Model.UserId"}
+				}
+			},
+			schema: {
+				model: {
+					id: "id",
+					fields: {
+					},
+					data: "data",
+					total: "total"
+				},
+			},
+		},
+		columns: [
+			{
+				field: "",
+				title: "",
+				width: "60px"
+			},
+			{
+				field: "",
+				title: "Nhóm",
+				template: kendo.template($("#group-check-template").html()),
+			},
+			{ field: "userGroupName", title: "Group" },
+		],
+		selectable: "single",
+		dataBound: function(){
+			getAllGroupOfUser();
+		},
+	//	change: onChange,
+
+	});
+
+	@*(function getAllGroup() {
+		$.ajax({
+			url: "Manager/UserGroup/GetAllGroupOfCurentUserCanSet",
+			type: 'GET',
+			data: { UserId : "@Model.UserId"}
+
+		}).done(function (response) {
+			console.log(response);
+			AppendSelectGroup(response);
+
+		 });
+	})();*@
+	function AppendSelectGroup(groups) {
+		var $content = "";
+		$.each(groups, function (i, v) {
+			$content += '<option value="' + v.id + '">' + v.UserGroupName +' </option>'
+		});
+		$("#groups").append($content);
+
+	}
+
+	function getAllGroupOfUser() {
+		$.ajax({
+			url: "Manager/User/GetAllGroupOfUser",
+			type: 'GET',
+			data: { UserId: "@Model.UserId" }
+
+		}).done(function (response) {
+			console.log(response);
+			ActiveGroup(response);
+			ActiveCheckBoxGroup(response);
+
+		});
+	};
+	function ActiveCheckBoxGroup(groups) {
+		$("input[type='checkbox']").each(function (i,v) {
+			for (j = 0; j < groups.length; j++)
+			{
+				if (v.value == groups[j].id)
+					$(v).prop('checked', true);
+			};
+		 });
+	 }
+
+	function ActiveGroup(groups) {
+		var options = $("#groups option");
+		for (i = 0; i < options.length; i++ ){
+			for (j = 0; j < groups.length; j++)
+			{
+				if (options[i].value == groups[j].id)
+				{
+					//debugger;
+					$(options[i]).prop('selected', true);
+				 }
+			}
+		}
+		bindSaveButtonEvent();
+	}
+	function bindSaveButtonEvent() {
+		$("#save").on('click', function () {
+			//	var groups = $("#groups").val();
+
+			var checkboxs = $("input[type='checkbox']:checked");
+			var groups = [];
+			$.each(checkboxs, function (i, v) {
+				groups.push(v.value);
+			});
+			SetGroup("@Model.UserId", groups);
+		 });;
+	 };
+	function SetGroup(userId, groupIds) {
+		console.log(groupIds);
+		//	debugger;
+		$.ajax({
+			url: "Manager/User/SetGroup",
+			data: { userId: userId , groupIds: groupIds },
+			type: "POST",
+		}).done(function (response) {
+			console.log(response);
+		});
+	}
+</script>

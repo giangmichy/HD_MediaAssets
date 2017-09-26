@@ -1,0 +1,35 @@
+@using DevExtreme.AspNet.Mvc
+
+<ul class="nav navbar-nav" style="margin-top: 10px;">
+    @(Html.DevExtreme().Menu()
+        .ID("headerMenu")
+        .DataSource(ds => ds.WebApi().Controller("MenuWebAPI").RouteName("homeApiRoute"))
+        .HideSubmenuOnMouseLeave(false)
+        .Option("showFirstSubmenuMode", "onHover")
+        .OnItemRendered("onMenuItemRender"))
+</ul>
+
+<script>
+    function onMenuItemRender(e) {
+        if (e.itemData.url) {
+            var link = $('<a>', { href: e.itemData.url });
+            e.itemElement.wrap(link)
+        }
+        else if (e.itemData.controllerName) {
+            var link = "/";
+            if (e.itemData.areaName) {
+                if (e.itemData.actionName)
+                    link = $('<a>', { href: '/' + e.itemData.areaName + '/' + e.itemData.controllerName + '/' + e.itemData.actionName });
+                else
+                    link = $('<a>', { href: '/' + e.itemData.areaName + '/' + e.itemData.controllerName });
+            }
+            else {
+                if (e.itemData.actionName)
+                    link = $('<a>', { href: '/' + e.itemData.controllerName + '/' + e.itemData.actionName });
+                else
+                    link = $('<a>', { href: '/' + e.itemData.controllerName });
+            }
+            e.itemElement.wrap(link);
+        }
+    }
+</script>

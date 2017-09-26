@@ -1,0 +1,143 @@
+﻿@*
+	For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+	ViewBag.Title = "Book phát sóng";
+}
+<div class="container-vertical-flex">
+	<div class="flex flex-1">
+		<div class="container-vertical-flex">
+			<div class="flex flex-3">
+				<div class="container-flex">
+					<div class="flex flex-3">
+						<div class="panel panel-flex panel-default">
+							<div class="panel-heading">
+								<div class="dashhead">
+									<div class="dashhead-titles">
+										<div class="dashhead-title">
+											<h4>@Localizer["Annex contract"]</h4>
+										</div>
+									</div>
+									<div class="dashhead-toolbar btn-toolbar">
+										<button id="btn-add" class="btn btn-sm btn-primary-outline create annexContract"> <span class="icon icon-plus"></span> @Localizer["Add contract"] </button>
+									</div>
+								</div>
+							</div>
+							<div class="panel-body">
+								<div class="container-flex">
+									<div class="flex flex-1">
+
+										<div class="flextable table-actions">
+											<div class="flextable-item flextable-primary">
+												<div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+													<span class="icon icon-search"></span>
+													<input type="search" id="filterText" class="form-control input-block " placeholder="@Localizer["Search..."]">
+												</div>
+												<div class="btn-toolbar-item input-with-icon">
+													<button id="clearFilter" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="flex flex-4">
+
+										<div id="annex-contract-grid"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="flex flex-2" id="div-annexDetail">
+
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-5">
+				<div class="container-flex"  id="div-spotBooking">
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script id="edit-template" type="text/x-kendo-template">
+	<div class="btn-group">
+		<button data-id="#: id #" class="btn btn-danger-outline btn-sm delete annexContract"><span class="icon icon-action-delete"></span> @Localizer["Delete"]</button>
+		<button data-id="#: id #" class="btn btn-warning-outline btn-sm edit annexContract"><span class="icon icon-action-edit"></span> @Localizer["Edit"]</button>
+	</div>
+</script>
+
+<script>
+	require(['module/spot-booking'], function (module) {
+		module.init({
+			url: {
+				controller: "AnnexContract",
+				getAll: "GetAllAnnexContract",
+			},
+			DOMclass: {
+				entity: '.annexContract',
+			},
+			DOMid: {
+				grid: 'annex-contract-grid',
+			},
+			model: {
+				id: "id",
+				fields: {
+					receiveDate: { type: 'date' }
+				}
+			},
+			columns: [
+				{ field: 'code', title: "@Localizer["Code"]" },
+				{ field: 'customerName', title: "@Localizer["Customer Name"]" },
+				{ field: 'bookingTypeName', title: "@Localizer["Booking Type Name"]" },
+				{
+					field: 'receiveDate', title: "@Localizer["Receive Date"]",
+					template: function (dataItem) {
+						return kendo.template($("#date-template").html())({ date: dataItem.receiveDate });
+					}
+				},
+				{
+					field: 'signDate', title: "@Localizer["Sign Date"]",
+					template: function (dataItem) {
+						return kendo.template($("#date-template").html())({ date: dataItem.signDate });
+					}
+				},
+				{ field: 'scheduleCampaign', title: "@Localizer["Schedule Campaign"]" },
+				{ field: 'content' , title: "@Localizer["Content"]"},
+			],
+			function: {
+				onChange: function (arg) {
+
+					var grid = arg.sender;
+					var selected = grid.dataItem(this.select());
+					$("#div-annexDetail").load("Manager/AnnexContractAsset" + "/Index/" + selected.id);
+				}
+			}
+	});
+	});
+
+
+	$("input[type='search']").on("keypress", function (e) {
+		if (e.keyCode == 13) {
+			search(this.value);
+			return false; // ignore default event
+		}
+	});;
+
+	function search(filterText) {
+		var grid = $("#annex-contract-grid").data("kendoGrid");
+		var dataSource = grid.dataSource;
+		dataSource.filter({
+			logic: "or",
+			filters: [
+			{ field: "code", operator: "contains", value: filterText },
+			{ field: "customerName", operator: "contains", value: filterText },
+			{ field: "scheduleCampaign", operator: "contains", value: filterText },
+			{ field: "content", operator: "contains", value: filterText }
+			]
+		});
+	}
+
+
+
+</script>
