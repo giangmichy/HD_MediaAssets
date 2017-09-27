@@ -18,9 +18,9 @@ using HD.MediaAssets.ApplicationCore.Entities.Storage;
 
 namespace HD.MediaAssets.Web.Features.Manage
 {
-    [Area("Manage")]
+    [Area("MAM")]
     [Authorize]
-    public class MAMController : Controller
+    public class ContentController : Controller
     {
         private IAssetService _assetService;
         private IAssetTypeService _assetTypeService;
@@ -31,7 +31,7 @@ namespace HD.MediaAssets.Web.Features.Manage
         private IFileTypeService _fileTypeService;
         private IFileExtensionService _fileExtensionService;
         private Asset.Services.FileService _fileService;
-        public MAMController(IAssetService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
+        public ContentController(IAssetService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
             IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
         {

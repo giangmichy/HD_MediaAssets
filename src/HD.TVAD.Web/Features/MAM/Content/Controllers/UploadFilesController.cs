@@ -15,7 +15,7 @@ using HD.MediaAssets.Web.Services;
 
 namespace HD.MediaAssets.Web.Features.Manage
 {
-    [Area("Manager")]
+    [Area("MAM")]
     [Authorize]
     public class UploadFilesController : Controller
     {

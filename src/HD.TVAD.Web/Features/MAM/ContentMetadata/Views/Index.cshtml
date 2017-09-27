@@ -1,4 +1,4 @@
-﻿@model List<HD.MediaAssets.Web.Models.AssetViewModel>
+﻿@model List<HD.MediaAssets.Web.Models.ContentMetadataInfoViewModel>
 @{
     ViewBag.Title = "Media assets management";
 }
@@ -300,7 +300,7 @@
         ///End Region process Period Search Feature///
         //////////////////////////////////////////////
 
-        var assetDS = @Json.Serialize(Model);
+        var gridDS = @Json.Serialize(Model);
         var assetItemId = '';
         $("#inpAssetArea").kendoComboBox({
             dataTextField: "name",
@@ -373,10 +373,10 @@
             }
         });
         $("#inpAssetLastProductModelName").kendoComboBox({
-            dataTextField: "productName",
+            dataTextField: "name",
             dataValueField: "id",
             placeholder: 'Choose...',
-            dataSource: assetDS
+            dataSource: gridDS
         });
         $("#inpAssetCreateTime").kendoDatePicker({
             format: "yyyy-MM-dd"
@@ -405,26 +405,19 @@
 
         var gridDataSource = new kendo.data.DataSource({
             type: "aspnetmvc-ajax",
-            data: assetDS,
+            data: gridDS,
             pageSize: 20,
             schema: {
                 type: "json",
                 model: {
                     id: "id",
                     fields: {
-                        code: { type: "string" },
-                        productName: { type: "string" },
-                        productModel: { type: "string" },
-                        blockDuration: { type: "number" },
-                        createTime: { type: "date" },
-                        typeName: { type: "string" },
-                        registerName: { type: "string" },
-                        producerName: { type: "string" },
-                        areaName: { type: "string" },
-                        productGroupName: { type: "string" },
-                        approveStr: { type: "string"},
-                        approveEndDate: { type: "date", nullable: true },
-                        lastProductModelName: { type: "string" }
+                        name: { type: "string" },
+                        label: { type: "string" },
+                        description: { type: "string" },
+                        contentMetadataTypeName: { type: "string" },
+                        disabled: { type: "bool" },
+                        isContentField: { type: "bool" }                        
                     }
                 }
             }
@@ -435,19 +428,12 @@
             height: "500px",
             dataSource: gridDataSource,
             columns: [
-                { field: "code", title: "Code" },
-                { field: "productName", title: "Product" },
-                { field: "productModel", title: "Product Model" },
-                { field: "blockDuration", title: "Block Duration" },
-                { field: "createTime", format: "{0: yyyy-MM-dd}", title: "Create Time" },
-                { field: "typeName", title: "Type" },
-                { field: "registerName", title: "Register" },
-                { field: "producerName", title: "Producer" },
-                { field: "areaName", title: "Area" },
-                { field: "productGroupName", title: "Product Group" },
-                { field: "approveStr", title: "Approve" },
-                { field: "approveEndDate", format: "{0: yyyy-MM-dd}", title: "Approve End Date" },
-                { field: "lastProductModelName", title: "Last Product Model" }
+                { field: "name", title: "Name" },
+                { field: "label", title: "Label" },
+                { field: "description", title: "Description" },
+                { field: "contentMetadataTypeName", title: "Content Metadata Type" },
+                { field: "disabled", title: "Disabled" },
+                { field: "isContentField", title: "Is Content Field" }                
             ],
             pageable: true
         }).data("kendoGrid");

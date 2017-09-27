@@ -54,6 +54,7 @@ namespace HD.MediaAssets.Web
         {
             // Register the IConfiguration instance which MyOptions binds against.
             services.Configure<Settings>(Configuration);
+            services.Configure<ConfigClass>(Configuration);
 
             // Add framework services.
             services.AddDbContext<HDAdDbContext>(options =>
@@ -204,9 +205,9 @@ namespace HD.MediaAssets.Web
             app.UseMvc(routes =>
 			{
 				routes.MapAreaRoute(
-					name: "ManagerDefaultRoute",
-					areaName: "Manage",
-					template: "Manage/{controller}/{action=Index}/{id?}"
+					name: "MAMDefaultRoute",
+					areaName: "MAM",
+					template: "MAM/{controller}/{action=Index}/{id?}"
 
 				);
 				routes.MapAreaRoute(
