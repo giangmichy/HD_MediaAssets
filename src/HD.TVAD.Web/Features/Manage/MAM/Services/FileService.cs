@@ -10,7 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.MediaAssets.Web.Features.Manager.Asset.Services
+namespace HD.MediaAssets.Web.Features.Manage.Asset.Services
 {
     public class FileService
     {

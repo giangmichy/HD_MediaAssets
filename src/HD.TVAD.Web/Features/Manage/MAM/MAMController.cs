@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using HD.MediaAssets.ApplicationCore.Entities.Storage;
 
-namespace HD.MediaAssets.Web.Features.Manager
+namespace HD.MediaAssets.Web.Features.Manage
 {
     [Area("Manage")]
     [Authorize]

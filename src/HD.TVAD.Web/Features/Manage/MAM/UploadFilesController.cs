@@ -10,10 +10,10 @@ using Microsoft.EntityFrameworkCore;
 using HD.MediaAssets.Web.Models;
 using Microsoft.AspNetCore.Hosting;
 using HD.MediaAssets.ApplicationCore.Entities;
-using HD.MediaAssets.Web.Features.Manager.Asset.Services;
+using HD.MediaAssets.Web.Features.Manage.Asset.Services;
 using HD.MediaAssets.Web.Services;
 
-namespace HD.MediaAssets.Web.Features.Manager
+namespace HD.MediaAssets.Web.Features.Manage
 {
     [Area("Manager")]
     [Authorize]
