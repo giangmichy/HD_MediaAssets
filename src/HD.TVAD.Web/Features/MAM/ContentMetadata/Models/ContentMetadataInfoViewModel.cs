@@ -9,6 +9,7 @@ namespace HD.MediaAssets.Web.Models
     {        
         public Guid? Id { get; set; }         
         public string Name { get; set; }
+        public string Prompt { get; set; }
         public string Label { get; set; }
         public string Description { get; set; }
         public Guid? ContentMetadataTypeId { get; set; }
@@ -20,5 +21,6 @@ namespace HD.MediaAssets.Web.Models
         public string SqlValueOption { get; set; }
         public string SqlValueSet { get; set; }
         public bool IsContentField { get; set; }
+        public string PartialName { get; set; }
     }
 }

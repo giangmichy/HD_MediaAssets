@@ -61,14 +61,31 @@ namespace HD.MediaAssets.Web.Features.Manage
                     Disabled = temp.Disabled,
                     SqlValueOption = temp.SqlValueOption,
                     SqlValueSet = temp.SqlValueSet,
-                    IsContentField = temp.IsContentField
+                    IsContentField = temp.IsContentField,
+                    PartialName = temp.PartialName,
+                    Prompt = temp.Prompt
                 });
             }
             return View(vM);
         }
         [HttpGet]
         public ActionResult CreateContentMetadataTypeView()
-        {            
+        {
+            return View();
+        }
+        [HttpGet]
+        public ActionResult CreateContentMetadataInfoView()
+        {
+            return View();
+        }
+        [HttpGet]
+        public ActionResult CreateContentMetadataView()
+        {
+            return View();
+        }
+        [HttpGet]
+        public ActionResult CreateContentMetadataValueView()
+        {
             return View();
         }
         [HttpPost]
@@ -138,7 +155,7 @@ namespace HD.MediaAssets.Web.Features.Manage
             if (ModelState.IsValid)
             {
                 var dataModel = new ContentMetadataType()
-                {                    
+                {
                     Name = viewModel.Name,
                     Description = viewModel.Description,
                     HtmlTag = viewModel.HtmlTag
@@ -147,6 +164,113 @@ namespace HD.MediaAssets.Web.Features.Manage
                 try
                 {
                     var result = await _contentMetadataTypeService.Create(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Created!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> CreateContentMetadataInfo(ContentMetadataInfoViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                var dataModel = new ContentMetadataInfo()
+                {
+                    Prompt = viewModel.Prompt,
+                    TagAttributes = viewModel.TagAttributes,
+                    Name = viewModel.Name,
+                    Description = viewModel.Description,
+                    ContentMetadataTypeId = viewModel.ContentMetadataTypeId,
+                    DefaultValue = viewModel.DefaultValue,
+                    IsContentField = viewModel.IsContentField,
+                    Disabled = viewModel.Disabled,
+                    EnumType = viewModel.EnumType,
+                    Label = viewModel.Label,
+                    PartialName = viewModel.PartialName,
+                    SqlValueOption = viewModel.SqlValueOption,
+                    SqlValueSet = viewModel.SqlValueSet
+                };
+
+                try
+                {
+                    var result = await _contentMetadataInfoService.Create(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Created!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateContentMetadataValue(ContentMetadataValueViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                var dataModel = new ContentMetadataValue()
+                {
+                    Label = viewModel.Label,
+                    ContentMetadataInfoId = (Guid)viewModel.ContentMetadataInfoId,
+                    Description = viewModel.Description,
+                    ParentId = viewModel.ParentId,
+                    Value = viewModel.Value
+                };
+
+                try
+                {
+                    var result = await _contentMetadataValueService.Create(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Created!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> CreateContentMetadata(ContentMetadataViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                var dataModel = new ApplicationCore.Entities.ContentMetadata()
+                {
+                    ContentMetadataValueId = (Guid)viewModel.ContentMetadataValueId,
+                    ContentMetadataInfoId = (Guid)viewModel.ContentMetadataInfoId,
+                    RawValue = viewModel.RawValue,
+                    ContentId = viewModel.ContentId                    
+                };
+
+                try
+                {
+                    var result = await _contentMetadataService.Create(dataModel);
 
                     if (result > 0)
                         return Json(new JsonResponse("OK", "Created!"));

@@ -11,6 +11,7 @@
     <div class="container-flex">
         <div class="flex flex-3">
             <div class="container-vertical-flex">
+                <div class="flex flex-0">Content Metadata Type:</div>
                 <div class="flex flex-1">
                     <div id="gridContentMetadataType"></div>
                 </div>
@@ -28,13 +29,14 @@
         </div>
         <div class="flex flex-3">
             <div class="container-vertical-flex">
+                <div class="flex flex-0">Content Metadata:</div>
                 <div class="flex flex-1">
                     <div id="gridContentMetadata"></div>
                 </div>
                 <div class="flex flex-0">
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
-                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="btnCreateContentMetadata">Create</button>
                             <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
@@ -44,13 +46,14 @@
         </div>
         <div class="flex flex-3">
             <div class="container-vertical-flex">
+                <div class="flex flex-0">Content Metadata Info:</div>
                 <div class="flex flex-1">
                     <div id="gridContentMetadataInfo"></div>
                 </div>
                 <div class="flex flex-0">
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
-                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="btnCreateContentMetadataInfo">Create</button>
                             <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
@@ -60,13 +63,14 @@
         </div>
         <div class="flex flex-3">
             <div class="container-vertical-flex">
+                <div class="flex flex-0">Content Metadata Value:</div>
                 <div class="flex flex-1">
                     <div id="gridContentMetadataValue"></div>
                 </div>
                 <div class="flex flex-0">
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
-                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="btnCreateContentMetadataValue">Create</button>
                             <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
@@ -76,9 +80,9 @@
         </div>
     </div>
     <div id="contentMetadataTypeCreatWindow" hidden></div>
-    <div id="producerWindow" hidden></div>
-    <div id="typeWindow" hidden></div>
-    <div id="productGroupWindow" hidden></div>
+    <div id="contentMetadataInfoCreatWindow" hidden></div>
+    <div id="contentMetadataCreatWindow" hidden></div>
+    <div id="contentMetadataValueCreatWindow" hidden></div>
     <div id="uploadWindow" hidden></div>
     <div id="previewWindow" hidden></div>
 </body>
@@ -241,34 +245,34 @@
                 content: "/MAM/ContentMetadata/CreateContentMetadataTypeView"
             }).data("kendoWindow").center().open();
         });
-        $("#btnManageProducer").click(function (e) {
+        $("#btnCreateContentMetadata").click(function (e) {
             e.preventDefault();
-            var producerWindow = $("#producerWindow");
-            producerWindow.kendoWindow({
+            var contentMetadataCreatWindow = $("#contentMetadataCreatWindow");
+            contentMetadataCreatWindow.kendoWindow({
                 width: "1600px",
                 height: "800px",
-                title: "Producer Management",
-                content: "/Manage/MAM/ProducerManagement"
+                title: "Create Content Metadata",
+                content: "/MAM/ContentMetadata/CreateContentMetadataView"
             }).data("kendoWindow").center().open();
         });
-        $("#btnManageType").click(function (e) {
+        $("#btnCreateContentMetadataInfo").click(function (e) {
             e.preventDefault();
-            var typeWindow = $("#typeWindow");
-            typeWindow.kendoWindow({
+            var contentMetadataInfoCreatWindow = $("#contentMetadataInfoCreatWindow");
+            contentMetadataInfoCreatWindow.kendoWindow({
                 width: "1600px",
                 height: "800px",
-                title: "Asset Type Management",
-                content: "/Manage/MAM/TypeManagement"
+                title: "Create Content Metadata Info",
+                content: "/MAM/ContentMetadata/CreateContentMetadataInfoView"
             }).data("kendoWindow").center().open();
         });
-        $("#btnManageProductGroup").click(function (e) {
+        $("#btnCreateContentMetadataValue").click(function (e) {
             e.preventDefault();
-            var productGroupWindow = $("#productGroupWindow");
-            productGroupWindow.kendoWindow({
+            var contentMetadataValueCreatWindow = $("#contentMetadataValueCreatWindow");
+            contentMetadataValueCreatWindow.kendoWindow({
                 width: "1600px",
                 height: "800px",
-                title: "Product Group Management",
-                content: "/Manage/MAM/ProductGroupManagement"
+                title: "Create Content Metadata Value",
+                content: "/MAM/ContentMetadata/CreateContentMetadataValueView"
             }).data("kendoWindow").center().open();
         });
         ///////////////////////////////////////////////////////

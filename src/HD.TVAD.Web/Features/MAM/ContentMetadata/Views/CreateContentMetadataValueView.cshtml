@@ -1,0 +1,65 @@
+﻿@{
+	Layout = null;
+	ViewBag.Title = "Add Content Metadata Value";
+}
+@model HD.MediaAssets.Web.Models.ContentMetadataValueViewModel
+
+
+<form method="post" enctype="multipart/form-data" asp-controller="ContentMetadata" asp-action="CreateContentMetadataValue">
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Label"]:</div>
+            <input class="form-control col-sm-10" asp-for="Label" id="inpUploadVersion" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Value"]:</div>
+            <input class="form-control col-sm-10" asp-for="Value" id="inpUploadVersion" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Description"]:</div>
+            <input class="form-control col-sm-10" asp-for="Description" id="inpUploadAssetId" />
+        </div>
+    </div>
+    <div class="form-group" hidden>
+        <div class="col-md-10">
+            <div>@Localizer["ContentMetadataInfoId"]:</div>
+            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoId" id="inpUploadFileTypeId" />
+        </div>
+    </div>   
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["ContentMetadataInfoName"]:</div>
+            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoName" id="inpUploadFileTypeId" />
+        </div>
+    </div>  
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["ParentName"]:</div>
+            <input class="form-control col-sm-10" asp-for="ParentName" id="inpUploadFileTypeId" />
+        </div>
+    </div>  
+    <div class="form-group" hidden>
+        <div class="col-md-10">
+            <div>@Localizer["ParentId"]:</div>
+            <input class="form-control col-sm-10" asp-for="ParentId" id="inpUploadFileTypeId" />
+        </div>
+    </div>  
+    <div class="form-group">
+        <div class="col-md-10">
+            <button type="submit" class="btn btn-primary-outline" value="Create" id="btnUploadFiles">Create</button>
+        </div>
+    </div>
+</form>
+<br />
+
+
+<script>
+    
+</script>
+
+
+
