@@ -12,7 +12,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public bool Active { get; set; }
         public DateTime CreateTime { get; set; }
 
-        public virtual Asset Asset { get; set; }
+        public virtual Content Asset { get; set; }
         public virtual Scene Scene { get; set; }
     }
 }

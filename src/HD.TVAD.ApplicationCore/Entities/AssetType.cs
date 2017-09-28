@@ -8,7 +8,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
     {
         public AssetType()
         {
-            Assets = new HashSet<Asset>();
+            Assets = new HashSet<Content>();
         }
 
         public Guid Id { get; set; }
@@ -23,7 +23,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         [ForeignKey(nameof(FileTypeId))]
         public FileType FileType { get; set; }
 
-        public virtual ICollection<Asset> Assets { get; set; }
+        public virtual ICollection<Content> Assets { get; set; }
 
 		public virtual ICollection<TemplateItemAssetTypeRequest> TemplateItemAssetTypeRequests { get; set; }
 		

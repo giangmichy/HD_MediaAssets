@@ -23,7 +23,14 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<AssetDocument> AssetDocuments { get; set; }
         public virtual DbSet<AssetTimeBandLock> AssetTimeBandLocks { get; set; }
         public virtual DbSet<AssetType> AssetTypes { get; set; }
-        public virtual DbSet<Asset> Assets { get; set; }
+        public virtual DbSet<Content> Contents { get; set; }
+        public virtual DbSet<ContentMetadata> ContentMetadatas { get; set; }
+        public virtual DbSet<ContentMetadataFieldset> ContentMetadataFieldsets { get; set; }
+        public virtual DbSet<ContentMetadataInfo> ContentMetadataInfos { get; set; }
+        public virtual DbSet<ContentMetadataProfile> ContentMetadataProfiles { get; set; }
+        public virtual DbSet<ContentMetadataProfileField> ContentMetadataProfileFields { get; set; }
+        public virtual DbSet<ContentMetadataValue> ContentMetadataValues { get; set; }
+        public virtual DbSet<ContentMetadataType> ContentMetadataTypes { get; set; }
         public virtual DbSet<BookingTypePriceType> BookingTypePriceTypes { get; set; }
         public virtual DbSet<BookingType> BookingTypes { get; set; }
         public virtual DbSet<Channel> Channels { get; set; }
@@ -402,9 +409,9 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .HasConstraintName("FK_AssetTypes_FileTypes");
             });
 
-            modelBuilder.Entity<Asset>(entity =>
+            modelBuilder.Entity<Content>(entity =>
             {
-                entity.ToTable("Assets", "Asset");
+                entity.ToTable("Content", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newid()");
 
@@ -453,9 +460,103 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.Assets)
                     .HasForeignKey(d => d.TypeId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_Assets_Types");                
+                    .HasConstraintName("FK_Assets_Types");
+                
             });
+            modelBuilder.Entity<ContentMetadata>(entity =>
+            {
+                entity.ToTable("ContentMetadata", "MediaAssets");
 
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");               
+
+                entity.HasOne(d => d.ContentMetadataInfo)
+                    .WithMany(p => p.ContentMetadatas)
+                    .HasForeignKey(d => d.ContentMetadataInfoId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadata_ContentMetadataInfo");
+
+                entity.HasOne(d => d.ContentMetadataValue)
+                    .WithMany(p => p.ContentMetadatas)
+                    .HasForeignKey(d => d.ContentMetadataValueId)
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_ContentMetadata_ContentMetadataValue");
+
+                entity.HasOne(d => d.Content)
+                    .WithMany(p => p.ContentMetadatas)
+                    .HasForeignKey(d => d.ContentId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadata_Content");               
+
+            });
+            modelBuilder.Entity<ContentMetadataValue>(entity =>
+            {
+                entity.ToTable("ContentMetadataValue", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.HasOne(d => d.ContentMetadataInfo)
+                    .WithMany(p => p.ContentMetadataValues)
+                    .HasForeignKey(d => d.ContentMetadataInfoId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadataValue_ContentMetadataInfo");
+
+                entity.HasOne(d => d.ParentContentMetadataVal)
+                    .WithMany(p => p.GroupParentContentMetadataVal)
+                    .HasForeignKey(d => d.ParentId)
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_ContentMetadataValue_ContentMetadataValue");            
+
+            });
+            modelBuilder.Entity<ContentMetadataInfo>(entity =>
+            {
+                entity.ToTable("ContentMetadataInfo", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.HasOne(d => d.ContentMetadataType)
+                    .WithMany(p => p.ContentMetadataInfos)
+                    .HasForeignKey(d => d.ContentMetadataTypeId)
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("FK_ContentMetadataInfo_ContentMetadataType");                
+
+            });
+            modelBuilder.Entity<ContentMetadataType>(entity =>
+            {
+                entity.ToTable("ContentMetadataType", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");               
+
+            });
+            modelBuilder.Entity<ContentMetadataProfileField>(entity =>
+            {
+                entity.ToTable("ContentMetadataProfileField", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.HasOne(d => d.ContentMetadataFieldset)
+                    .WithMany(p => p.ContentMetadataProfileFields)
+                    .HasForeignKey(d => d.ContentMetadataFieldsetId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadataProfileField_ContentMetadataFieldset");
+                entity.HasOne(d => d.ContentMetadataInfo)
+                    .WithMany(p => p.ContentMetadataProfileFields)
+                    .HasForeignKey(d => d.ContentMetadataInfoId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadataProfileField_ContentMetadataField");
+
+            });
+            modelBuilder.Entity<ContentMetadataFieldset>(entity =>
+            {
+                entity.ToTable("ContentMetadataFieldset", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.HasOne(d => d.ContentMetadataProfile)
+                    .WithMany(p => p.ContentMetadataFieldsets)
+                    .HasForeignKey(d => d.ContentMetadataProfileId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_ContentMetadataFieldset_ContentMetadataProfile");                
+            });
             modelBuilder.Entity<BookingTypePriceType>(entity =>
             {
                 entity.HasKey(e => new { e.BookingTypeId, e.PriceTypeId })

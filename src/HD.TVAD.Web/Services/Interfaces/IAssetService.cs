@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace HD.MediaAssets.Web.Services
 {
-	public interface IAssetService : IService<Asset>
+	public interface IAssetService : IService<Content>
 	{
 	}    
 }

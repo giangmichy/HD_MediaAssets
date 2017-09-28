@@ -19,7 +19,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
 
         public virtual ICollection<SpotBooking> SpotBookings { get; set; }
         public virtual AnnexContract AnnexContract { get; set; }
-        public virtual Asset Asset { get; set; }
+        public virtual Content Asset { get; set; }
         public virtual TypeDetail PriceTypeDetail { get; set; }
     }
 }

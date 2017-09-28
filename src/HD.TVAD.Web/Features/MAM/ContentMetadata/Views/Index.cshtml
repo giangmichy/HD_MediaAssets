@@ -8,184 +8,73 @@
     <link rel="stylesheet" type="text/css" href="~/css/asset.css" />
 </head>
 <body>
-    <div class="container-vertical-flex">
-        <div class="flex flex-0"><h6 style="padding:0 20px 0 20px;">@Localizer["Data"]>@Localizer["Media assets Management"]</h6></div>
-        <div class="flex flex-1">
-            <div class="container-flex">
+    <div class="container-flex">
+        <div class="flex flex-3">
+            <div class="container-vertical-flex">
                 <div class="flex flex-1">
-                    <div class="container-vertical-flex">
-                        <div class="flex flex-1">
-                            <div class="container-vertical-flex">
-                                <div class="flex flex-1">
-                                    <div class="panel panel-default panel-flex">
-                                        <div class="panel-heading"><strong>@Localizer["Search"]</strong></div>
-                                        <div class="panel-body">
-                                            <form class="form-horizontal">
-                                                <div class="form-group">
-                                                    <div class="col-sm-2"><label class="control-label"> @Localizer["Name"]: </label></div>
-                                                    <div class="col-sm-4"><input class="form-control" id="inpAssetProductNameSearch" /></div>
-                                                    <div class="col-sm-2"><label class="control-label"> @Localizer["Code"]: </label></div>
-                                                    <div class="col-sm-4"><input class="form-control" id="inpAssetCodeSearch" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-2"><label class="control-label"> @Localizer["Area"]: </label></div>
-                                                    <div class="col-sm-4"><input class="form-control" id="inpAssetProducerSearch" /></div>
-                                                    <div class="col-sm-2"><label class="control-label"> @Localizer["Type"]: </label></div>
-                                                    <div class="col-sm-4"><input class="form-control" id="inpAssetModelSearch" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-2" style="text-align:right"><label class="control-label">@Localizer["Period"]:</label></div>
-                                                    <div class="col-sm-6">
-                                                        <select class="form-control" id="selPeriod">
-                                                            <option>All time</option>
-                                                            <option>1 day ago</option>
-                                                            <option>2 days ago</option>
-                                                            <option>3 days ago</option>
-                                                            <option>1 week ago</option>
-                                                            <option>2 weeks ago</option>
-                                                            <option>1 month ago</option>
-                                                            <option>2 months ago</option>
-                                                            <option>6 months ago</option>
-                                                            <option>7 months ago</option>
-                                                            <option>1 year ago</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-2" style="text-align:right"><label class="control-label">@Localizer["From"]:</label></div>
-                                                    <div class="col-sm-4">
-                                                        @(Html.Kendo().DatePicker()
-                                                                        .Name("startPeriod")
-                                                                        .Format("yyyy-MM-dd")
-                                                                        .Events(e => e.Change("startChange"))
-                                                                        .HtmlAttributes(new { style = "width: 100%" }).Deferred()
-                                                        )
-                                                    </div>
-                                                    <div class="col-sm-2" style="text-align:right"><label class="control-label">@Localizer["To"]:</label></div>
-                                                    <div class="col-sm-4">
-                                                        @(Html.Kendo().DatePicker()
-                                                                        .Name("endPeriod")
-                                                                        .Format("yyyy-MM-dd")
-                                                                        .Events(e => e.Change("endChange"))
-                                                                        .HtmlAttributes(new { style = "width: 100%" }).Deferred()
-                                                        )
-                                                    </div>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex flex-0 text-center">
-                                    <button id="btnSearch" icon-name="action-search" class="btn btn-primary-outline" onclick="Search()">@Localizer["Search"]</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex flex-2">
-                            <div class="container-vertical-flex">
-                                <div class="flex flex-1">
-                                    <div class="panel panel-default panel-flex">
-                                        <div class="panel-heading"><strong>@Localizer["Information"]</strong></div>
-                                        <div class="panel-body">
-                                            <form class="form-horizontal">
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Product Name"]*: </label></div>
-                                                    <div class="col-sm-8"><input class="form-control" id="inpAssetProductName" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Code"]*: </label></div>
-                                                    <div class="col-sm-3"><input class="form-control" id="inpAssetCode" /></div>
-                                                    <div class="col-sm-2"><label class="control-label" style="margin:0px;">@Localizer["Area"]*:</label></div>
-                                                    <div class="col-sm-3"><input class="form-control" id="inpAssetArea" /></div>
-
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Model"]: </label></div>
-                                                    <div class="col-sm-8"><input class="form-control" id="inpAssetModel" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Create Time"]*: </label></div>
-                                                    <div class="col-sm-8"><input class="form-control" id="inpAssetCreateTime" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Producer"]: </label></div>
-                                                    <div class="col-sm-6"><input class="form-control" id="inpAssetProducer" /></div>
-                                                    <div class="col-sm-2"><button class="btn btn-primary-outline contenManager" id="btnManageProducer">>></button></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Product Group"]: </label></div>
-                                                    <div class="col-sm-6"><input class="form-control" id="inpAssetProductGroup" /></div>
-                                                    <div class="col-sm-2"><button class="btn btn-primary-outline contenManager" id="btnManageProductGroup">>></button></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Type"]*: </label></div>
-                                                    <div class="col-sm-6"><input class="form-control" id="inpAssetType" /></div>
-                                                    <div class="col-sm-2"><button class="btn btn-primary-outline contenManager" id="btnManageType">>></button></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label">@Localizer["Duration"] (s)*:</label></div>
-                                                    <div class="col-sm-8"><input class="form-control" id="inpAssetDuration" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Register"]: </label></div>
-                                                    <div class="col-sm-6"><input class="form-control" id="inpAssetRegister" /></div>
-                                                    <div class="col-sm-2"><button class="btn btn-primary-outline contenManager" id="btnManageRegister">>></button></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Approve"]: </label></div>
-                                                    <div class="col-sm-4">
-                                                        <select class="form-control" id="selAssetApprove">
-                                                            <option>@Localizer["Not Approve"]</option>
-                                                            <option>@Localizer["Approve"]</option>
-                                                            <option>@Localizer["Approve Until"]</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-sm-4"><input class="form-control" id="inpAssetApproveEndDate" /></div>
-                                                </div>
-                                                <div class="form-group">
-                                                    <div class="col-sm-4"><label class="control-label"> @Localizer["Last Model"]: </label></div>
-                                                    <div class="col-sm-8"><input class="form-control" id="inpAssetLastProductModelName" /></div>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex flex-0 text-center">
-                                    <div class="btn-group">
-                                        <button class="btn btn-primary-outline" id="btnCreate">@Localizer["Create"]</button>
-                                        <button class="btn btn-primary-outline" id="btnUpdate">@Localizer["Update"]</button>
-                                        <button class="btn btn-primary-outline" id="btnClear">@Localizer["Clear"]</button>
-                                    </div>
-                                </div>
-                            </div>
+                    <div id="gridContentMetadataType"></div>
+                </div>
+                <div class="flex flex-0">
+                    <div class="container-fluid text-center">
+                        <div class="btn-group btn-group-md">
+                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
                     </div>
                 </div>
-                <div class="flex flex-3">
-                    <div id="grid"></div>
+            </div>
+
+        </div>
+        <div class="flex flex-3">
+            <div class="container-vertical-flex">
+                <div class="flex flex-1">
+                    <div id="gridContentMetadata"></div>
+                </div>
+                <div class="flex flex-0">
+                    <div class="container-fluid text-center">
+                        <div class="btn-group btn-group-md">
+                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-3">
+            <div class="container-vertical-flex">
+                <div class="flex flex-1">
+                    <div id="gridContentMetadataInfo"></div>
+                </div>
+                <div class="flex flex-0">
+                    <div class="container-fluid text-center">
+                        <div class="btn-group btn-group-md">
+                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-3">
+            <div class="container-vertical-flex">
+                <div class="flex flex-1">
+                    <div id="gridContentMetadataValue"></div>
+                </div>
+                <div class="flex flex-0">
+                    <div class="container-fluid text-center">
+                        <div class="btn-group btn-group-md">
+                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    @(Html.Kendo().ContextMenu()
-                            .Name("gridContextMenu")
-                            .Target("#grid")
-                            .Orientation(ContextMenuOrientation.Vertical)
-                            .Items(items =>
-                            {
-                                items.Add()
-                                .Text("Upload for this Asset");
-                                items.Add()
-                                .Separator(true);
-                                items.Add()
-                                .Text("Preview and Approve this Asset");
-                                items.Add()
-                                .Separator(true);
-                                items.Add()
-                                .Text("Delete this Asset");
-                            })
-                            .Events(e => e.Select("selectClipContextMenu"))
-                            .Deferred()
-    )
     <div id="registerWindow" hidden></div>
     <div id="producerWindow" hidden></div>
     <div id="typeWindow" hidden></div>
@@ -197,215 +86,12 @@
 <script>
 
     require(['jquery', 'domReady!', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
-        //////////////////////////////////////////////
-        ///Region process Period Search Feature///////
-        //////////////////////////////////////////////
-        @Html.Kendo().DeferredScriptsFor("startPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("endPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("gridContextMenu", false);
-        function selectClipContextMenu(e) {
-            switch ($(e.item).text()) {
-                case "Upload for this Asset":
-                    Upload();
-                    break;
-                case "Preview and Approve this Asset":
-                    PreviewAndApprove();
-                    break;
-                case "Delete this Asset":
-                    Delete();
-                    break;
-            }
-        }
-        function startChange() {
-            var endPicker = $("#endPeriod").data("kendoDatePicker"),
-                startDate = this.value();
-
-            if (startDate) {
-                startDate = new Date(startDate);
-                startDate.setDate(startDate.getDate() + 1);
-                endPicker.min(startDate);
-            }
-        }
-
-        function endChange() {
-            var startPicker = $("#startPeriod").data("kendoDatePicker"),
-                endDate = this.value();
-
-            if (endDate) {
-                endDate = new Date(endDate);
-                endDate.setDate(endDate.getDate() - 1);
-                startPicker.max(endDate);
-            }
-        }
-        $("#selPeriod").on('change', function () {
-            setPeriod(this.value);
-        });
-        Date.prototype.addDays = function (days) {
-            var dat = new Date(this.valueOf());
-            dat.setDate(dat.getDate() + days);
-            return dat;
-        }
-        function setPeriod(periodVal) {
-            var startDate = $("#startPeriod").data("kendoDatePicker");
-            var endDate = $("#endPeriod").data("kendoDatePicker");
-            var d = new Date();
-            switch (periodVal) {
-                case "All time":
-                    startDate.value('');
-                    endDate.value('');
-                    break;
-                case "1 day ago":
-                    startDate.value(d.addDays(-1));
-                    endDate.value(d);
-                    break;
-                case "2 days ago":
-                    startDate.value(d.addDays(-2));
-                    endDate.value(d);
-                    break;
-                case "3 days ago":
-                    startDate.value(d.addDays(-3));
-                    endDate.value(d);
-                    break;
-                case "1 week ago":
-                    startDate.value(d.addDays(-7));
-                    endDate.value(d);
-                    break;
-                case "2 weeks ago":
-                    startDate.value(d.addDays(-14));
-                    endDate.value(d);
-                    break;
-                case "1 month ago":
-                    startDate.value(d.addDays(-30));
-                    endDate.value(d);
-                    break;
-                case "2 months ago":
-                    startDate.value(d.addDays(-60));
-                    endDate.value(d);
-                    break;
-                case "6 months ago":
-                    startDate.value(d.addDays(-180));
-                    endDate.value(d);
-                    break;
-                case "7 months ago":
-                    startDate.value(d.addDays(-210));
-                    endDate.value(d);
-                    break;
-                case "1 year ago":
-                    startDate.value(d.addDays(-365));
-                    endDate.value(d);
-                    break;
-            }
-        }
-        //////////////////////////////////////////////
-        ///End Region process Period Search Feature///
-        //////////////////////////////////////////////
-
-        var gridDS = @Json.Serialize(Model);
+        var gridContentMetadataInfoDS = @Json.Serialize(Model);
         var assetItemId = '';
-        $("#inpAssetArea").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: {
-                transport: {
-                    read: {
-                        type: "GET",
-                        dataType: "json",
-                        url: "/Manage/MAM/GetAllArea",
-                    }
-                }
-            }
-        });
-        $("#inpAssetType").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: {
-                transport: {
-                    read: {
-                        type: "GET",
-                        dataType: "json",
-                        url: "/Manage/MAM/GetAllAssetType",
-                    }
-                }
-            }
-        });
-        $("#inpAssetProducer").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: {
-                transport: {
-                    read: {
-                        type: "GET",
-                        dataType: "json",
-                        url: "/Manage/MAM/GetAllProducer",
-                    }
-                }
-            }
-        });
-        $("#inpAssetRegister").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: {
-                transport: {
-                    read: {
-                        type: "GET",
-                        dataType: "json",
-                        url: "/Manage/MAM/GetAllRegister",
-                    }
-                }
-            }
-        });
-        $("#inpAssetProductGroup").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: {
-                transport: {
-                    read: {
-                        type: "GET",
-                        dataType: "json",
-                        url: "/Manage/MAM/GetAllProductGroup",
-                    }
-                }
-            }
-        });
-        $("#inpAssetLastProductModelName").kendoComboBox({
-            dataTextField: "name",
-            dataValueField: "id",
-            placeholder: 'Choose...',
-            dataSource: gridDS
-        });
-        $("#inpAssetCreateTime").kendoDatePicker({
-            format: "yyyy-MM-dd"
-        });
-        $("#inpAssetApproveEndDate").kendoDatePicker({
-            format: "yyyy-MM-dd"
-        });
 
-
-        $("#selAssetApprove").on('change', function () {
-            //console.log(this.value);
-            switch (this.value) {
-                case '@Localizer["Not Approve"]':
-                    $("#inpAssetApproveEndDate").data("kendoDatePicker").enable(false);
-                    break;
-                case '@Localizer["Approve"]':
-                    $("#inpAssetApproveEndDate").data("kendoDatePicker").enable(false);
-                    break;
-                case '@Localizer["Approve Until"]':
-                    $("#inpAssetApproveEndDate").data("kendoDatePicker").enable(true);
-                    break;
-
-            }
-
-        });
-
-        var gridDataSource = new kendo.data.DataSource({
+        var gridContentMetadataInfoDataSource = new kendo.data.DataSource({
             type: "aspnetmvc-ajax",
-            data: gridDS,
+            data: gridContentMetadataInfoDS,
             pageSize: 20,
             schema: {
                 type: "json",
@@ -417,27 +103,130 @@
                         description: { type: "string" },
                         contentMetadataTypeName: { type: "string" },
                         disabled: { type: "bool" },
-                        isContentField: { type: "bool" }                        
+                        isContentField: { type: "bool" }
                     }
                 }
             }
         });
 
-        var grid = $("#grid").kendoGrid({
+        var gridContentMetadataInfo = $("#gridContentMetadataInfo").kendoGrid({
             batch: true,
             height: "500px",
-            dataSource: gridDataSource,
+            dataSource: gridContentMetadataInfoDataSource,
             columns: [
                 { field: "name", title: "Name" },
                 { field: "label", title: "Label" },
                 { field: "description", title: "Description" },
                 { field: "contentMetadataTypeName", title: "Content Metadata Type" },
                 { field: "disabled", title: "Disabled" },
-                { field: "isContentField", title: "Is Content Field" }                
+                { field: "isContentField", title: "Is Content Field" }
             ],
             pageable: true
         }).data("kendoGrid");
 
+        var gridContentMetadataTypeDataSource = new kendo.data.DataSource({
+            type: "aspnetmvc-ajax",
+
+                transport: {
+                    read: "/MAM/ContentMetadata/GetAllContentMetadataType"
+                }
+            ,
+            pageSize: 20,
+            schema: {
+                type: "json",
+                model: {
+                    id: "id",
+                    fields: {
+                        name: { type: "string" },
+                        description: { type: "string" },
+                        htmlTag: { type: "string" }
+                    }
+                }
+            }
+        });
+
+        var gridContentMetadataType = $("#gridContentMetadataType").kendoGrid({
+            batch: true,
+            height: "500px",
+            dataSource: gridContentMetadataTypeDataSource,
+            columns: [
+                { field: "name", title: "Name" },
+                { field: "description", title: "Description" },
+                { field: "htmlTag", title: "Html Tag" }
+            ],
+            pageable: true
+        }).data("kendoGrid");
+
+        var gridContentMetadataValueDataSource = new kendo.data.DataSource({
+            type: "aspnetmvc-ajax",
+
+                transport: {
+                    read: "/MAM/ContentMetadata/GetAllContentMetadataValue"
+                }            ,
+            pageSize: 20,
+            schema: {
+                type: "json",
+                model: {
+                    id: "id",
+                    fields: {
+                        label: { type: "string" },
+                        value:{type:"string"},
+                        description: { type: "string" },
+                        contentMetadataInfoName:{type:"string"},
+                        parentName: { type: "string" }
+                    }
+                }
+            }
+        });
+
+        var gridContentMetadataValue = $("#gridContentMetadataValue").kendoGrid({
+            batch: true,
+            height: "500px",
+            dataSource: gridContentMetadataValueDataSource,
+            columns: [
+                { field: "label", title: "Label" },
+                { field: "value", title: "Value" },
+                { field: "description", title: "Description" },
+                { field: "contentMetadataInfoName", title: "ContentMetadataInfoName" },
+                { field: "parentName", title: "parentName" }
+            ],
+            pageable: true
+        }).data("kendoGrid");
+
+        var gridContentMetadataDataSource = new kendo.data.DataSource({
+            type: "aspnetmvc-ajax",
+
+                transport: {
+                    read: "/MAM/ContentMetadata/GetAllContentMetadata"
+                }
+            ,
+            pageSize: 20,
+            schema: {
+                type: "json",
+                model: {
+                    id: "id",
+                    fields: {
+                        rawValue: { type: "string" },
+                        contentMetadataInfoName: { type: "string" },
+                        contentMetadataValueName: { type: "string" },
+                        contentName:{type:"string"}
+                    }
+                }
+            }
+        });
+
+        var gridContentMetadata = $("#gridContentMetadata").kendoGrid({
+            batch: true,
+            height: "500px",
+            dataSource: gridContentMetadataDataSource,
+            columns: [
+                { field: "rawValue", title: "rawValue" },
+                { field: "contentMetadataInfoName", title: "contentMetadataInfoName" },
+                { field: "contentMetadataValueName", title: "contentMetadataValueName" },
+                { field: "contentName", title: "contentName" }
+            ],
+            pageable: true
+        }).data("kendoGrid");
         ////////////////////////////////////
         ///Region show management windows///
         ////////////////////////////////////
@@ -500,7 +289,7 @@
                 }).data("kendoWindow").center().open();
             }
         };
-        function PreviewAndApprove() { 
+        function PreviewAndApprove() {
             if (assetItemId === '')
                 alert("Please choose an item!");
             else {

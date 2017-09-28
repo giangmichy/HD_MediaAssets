@@ -12,15 +12,15 @@ using HD.Station;
 namespace HD.MediaAssets.ApplicationCore.Repositories
 {
     [Service(ServiceType = typeof(IAssetRepository))]
-    public class AssetRepository : Repository<Asset>, IAssetRepository
+    public class AssetRepository : Repository<Content>, IAssetRepository
     {
         public AssetRepository(IDataContext context) : base(context)
         {
         }
 
-        public override IQueryable<Asset> Get(Guid id)
+        public override IQueryable<Content> Get(Guid id)
         {
-            return _context.Query<Asset>()
+            return _context.Query<Content>()
                 .Where(a => a.Id == id)
                 .Include(a => a.Type)
                 .Include(a => a.Area)
@@ -31,9 +31,9 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
                 .Include(a => a.AnnexContractAssets)
                 .Include(a => a.Versions);
         }
-        public override IQueryable<Asset> List()
+        public override IQueryable<Content> List()
         {
-            return _context.Query<Asset>()
+            return _context.Query<Content>()
                 .Include(a => a.Type)
                 .Include(a => a.Area)
                 .Include(a => a.Producer)

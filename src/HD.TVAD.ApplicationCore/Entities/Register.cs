@@ -7,7 +7,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
     {
         public Register()
         {
-            Assets = new HashSet<Asset>();
+            Assets = new HashSet<Content>();
         }
 
         public Guid Id { get; set; }
@@ -15,6 +15,6 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public string Name { get; set; }
         public string Description { get; set; }
 
-        public virtual ICollection<Asset> Assets { get; set; }
+        public virtual ICollection<Content> Assets { get; set; }
     }
 }

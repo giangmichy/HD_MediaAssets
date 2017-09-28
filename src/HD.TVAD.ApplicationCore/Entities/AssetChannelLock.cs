@@ -17,7 +17,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public DateTime? EndDate { get; set; }
 
         public virtual ICollection<AssetChannelLockTimeBandBaseNoLock> AssetChannelLockTimeBandBaseNoLocks { get; set; }
-        public virtual Asset Asset { get; set; }
+        public virtual Content Asset { get; set; }
         public virtual Channel Channel { get; set; }
     }
 }

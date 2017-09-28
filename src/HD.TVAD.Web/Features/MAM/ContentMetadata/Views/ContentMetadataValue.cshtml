@@ -1,4 +1,4 @@
-﻿@model List<HD.MediaAssets.Web.Models.RegisterViewModel>
+﻿@model List<HD.MediaAssets.Web.Models.ContentMetadataValueViewModel>
 @{
     Layout = null;
 }
@@ -6,59 +6,94 @@
     <div class="container-flex">
         <div class="flex flex-1">
             <div class="panel panel-default">
-                <div class="panel-heading">@Localizer["Register Information"]</div>
+                <div class="panel-heading">@Localizer["Content Metadata Value Information"]</div>
                 <div class="panel-body">
-                    <form class="form-horizontal">
-                        <div class="form-group">
-                            <div class="col-sm-4"><label class="control-label"> @Localizer["Name"]: </label></div>
-                            <div class="col-sm-8"><input class="form-control" id="inpRegisterName" /></div>
+                    <form method="post" enctype="multipart/form-data" asp-controller="ContentMetadata" asp-action="Create">                        
+                        <div class="form-group" hidden>
+                            <div class="col-md-10">
+                                <div>@Localizer["Asset Id"]:</div>
+                                <input class="form-control col-sm-10" asp-for="AssetId" id="inpUploadAssetId" />
+                            </div>
+                        </div>
+                        <div class="form-group" hidden>
+                            <div class="col-md-10">
+                                <div>@Localizer["File Type Id"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeId" id="inpUploadFileTypeId" />
+                            </div>
                         </div>
                         <div class="form-group">
-                            <div class="col-sm-4"><label class="control-label"> @Localizer["Code"]: </label></div>
-                            <div class="col-sm-8"><input class="form-control" id="inpRegisterCode" /></div>
+                            <div class="col-md-10">
+                                <div>@Localizer["File Type"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeName" id="inpUploadFileType" />
+                            </div>
                         </div>
+                        <br />
                         <div class="form-group">
-                            <div class="col-sm-4"><label class="control-label"> @Localizer["Description"]: </label></div>
-                            <div class="col-sm-8"><input class="form-control" id="inpRegisterDescription" /></div>
+                            <div class="col-md-10">
+                                <div>@Localizer["File Extensions Allow"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileExtensionsStr" id="inpFileExtensionsAllow" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["Description"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeDescription" id="inpFileTypeDescription" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["Text Content"]:</div>
+                                <textarea class="form-control col-sm-10" asp-for="TextContent" id="inpTextContent" />
+                            </div>
+                        </div>
+                        <br />                        
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <button type="submit" class="btn btn-primary-outline" value="Upload" id="btnUploadFiles">Upload</button>
+                            </div>
                         </div>
                     </form>
+                    <br />
                     <div class="btn-group">
-                        <button type="button" class="btn btn-primary-outline" id="btnCreateRegister">@Localizer["Create"]</button>
-                        <button type="button" class="btn btn-primary-outline" id="btnUpdateRegister">@Localizer["Update"]</button>
-                        <button type="button" class="btn btn-primary-outline" id="btnDeleteRegister">@Localizer["Delete"]</button>
-                        <button type="button" class="btn btn-primary-outline" id="btnCloseRegisterWindow">@Localizer["Close"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnCreateContentMetadataValue">@Localizer["Create"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnUpdateContentMetadataValue">@Localizer["Update"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnDeleteContentMetadataValue">@Localizer["Delete"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnCloseContentMetadataValueWindow">@Localizer["Close"]</button>
                     </div>
                 </div>
                 </div>
             </div>
             <div class="flex flex-3">
-                <div id="gridRegister"></div>
+                <div id="gridContentMetadataValue"></div>
             </div>
         </div>
 </body>
 <script>
-    var registerData=@Json.Serialize(Model);
-    var gridRegisterDataSource = new kendo.data.DataSource({
+    var gridData=@Json.Serialize(Model);
+    var gridContentMetadataValueDataSource = new kendo.data.DataSource({
         type: "aspnetmvc-ajax",
-        data: registerData,
+        data: gridData,
         pageSize: 20,
         schema: {
             type: "json",
             model: {
                 id: "id",
                 fields: {
-                    code: { type: "string" },
-                    name: { type: "string" },
-                    description: { type: "string" }                    
+                    label: { type: "string" },
+                    value: { type: "string" },
+                    description: { type: "string" },
+                    
                 }
             }
         }
     });
 
-    $("#gridRegister").kendoGrid({
+    $("#gridContentMetadataValue").kendoGrid({
         batch: true,
         height: "500px",
-        dataSource: gridRegisterDataSource,
+        dataSource: gridContentMetadataValueDataSource,
         columns: [
             { field: "code", title: '@Localizer["Code"]' },
             { field: "name", title: '@Localizer["Name"]' },
@@ -68,12 +103,12 @@
     }).data("kendoGrid");
 
     var registerItemId='';
-    $("#gridRegister").on("mousedown", "tr[role='row']", function (e) {
+    $("#gridContentMetadataValue").on("mousedown", "tr[role='row']", function (e) {
         if (e.which === 1) {
-            $("#gridRegister tbody tr").removeClass("k-state-selected");
+            $("#gridContentMetadataValue tbody tr").removeClass("k-state-selected");
             $(this).toggleClass("k-state-selected");
-            var gridRegisterData = $("#gridRegister").data('kendoGrid');
-            //var selectedRowRegisterData = gridRegisterData.dataItem($('.k-grid').find("tr.k-state-selected"));
+            var gridRegisterData = $("#gridContentMetadataValue").data('kendoGrid');
+            
             var selectedRowRegisterData = gridRegisterData.dataItem($(event.target).closest("tr"));
             registerItemId = selectedRowRegisterData.id;
             $.ajax(
@@ -92,7 +127,7 @@
         }
     });
 
-    $("#btnCreateRegister").click(function (e) {
+    $("#btnCreateContentMetadataValue").click(function (e) {
         e.preventDefault();
         
         var reObj = {
@@ -119,7 +154,7 @@
             });
 
     });
-    $("#btnUpdateRegister").click(function (e) {
+    $("#btnUpdateContentMetadataValue").click(function (e) {
         e.preventDefault();
         if (registerItemId === '')
             alert("Please choose an item first!");
@@ -149,7 +184,7 @@
                 });
         }
     });
-    $("#btnDeleteRegister").click(function (e) {
+    $("#btnDeleteContentMetadataValue").click(function (e) {
         e.preventDefault();
         if (registerItemId === '')
             alert("Please choose an item first!");
@@ -174,7 +209,7 @@
             }
         }
     });
-    $("#btnCloseRegisterWindow").click(function (e) {
+    $("#btnCloseContentMetadataValueWindow").click(function (e) {
         e.preventDefault();
         $(this).closest(".k-window-content").data("kendoWindow").close();
     });

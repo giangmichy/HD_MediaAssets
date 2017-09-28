@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace HD.MediaAssets.ApplicationCore.Entities
 {
-    public partial class Asset
+    public partial class Content
     {
-        public Asset()
+        public Content()
         {
             AnnexContractAssets = new HashSet<AnnexContractAsset>();
             AssetChannelLocks = new HashSet<AssetChannelLock>();
@@ -39,11 +39,12 @@ namespace HD.MediaAssets.ApplicationCore.Entities
 
 		public virtual ICollection<Version> Versions { get; set; }
         public virtual Areas Area { get; set; }
-        public virtual Asset LastProductModelNavigation { get; set; }
-        public virtual ICollection<Asset> InverseLastProductModelNavigation { get; set; }
+        public virtual Content LastProductModelNavigation { get; set; }
+        public virtual ICollection<Content> InverseLastProductModelNavigation { get; set; }
 		public virtual Producer Producer { get; set; }
         public virtual ProductGroup ProductGroup { get; set; }
         public virtual Register Register { get; set; }
         public virtual AssetType Type { get; set; }
+        public virtual ICollection<ContentMetadata> ContentMetadatas { get; set; }
     }
 }

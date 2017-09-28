@@ -21,7 +21,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public virtual ICollection<AssetDocumentFile> AssetDocumentFiles { get; set; }
         public virtual ICollection<AssetDocumentLink> AssetDocumentLinksDocument { get; set; }
         public virtual ICollection<AssetDocumentLink> AssetDocumentLinksOriginDocument { get; set; }
-        public virtual Asset Asset { get; set; }
+        public virtual Content Asset { get; set; }
         public virtual DocumentType Type { get; set; }
     }
 }

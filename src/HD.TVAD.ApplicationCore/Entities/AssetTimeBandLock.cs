@@ -11,7 +11,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
 
-        public virtual Asset Asset { get; set; }
+        public virtual Content Asset { get; set; }
         public virtual TimeBand TimeBand { get; set; }
     }
 }

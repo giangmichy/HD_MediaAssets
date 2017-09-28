@@ -25,15 +25,24 @@ namespace HD.MediaAssets.Web.Features.Manage
     [Authorize]
     public class ContentMetadataController : Controller
     {
-        private Business _business;        
-        public ContentMetadataController(IOptions<ConfigClass> options)
-        {           
+        private Business _business;
+        private IContentMetadataInfoService _contentMetadataInfoService;
+        private IContentMetadataValueService _contentMetadataValueService;
+        private IContentMetadataService _contentMetadataService;
+        private IContentMetadataTypeService _contentMetadataTypeService;
+        public ContentMetadataController(IOptions<ConfigClass> options, IContentMetadataInfoService contentMetadataInfoService,
+            IContentMetadataService contentMetadataService, IContentMetadataValueService contentMetadataValueService, IContentMetadataTypeService contentMetadataTypeService)
+        {
             _business = new Business(options);
+            _contentMetadataInfoService = contentMetadataInfoService;
+            _contentMetadataService = contentMetadataService;
+            _contentMetadataValueService = contentMetadataValueService;
+            _contentMetadataTypeService = contentMetadataTypeService;
         }
         [HttpGet]
         public IActionResult Index()
         {
-            var data = _business.GetAllMetadataInfo();
+            var data = _contentMetadataInfoService.GetAll();
             var vM = new List<ContentMetadataInfoViewModel>();
             foreach (var temp in data)
             {
@@ -44,7 +53,7 @@ namespace HD.MediaAssets.Web.Features.Manage
                     Label = temp.Label,
                     Description = temp.Description,
                     ContentMetadataTypeId = temp.ContentMetadataTypeId,
-                    ContentMetadataTypeName = temp.ContentMetadataTypeId == null ? "" : _business.GetMetadataType((Guid)temp.ContentMetadataTypeId).Name,
+                    ContentMetadataTypeName = temp.ContentMetadataTypeId == null ? "" : temp.ContentMetadataType.Name,
                     DefaultValue = temp.DefaultValue,
                     TagAttributes = temp.TagAttributes,
                     EnumType = temp.EnumType,
@@ -55,6 +64,64 @@ namespace HD.MediaAssets.Web.Features.Manage
                 });
             }
             return View(vM);
-        }        
+        }
+        [HttpPost]
+        public List<ContentMetadataValueViewModel> GetAllContentMetadataValue()
+        {
+            var data = _contentMetadataValueService.GetAll();
+            var vM = new List<ContentMetadataValueViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new ContentMetadataValueViewModel
+                {
+                    Id = temp.Id,
+                    Label = temp.Label,
+                    Value = temp.Value,
+                    Description = temp.Description,
+                    ContentMetadataInfoId = temp.ContentMetadataInfoId,
+                    ContentMetadataInfoName = temp.ContentMetadataInfoId == null ? "" : temp.ContentMetadataInfo.Name,
+                    ParentId = temp.ParentId,
+                    ParentName = temp.ParentId == null ? "" : temp.ParentContentMetadataVal.Value
+                });
+            }
+            return vM;
+        }
+        [HttpPost]
+        public IActionResult GetAllContentMetadata()
+        {
+            var data = _contentMetadataService.GetAll();
+            var vM = new List<ContentMetadataViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new ContentMetadataViewModel
+                {
+                    Id = temp.Id,
+                    ContentMetadataInfoId = temp.ContentMetadataInfoId,
+                    ContentMetadataInfoName = temp.ContentMetadataInfo.Name,
+                    ContentMetadataValueId = temp.ContentMetadataValueId,
+                    ContentMetadataValueLabel = temp.ContentMetadataValue.Label,
+                    ContentId = temp.ContentId,
+                    ContentName = temp.Content.ProductName
+                });
+            }
+            return View(vM);
+        }
+        [HttpPost]
+        public IActionResult GetAllContentMetadataType()
+        {
+            var data = _contentMetadataTypeService.GetAll();
+            var vM = new List<ContentMetadataTypeViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new ContentMetadataTypeViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description,
+                    HtmlTag = temp.HtmlTag
+                });
+            }
+            return View(vM);
+        }
     }
 }

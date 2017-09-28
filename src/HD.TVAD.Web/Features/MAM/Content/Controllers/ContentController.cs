@@ -174,7 +174,7 @@ namespace HD.MediaAssets.Web.Features.Manage
         {
             if (ModelState.IsValid)
             {
-                var dataModel = new ApplicationCore.Entities.Asset()
+                var dataModel = new ApplicationCore.Entities.Content()
                 {
                     Code = viewModel.Code,
                     ProductName = viewModel.ProductName,

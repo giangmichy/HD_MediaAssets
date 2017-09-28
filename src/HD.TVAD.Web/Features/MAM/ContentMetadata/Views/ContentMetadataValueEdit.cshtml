@@ -1,0 +1,216 @@
+﻿@model List<HD.MediaAssets.Web.Models.ContentMetadataValueViewModel>
+@{
+    Layout = null;
+}
+<body>
+    <div class="container-flex">
+        <div class="flex flex-1">
+            <div class="panel panel-default">
+                <div class="panel-heading">@Localizer["Content Metadata Value Information"]</div>
+                <div class="panel-body">
+                    <form method="post" enctype="multipart/form-data" asp-controller="ContentMetadata" asp-action="Create">                        
+                        <div class="form-group" hidden>
+                            <div class="col-md-10">
+                                <div>@Localizer["Asset Id"]:</div>
+                                <input class="form-control col-sm-10" asp-for="AssetId" id="inpUploadAssetId" />
+                            </div>
+                        </div>
+                        <div class="form-group" hidden>
+                            <div class="col-md-10">
+                                <div>@Localizer["File Type Id"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeId" id="inpUploadFileTypeId" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["File Type"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeName" id="inpUploadFileType" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["File Extensions Allow"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileExtensionsStr" id="inpFileExtensionsAllow" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["Description"]:</div>
+                                <input class="form-control col-sm-10" asp-for="FileTypeDescription" id="inpFileTypeDescription" />
+                            </div>
+                        </div>
+                        <br />
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <div>@Localizer["Text Content"]:</div>
+                                <textarea class="form-control col-sm-10" asp-for="TextContent" id="inpTextContent" />
+                            </div>
+                        </div>
+                        <br />                        
+                        <div class="form-group">
+                            <div class="col-md-10">
+                                <button type="submit" class="btn btn-primary-outline" value="Upload" id="btnUploadFiles">Upload</button>
+                            </div>
+                        </div>
+                    </form>
+                    <br />
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary-outline" id="btnCreateContentMetadataValue">@Localizer["Create"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnUpdateContentMetadataValue">@Localizer["Update"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnDeleteContentMetadataValue">@Localizer["Delete"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnCloseContentMetadataValueWindow">@Localizer["Close"]</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+            <div class="flex flex-3">
+                <div id="gridContentMetadataValue"></div>
+            </div>
+        </div>
+</body>
+<script>
+    var gridData=@Json.Serialize(Model);
+    var gridContentMetadataValueDataSource = new kendo.data.DataSource({
+        type: "aspnetmvc-ajax",
+        data: gridData,
+        pageSize: 20,
+        schema: {
+            type: "json",
+            model: {
+                id: "id",
+                fields: {
+                    label: { type: "string" },
+                    value: { type: "string" },
+                    description: { type: "string" },
+                    
+                }
+            }
+        }
+    });
+
+    $("#gridContentMetadataValue").kendoGrid({
+        batch: true,
+        height: "500px",
+        dataSource: gridContentMetadataValueDataSource,
+        columns: [
+            { field: "code", title: '@Localizer["Code"]' },
+            { field: "name", title: '@Localizer["Name"]' },
+            { field: "description", title: '@Localizer["Description"]' }            
+        ],
+        pageable: true
+    }).data("kendoGrid");
+
+    var registerItemId='';
+    $("#gridContentMetadataValue").on("mousedown", "tr[role='row']", function (e) {
+        if (e.which === 1) {
+            $("#gridContentMetadataValue tbody tr").removeClass("k-state-selected");
+            $(this).toggleClass("k-state-selected");
+            var gridRegisterData = $("#gridContentMetadataValue").data('kendoGrid');
+            
+            var selectedRowRegisterData = gridRegisterData.dataItem($(event.target).closest("tr"));
+            registerItemId = selectedRowRegisterData.id;
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Manage/MAM/GetRegister',
+                    dataType: 'json',
+                    data: { id: registerItemId },
+                    success: function (result) {
+                        console.log(result);
+                        $("#inpRegisterName").val(result.name);
+                        $("#inpRegisterCode").val(result.code);
+                        $("#inpRegisterDescription").val(result.description);                        
+                    }
+                });
+        }
+    });
+
+    $("#btnCreateContentMetadataValue").click(function (e) {
+        e.preventDefault();
+        
+        var reObj = {
+            Name: $("#inpRegisterName").val(),
+            Code: $("#inpRegisterCode").val(),
+            Description: $("#inpRegisterDescription").val(),
+        };
+        console.log(reObj);
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Manage/MAM/CreateRegister',
+                dataType: 'json',
+                data: { viewModel: reObj },
+                success: function (result) {
+                    alert(result.message);
+                    var newDs = new kendo.data.DataSource({
+                        transport: {
+                            read: '/Manage/MAM/GetAllRegister'
+                        }
+                    });
+                    $("#gridRegister").data('kendoGrid').setDataSource(newDs);                    
+                }
+            });
+
+    });
+    $("#btnUpdateContentMetadataValue").click(function (e) {
+        e.preventDefault();
+        if (registerItemId === '')
+            alert("Please choose an item first!");
+        else {
+            var reObj = {
+                Id: registerItemId,
+                Name: $("#inpRegisterName").val(),
+                Code: $("#inpRegisterCode").val(),
+                Description: $("#inpRegisterDescription").val(),
+            };
+            console.log(reObj);
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Manage/MAM/EditRegister',
+                    dataType: 'json',
+                    data: { viewModel: reObj },
+                    success: function (result) {
+                        alert(result.message);
+                        var newDs = new kendo.data.DataSource({
+                            transport: {
+                                read: '/Manage/MAM/GetAllRegister'
+                            }
+                        });
+                        $("#gridRegister").data('kendoGrid').setDataSource(newDs);
+                    }
+                });
+        }
+    });
+    $("#btnDeleteContentMetadataValue").click(function (e) {
+        e.preventDefault();
+        if (registerItemId === '')
+            alert("Please choose an item first!");
+        else {
+            if (confirm("Are you sure to delete this item?")) {
+                $.ajax(
+                    {
+                        type: 'POST',
+                        url: '/Manage/MAM/DeleteRegister',
+                        dataType: 'json',
+                        data: { id: registerItemId },
+                        success: function (result) {
+                            alert(result.message);
+                            var newDs = new kendo.data.DataSource({
+                                transport: {
+                                    read: '/Manage/MAM/GetAllRegister'
+                                }
+                            });
+                            $("#gridRegister").data('kendoGrid').setDataSource(newDs);
+                        }
+                    });
+            }
+        }
+    });
+    $("#btnCloseContentMetadataValueWindow").click(function (e) {
+        e.preventDefault();
+        $(this).closest(".k-window-content").data("kendoWindow").close();
+    });
+</script>
