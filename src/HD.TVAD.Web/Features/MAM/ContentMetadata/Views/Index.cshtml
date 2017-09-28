@@ -17,7 +17,7 @@
                 <div class="flex flex-0">
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
-                            <button type="button" class="btn btn-primary" id="createPlaylist">Create</button>
+                            <button type="button" class="btn btn-primary" id="btnCreateContentMetadataType">Create</button>
                             <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
@@ -75,7 +75,7 @@
             </div>
         </div>
     </div>
-    <div id="registerWindow" hidden></div>
+    <div id="contentMetadataTypeCreatWindow" hidden></div>
     <div id="producerWindow" hidden></div>
     <div id="typeWindow" hidden></div>
     <div id="productGroupWindow" hidden></div>
@@ -231,14 +231,14 @@
         ///Region show management windows///
         ////////////////////////////////////
 
-        $("#btnManageRegister").click(function (e) {
+        $("#btnCreateContentMetadataType").click(function (e) {
             e.preventDefault();
-            var registerWindow = $("#registerWindow");
-            registerWindow.kendoWindow({
+            var contentMetadataTypeCreatWindow = $("#contentMetadataTypeCreatWindow");
+            contentMetadataTypeCreatWindow.kendoWindow({
                 width: "1600px",
                 height: "800px",
-                title: "Register Management",
-                content: "/Manage/MAM/RegisterManagement"
+                title: "Create Content Metadata Type",
+                content: "/MAM/ContentMetadata/CreateContentMetadataTypeView"
             }).data("kendoWindow").center().open();
         });
         $("#btnManageProducer").click(function (e) {

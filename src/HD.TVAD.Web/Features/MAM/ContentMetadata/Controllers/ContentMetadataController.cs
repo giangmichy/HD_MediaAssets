@@ -39,6 +39,7 @@ namespace HD.MediaAssets.Web.Features.Manage
             _contentMetadataValueService = contentMetadataValueService;
             _contentMetadataTypeService = contentMetadataTypeService;
         }
+        #region View        
         [HttpGet]
         public IActionResult Index()
         {
@@ -65,6 +66,11 @@ namespace HD.MediaAssets.Web.Features.Manage
             }
             return View(vM);
         }
+        [HttpGet]
+        public ActionResult CreateContentMetadataTypeView()
+        {            
+            return View();
+        }
         [HttpPost]
         public List<ContentMetadataValueViewModel> GetAllContentMetadataValue()
         {
@@ -87,7 +93,7 @@ namespace HD.MediaAssets.Web.Features.Manage
             return vM;
         }
         [HttpPost]
-        public IActionResult GetAllContentMetadata()
+        public List<ContentMetadataViewModel> GetAllContentMetadata()
         {
             var data = _contentMetadataService.GetAll();
             var vM = new List<ContentMetadataViewModel>();
@@ -104,10 +110,10 @@ namespace HD.MediaAssets.Web.Features.Manage
                     ContentName = temp.Content.ProductName
                 });
             }
-            return View(vM);
+            return vM;
         }
         [HttpPost]
-        public IActionResult GetAllContentMetadataType()
+        public List<ContentMetadataTypeViewModel> GetAllContentMetadataType()
         {
             var data = _contentMetadataTypeService.GetAll();
             var vM = new List<ContentMetadataTypeViewModel>();
@@ -121,7 +127,50 @@ namespace HD.MediaAssets.Web.Features.Manage
                     HtmlTag = temp.HtmlTag
                 });
             }
-            return View(vM);
+            return vM;
         }
+        #endregion
+
+        #region Create
+        [HttpPost]
+        public async Task<IActionResult> CreateContentMetadataType(ContentMetadataTypeViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                var dataModel = new ContentMetadataType()
+                {                    
+                    Name = viewModel.Name,
+                    Description = viewModel.Description,
+                    HtmlTag = viewModel.HtmlTag
+                };
+
+                try
+                {
+                    var result = await _contentMetadataTypeService.Create(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Created!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        #endregion
+
+        #region Edit
+
+        #endregion
+
+        #region Delete
+
+        #endregion
     }
 }
