@@ -7,7 +7,8 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
     {
         public StorageLocation()
         {
-            
+            AssetLocators = new HashSet<AssetLocator>();
+            StorageLocationAccesses = new HashSet<StorageLocationAccess>();
         }
         public Guid Id { get; set; }
         public string Name { get; set; }
@@ -18,5 +19,11 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         public string StorageTypeDescription { get; set; }
         public Guid? StorageId { get; set; }
         public Guid? AssetTypeId { get; set; }
+
+        public virtual Storage Storage { get; set; }
+        public virtual AssetType AssetType { get; set; }
+        public virtual ICollection<AssetLocator> AssetLocators { get; set; }
+        public virtual ICollection<StorageLocationAccess> StorageLocationAccesses { get; set; }
+    
     }
 }

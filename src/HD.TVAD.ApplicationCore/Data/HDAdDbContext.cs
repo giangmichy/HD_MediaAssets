@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using HD.MediaAssets.ApplicationCore.Entities;
+using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 using HD.MediaAssets.ApplicationCore.Entities.Security;
 using HD.MediaAssets.ApplicationCore.Entities.Storage;
 using HD.MediaAssets.ApplicationCore.Entities.UI;
@@ -11,18 +12,22 @@ namespace HD.MediaAssets.ApplicationCore.Data
     public partial class HDAdDbContext : DbContext, IDataContext
     {
         public virtual DbSet<AccessZone> AccessZones { get; set; }
+        public virtual DbSet<AcessZone> AcessZone { get; set; }
         public virtual DbSet<AnnexContractAsset> AnnexContractAssets { get; set; }
         public virtual DbSet<AnnexContractPartnerPriceAtSignDate> AnnexContractPartnerPriceAtSignDates { get; set; }
         public virtual DbSet<AnnexContractPartner> AnnexContractPartners { get; set; }
         public virtual DbSet<AnnexContract> AnnexContracts { get; set; }
-        public virtual DbSet<Areas> Areas { get; set; }        
+        public virtual DbSet<Areas> Areas { get; set; }
+        public virtual DbSet<Asset> Asset { get; set; }
         public virtual DbSet<AssetChannelLockTimeBandBaseNoLock> AssetChannelLockTimeBandBaseNoLocks { get; set; }
         public virtual DbSet<AssetChannelLock> AssetChannelLocks { get; set; }
         public virtual DbSet<AssetDocumentFile> AssetDocumentFiles { get; set; }
         public virtual DbSet<AssetDocumentLink> AssetDocumentLinks { get; set; }
         public virtual DbSet<AssetDocument> AssetDocuments { get; set; }
+        public virtual DbSet<AssetLocator> AssetLocator { get; set; }
         public virtual DbSet<AssetTimeBandLock> AssetTimeBandLocks { get; set; }
-        public virtual DbSet<AssetType> AssetTypes { get; set; }
+        public virtual DbSet<Entities.MediaAsset.AssetType> AssetType { get; set; }
+        public virtual DbSet<Entities.AssetType> AssetTypes { get; set; }
         public virtual DbSet<Content> Contents { get; set; }
         public virtual DbSet<ContentMetadata> ContentMetadatas { get; set; }
         public virtual DbSet<ContentMetadataFieldset> ContentMetadataFieldsets { get; set; }
@@ -57,6 +62,8 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<LocationAccessZone> LocationAccessZones { get; set; }
         public virtual DbSet<LocationAccessZoneUri> LocationAccessZoneUris { get; set; }
         public virtual DbSet<Location> Locations { get; set; }
+        public virtual DbSet<MediaAsset> MediaAsset { get; set; }
+        public virtual DbSet<MineType> MineType { get; set; }
         public virtual DbSet<Menu_Permission> Menu_Permissions { get; set; }
         public virtual DbSet<Menu> Menus { get; set; }
         public virtual DbSet<Origin> Origins { get; set; }
@@ -72,8 +79,10 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<Register> Registers { get; set; }
         public virtual DbSet<RetailPrice> RetailPrices { get; set; }
         public virtual DbSet<RetailType> RetailTypes { get; set; }
+        public virtual DbSet<Entities.MediaAsset.Scene> Scene { get; set; }
+        public virtual DbSet<SceneComment> SceneComment { get; set; }
         public virtual DbSet<SceneFile> SceneFiles { get; set; }
-        public virtual DbSet<Scene> Scenes { get; set; }
+        public virtual DbSet<Entities.Scene> Scenes { get; set; }
         public virtual DbSet<SponsorProgram> SponsorPrograms { get; set; }
         public virtual DbSet<SponsorType> SponsorTypes { get; set; }
         public virtual DbSet<SpotApprove> SpotApproves { get; set; }
@@ -81,7 +90,11 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<SpotBlock> SpotBlocks { get; set; }
         public virtual DbSet<SpotBooking> SpotBookings { get; set; }
         public virtual DbSet<Spot> Spots { get; set; }
-        public virtual DbSet<Storage> Storages { get; set; }
+        public virtual DbSet<Entities.MediaAsset.Storage> Storage { get; set; }
+        public virtual DbSet<StorageLocation> StorageLocation { get; set; }
+        public virtual DbSet<StorageLocationAccess> StorageLocationAccess { get; set; }
+        public virtual DbSet<StorageLocationAccessZone> StorageLocationAccessZone { get; set; }
+        public virtual DbSet<Entities.Storage.Storage> Storages { get; set; }
         public virtual DbSet<TimeBandBase> TimeBandBases { get; set; }
         public virtual DbSet<TimeBandDay> TimeBandDays { get; set; }
         public virtual DbSet<TimeBandDescription> TimeBandDescriptions { get; set; }
@@ -116,6 +129,125 @@ namespace HD.MediaAssets.ApplicationCore.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<AcessZone>(entity =>
+            {
+                entity.ToTable("AcessZone", "MediaAssets");
+
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+            });
+            modelBuilder.Entity<Asset>(entity =>
+            {
+                entity.ToTable("Asset", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.FileName).HasColumnType("Name");
+
+                entity.Property(e => e.MineType).HasColumnType("Name");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.OriginFileName).HasColumnType("Name");
+
+                entity.Property(e => e.Revision)
+                    .IsRequired()
+                    .HasColumnType("timestamp")
+                    .ValueGeneratedOnAddOrUpdate();
+
+                entity.HasOne(d => d.AssetType)
+                    .WithMany(p => p.Assets)
+                    .HasForeignKey(d => d.AssetTypeId)
+                    .HasConstraintName("FK_Asset_AssetType");
+
+                entity.HasOne(d => d.MediaAsset)
+                    .WithMany(p => p.Assets)
+                    .HasForeignKey(d => d.MediaAssetId)
+                    .HasConstraintName("FK_Asset_MediaAsset");
+
+                entity.HasOne(d => d.MineTypeObj)
+                    .WithMany(p => p.Assets)
+                    .HasForeignKey(d => d.MineType)
+                    .HasConstraintName("FK_Asset_MineType");
+            });
+            modelBuilder.Entity<AssetLocator>(entity =>
+            {
+                entity.ToTable("AssetLocator", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.ContainerMineType)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.Path)
+                    .IsRequired()
+                    .HasColumnType("FileName");
+
+                entity.Property(e => e.Revision)
+                    .IsRequired()
+                    .HasColumnType("timestamp")
+                    .ValueGeneratedOnAddOrUpdate();
+
+                entity.HasOne(d => d.Asset)
+                    .WithMany(p => p.AssetLocators)
+                    .HasForeignKey(d => d.AssetId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_AssetLocator_Asset");
+
+                entity.HasOne(d => d.MineType)
+                    .WithMany(p => p.AssetLocators)
+                    .HasForeignKey(d => d.ContainerMineType)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_AssetLocator_MineType");
+
+                entity.HasOne(d => d.StorageLocation)
+                    .WithMany(p => p.AssetLocators)
+                    .HasForeignKey(d => d.StorageLocationId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_AssetLocator_StorageLocation");
+            });
+            modelBuilder.Entity<Entities.MediaAsset.AssetType>(entity =>
+            {
+                entity.ToTable("AssetType", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.DefaultPath).HasColumnType("FileName");
+
+                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+
+                entity.Property(e => e.Editable)
+                    .HasColumnType("Flag")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.Revision)
+                    .HasColumnType("timestamp")
+                    .ValueGeneratedOnAddOrUpdate();
+            });
+            modelBuilder.Entity<MediaAsset>(entity =>
+            {
+                entity.ToTable("MediaAsset", "MediaAssets");
+
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+                entity.Property(e => e.ContainerFormat).HasMaxLength(256);
+
+                entity.Property(e => e.Framerate_Demoniator).HasColumnName("Framerate_Demoniator");
+
+                entity.Property(e => e.Framerate_Numerator).HasColumnName("Framerate_Numerator");
+            });
             modelBuilder.Entity<AccessZone>(entity =>
             {
                 entity.ToTable("AccessZones", "Storage");
@@ -126,7 +258,157 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .IsRequired()
                     .HasMaxLength(256);
             });
+            modelBuilder.Entity<MineType>(entity =>
+            {
+                entity.HasKey(e => e.InternetMediaType)
+                    .HasName("PK_MineType");
 
+                entity.ToTable("MineType", "MediaAssets");
+
+                entity.Property(e => e.InternetMediaType).HasColumnType("Name");
+
+                entity.Property(e => e.FileExtension).HasMaxLength(256);
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.Reference).HasColumnType("URI");
+            });
+            modelBuilder.Entity<Entities.MediaAsset.Scene>(entity =>
+            {
+                entity.ToTable("Scene", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.Property(e => e.LastEdited).HasDefaultValueSql("getdate()");
+
+                entity.Property(e => e.Text)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasOne(d => d.Asset)
+                    .WithMany(p => p.Scenes)
+                    .HasForeignKey(d => d.AssetId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_Scene_Asset");
+            });
+            modelBuilder.Entity<SceneComment>(entity =>
+            {
+                entity.ToTable("SceneComment", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.Property(e => e.LastEdited).HasDefaultValueSql("getdate()");
+
+                entity.Property(e => e.Text)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasOne(d => d.Scene)
+                    .WithMany(p => p.SceneComments)
+                    .HasForeignKey(d => d.SceneId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_SceneComment_Scene");
+            });
+            modelBuilder.Entity<Entities.MediaAsset.Storage>(entity =>
+            {
+                entity.ToTable("Storage", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+            });
+
+            modelBuilder.Entity<StorageLocation>(entity =>
+            {
+                entity.ToTable("StorageLocation", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.Path).HasColumnType("URI");
+
+                entity.Property(e => e.StorageType).HasColumnType("StorageType");
+
+                entity.Property(e => e.StorageTypeDescription)
+                    .HasMaxLength(32)
+                    .HasComputedColumnSql("[MediaAssets].[FN_GetStorageTypeDescription]([StorageType])")
+                    .ValueGeneratedOnAddOrUpdate();
+
+                entity.Property(e => e.UncPath).HasColumnType("URI");
+
+                entity.HasOne(d => d.AssetType)
+                    .WithMany(p => p.StorageLocations)
+                    .HasForeignKey(d => d.AssetTypeId)
+                    .HasConstraintName("FK_StorageLocation_AssetType");
+
+                entity.HasOne(d => d.Storage)
+                    .WithMany(p => p.StorageLocations)
+                    .HasForeignKey(d => d.StorageId)
+                    .HasConstraintName("FK_StorageLocation_Storage");
+            });
+
+            modelBuilder.Entity<StorageLocationAccess>(entity =>
+            {
+                entity.ToTable("StorageLocationAccess", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+
+                entity.Property(e => e.Host).HasMaxLength(50);
+
+                entity.Property(e => e.Identity)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnType("Name");
+
+                entity.Property(e => e.Password).HasMaxLength(50);
+
+                entity.Property(e => e.Path).HasMaxLength(500);
+
+                entity.Property(e => e.Readable).HasDefaultValueSql("1");
+
+                entity.Property(e => e.Writeable).HasDefaultValueSql("1");
+
+                entity.HasOne(d => d.StorageLocation)
+                    .WithMany(p => p.StorageLocationAccesses)
+                    .HasForeignKey(d => d.StorageLocationId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_StorageLocationAccess_StorageLocation");
+            });
+
+            modelBuilder.Entity<StorageLocationAccessZone>(entity =>
+            {
+                entity.ToTable("StorageLocationAccessZone", "MediaAssets");
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+                entity.HasOne(d => d.AccessZone)
+                    .WithMany(p => p.StorageLocationAccessZones)
+                    .HasForeignKey(d => d.AccessZoneId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_StorageLocationAccessZone_AcessZone");
+
+                entity.HasOne(d => d.StorageLocationAccess)
+                    .WithMany(p => p.StorageLocationAccessZones)
+                    .HasForeignKey(d => d.StorageLocationAccessId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_StorageLocationAccessZone_StorageLocationAccess");
+            });
             modelBuilder.Entity<AnnexContractAsset>(entity =>
             {
                 entity.ToTable("AnnexContractAssets", "Booking");
@@ -384,7 +666,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .HasConstraintName("FK_AssetTimeBandLocks_TimeBands");
             });
 
-            modelBuilder.Entity<AssetType>(entity =>
+            modelBuilder.Entity<Entities.AssetType>(entity =>
             {
                 entity.ToTable("AssetTypes", "Asset");
 
@@ -1328,7 +1610,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .HasConstraintName("FK_BroadcastFiles_Broadcasts");
             });
 
-            modelBuilder.Entity<Scene>(entity =>
+            modelBuilder.Entity<Entities.Scene>(entity =>
             {
                 entity.ToTable("Scenes", "Media");
 

@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace HD.MediaAssets.ApplicationCore.MediaAsset
+namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
 {
     public partial class Asset
     {
         public Asset()
         {
-            
+            Scenes = new HashSet<Scene>();
+            AssetLocators = new HashSet<AssetLocator>();
         }
 
         public Guid Id { get; set; }
@@ -24,6 +25,11 @@ namespace HD.MediaAssets.ApplicationCore.MediaAsset
         public Guid? ReferenceAssetId { get; set; }
         public int? ReferenceIndex { get; set; }
 
-        //public virtual ICollection<Scene> Scenes { get; set; }         
+        public virtual Asset ReferenceAsset { get; set; }
+        public virtual AssetType AssetType { get; set; }
+        public virtual MediaAsset MediaAsset { get; set; }
+        public virtual MineType MineTypeObj { get; set; }
+        public virtual ICollection<Scene> Scenes { get; set; } 
+        public virtual ICollection<AssetLocator> AssetLocators { get; set; }
     }
 }

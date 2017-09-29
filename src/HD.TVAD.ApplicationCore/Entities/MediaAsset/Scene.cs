@@ -7,7 +7,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
     {
         public Scene()
         {
-            
+            SceneComments = new HashSet<SceneComment>();
         }
         public Guid Id { get; set; }
         public Guid AssetId { get; set; }
@@ -16,5 +16,8 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         public long Duration { get; set; }
         public string Text { get; set; }
         public DateTime LastEdited { get; set; }
+
+        public virtual Asset Asset { get; set; }
+        public virtual ICollection<SceneComment> SceneComments { get; set; }
     }
 }

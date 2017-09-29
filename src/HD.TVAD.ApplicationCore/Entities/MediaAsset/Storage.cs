@@ -7,10 +7,12 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
     {
         public Storage()
         {
-            
+            StorageLocations = new HashSet<StorageLocation>();
         }
         public Guid Id { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }                              
+        public string Description { get; set; }  
+        
+        public virtual ICollection<StorageLocation> StorageLocations { get; set; }
     }
 }

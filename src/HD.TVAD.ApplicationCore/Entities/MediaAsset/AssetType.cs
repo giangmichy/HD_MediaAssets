@@ -7,7 +7,8 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
     {
         public AssetType()
         {
-            
+            Assets = new HashSet<Asset>();
+            StorageLocations = new HashSet<StorageLocation>();
         }
 
         public Guid Id { get; set; }
@@ -15,6 +16,9 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         public string Description { get; set; }
         public string DefaultPath { get; set; }
         public long? Revision { get; set; }
-        public bool Editable { get; set; }                       
+        public bool Editable { get; set; }    
+        
+        public virtual ICollection<Asset> Assets { get; set; }
+        public virtual ICollection<StorageLocation> StorageLocations { get; set; }
     }
 }

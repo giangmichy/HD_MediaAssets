@@ -14,5 +14,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         public Guid? UserId { get; set; }
         public string Text { get; set; }
         public DateTime LastEdited { get; set; }
+
+        public virtual Scene Scene { get; set; }
     }
 }
