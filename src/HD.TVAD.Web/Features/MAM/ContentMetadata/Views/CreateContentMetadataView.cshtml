@@ -15,37 +15,37 @@
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataInfoId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoId" id="inpUploadAssetId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoId" id="inpContentMetadataInfoId" />
         </div>
     </div>
     <div class="form-group">
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataInfoName"]:</div>
-            <input class="form-control col-sm-10" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" id="inpContentMetadataInfoName" />
         </div>
     </div>    
     <div class="form-group">
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataValueLabel"]:</div>
-            <input class="form-control col-sm-10" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" id="inpContentMetadataValueLabel" />
         </div>
     </div>    
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataValueId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataValueId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataValueId" id="inpContentMetadataValueId" />
         </div>
     </div>    
     <div class="form-group">
         <div class="col-md-10">
-            <div>@Localizer["ContentName"]:</div>
-            <input class="form-control col-sm-10" id="inpUploadFileTypeId" />
+            <div>@Localizer["Content"]:</div>
+            <input class="form-control col-sm-10" asp-for="ContentName" id="inpContentMetadataContentName" />
         </div>
-    </div>    
+    </div>
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ContentId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentId" id="inpContentMetadataContentId" />
         </div>
     </div>    
     <div class="form-group">
@@ -58,7 +58,61 @@
 
 
 <script>
-    
+    $("#inpContentMetadataInfoName").kendoComboBox({
+        dataTextField: "name",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/ContentMetadata/GetAllContentMetadataInfo",
+                }
+            }
+        },
+        change:onchange
+    });
+    function onchange(e) {
+        $("#inpContentMetadataInfoId").val($("#inpContentMetadataInfoName").data('kendoComboBox').dataSource.get($("#inpContentMetadataInfoName").val()).id);        
+    }    
+    $("#inpContentMetadataValueLabel").kendoComboBox({
+        dataTextField: "label",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/ContentMetadata/GetAllContentMetadataValue",
+                }
+            }
+        },
+        change:onchange2
+    });
+    function onchange2(e) {
+        $("#inpContentMetadataValueId").val($("#inpContentMetadataValueLabel").data('kendoComboBox').dataSource.get($("#inpContentMetadataValueLabel").val()).id);        
+    }     
+
+    $("#inpContentMetadataContentName").kendoComboBox({
+        dataTextField: "productName",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "GET",
+                    dataType: "json",
+                    url: "/MAM/Content/GetAllAsset",
+                }
+            }
+        },
+        change: onchange3
+    });
+    function onchange3(e) {
+        $("#inpContentMetadataContentId").val($("#inpContentMetadataContentName").data('kendoComboBox').dataSource.get($("#inpContentMetadataContentName").val()).id);
+    }  
 </script>
 
 

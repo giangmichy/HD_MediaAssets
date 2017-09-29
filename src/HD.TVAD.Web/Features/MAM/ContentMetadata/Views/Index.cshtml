@@ -19,7 +19,7 @@
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
                             <button type="button" class="btn btn-primary" id="btnCreateContentMetadataType">Create</button>
-                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="btnEditContentMetadataType">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
                     </div>
@@ -37,7 +37,7 @@
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
                             <button type="button" class="btn btn-primary" id="btnCreateContentMetadata">Create</button>
-                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="btnEditContentMetadata">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
                     </div>
@@ -54,7 +54,7 @@
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
                             <button type="button" class="btn btn-primary" id="btnCreateContentMetadataInfo">Create</button>
-                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="btnEditContentMetadataInfo">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
                     </div>
@@ -71,7 +71,7 @@
                     <div class="container-fluid text-center">
                         <div class="btn-group btn-group-md">
                             <button type="button" class="btn btn-primary" id="btnCreateContentMetadataValue">Create</button>
-                            <button type="button" class="btn btn-primary" id="updatePlaylist">Edit</button>
+                            <button type="button" class="btn btn-primary" id="btnEditContentMetadataValue">Edit</button>
                             <button type="button" class="btn btn-primary" id="resetPlaylist">Delete</button>
                         </div>
                     </div>
@@ -83,8 +83,10 @@
     <div id="contentMetadataInfoCreatWindow" hidden></div>
     <div id="contentMetadataCreatWindow" hidden></div>
     <div id="contentMetadataValueCreatWindow" hidden></div>
-    <div id="uploadWindow" hidden></div>
-    <div id="previewWindow" hidden></div>
+    <div id="contentMetadataTypeEditWindow" hidden></div>
+    <div id="contentMetadataInfoEditWindow" hidden></div>
+    <div id="contentMetadataEditWindow" hidden></div>
+    <div id="contentMetadataValueEditWindow" hidden></div>
 </body>
 
 <script>
@@ -213,7 +215,7 @@
                         rawValue: { type: "string" },
                         contentMetadataInfoName: { type: "string" },
                         contentMetadataValueName: { type: "string" },
-                        contentName:{type:"string"}
+                        contentId:{type:"string"}
                     }
                 }
             }
@@ -226,8 +228,8 @@
             columns: [
                 { field: "rawValue", title: "rawValue" },
                 { field: "contentMetadataInfoName", title: "contentMetadataInfoName" },
-                { field: "contentMetadataValueName", title: "contentMetadataValueName" },
-                { field: "contentName", title: "contentName" }
+                { field: "contentMetadataValueLabel", title: "contentMetadataValueLabel" },
+                { field: "contentId", title: "content ID" }
             ],
             pageable: true
         }).data("kendoGrid");
@@ -275,218 +277,130 @@
                 content: "/MAM/ContentMetadata/CreateContentMetadataValueView"
             }).data("kendoWindow").center().open();
         });
-        ///////////////////////////////////////////////////////
-        ///////////////////////////ContextMenu/////////////////
-        ///////////////////////////////////////////////////////
-        function Upload() {
-            if (assetItemId === '')
-                alert("Please choose an item!");
-            else {
-                var uploadWindow = $("#uploadWindow");
-                uploadWindow.kendoWindow({
-                    width: "1600px",
-                    height: "800px",
-                    title: "File Upload Management",
-                    content: {
-                        url: "/Manage/MAM/UploadManagement", data: { AssetId: assetItemId }
-                    }
-                }).data("kendoWindow").center().open();
-            }
-        };
-        function PreviewAndApprove() {
-            if (assetItemId === '')
-                alert("Please choose an item!");
-            else {
-                var previewWindow = $("#previewWindow");
-                previewWindow.kendoWindow({
-                    width: "1600px",
-                    height: "800px",
-                    title: "Preview and Approve",
-                    content: { url: "/Manage/MAM/PreviewAndApprove", data: { AssetId: assetItemId } }
-                }).data("kendoWindow").center().open();
-            }
-        };
-        function Delete() {
-            if (assetItemId === '')
-                alert("Please choose an item!");
-            else {
-                if (confirm("Are you sure to delete this item?")) {
-                    $.ajax(
-                        {
-                            type: 'POST',
-                            url: '/Manage/MAM/Delete',
-                            dataType: 'json',
-                            data: { id: assetItemId },
-                            success: function (result) {
-                                alert(result.message);
-                                var newDs = new kendo.data.DataSource({
-                                    transport: {
-                                        read: '/Manage/MAM/GetAllAsset'
-                                    }
-                                });
-                                $("#grid").data('kendoGrid').setDataSource(newDs);
-                                $("#inpAssetLastProductModelName").data('kendoComboBox').setDataSource(newDs);
-                            }
-                        });
-                }
-            }
-        };
-        //////////////////////////////////////////////////
-        /////////////////Region CRUD//////////////////////
-        //////////////////////////////////////////////////
-        function GetApproveVal(stringVal) {
-            switch (stringVal) {
-                case '@Localizer["Not Approve"]':
-                    return 0;
-                case '@Localizer["Approve"]':
-                    return 1;
-                case '@Localizer["Approve Until"]':
-                    return 2;
-            }
-        }
-        $("#btnCreate").click(function (e) {
-            e.preventDefault();
-            if ($("#inpAssetCode").val().length === 0 || $("#inpAssetProductName").val().length === 0 || $("#inpAssetDuration").val().length === 0)
-                alert("You must fill in at least all (*) fields in left panel!");
-            else {
 
-            var vmObj = {
-                Code: $("#inpAssetCode").val(),
-                ProductName: $("#inpAssetProductName").val(),
-                ProductModel: $("#inpAssetModel").val(),
-                BlockDuration: $("#inpAssetDuration").val(),
-                CreateTime: kendo.toString($("#inpAssetCreateTime").data("kendoDatePicker").value(), "yyyy/MM/dd"),
-                TypeId: $("#inpAssetType").val().length <= 0 ? null : $("#inpAssetType").data('kendoComboBox').dataSource.get($("#inpAssetType").val()).id,
-                TypeName: $("#inpAssetType").val(),
-                RegisterId: $("#inpAssetRegister").val().length <= 0 ? null : $("#inpAssetRegister").data('kendoComboBox').dataSource.get($("#inpAssetRegister").val()).id,
-                RegisterName: $("#inpAssetRegister").val(),
-                ProducerId: $("#inpAssetProducer").val().length <= 0 ? null : $("#inpAssetProducer").data('kendoComboBox').dataSource.get($("#inpAssetProducer").val()).id,
-                ProducerName: $("#inpAssetProducer").val(),
-                AreaId: $("#inpAssetArea").val().length <= 0 ? null : $("#inpAssetArea").data('kendoComboBox').dataSource.get($("#inpAssetArea").val()).id,
-                AreaName: $("#inpAssetArea").val(),
-                ProductGroupId: $("#inpAssetProductGroup").val().length <= 0 ? null : $("#inpAssetProductGroup").data('kendoComboBox').dataSource.get($("#inpAssetProductGroup").val()).id,
-                ProductGroupName: $("#inpAssetProductGroup").val(),
-                Approve: GetApproveVal($('#selAssetApprove :selected').text()),
-                ApproveEndDate: kendo.toString($("#inpAssetApproveEndDate").data("kendoDatePicker").value(), "yyyy/MM/dd"),
-                LastProductModel: $("#inpAssetLastProductModelName").val().length <= 0 ? null : $("#inpAssetLastProductModelName").data('kendoComboBox').dataSource.get($("#inpAssetLastProductModelName").val()).id,
-                LastProductModelName: $("#inpAssetLastProductModelName").val()
-                }
-            //console.log(vmObj);
-            $.ajax(
-                {
-                    type: 'POST',
-                    url: '/Manage/MAM/Create',
-                    dataType: 'json',
-                    data: { viewModel: vmObj },
-                    success: function (result) {
-                        alert(result.message);
-                        var newDs = new kendo.data.DataSource({
-                            transport: {
-                                read: '/Manage/MAM/GetAllAsset'
-                            }
-                        });
-                        $("#grid").data('kendoGrid').setDataSource(newDs);
-                        $("#inpAssetLastProductModelName").data('kendoComboBox').setDataSource(newDs);
-                    }
-                });
-            }
-        });
-        $("#btnUpdate").click(function (e) {
+        $("#btnEditContentMetadataInfo").click(function (e) {
             e.preventDefault();
-            if (assetItemId === '')
-                alert("Please choose an item first!");
-            else {
-                var vmObj = {
-                    Id: assetItemId,
-                    Code: $("#inpAssetCode").val(),
-                    ProductName: $("#inpAssetProductName").val(),
-                    ProductModel: $("#inpAssetModel").val(),
-                    BlockDuration: $("#inpAssetDuration").val(),
-                    CreateTime: kendo.toString($("#inpAssetCreateTime").data("kendoDatePicker").value(), "yyyy/MM/dd"),
-                    TypeId: $("#inpAssetType").val().length <= 0 ? null : $("#inpAssetType").data('kendoComboBox').dataSource.get($("#inpAssetType").val()).id,
-                    TypeName: $("#inpAssetType").val(),
-                    RegisterId: $("#inpAssetRegister").val().length <= 0 ? null : $("#inpAssetRegister").data('kendoComboBox').dataSource.get($("#inpAssetRegister").val()).id,
-                    RegisterName: $("#inpAssetRegister").val(),
-                    ProducerId: $("#inpAssetProducer").val().length <= 0 ? null : $("#inpAssetProducer").data('kendoComboBox').dataSource.get($("#inpAssetProducer").val()).id,
-                    ProducerName: $("#inpAssetProducer").val(),
-                    AreaId: $("#inpAssetArea").val().length <= 0 ? null : $("#inpAssetArea").data('kendoComboBox').dataSource.get($("#inpAssetArea").val()).id,
-                    AreaName: $("#inpAssetArea").val(),
-                    ProductGroupId: $("#inpAssetProductGroup").val().length <= 0 ? null : $("#inpAssetProductGroup").data('kendoComboBox').dataSource.get($("#inpAssetProductGroup").val()).id,
-                    ProductGroupName: $("#inpAssetProductGroup").val(),
-                    Approve: GetApproveVal($('#selAssetApprove :selected').text()),
-                    ApproveEndDate: kendo.toString($("#inpAssetApproveEndDate").data("kendoDatePicker").value(), "yyyy/MM/dd"),
-                    LastProductModel: $("#inpAssetLastProductModelName").val().length <= 0 ? null : $("#inpAssetLastProductModelName").data('kendoComboBox').dataSource.get($("#inpAssetLastProductModelName").val()).id,
-                    LastProductModelName: $("#inpAssetLastProductModelName").val()
+            var contentMetadataInfoEditWindow = $("#contentMetadataInfoEditWindow");
+            contentMetadataInfoEditWindow.kendoWindow({
+                width: "1600px",
+                height: "800px",
+                title: "Edit Content Metadata Info",
+                content: {
+                    url: "/MAM/ContentMetadata/EditContentMetadataInfoView", data:{Id: contentMetadataInfoId }
                 }
-                //console.log(vmObj);
-                $.ajax(
-                    {
-                        type: 'POST',
-                        url: '/Manage/MAM/Edit',
-                        dataType: 'json',
-                        data: { viewModel: vmObj },
-                        success: function (result) {
-                            alert(result.message);
-                            var newDs = new kendo.data.DataSource({
-                                transport: {
-                                    read: '/Manage/MAM/GetAllAsset'
-                                }
-                            });
-                            $("#grid").data('kendoGrid').setDataSource(newDs);
-                            $("#inpAssetLastProductModelName").data('kendoComboBox').setDataSource(newDs);
-                        }
-                    });
-            }
+            }).data("kendoWindow").center().open();
         });
 
-        $("#grid").on("mousedown", "tr[role='row']", function (e) {
+        $("#btnEditContentMetadata").click(function (e) {
+            e.preventDefault();
+            var contentMetadataEditWindow = $("#contentMetadataEditWindow");
+            contentMetadataEditWindow.kendoWindow({
+                width: "1600px",
+                height: "800px",
+                title: "Edit Content Metadata",
+                content: {
+                    url: "/MAM/ContentMetadata/EditContentMetadataView", data: { Id: contentMetadataId }
+                }
+            }).data("kendoWindow").center().open();
+        });
+
+        $("#btnEditContentMetadataType").click(function (e) {
+            e.preventDefault();
+            var contentMetadataTypeEditWindow = $("#contentMetadataTypeEditWindow");
+            contentMetadataTypeEditWindow.kendoWindow({
+                width: "1600px",
+                height: "800px",
+                title: "Edit Content Metadata Type",
+                content: {
+                    url: "/MAM/ContentMetadata/EditContentMetadataTypeView", data: { Id: contentMetadataTypeId }
+                }
+            }).data("kendoWindow").center().open();
+        });
+
+        $("#btnEditContentMetadataValue").click(function (e) {
+            e.preventDefault();
+            var contentMetadataValueEditWindow = $("#contentMetadataValueEditWindow");
+            contentMetadataValueEditWindow.kendoWindow({
+                width: "1600px",
+                height: "800px",
+                title: "Edit Content Metadata Value",
+                content: {
+                    url: "/MAM/ContentMetadata/EditContentMetadataValueView", data: { Id: contentMetadataValueId }
+                }
+            }).data("kendoWindow").center().open();
+        });
+        ///////////////////////////////////////////////////////
+        ///////////////////////////Util/////////////////
+        ///////////////////////////////////////////////////////
+        var contentMetadataInfoId;
+        $("#gridContentMetadataInfo").on("mousedown", "tr[role='row']", function (e) {
             if (e.which === 1) {
-                $("#grid tbody tr").removeClass("k-state-selected");
+                $("#gridContentMetadataInfo tbody tr").removeClass("k-state-selected");
                 $(this).toggleClass("k-state-selected");
-                var gridData = $("#grid").data('kendoGrid');
+                var gridData = $("#gridContentMetadataInfo").data('kendoGrid');
                 var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
-                assetItemId = selectedRowGridData.id;
-                //console.log(selectedRowGridData);
-                $.ajax(
-                    {
-                        type: 'GET',
-                        url: '/Manage/MAM/GetAsset',
-                        dataType: 'json',
-                        data: { id: assetItemId },
-                        success: function (result) {
-                            //console.log(result);
-                            $("#inpAssetCode").val(result.code);
-                            $("#inpAssetProductName").val(result.productName);
-                            $("#inpAssetModel").val(result.productModel);
-                            $("#inpAssetDuration").val(result.blockDuration);
-                            $("#inpAssetCreateTime").data('kendoDatePicker').value(result.createTime);
-                            $("#inpAssetType").data("kendoComboBox").text(result.typeName);
-                            $("#inpAssetRegister").data("kendoComboBox").text(result.registerName);
-                            $("#inpAssetProducer").data("kendoComboBox").text(result.producerName);
-                            $("#inpAssetArea").data("kendoComboBox").text(result.areaName);
-                            $("#inpAssetProductGroup").data("kendoComboBox").text(result.productGroupName);
-                            switch (result.approve) {
-                                case 0:
-                                    document.getElementById('selAssetApprove').value = '@Localizer["Not Approve"]';
-                                    break;
-                                case 1:
-                                    document.getElementById('selAssetApprove').value = '@Localizer["Approve"]';
-                                    break;
-                                case 2:
-                                    document.getElementById('selAssetApprove').value = '@Localizer["Approve Until"]';
-                                    break;
-                            }
-                            $("#inpAssetApproveEndDate").data('kendoDatePicker').value(result.approveEndDate);
-                            $("#inpAssetLastProductModelName").data("kendoComboBox").text(result.lastProductModelName);
-                        }
-                    });
+                contentMetadataInfoId = selectedRowGridData.id;                
             }
             else if (e.which === 3) {
-                $("#grid tbody tr").removeClass("k-state-selected");
+                $("#gridContentMetadataInfo tbody tr").removeClass("k-state-selected");
                 $(this).toggleClass("k-state-selected");
-                var gridData = $("#grid").data('kendoGrid');
+                var gridData = $("#gridContentMetadataInfo").data('kendoGrid');
                 var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
-                assetItemId = selectedRowGridData.id;
+                contentMetadataInfoId = selectedRowGridData.id;
+            }
+        });
+
+        var contentMetadataId;
+        $("#gridContentMetadata").on("mousedown", "tr[role='row']", function (e) {
+            if (e.which === 1) {
+                $("#gridContentMetadata tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadata").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataId = selectedRowGridData.id;
+            }
+            else if (e.which === 3) {
+                $("#gridContentMetadata tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadata").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataId = selectedRowGridData.id;
+            }
+        });
+
+        var contentMetadataTypeId;
+        $("#gridContentMetadataType").on("mousedown", "tr[role='row']", function (e) {
+            if (e.which === 1) {
+                $("#gridContentMetadataType tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadataType").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataTypeId = selectedRowGridData.id;
+            }
+            else if (e.which === 3) {
+                $("#gridContentMetadataType tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadataType").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataTypeId = selectedRowGridData.id;
+            }
+        });
+
+        var contentMetadataValueId;
+        $("#gridContentMetadataValue").on("mousedown", "tr[role='row']", function (e) {
+            if (e.which === 1) {
+                $("#gridContentMetadataValue tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadataValue").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataId = selectedRowGridData.id;
+            }
+            else if (e.which === 3) {
+                $("#gridContentMetadataValue tbody tr").removeClass("k-state-selected");
+                $(this).toggleClass("k-state-selected");
+                var gridData = $("#gridContentMetadataValue").data('kendoGrid');
+                var selectedRowGridData = gridData.dataItem($('.k-grid').find("tr.k-state-selected"));
+                contentMetadataValueId = selectedRowGridData.id;
             }
         });
     });

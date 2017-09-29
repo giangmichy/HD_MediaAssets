@@ -88,6 +88,106 @@ namespace HD.MediaAssets.Web.Features.Manage
         {
             return View();
         }
+        [HttpGet]
+        public ActionResult EditContentMetadataValueView(Guid Id)
+        {
+            var dataModel = _contentMetadataValueService.Get(Id).FirstOrDefault();
+            var viewModel = new ContentMetadataValueViewModel
+            {
+                Id = Id,
+                Label = dataModel.Label,
+                Value = dataModel.Value,
+                Description = dataModel.Description,
+                ContentMetadataInfoId = dataModel.ContentMetadataInfoId,
+                ContentMetadataInfoName = dataModel.ContentMetadataInfo.Name,
+                ParentId = dataModel.ParentId,
+                ParentName = dataModel.ParentContentMetadataVal.Label
+            };
+            return View(viewModel);
+        }
+        [HttpGet]
+        public ActionResult EditContentMetadataInfoView(Guid Id)
+        {
+            var dataModel = _contentMetadataInfoService.Get(Id).FirstOrDefault();
+            var viewModel = new ContentMetadataInfoViewModel
+            {
+                Id = Id,
+                Name = dataModel.Name,
+                Label = dataModel.Label,
+                Prompt = dataModel.Prompt,
+                Description = dataModel.Description,
+                ContentMetadataTypeId = dataModel.ContentMetadataTypeId,
+                ContentMetadataTypeName = dataModel.ContentMetadataTypeId == null ? "" : dataModel.ContentMetadataType.Name,
+                DefaultValue = dataModel.DefaultValue,
+                TagAttributes = dataModel.TagAttributes,
+                Disabled = dataModel.Disabled,
+                SqlValueOption = dataModel.SqlValueOption,
+                SqlValueSet = dataModel.SqlValueSet,
+                EnumType = dataModel.EnumType,
+                IsContentField = dataModel.IsContentField,
+                PartialName = dataModel.PartialName
+            };
+            return View(viewModel);
+        }
+        [HttpGet]
+        public ActionResult EditContentMetadataTypeView(Guid Id)
+        {
+            var dataModel = _contentMetadataTypeService.Get(Id).FirstOrDefault();
+            var viewModel = new ContentMetadataTypeViewModel
+            {
+                Id = Id,
+                Name = dataModel.Name,
+                Description = dataModel.Description,
+                HtmlTag = dataModel.HtmlTag
+            };
+            return View(viewModel);
+        }
+        [HttpGet]
+        public ActionResult EditContentMetadataView(Guid Id)
+        {
+            var dataModel = _contentMetadataService.Get(Id).FirstOrDefault();
+            var viewModel = new ContentMetadataViewModel
+            {
+                Id = Id,
+                ContentMetadataInfoId = dataModel.ContentMetadataInfoId,
+                ContentMetadataInfoName = dataModel.ContentMetadataInfo.Name,
+                ContentMetadataValueId = dataModel.ContentMetadataValueId,
+                ContentMetadataValueLabel = dataModel.ContentMetadataValue.Label,
+                ContentId = dataModel.ContentId,
+                ContentName = "",
+                RawValue = dataModel.RawValue
+            };
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        public List<ContentMetadataInfoViewModel> GetAllContentMetadataInfo()
+        {
+            var data = _contentMetadataInfoService.GetAll();
+            var vM = new List<ContentMetadataInfoViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new ContentMetadataInfoViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Label = temp.Label,
+                    Prompt = temp.Prompt,
+                    Description = temp.Description,
+                    ContentMetadataTypeId = temp.ContentMetadataTypeId,
+                    ContentMetadataTypeName = temp.ContentMetadataTypeId == null ? "" : temp.ContentMetadataType.Name,
+                    DefaultValue = temp.DefaultValue,
+                    TagAttributes = temp.TagAttributes,
+                    Disabled = temp.Disabled,
+                    SqlValueOption = temp.SqlValueOption,
+                    SqlValueSet = temp.SqlValueSet,
+                    EnumType = temp.EnumType,
+                    IsContentField = temp.IsContentField,
+                    PartialName = temp.PartialName
+                });
+            }
+            return vM;
+        }
         [HttpPost]
         public List<ContentMetadataValueViewModel> GetAllContentMetadataValue()
         {
@@ -124,7 +224,8 @@ namespace HD.MediaAssets.Web.Features.Manage
                     ContentMetadataValueId = temp.ContentMetadataValueId,
                     ContentMetadataValueLabel = temp.ContentMetadataValue.Label,
                     ContentId = temp.ContentId,
-                    ContentName = temp.Content.ProductName
+                    RawValue = temp.RawValue,
+                    ContentName = ""
                 });
             }
             return vM;
@@ -265,7 +366,7 @@ namespace HD.MediaAssets.Web.Features.Manage
                     ContentMetadataValueId = (Guid)viewModel.ContentMetadataValueId,
                     ContentMetadataInfoId = (Guid)viewModel.ContentMetadataInfoId,
                     RawValue = viewModel.RawValue,
-                    ContentId = viewModel.ContentId                    
+                    ContentId = viewModel.ContentId
                 };
 
                 try
@@ -289,8 +390,141 @@ namespace HD.MediaAssets.Web.Features.Manage
         }
         #endregion
 
-        #region Edit
+        #region Update
+        [HttpPost]
+        public async Task<IActionResult> UpdateContentMetadataType(ContentMetadataTypeViewModel viewModel)
+        {
+            var dataModel = await _contentMetadataTypeService.Get((Guid)viewModel.Id).FirstOrDefaultAsync();
 
+            dataModel.Name = viewModel.Name;
+            dataModel.Description = viewModel.Description;
+            dataModel.HtmlTag = viewModel.HtmlTag;
+
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var result = await _contentMetadataTypeService.Update(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Updated!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> UpdateContentMetadataInfo(ContentMetadataInfoViewModel viewModel)
+        {
+            var dataModel = await _contentMetadataInfoService.Get((Guid)viewModel.Id).FirstOrDefaultAsync();
+
+            dataModel.Name = viewModel.Name;
+            dataModel.Label = viewModel.Label;
+            viewModel.Prompt = viewModel.Prompt;
+            dataModel.Description = viewModel.Description;
+            dataModel.ContentMetadataTypeId = viewModel.ContentMetadataTypeId;
+            dataModel.DefaultValue = viewModel.DefaultValue;
+            dataModel.TagAttributes = viewModel.TagAttributes;
+            dataModel.Disabled = viewModel.Disabled;
+            dataModel.SqlValueOption = viewModel.SqlValueOption;
+            dataModel.SqlValueSet = viewModel.SqlValueSet;
+            dataModel.EnumType = viewModel.EnumType;
+            dataModel.IsContentField = viewModel.IsContentField;
+            dataModel.PartialName = viewModel.PartialName;
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var result = await _contentMetadataInfoService.Update(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Updated!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> UpdateContentMetadataValue(ContentMetadataValueViewModel viewModel)
+        {
+            var dataModel = await _contentMetadataValueService.Get((Guid)viewModel.Id).FirstOrDefaultAsync();
+
+            dataModel.Label = viewModel.Label;
+            dataModel.Value = viewModel.Value;
+            dataModel.Description = viewModel.Description;
+            dataModel.ContentMetadataInfoId = (Guid)viewModel.ContentMetadataInfoId;
+            dataModel.ParentId = (Guid)viewModel.ParentId;
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var result = await _contentMetadataValueService.Update(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Updated!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> UpdateContentMetadata(ContentMetadataViewModel viewModel)
+        {
+            var dataModel = await _contentMetadataService.Get((Guid)viewModel.Id).FirstOrDefaultAsync();
+
+            dataModel.ContentMetadataInfoId = viewModel.ContentMetadataInfoId;
+            dataModel.ContentMetadataValueId = viewModel.ContentMetadataValueId;
+            dataModel.RawValue = viewModel.RawValue;
+            dataModel.ContentId = viewModel.ContentId;
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var result = await _contentMetadataService.Update(dataModel);
+
+                    if (result > 0)
+                        return Json(new JsonResponse("OK", "Updated!"));
+                    else
+                        return Json(new JsonResponse("ERROR", "Fail!"));
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
         #endregion
 
         #region Delete

@@ -1,0 +1,47 @@
+﻿@{
+	Layout = null;
+	ViewBag.Title = "Edit Content Metadata Type";
+}
+@model HD.MediaAssets.Web.Models.ContentMetadataTypeViewModel
+
+
+<form method="post" enctype="multipart/form-data" asp-controller="ContentMetadata" asp-action="UpdateContentMetadataType">
+    <div class="form-group">
+        <div class="col-md-10" hidden>
+            <div>@Localizer["Id"]:</div>
+            <input class="form-control col-sm-10" asp-for="Id" value="@Model.Id" id="inpUploadVersion" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Name"]:</div>
+            <input class="form-control col-sm-10" asp-for="Name" value="@Model.Name" id="inpUploadVersion" />
+        </div>
+    </div>    
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Description"]:</div>
+            <input class="form-control col-sm-10" asp-for="Description" value="@Model.Description" id="inpUploadAssetId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Html Tag"]:</div>
+            <input class="form-control col-sm-10" asp-for="HtmlTag" value="@Model.HtmlTag" id="inpContentMetadataTypeId" />
+        </div>
+    </div>   
+    <div class="form-group">
+        <div class="col-md-10">
+            <button type="submit" class="btn btn-primary-outline" value="Create" id="btnUploadFiles">Update</button>
+        </div>
+    </div>
+</form>
+<br />
+
+
+<script>
+    
+</script>
+
+
+

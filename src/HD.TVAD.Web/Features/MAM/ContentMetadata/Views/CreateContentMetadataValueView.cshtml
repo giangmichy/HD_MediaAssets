@@ -1,6 +1,6 @@
 ﻿@{
-	Layout = null;
-	ViewBag.Title = "Add Content Metadata Value";
+    Layout = null;
+    ViewBag.Title = "Add Content Metadata Value";
 }
 @model HD.MediaAssets.Web.Models.ContentMetadataValueViewModel
 
@@ -27,27 +27,27 @@
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataInfoId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoId" id="inpContentMetadataInfoId" />
         </div>
-    </div>   
+    </div>
     <div class="form-group">
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataInfoName"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoName" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataInfoName" id="inpContentMetadataInfoName" />
         </div>
-    </div>  
+    </div>
     <div class="form-group">
         <div class="col-md-10">
             <div>@Localizer["ParentName"]:</div>
-            <input class="form-control col-sm-10" asp-for="ParentName" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ParentName" id="inpContentMetadataValueParent" />
         </div>
-    </div>  
+    </div>
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ParentId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ParentId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ParentId" id="inpContentMetadataValueParentId" />
         </div>
-    </div>  
+    </div>
     <div class="form-group">
         <div class="col-md-10">
             <button type="submit" class="btn btn-primary-outline" value="Create" id="btnUploadFiles">Create</button>
@@ -58,7 +58,43 @@
 
 
 <script>
-    
+    $("#inpContentMetadataInfoName").kendoComboBox({
+        dataTextField: "name",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/ContentMetadata/GetAllContentMetadataInfo",
+                }
+            }
+        },
+        change: onchange
+    });
+    function onchange(e) {
+        $("#inpContentMetadataInfoId").val($("#inpContentMetadataInfoName").data('kendoComboBox').dataSource.get($("#inpContentMetadataInfoName").val()).id);        
+    }
+
+    $("#inpContentMetadataValueParent").kendoComboBox({
+        dataTextField: "label",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/ContentMetadata/GetAllContentMetadataValue",
+                }
+            }
+        },
+        change: onchange2
+    });
+    function onchange2(e) {
+        $("#inpContentMetadataValueParentId").val($("#inpContentMetadataValueParent").data('kendoComboBox').dataSource.get($("#inpContentMetadataValueParent").val()).id);         
+    }
 </script>
 
 

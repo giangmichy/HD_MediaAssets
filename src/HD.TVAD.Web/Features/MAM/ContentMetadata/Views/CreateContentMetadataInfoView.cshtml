@@ -33,13 +33,13 @@
     <div class="form-group" hidden>
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataTypeId"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataTypeId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataTypeId" id="inpContentMetadataTypeId" />
         </div>
     </div>  
     <div class="form-group">
         <div class="col-md-10">
             <div>@Localizer["ContentMetadataTypeName"]:</div>
-            <input class="form-control col-sm-10" asp-for="ContentMetadataTypeId" id="inpUploadFileTypeId" />
+            <input class="form-control col-sm-10" asp-for="ContentMetadataTypeName" id="inpContentMetadataTypeName" />
         </div>
     </div>  
     <div class="form-group">
@@ -100,7 +100,24 @@
 
 
 <script>
-    
+    $("#inpContentMetadataTypeName").kendoComboBox({
+        dataTextField: "name",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/ContentMetadata/GetAllContentMetadataType",
+                }
+            }
+        },
+        change:onchange
+    });
+    function onchange(e) {
+        $("#inpContentMetadataTypeId").val($("#inpContentMetadataTypeName").data('kendoComboBox').dataSource.get($("#inpContentMetadataTypeName").val()).id);        
+    }    
 </script>
 
 

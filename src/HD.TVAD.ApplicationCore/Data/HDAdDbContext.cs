@@ -479,13 +479,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.ContentMetadatas)
                     .HasForeignKey(d => d.ContentMetadataValueId)
                     .OnDelete(DeleteBehavior.SetNull)
-                    .HasConstraintName("FK_ContentMetadata_ContentMetadataValue");
-
-                entity.HasOne(d => d.Content)
-                    .WithMany(p => p.ContentMetadatas)
-                    .HasForeignKey(d => d.ContentId)
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .HasConstraintName("FK_ContentMetadata_Content");               
+                    .HasConstraintName("FK_ContentMetadata_ContentMetadataValue");                     
 
             });
             modelBuilder.Entity<ContentMetadataValue>(entity =>
