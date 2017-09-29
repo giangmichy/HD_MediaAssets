@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
+{
+    public partial class Storage
+    {
+        public Storage()
+        {
+            
+        }
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }                              
+    }
+}

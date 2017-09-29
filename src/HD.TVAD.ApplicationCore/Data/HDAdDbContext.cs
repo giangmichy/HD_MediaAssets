@@ -15,7 +15,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<AnnexContractPartnerPriceAtSignDate> AnnexContractPartnerPriceAtSignDates { get; set; }
         public virtual DbSet<AnnexContractPartner> AnnexContractPartners { get; set; }
         public virtual DbSet<AnnexContract> AnnexContracts { get; set; }
-        public virtual DbSet<Areas> Areas { get; set; }
+        public virtual DbSet<Areas> Areas { get; set; }        
         public virtual DbSet<AssetChannelLockTimeBandBaseNoLock> AssetChannelLockTimeBandBaseNoLocks { get; set; }
         public virtual DbSet<AssetChannelLock> AssetChannelLocks { get; set; }
         public virtual DbSet<AssetDocumentFile> AssetDocumentFiles { get; set; }
