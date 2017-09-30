@@ -21,10 +21,10 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         private readonly IHostingEnvironment _hostingEnvironment;
         private IAssetsTypeService _assetTypeService;
         private IMineTypeService _mineTypeService;
-        private IOriginService _originService;
-        private ISceneService _sceneService;
-        public StorageBussiness(IStorageService storageService, IStorageLocationService locationService, IStorageLocationAccessService storageLocationAccessService,IStorageLocationAccessZoneService locationAccessZoneService,
-            IHostingEnvironment hostingEnvironment, IAssetsTypeService assetTypeService, IMineTypeService mineTypeService, IOriginService originService, ISceneService sceneService)
+        private IAcessZoneService _acessZoneService;
+        private IAssetLocatorService _assetLocatorService;
+        public StorageBussiness(IStorageService storageService, IStorageLocationService locationService, IStorageLocationAccessService storageLocationAccessService, IStorageLocationAccessZoneService locationAccessZoneService,
+            IHostingEnvironment hostingEnvironment, IAssetsTypeService assetTypeService, IMineTypeService mineTypeService, IAcessZoneService originService, IAssetLocatorService assetLocatorService)
         {
             _storageService = storageService;
             _storageLocationService = locationService;
@@ -33,10 +33,28 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
             _hostingEnvironment = hostingEnvironment;
             _assetTypeService = assetTypeService;
             _mineTypeService = mineTypeService;
-            _originService = originService;
-            _sceneService = sceneService;
+            _acessZoneService = originService;
+            _assetLocatorService = assetLocatorService;
         }
-        #region AssetType
+        #region AssetType        
+        public async Task<List<AssetTypeViewModel>> GetAllAssetType()
+        {
+            var data = await _assetTypeService.GetAll().ToListAsync();
+            var vM = new List<AssetTypeViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new AssetTypeViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description,
+                    DefaultPath = temp.DefaultPath,
+                    Revision = temp.Revision,
+                    Editable = temp.Editable
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateAssetTypeAsync(AssetTypeViewModel viewModel)
         {
             var dataModel = new AssetType()
@@ -107,6 +125,22 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         #endregion
 
         #region MineType
+        public async Task<List<MineTypeViewModel>> GetAllMineType()
+        {
+            var data = await _mineTypeService.GetAll().ToListAsync();
+            var vM = new List<MineTypeViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new MineTypeViewModel
+                {
+                    InternetMediaType = temp.InternetMediaType,
+                    Name = temp.Name,
+                    FileExtension = temp.FileExtension,
+                    Reference = temp.Reference
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateMineTypeAsync(MineTypeViewModel viewModel)
         {
             var dataModel = new MineType()
@@ -175,6 +209,21 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         #endregion
 
         #region Storage
+        public async Task<List<StorageViewModel>> GetAllStorage()
+        {
+            var data = await _storageService.GetAll().ToListAsync();
+            var vM = new List<StorageViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new StorageViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateStorageAsync(StorageViewModel viewModel)
         {
             var dataModel = new ApplicationCore.Entities.MediaAsset.Storage()
@@ -239,6 +288,29 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         #endregion
 
         #region StorageLocation
+        public async Task<List<StorageLocationViewModel>> GetAllStorageLocation()
+        {
+            var data = await _storageLocationService.GetAll().ToListAsync();
+            var vM = new List<StorageLocationViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new StorageLocationViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description,
+                    Path = temp.Path,
+                    UncPath = temp.UncPath,
+                    StorageType = (int)temp.StorageType,
+                    StorageTypeDescription = temp.StorageTypeDescription,
+                    StorageId = temp.StorageId,
+                    StorageName = temp.StorageId == null ? "" : temp.Storage.Name,
+                    AssetTypeId = temp.AssetTypeId,
+                    AssetTypeName = temp.AssetTypeId == null ? "" : temp.AssetType.Name
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateStorageLocationAsync(StorageLocationViewModel viewModel)
         {
             var dataModel = new StorageLocation()
@@ -315,6 +387,30 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         #endregion
 
         #region StorageLocationAccess
+        public async Task<List<StorageLocationAccessViewModel>> GetAllStorageLocationAccess()
+        {
+            var data = await _storageLocationAccessService.GetAll().ToListAsync();
+            var vM = new List<StorageLocationAccessViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new StorageLocationAccessViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description,
+                    Path = temp.Path,
+                    Identity = temp.Identity,
+                    Port = (int)temp.Port,
+                    Host = temp.Host,
+                    Readable = temp.Readable,
+                    Password = temp.Password,
+                    Writeable = temp.Writeable,
+                    StorageLocationId = temp.StorageLocationId,
+                    StorageLocationName = temp.StorageLocationId == null ? "" : temp.StorageLocation.Name
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateStorageLocationAccessAsync(StorageLocationAccessViewModel viewModel)
         {
             var dataModel = new StorageLocationAccess()
@@ -394,13 +490,30 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         }
         #endregion
 
-        #region StorageLocationAccess
+        #region StorageLocationAccessZone
+        public async Task<List<StorageLocationAccessZoneViewModel>> GetAllStorageLocationAccessZone()
+        {
+            var data = await _storageLocationAccessZoneService.GetAll().ToListAsync();
+            var vM = new List<StorageLocationAccessZoneViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new StorageLocationAccessZoneViewModel
+                {
+                    Id = temp.Id,
+                    StorageLocationAccessId = temp.StorageLocationAccessId,
+                    StorageLocationAccessName = temp.StorageLocationAccessId == null ? "" : temp.StorageLocationAccess.Name,
+                    AccessZoneId = temp.AccessZoneId,
+                    AccessZoneName = temp.AccessZoneId == null ? "" : temp.AccessZone.Name
+                });
+            }
+            return vM;
+        }
         public async Task<bool> CreateStorageLocationAccessZoneAsync(StorageLocationAccessZoneViewModel viewModel)
         {
             var dataModel = new StorageLocationAccessZone()
             {
                 StorageLocationAccessId = viewModel.StorageLocationAccessId,
-                AccessZoneId = viewModel.AccessZoneId                
+                AccessZoneId = viewModel.AccessZoneId
             };
 
             try
@@ -423,7 +536,7 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
             var dataModel = await _storageLocationAccessZoneService.Get(viewModel.Id).FirstOrDefaultAsync();
 
             dataModel.StorageLocationAccessId = viewModel.StorageLocationAccessId;
-            dataModel.AccessZoneId = viewModel.AccessZoneId;            
+            dataModel.AccessZoneId = viewModel.AccessZoneId;
             try
             {
                 var result = await _storageLocationAccessZoneService.Update(dataModel);
@@ -445,6 +558,178 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
                 var dataModel = await _storageLocationAccessZoneService.Get(id).FirstOrDefaultAsync();
 
                 var result = await _storageLocationAccessZoneService.Delete(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        #endregion
+
+        #region AccessZone
+        public async Task<List<AcessZoneViewModel>> GetAllAccessZone()
+        {
+            var data = await _acessZoneService.GetAll().ToListAsync();
+            var vM = new List<AcessZoneViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new AcessZoneViewModel
+                {
+                    Id = temp.Id,
+                    Name = temp.Name,
+                    Description = temp.Description
+                });
+            }
+            return vM;
+        }
+        public async Task<bool> CreateAccessZoneAsync(AcessZoneViewModel viewModel)
+        {
+            var dataModel = new AcessZone()
+            {
+                Name = viewModel.Name,
+                Description = viewModel.Description
+            };
+
+            try
+            {
+                var result = await _acessZoneService.Create(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> EditAccessZoneAsync(AcessZoneViewModel viewModel)
+        {
+            var dataModel = await _acessZoneService.Get(viewModel.Id).FirstOrDefaultAsync();
+
+            dataModel.Name = viewModel.Name;
+            dataModel.Description = viewModel.Description;
+            try
+            {
+                var result = await _acessZoneService.Update(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        public async Task<bool> DeleteAccessZoneAsync(Guid id)
+        {
+            try
+            {
+                var dataModel = await _acessZoneService.Get(id).FirstOrDefaultAsync();
+
+                var result = await _acessZoneService.Delete(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        #endregion
+
+        #region AssetLocator
+        public async Task<List<AssetLocatorViewModel>> GetAllAssetLocator()
+        {
+            var data = await _assetLocatorService.GetAll().ToListAsync();
+            var vM = new List<AssetLocatorViewModel>();
+            foreach (var temp in data)
+            {
+                vM.Add(new AssetLocatorViewModel
+                {
+                    Id = temp.Id,
+                    ContainerMineType = temp.ContainerMineType,
+                    UploadedDate = temp.UploadedDate,
+                    Path = temp.Path,
+                    Revision = temp.Revision,
+                    AssetId = temp.AssetId,
+                    AssetName = temp.AssetId == null ? "" : temp.Asset.Name,
+                    StorageLocationId = temp.StorageLocationId,
+                    StorageLocationName = temp.StorageLocationId == null ? "" : temp.StorageLocation.Name
+                });
+            }
+            return vM;
+        }
+        public async Task<bool> CreateAssetLocatorAsync(AssetLocatorViewModel viewModel)
+        {
+            var dataModel = new AssetLocator()
+            {
+                AssetId = viewModel.AssetId,
+                ContainerMineType = viewModel.ContainerMineType,
+                StorageLocationId = viewModel.StorageLocationId,
+                UploadedDate = viewModel.UploadedDate,
+                Path = viewModel.Path,
+                Revision = viewModel.Revision
+            };
+
+            try
+            {
+                var result = await _assetLocatorService.Create(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> EditAssetLocatorAsync(AssetLocatorViewModel viewModel)
+        {
+            var dataModel = await _assetLocatorService.Get(viewModel.Id).FirstOrDefaultAsync();
+
+            dataModel.AssetId = viewModel.AssetId;
+            dataModel.ContainerMineType = viewModel.ContainerMineType;
+            dataModel.StorageLocationId = viewModel.StorageLocationId;
+            dataModel.UploadedDate = viewModel.UploadedDate;
+            dataModel.Path = viewModel.Path;
+            dataModel.Revision = viewModel.Revision;
+            try
+            {
+                var result = await _assetLocatorService.Update(dataModel);
+
+                if (result > 0)
+                    return true;
+                else
+                    return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+        public async Task<bool> DeleteAssetLocatorAsync(Guid id)
+        {
+            try
+            {
+                var dataModel = await _assetLocatorService.Get(id).FirstOrDefaultAsync();
+
+                var result = await _assetLocatorService.Delete(dataModel);
 
                 if (result > 0)
                     return true;

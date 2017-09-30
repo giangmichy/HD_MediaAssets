@@ -1,0 +1,119 @@
+﻿@{
+	Layout = null;
+	ViewBag.Title = "Add Storage Location";
+}
+@model HD.MediaAssets.Web.Storage.Models.StorageLocationViewModel
+
+
+<form method="post" enctype="multipart/form-data" asp-controller="Storage" asp-action="CreateStorageLocation">
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Name"]:</div>
+            <input class="form-control col-sm-10" asp-for="Name" id="inpUploadVersion" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Description"]:</div>
+            <input class="form-control col-sm-10" asp-for="Description" id="inpContentMetadataInfoId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["Path"]:</div>
+            <input class="form-control col-sm-10" asp-for="Path" id="inpContentMetadataInfoId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["UncPath"]:</div>
+            <input class="form-control col-sm-10" asp-for="UncPath" id="inpContentMetadataInfoId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["StorageType"]:</div>
+            <input class="form-control col-sm-10" asp-for="StorageType" id="inpContentMetadataInfoId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["StorageTypeDescription"]:</div>
+            <input class="form-control col-sm-10" asp-for="StorageTypeDescription" id="inpContentMetadataInfoId" />
+        </div>
+    </div>
+    <div class="form-group" hidden>
+        <div class="col-md-10">
+            <div>@Localizer["StorageId"]:</div>
+            <input class="form-control col-sm-10" asp-for="StorageId" id="inpStorageId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["StorageName"]:</div>
+            <input class="form-control col-sm-10" asp-for="StorageName" id="inpStorageName" />
+        </div>
+    </div>
+    <div class="form-group" hidden>
+        <div class="col-md-10">
+            <div>@Localizer["AssetTypeId"]:</div>
+            <input class="form-control col-sm-10" asp-for="AssetTypeId" id="inpAssetTypeId" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-10">
+            <div>@Localizer["AssetTypeName"]:</div>
+            <input class="form-control col-sm-10" asp-for="AssetTypeName" id="inpAssetTypeName" />
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <div class="col-md-10">
+            <button type="submit" class="btn btn-primary-outline" value="Create" id="btnUploadFiles">Create</button>
+        </div>
+    </div>
+</form>
+<br />
+
+<script>
+    $("#inpStorageName").kendoComboBox({
+        dataTextField: "name",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/Storage/GetAllStorage",
+                }
+            }
+        },
+        change:onchange
+    });
+    function onchange(e) {
+        $("#inpStorageId").val($("#inpStorageName").data('kendoComboBox').dataSource.get($("#inpStorageName").val()).id);
+    }
+
+    $("#inpAssetTypeName").kendoComboBox({
+        dataTextField: "name",
+        dataValueField: "id",
+        placeholder: 'Choose...',
+        dataSource: {
+            transport: {
+                read: {
+                    type: "POST",
+                    dataType: "json",
+                    url: "/MAM/Storage/GetAllAssetType",
+                }
+            }
+        },
+        change: onchange2
+    });
+    function onchange2(e) {
+        $("#inpAssetTypeId").val($("#inpAssetTypeName").data('kendoComboBox').dataSource.get($("#inpAssetTypeName").val()).id);
+    }
+</script>
+
+
+

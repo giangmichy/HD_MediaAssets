@@ -30,7 +30,7 @@ namespace HD.MediaAssets.Web.Features.Manage
         private IProductGroupService _productGroupService;
         private IFileTypeService _fileTypeService;
         private IFileExtensionService _fileExtensionService;
-        private Asset.Services.FileBussiness _fileService;
+        //private Asset.Services.FileBussiness _fileService;
         public ContentController(IContentService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
             IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
@@ -43,7 +43,7 @@ namespace HD.MediaAssets.Web.Features.Manage
             _productGroupService = productGroupService;
             _fileTypeService = fileTypeService;
             _fileExtensionService = fileExtensionService;
-            _fileService = new Asset.Services.FileBussiness(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
+            //_fileService = new Asset.Services.FileBussiness(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
         }
         [HttpGet]
         public IActionResult Index()

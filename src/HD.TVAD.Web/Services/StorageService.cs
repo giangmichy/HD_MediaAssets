@@ -11,7 +11,7 @@ using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 namespace HD.MediaAssets.Web.Services
 {
 	[Service(ServiceType = typeof(IStorageService))]
-	public class StorageService : Service<Storage, IStorageRepository>, IStorageService
+	public class StorageService : Service<ApplicationCore.Entities.MediaAsset.Storage, IStorageRepository>, IStorageService
     {
 		public StorageService(IStorageRepository repository) : base(repository)
 		{
