@@ -1,4 +1,4 @@
-﻿using HD.MediaAssets.ApplicationCore.Entities;
+﻿using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace HD.MediaAssets.Web.Services
 {
-	public interface IAssetService : IService<Content>
+	public interface IAssetLocatorService : IService<AssetLocator>
 	{
 	}    
 }

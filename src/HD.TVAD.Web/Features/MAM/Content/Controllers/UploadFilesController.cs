@@ -19,11 +19,11 @@ namespace HD.MediaAssets.Web.Features.Manage
     [Authorize]
     public class UploadFilesController : Controller
     {
-        private Asset.Services.FileService _fileService { get; set; }
+        private Asset.Services.FileBussiness _fileService { get; set; }
         public UploadFilesController(IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
         {
-            _fileService = new Asset.Services.FileService(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
+            _fileService = new Asset.Services.FileBussiness(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
         }
         public IActionResult Index()
         {

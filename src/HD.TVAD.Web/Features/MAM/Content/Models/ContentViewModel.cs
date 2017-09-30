@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace HD.MediaAssets.Web.Models
 {
-    public class AssetViewModel
+    public class ContentViewModel
     {
         public Guid Id { get; set; }
         public string Code { get; set; }

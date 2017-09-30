@@ -11,10 +11,10 @@ using HD.Station;
 
 namespace HD.MediaAssets.Web.Services
 {
-	[Service(ServiceType = typeof(IAssetService))]
-	public class AssetService : Service<Content, IAssetRepository>, IAssetService
+	[Service(ServiceType = typeof(IContentService))]
+	public class ContentService : Service<Content, IContentRepository>, IContentService
 	{
-		public AssetService(IAssetRepository repository) : base(repository)
+		public ContentService(IContentRepository repository) : base(repository)
 		{
 		}
 	}    

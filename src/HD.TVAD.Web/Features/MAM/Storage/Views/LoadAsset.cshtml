@@ -1,0 +1,237 @@
+﻿@using HD.MediaAssets.ApplicationCore.Identity
+@using HD.MediaAssets.ApplicationCore.Entities
+@{
+	Layout = null;
+	ViewBag.Title = "";
+}
+<div class="container-fluid">
+	<form id="edit-form" asp-area="Manager" asp-controller="Asset" asp-action="Edit" method="post" enctype="multipart/form-data" class="form-horizontal">
+		<input type="hidden" value="" />
+		<h3 class="text-center text-danger"> @ViewBag.Message</h3>
+		<div class="container-flex">
+			<div class="flex flex-1">
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Đơn vị gửi:
+					</div>
+					<div class="col-md-8">
+						<select class="form-control" id="SenderId"  placeholder="">
+							<option> Chọn Đơn vị </option>
+						</select>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Tên sản phẩm:
+					</div>
+					<div class="col-md-8">
+						<input id="" class="form-control" type="text"  data-val="true" data-val-required="Mời nhập ." placeholder="" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Thời lượng:
+					</div>
+					<div class="col-md-8">
+						<input id="" class="form-control" type="number" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Nhà sản xuất:
+					</div>
+					<div class="col-md-8">
+						<select class="form-control" list="companys" placeholder="">
+							<option> Chọn nhà sản xuất </option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-1">
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Mã Băng:
+					</div>
+					<div class="col-md-8">
+						<input class="form-control" type="text" id="code" data-val="true" data-val-required="Mời nhập tên." placeholder="Nhập mã băng" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Mẫu băng:
+					</div>
+					<div class="col-md-8">
+						<input id="" class="form-control" type="text" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Block:
+					</div>
+					<div class="col-md-8">
+						<input id="" class="form-control" type="number" data-val="true" data-val-required="Mời nhập ." placeholder="" />
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Thể loại:
+					</div>
+					<div class="col-md-8">
+						<select class="form-control" placeholder="">
+							<option> Chọn loại </option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-1">
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Phân loại:
+					</div>
+					<div class="col-md-8">
+						<select class="form-control" placeholder="">
+							<option> Chọn loại </option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-1">
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Mã giờ không được phát sóng:
+					</div>
+					<div class="col-md-8">
+						<select multiple class="form-control" name="ExcludeTimeBandIds" placeholder="">
+							<option> Chọn mã giờ </option>
+						</select>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-md-4 control-label">
+						Kênh không được phát sóng:
+					</div>
+					<div class="col-md-8">
+						<select multiple class="form-control" name="ExcludeChannelIds" placeholder="">
+							<option> Chọn kênh </option>
+						</select>
+					</div>
+				</div>
+				@*<div class="form-group">
+						<div class="col-md-4 control-label">
+							Ngoại trừ:
+						</div>
+						<div class="col-md-8">
+							<select multiple class="form-control" name="IncludeTimeBandChannelExcludeIds" placeholder="">
+								<option> Chọn  </option>
+							</select>
+						</div>
+					</div>*@
+			</div>
+		</div>
+		<div class="text-center">
+			<button id="submit" type="submit" value="" class="btn btn-primary-outline" onclick=""><span class="icon icon-check"></span> Cập nhập </button>
+			<button id="preview" value="" class="btn btn-primary-outline" onclick=""><span class="icon icon-play"></span> Xem và duyệt </button>
+		</div>
+	</form>
+</div>
+
+<div id="previewWindow"></div>
+<script>
+
+	require(['jquery'], function () {
+
+	    previewWindowLoaded = false;
+		//$("#receive-date").kendoDatePicker();
+		//$("#expiry-date").kendoDatePicker();
+		//$("#approve-last-date").kendoDatePicker();
+
+		$('#edit-form').submit(function () { // catch the form's submit event
+			$.ajax({ // create an AJAX call...
+				data: $(this).serialize(), // get the form data
+				type: $(this).attr('method'), // GET or POST
+				url: $(this).attr('action'), // the file to call
+				success: function (response) { // on success..
+					console.log(typeof response);
+					if (typeof response == "object") {
+						console.log(response);
+						$('#AddModal').modal('hide');
+						setTimeout(function () {
+							$("#grid").data("kendoGrid").dataSource.read();
+						}, 300);
+					} else {
+
+						$('#AddModal').modal('hide');
+					}
+				}
+			});
+			return false; // cancel original event to prevent form submitting
+		});
+		$("#SenderId").on("change", function (e) {
+			$.ajax({
+				url: "Manager/Asset/LoadNewTapeCode",
+				type: 'GET',
+				data: { SenderId: this.value },
+				success: function (response) {
+					console.log(response);
+					$("#code").val(response);
+				}
+			});
+		});
+
+
+		$("#btn-upload").on("click", function () {
+		//	debugger;
+			$("#modal .modal-content").load("Manager/AssetMedia/" + "Upload/" + "Model.Id", function () {
+
+				$("#modal").modal("show");
+			});
+		});
+		$("#btn-video").on("click", function () {
+			//	debugger;
+			$("#modal .modal-content").empty().append('<div class="text-center"><video controls="controls" src="' + this.dataset.src + '"> </video></div>');
+
+			$("#modal").modal("show");
+		});
+		$("#preview").on("click", function (e) {
+		    e.preventDefault();
+		    if (!previewWindowLoaded) {
+		        $("#previewWindow").kendoWindow({
+		            content: "Manager/Asset/" + "Preview/" + "Model.Id",
+		            visible: false,
+		            modal: true,
+		            position: {
+		                top: 100, // or "100px"
+		                left: "20%"
+		            },
+		            width: "60%",
+		            close: function (e) {
+		                //  this.destroy();
+		            },
+		        });
+		        previewWindowLoaded = true;
+		        console.log("Loaded window!");
+		        openPreviewWindow();
+		    }
+		    else {
+		        openPreviewWindow();
+		     }
+		});
+	    (function destroyPreviousWindow () {
+	        var previewWindow = $(".k-window-content.k-content").data('kendoWindow');
+	        if (previewWindow)
+	        {
+	            previewWindow.destroy();
+	        }
+	    })();
+	    function openPreviewWindow() {
+	        var previewWindow = $("#previewWindow").data('kendoWindow');
+	        previewWindow.open();
+	     }
+
+
+	});
+
+
+
+</script>
+

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace HD.MediaAssets.ApplicationCore.Repositories
 {
-    public interface IAssetRepository : IRepository<Content>
+    public interface IContentRepository : IRepository<Content>
     {
 
     }   

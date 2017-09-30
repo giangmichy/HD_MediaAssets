@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using HD.Station;
-using HD.MediaAssets.ApplicationCore.Entities.Storage;
+using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 
 namespace HD.MediaAssets.Web.Services
 {
@@ -15,11 +15,6 @@ namespace HD.MediaAssets.Web.Services
     {
 		public StorageService(IStorageRepository repository) : base(repository)
 		{
-		}
-
-        public IQueryable<Storage> GetByName(string name)
-        {
-            return _repository.GetByName(name);
-        }
+		}        
     }    
 }

@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace HD.MediaAssets.Web.Features.Manage.Asset.Services
 {
-    public class FileService
+    public class FileBussiness
     {
         private IStorageService _storageService;
         private ILocationService _locationService;
@@ -22,7 +22,7 @@ namespace HD.MediaAssets.Web.Features.Manage.Asset.Services
         private IFileDetailService _fileDetailService;
         private IOriginService _originService;
         private ISceneService _sceneService;
-        public FileService(IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
+        public FileBussiness(IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
         {
             _storageService = storageService;

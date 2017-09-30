@@ -22,7 +22,7 @@ namespace HD.MediaAssets.Web.Features.Manage
     [Authorize]
     public class ContentController : Controller
     {
-        private IAssetService _assetService;
+        private IContentService _assetService;
         private IAssetTypeService _assetTypeService;
         private IProducerService _producerService;
         private IRegisterService _registerService;
@@ -30,8 +30,8 @@ namespace HD.MediaAssets.Web.Features.Manage
         private IProductGroupService _productGroupService;
         private IFileTypeService _fileTypeService;
         private IFileExtensionService _fileExtensionService;
-        private Asset.Services.FileService _fileService;
-        public ContentController(IAssetService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
+        private Asset.Services.FileBussiness _fileService;
+        public ContentController(IContentService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
             IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
         {
@@ -43,7 +43,7 @@ namespace HD.MediaAssets.Web.Features.Manage
             _productGroupService = productGroupService;
             _fileTypeService = fileTypeService;
             _fileExtensionService = fileExtensionService;
-            _fileService = new Asset.Services.FileService(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
+            _fileService = new Asset.Services.FileBussiness(storageService, locationService, locationAccessZoneService, hostingEnvironment, fileService, fileDetailService, originService, sceneService);
         }
         [HttpGet]
         public IActionResult Index()
@@ -170,7 +170,7 @@ namespace HD.MediaAssets.Web.Features.Manage
 
         #region Create
         [HttpPost]
-        public async Task<IActionResult> CreateAsync(AssetViewModel viewModel)
+        public async Task<IActionResult> CreateAsync(ContentViewModel viewModel)
         {
             if (ModelState.IsValid)
             {
@@ -442,7 +442,7 @@ namespace HD.MediaAssets.Web.Features.Manage
         #endregion
         #region Edit
         [HttpPost]
-        public async Task<IActionResult> EditAsync(AssetViewModel viewModel)
+        public async Task<IActionResult> EditAsync(ContentViewModel viewModel)
         {
 
             var asset = await _assetService.Get(viewModel.Id).FirstOrDefaultAsync();
@@ -616,15 +616,15 @@ namespace HD.MediaAssets.Web.Features.Manage
         #region GetAll Asset, Area, Producer, AssetType, Register, ProductGroup, FileType
 
         [HttpGet]
-        public async Task<List<AssetViewModel>> GetAllAssetAsync()
+        public async Task<List<ContentViewModel>> GetAllAssetAsync()
         {
             var assets = await _assetService.GetAll().ToListAsync();
 
-            var viewModel = new List<AssetViewModel>();
+            var viewModel = new List<ContentViewModel>();
 
             foreach (var asset in assets)
             {
-                viewModel.Add(new AssetViewModel
+                viewModel.Add(new ContentViewModel
                 {
                     Id = asset.Id,
                     Code = asset.Code,
@@ -787,10 +787,10 @@ namespace HD.MediaAssets.Web.Features.Manage
         #region Get Element by ID
 
         [HttpGet]
-        public async Task<AssetViewModel> GetAssetAsync(Guid id)
+        public async Task<ContentViewModel> GetAssetAsync(Guid id)
         {
             var dataModel = await _assetService.Get(id).FirstOrDefaultAsync();
-            var viewModel = new AssetViewModel
+            var viewModel = new ContentViewModel
             {
                 Id = dataModel.Id,
                 Code = dataModel.Code,
