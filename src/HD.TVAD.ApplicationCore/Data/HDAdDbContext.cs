@@ -92,6 +92,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<StorageLocation> StorageLocation { get; set; }
         public virtual DbSet<StorageLocationAccess> StorageLocationAccess { get; set; }
         public virtual DbSet<StorageLocationAccessZone> StorageLocationAccessZone { get; set; }
+        public virtual DbSet<StorageLocationAccessType> StorageLocationAccessType { get; set; }
         public virtual DbSet<Entities.Storage.Storage> Storages { get; set; }
         public virtual DbSet<TimeBandBase> TimeBandBases { get; set; }
         public virtual DbSet<TimeBandDay> TimeBandDays { get; set; }
@@ -387,8 +388,19 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .HasForeignKey(d => d.StorageLocationId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_StorageLocationAccess_StorageLocation");
+                entity.HasOne(d => d.StorageLocationAccessType)
+                    .WithMany(p => p.StorageLocationAccesses)
+                    .HasForeignKey(d => d.StorageLocationAccessTypeId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_StorageLocationAccess_StorageLocationAccessType");
             });
+            modelBuilder.Entity<StorageLocationAccessType>(entity =>
+            {
+                entity.ToTable("StorageLocationAccessType", "MediaAssets");
 
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+                
+            });
             modelBuilder.Entity<StorageLocationAccessZone>(entity =>
             {
                 entity.ToTable("StorageLocationAccessZone", "MediaAssets");

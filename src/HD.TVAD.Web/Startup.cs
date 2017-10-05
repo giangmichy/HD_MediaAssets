@@ -17,6 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using System;
+using HD.WebComponents;
 
 namespace HD.MediaAssets.Web
 {
@@ -52,6 +53,7 @@ namespace HD.MediaAssets.Web
             services.AddDbContext<HDAdDbContext>(options =>
                 options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
 
+            services.AddContentMetadata(Configuration);
             services.AddDbContext<LocalizationDbContext>(options =>
                 options.UseSqlServer(Configuration.GetConnectionString("LocalizationConnection")));
 
@@ -124,8 +126,8 @@ namespace HD.MediaAssets.Web
 			services.AddTransient<IEmailSender, AuthMessageSender>();
             services.AddTransient<ISmsSender, AuthMessageSender>();
 
-            services.AddSingleton<CultureProvider>();
-            services.AddSingleton<IStringLocalizerFactory, SqlStringLocalizerFactory>();
+            services.AddSingleton<HD.Localization.Repositories.CultureProvider>();
+            services.AddSingleton<IStringLocalizerFactory, HD.Localization.Repositories.SqlStringLocalizerFactory>();
             services.AddLocalization();
 
             services.AddDistributedMemoryCache();
@@ -157,7 +159,7 @@ namespace HD.MediaAssets.Web
             }
 
             var services = app.ApplicationServices;
-            var cultures = services.GetRequiredService<CultureProvider>().GetSupportedCultureInfoAsync().Result;
+            var cultures = services.GetRequiredService<HD.Localization.Repositories.CultureProvider>().GetSupportedCultureInfoAsync().Result;
             app.UseRequestLocalization(new RequestLocalizationOptions
             {
                 DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("en-US"),

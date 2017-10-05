@@ -3,7 +3,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:39647/MAM/ContentMetadata",
+      "applicationUrl": "http://localhost:39647/MAM/content",
       "sslPort": 0
     }
   },

@@ -67,7 +67,7 @@ namespace HD.MediaAssets.Web.StartData
                 indexs.Add(parentName, index);
                 if (permissionOld == null)
                 {
-                    context.Security_Permissions.Add(new Permission()
+                    context.Security_Permissions.Add(new Entities.Entities.Security.Permission()
                     {
                         Type = PermissionTypeEnum.UserPermission.ToString(),
                         Value = permission.Key,

@@ -49,8 +49,11 @@ namespace HD.MediaAssets.Web.Features.Manage
         [HttpGet]
         public IActionResult Index()
         {
-            var vM = GetAllAssetAsync().Result;
-            return View(vM);
+            ViewData["id"] = Guid.Parse("cae1560f-aa80-437d-a45d-136e0cbeaf39");
+            ViewData["profileId"] = Guid.Parse("073CAE3E-3BA3-E711-8444-00155D0A2E00");
+            return View();
+            //var vM = GetAllAssetAsync().Result;
+            //return View(vM);
         }
         #region Features management
         [HttpGet]

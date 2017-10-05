@@ -1,7 +1,8 @@
 ﻿require.config({
     baseUrl: 'lib',
     paths: {
-        module : '../js/modules',
+        module: '../js/modules',
+        storages:'../js/storages',
         'domReady': 'requirejs-domReady/domReady',
         'jquery': "jquery/dist/jquery",
         'knockout': "knockout/dist/knockout",

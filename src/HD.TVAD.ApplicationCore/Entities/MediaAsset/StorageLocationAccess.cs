@@ -13,6 +13,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         public string Name { get; set; }
         public string Description { get; set; }  
         public Guid StorageLocationId { get; set; }
+        public Guid StorageLocationAccessTypeId { get; set; }
         public string Identity { get; set; }
         public string Password { get; set; }
         public string Host { get; set; }
@@ -23,5 +24,6 @@ namespace HD.MediaAssets.ApplicationCore.Entities.MediaAsset
         
         public virtual StorageLocation StorageLocation { get; set; }
         public virtual ICollection<StorageLocationAccessZone> StorageLocationAccessZones { get; set; }
+        public virtual StorageLocationAccessType StorageLocationAccessType { get; set; }
     }
 }
