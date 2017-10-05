@@ -9,7 +9,6 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public Guid SceneId { get; set; }
         public Guid FileId { get; set; }
 
-        public virtual File File { get; set; }
-        public virtual Scene Scene { get; set; }
+        public virtual File File { get; set; }        
     }
 }

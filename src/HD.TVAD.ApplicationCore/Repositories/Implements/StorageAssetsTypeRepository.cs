@@ -11,8 +11,8 @@ using HD.Station;
 
 namespace HD.MediaAssets.ApplicationCore.Repositories
 {
-    [Service(ServiceType = typeof(IAssetsTypeRepository))]
-    public class AssetsTypeRepository : Repository<AssetType>, IAssetsTypeRepository
+    [Service(ServiceType = typeof(IAssetTypeRepository))]
+    public class AssetsTypeRepository : Repository<AssetType>, IAssetTypeRepository
     {
         public AssetsTypeRepository(IDataContext context) : base(context)
         {

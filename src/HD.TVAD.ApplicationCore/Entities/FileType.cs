@@ -16,8 +16,6 @@ namespace HD.MediaAssets.ApplicationCore.Entities
 
         [ForeignKey("FileTypeId")]
         public ICollection<Storage.FileTypeExtension> FileTypeExtensions { get; } = new HashSet<Storage.FileTypeExtension>();
-
-        [ForeignKey("FileTypeId")]
-        public ICollection<AssetType> AssetTypes { get; } = new HashSet<AssetType>();
+        
     }
 }

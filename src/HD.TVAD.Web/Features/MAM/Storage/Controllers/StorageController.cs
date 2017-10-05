@@ -26,7 +26,7 @@ namespace HD.MediaAssets.Web.Features.Manage
     {
         private StorageBussiness _storageBussiness;
         public StorageController(IStorageService storageService, IStorageLocationService locationService, IStorageLocationAccessService storageLocationAccessService, IStorageLocationAccessZoneService locationAccessZoneService,
-            IHostingEnvironment hostingEnvironment, IAssetsTypeService assetTypeService, IMineTypeService mineTypeService, IAcessZoneService originService, IAssetLocatorService assetLocatorService)
+            IHostingEnvironment hostingEnvironment, IAssetTypeService assetTypeService, IMineTypeService mineTypeService, IAcessZoneService originService, IAssetLocatorService assetLocatorService)
         {
             _storageBussiness = new StorageBussiness(storageService, locationService, storageLocationAccessService,
                 locationAccessZoneService, hostingEnvironment, assetTypeService, mineTypeService, originService, assetLocatorService);

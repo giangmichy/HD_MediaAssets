@@ -5,9 +5,8 @@ namespace HD.MediaAssets.ApplicationCore.Entities
 {
     public partial class Origin
     {
-        public Origin()
-        {
-            Scenes = new HashSet<Scene>();
+        public Origin()        {
+           
         }
 
         public Guid Id { get; set; }
@@ -17,8 +16,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public int? FrameRateNumerator { get; set; }
         public int? FrameRateDenominator { get; set; }
         public DateTime CreateTime { get; set; }
-
-        public virtual ICollection<Scene> Scenes { get; set; }
+        
         public virtual File File { get; set; }
     }
 }

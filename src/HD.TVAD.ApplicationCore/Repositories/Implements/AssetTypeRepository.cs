@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using HD.MediaAssets.ApplicationCore.Entities;
+using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 using HD.MediaAssets.ApplicationCore.Data;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -22,12 +22,12 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
         public override IQueryable<AssetType> Get(Guid id)
         {
             return _context.Query<AssetType>()
-                .Where(a => a.Id == id).Include(a => a.FileType);
+                .Where(a => a.Id == id).Include(a => a.Assets).Include(a=>a.StorageLocations);
 
         }
         public override IQueryable<AssetType> List()
         {
-            return _context.Query<AssetType>().Include(a => a.FileType).OrderBy(a => a.Index);
+            return _context.Query<AssetType>().Include(a => a.Assets).Include(a => a.StorageLocations);
         }
     }
 }

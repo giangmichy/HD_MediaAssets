@@ -43,8 +43,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public virtual ICollection<Content> InverseLastProductModelNavigation { get; set; }
 		public virtual Producer Producer { get; set; }
         public virtual ProductGroup ProductGroup { get; set; }
-        public virtual Register Register { get; set; }
-        public virtual AssetType Type { get; set; }
+        public virtual Register Register { get; set; }        
         public virtual ICollection<ContentMetadata> ContentMetadatas { get; set; }
     }
 }

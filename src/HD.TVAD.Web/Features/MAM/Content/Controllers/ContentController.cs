@@ -15,6 +15,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using HD.MediaAssets.ApplicationCore.Entities.Storage;
+using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 
 namespace HD.MediaAssets.Web.Features.Manage
 {
@@ -26,12 +27,12 @@ namespace HD.MediaAssets.Web.Features.Manage
         private IAssetTypeService _assetTypeService;
         private IProducerService _producerService;
         private IRegisterService _registerService;
-        private IAreaService _areaService;
+        private IAssetService _areaService;
         private IProductGroupService _productGroupService;
         private IFileTypeService _fileTypeService;
         private IFileExtensionService _fileExtensionService;
         //private Asset.Services.FileBussiness _fileService;
-        public ContentController(IContentService assetService, IAreaService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
+        public ContentController(IContentService assetService, IAssetService areaService, IAssetTypeService assetTypeService, IProducerService producerService, IRegisterService registerService, IProductGroupService productGroupService, IFileTypeService fileTypeService, IFileExtensionService fileExtensionService,
             IStorageService storageService, ILocationService locationService, ILocationAccessZoneService locationAccessZoneService,
             IHostingEnvironment hostingEnvironment, IFileService fileService, IFileDetailService fileDetailService, IOriginService originService, ISceneService sceneService)
         {
@@ -79,30 +80,30 @@ namespace HD.MediaAssets.Web.Features.Manage
         [HttpGet]
         public ActionResult UploadManagement(Guid AssetId)
         {
-            var assetModel = _assetService.Get(AssetId).FirstOrDefault();
+            //var assetModel = _assetService.Get(AssetId).FirstOrDefault();
             var vM = new FileUploadViewModel();
-            if (assetModel.Type.FileTypeId != null)
-            {
-                var tempVm = GetFileUploadAsync((int)assetModel.Type.FileTypeId).Result;
-                vM = new FileUploadViewModel
-                {
-                    AssetId = AssetId,
-                    FileTypeId = tempVm.FileTypeId,
-                    FileTypeDescription = tempVm.FileTypeDescription,
-                    FileExtensionsStr = tempVm.FileExtensionsStr,
-                    FileTypeName = tempVm.FileTypeName,
-                    Version = assetModel.Versions.Count
-                };
-            }
-            else
-            {
-                vM = new FileUploadViewModel
-                {
-                    AssetId = AssetId,
-                    FileTypeId = null,
-                    FileTypeName = ""
-                };
-            }
+            //if (assetModel.Type.FileTypeId != null)
+            //{
+            //    var tempVm = GetFileUploadAsync((int)assetModel.Type.FileTypeId).Result;
+            //    vM = new FileUploadViewModel
+            //    {
+            //        AssetId = AssetId,
+            //        FileTypeId = tempVm.FileTypeId,
+            //        FileTypeDescription = tempVm.FileTypeDescription,
+            //        FileExtensionsStr = tempVm.FileExtensionsStr,
+            //        FileTypeName = tempVm.FileTypeName,
+            //        Version = assetModel.Versions.Count
+            //    };
+            //}
+            //else
+            //{
+            //    vM = new FileUploadViewModel
+            //    {
+            //        AssetId = AssetId,
+            //        FileTypeId = null,
+            //        FileTypeName = ""
+            //    };
+            //}
 
             return View(vM);
         }
@@ -310,13 +311,12 @@ namespace HD.MediaAssets.Web.Features.Manage
             if (ModelState.IsValid)
             {
                 var dataModel = new AssetType()
-                {
-                    IsBroadcast = viewModel.IsBroadcast,
+                {                    
                     Name = viewModel.Name,
                     Description = viewModel.Description,
-                    IsIndexing = viewModel.IsIndexing,
-                    Index = viewModel.Index,
-                    FileTypeId = viewModel.FileTypeId
+                    DefaultPath = viewModel.DefaultPath,
+                    Revision = viewModel.Revision,
+                    Editable = viewModel.Editable
                 };
 
                 try
@@ -581,13 +581,12 @@ namespace HD.MediaAssets.Web.Features.Manage
         {
 
             var model = await _assetTypeService.Get(viewModel.Id).FirstOrDefaultAsync();
-
-            model.IsBroadcast = viewModel.IsBroadcast;
+            
             model.Name = viewModel.Name;
             model.Description = viewModel.Description;
-            model.IsIndexing = viewModel.IsIndexing;
-            model.Index = viewModel.Index;
-            model.FileTypeId = viewModel.FileTypeId;
+            model.DefaultPath = viewModel.DefaultPath;
+            model.Revision = viewModel.Revision;
+            model.Editable = viewModel.Editable;
 
             if (ModelState.IsValid)
             {
@@ -634,8 +633,7 @@ namespace HD.MediaAssets.Web.Features.Manage
                     ProductModel = asset.ProductModel,
                     BlockDuration = asset.BlockDuration,
                     CreateTime = asset.CreateTime,
-                    TypeId = asset.TypeId,
-                    TypeName = asset.Type == null ? "" : asset.Type.Name,
+                    TypeId = asset.TypeId,                    
                     RegisterId = asset.RegisterId,
                     RegisterName = asset.Register == null ? "" : asset.Register.Name,
                     ProductGroupId = asset.ProductGroupId,
@@ -649,33 +647,7 @@ namespace HD.MediaAssets.Web.Features.Manage
                 });
             }
             return viewModel;
-        }
-
-        [HttpGet]
-        public async Task<List<AreaViewModel>> GetAllArea()
-        {
-            try
-            {
-                var areas = await _areaService.GetAll().ToListAsync();
-                var viewModel = new List<AreaViewModel>();
-                foreach (var item in areas)
-                {
-                    viewModel.Add(new AreaViewModel
-                    {
-                        Id = item.Id,
-                        Name = item.Name,
-                        Index = item.Index,
-                        Description = item.Description,
-                        ParentId = item.ParentId
-                    });
-                }
-                return viewModel;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
+        }        
 
         [HttpGet]
         public async Task<List<AssetTypeViewModel>> GetAllAssetTypeAsync()
@@ -690,12 +662,10 @@ namespace HD.MediaAssets.Web.Features.Manage
                     {
                         Id = item.Id,
                         Name = item.Name,
-                        IsBroadcast = item.IsBroadcast,
-                        IsIndexing = item.IsIndexing,
-                        Index = item.Index,
-                        Description = item.Description,
-                        FileTypeId = item.FileTypeId,
-                        FileTypeName = item.FileTypeId == null ? "" : item.FileType.Name
+                        DefaultPath = item.DefaultPath,
+                        Revision = item.Revision,
+                        Editable = item.Editable,
+                        Description = item.Description                        
                     });
                 }
                 return viewModel;
@@ -800,8 +770,7 @@ namespace HD.MediaAssets.Web.Features.Manage
                 ProductModel = dataModel.ProductModel,
                 BlockDuration = dataModel.BlockDuration,
                 CreateTime = dataModel.CreateTime,
-                TypeId = dataModel.TypeId,
-                TypeName = dataModel.TypeId == null ? "" : dataModel.Type.Name,
+                TypeId = dataModel.TypeId,                
                 RegisterId = dataModel.RegisterId,
                 RegisterName = dataModel.RegisterId == null ? "" : dataModel.Register.Name,
                 ProductGroupId = dataModel.ProductGroupId,
@@ -824,12 +793,10 @@ namespace HD.MediaAssets.Web.Features.Manage
             {
                 Id = dataModel.Id,
                 Name = dataModel.Name,
-                IsBroadcast = dataModel.IsBroadcast,
-                IsIndexing = dataModel.IsIndexing,
-                Index = dataModel.Index,
-                Description = dataModel.Description,
-                FileTypeId = dataModel.FileTypeId,
-                FileTypeName = dataModel.FileTypeId == null ? "" : dataModel.FileType.Name
+                DefaultPath = dataModel.DefaultPath,
+                Revision = dataModel.Revision,
+                Editable = dataModel.Editable,
+                Description = dataModel.Description                
             };
 
             return viewModel;

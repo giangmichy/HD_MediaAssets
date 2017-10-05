@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HD.Localization\HD.Localization.csproj" />
+    <ProjectReference Include="..\HD.MediaAssets.Services\HD.MediaAssets.Services.csproj" />
     <ProjectReference Include="..\HD.TVAD.ApplicationCore\HD.MediaAssets.ApplicationCore.csproj" />
     <ProjectReference Include="..\HD.TVAD.Entities\HD.MediaAssets.Entities.csproj" />
     <ProjectReference Include="..\HD.TVAD.Processing\HD.MediaAssets.Processing.csproj" />

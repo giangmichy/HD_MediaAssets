@@ -10,10 +10,10 @@ using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 
 namespace HD.MediaAssets.Web.Services
 {
-	[Service(ServiceType = typeof(IAssetsTypeService))]
-	public class AssetsTypeService : Service<AssetType, IAssetsTypeRepository>, IAssetsTypeService
+	[Service(ServiceType = typeof(IAssetTypeService))]
+	public class AssetTypeService : Service<AssetType, IAssetTypeRepository>, IAssetTypeService
     {
-		public AssetsTypeService(IAssetsTypeRepository repository) : base(repository)
+		public AssetTypeService(IAssetTypeRepository repository) : base(repository)
 		{
 		}        
     }    

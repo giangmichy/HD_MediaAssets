@@ -26,8 +26,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<AssetDocument> AssetDocuments { get; set; }
         public virtual DbSet<AssetLocator> AssetLocator { get; set; }
         public virtual DbSet<AssetTimeBandLock> AssetTimeBandLocks { get; set; }
-        public virtual DbSet<Entities.MediaAsset.AssetType> AssetType { get; set; }
-        public virtual DbSet<Entities.AssetType> AssetTypes { get; set; }
+        public virtual DbSet<Entities.MediaAsset.AssetType> AssetType { get; set; }        
         public virtual DbSet<Content> Contents { get; set; }
         public virtual DbSet<ContentMetadata> ContentMetadatas { get; set; }
         public virtual DbSet<ContentMetadataFieldset> ContentMetadataFieldsets { get; set; }
@@ -79,10 +78,9 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<Register> Registers { get; set; }
         public virtual DbSet<RetailPrice> RetailPrices { get; set; }
         public virtual DbSet<RetailType> RetailTypes { get; set; }
-        public virtual DbSet<Entities.MediaAsset.Scene> Scene { get; set; }
+        public virtual DbSet<Scene> Scene { get; set; }
         public virtual DbSet<SceneComment> SceneComment { get; set; }
-        public virtual DbSet<SceneFile> SceneFiles { get; set; }
-        public virtual DbSet<Entities.Scene> Scenes { get; set; }
+        public virtual DbSet<SceneFile> SceneFiles { get; set; }        
         public virtual DbSet<SponsorProgram> SponsorPrograms { get; set; }
         public virtual DbSet<SponsorType> SponsorTypes { get; set; }
         public virtual DbSet<SpotApprove> SpotApproves { get; set; }
@@ -664,32 +662,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.AssetTimeBandLocks)
                     .HasForeignKey(d => d.TimeBandId)
                     .HasConstraintName("FK_AssetTimeBandLocks_TimeBands");
-            });
-
-            modelBuilder.Entity<Entities.AssetType>(entity =>
-            {
-                entity.ToTable("AssetTypes", "Asset");
-
-                entity.HasIndex(e => e.Name)
-                    .HasName("IX_Types")
-                    .IsUnique();
-
-                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
-
-                entity.Property(e => e.Index).HasDefaultValueSql("99");
-
-                entity.Property(e => e.IsBroadcast).HasDefaultValueSql("1");
-
-                entity.Property(e => e.IsIndexing).HasDefaultValueSql("1");
-
-                entity.Property(e => e.Name)
-                    .IsRequired()
-                    .HasMaxLength(256);
-                entity.HasOne(d => d.FileType)
-                    .WithMany(p => p.AssetTypes)
-                    .HasForeignKey(d => d.FileTypeId)
-                    .HasConstraintName("FK_AssetTypes_FileTypes");
-            });
+            });            
 
             modelBuilder.Entity<Content>(entity =>
             {
@@ -736,13 +709,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.Assets)
                     .HasForeignKey(d => d.RegisterId)
                     .OnDelete(DeleteBehavior.SetNull)
-                    .HasConstraintName("FK_Assets_Registers");
-
-                entity.HasOne(d => d.Type)
-                    .WithMany(p => p.Assets)
-                    .HasForeignKey(d => d.TypeId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_Assets_Types");
+                    .HasConstraintName("FK_Assets_Registers");                
                 
             });
             modelBuilder.Entity<ContentMetadata>(entity =>
@@ -1602,27 +1569,8 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.SceneFiles)
                     .HasForeignKey(d => d.FileId)
                     .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_BroadcastFiles_Files");
-
-                entity.HasOne(d => d.Scene)
-                    .WithMany(p => p.SceneFiles)
-                    .HasForeignKey(d => d.SceneId)
-                    .HasConstraintName("FK_BroadcastFiles_Broadcasts");
-            });
-
-            modelBuilder.Entity<Entities.Scene>(entity =>
-            {
-                entity.ToTable("Scenes", "Media");
-
-                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
-
-                entity.Property(e => e.StartFrame).HasDefaultValueSql("0");
-
-                entity.HasOne(d => d.Origin)
-                    .WithMany(p => p.Scenes)
-                    .HasForeignKey(d => d.OriginId)
-                    .HasConstraintName("FK_Broadcasts_Origins");
-            });
+                    .HasConstraintName("FK_BroadcastFiles_Files");                
+            });            
 
             modelBuilder.Entity<SponsorProgram>(entity =>
             {
@@ -2101,12 +2049,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                 entity.HasOne(d => d.Asset)
                     .WithMany(p => p.Versions)
                     .HasForeignKey(d => d.AssetId)
-                    .HasConstraintName("FK_Versions_Assets");
-
-                entity.HasOne(d => d.Scene)
-                    .WithMany(p => p.Versions)
-                    .HasForeignKey(d => d.SceneId)
-                    .HasConstraintName("FK_Versions_Broadcasts");
+                    .HasConstraintName("FK_Versions_Assets");                
             });
 			modelBuilder.Entity<Template>(entity =>
 			{
@@ -2165,12 +2108,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
 					.HasName("PK_TemplateItemAssetTypeRequests")
 					.IsUnique();
 
-				entity.ToTable("TemplateItemAssetTypeRequests", "Schedule");
-
-				entity.HasOne(d => d.AssetType)
-					.WithMany(p => p.TemplateItemAssetTypeRequests)
-					.HasForeignKey(d => d.AssetTypeId)
-					.HasConstraintName("FK_TemplateItemAssetTypeRequests_Types");
+				entity.ToTable("TemplateItemAssetTypeRequests", "Schedule");				
 
 				entity.HasOne(d => d.TemplateItem)
 					.WithMany(p => p.TemplateItemAssetTypeRequests)

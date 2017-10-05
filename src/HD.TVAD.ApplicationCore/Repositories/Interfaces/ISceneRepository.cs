@@ -1,4 +1,4 @@
-﻿using HD.MediaAssets.ApplicationCore.Entities;
+﻿using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 using System;
 using System.Collections.Generic;
 using System.Text;

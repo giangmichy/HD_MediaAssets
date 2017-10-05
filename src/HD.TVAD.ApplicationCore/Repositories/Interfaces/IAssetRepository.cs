@@ -2,7 +2,7 @@
 
 namespace HD.MediaAssets.ApplicationCore.Repositories
 {
-    public interface IAssetsTypeRepository : IRepository<AssetType>
+    public interface IAssetRepository : IRepository<Asset>
     {
 
     }   

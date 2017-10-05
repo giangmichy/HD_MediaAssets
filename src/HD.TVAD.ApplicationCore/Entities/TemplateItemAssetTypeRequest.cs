@@ -10,8 +10,7 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public Guid AssetTypeId { get; set; }
         public int? MinCount { get; set; }
         public int? MaxCount { get; set; }
-
-        public virtual AssetType AssetType { get; set; }
+        
         public virtual TemplateItem TemplateItem { get; set; }
     }
 }

@@ -24,7 +24,7 @@ namespace HD.MediaAssets.Web.ContentMetadata.Services
         //GET ALL
         public List<ContentMetadataInfo> GetAllMetadataInfo()
         {
-            var result = new List<ContentMetadataInfo>(); ;
+            var result = new List<ContentMetadataInfo>(); 
             using (var db = new SqlConnection(_connectionString))
             {
                 try
@@ -163,6 +163,9 @@ namespace HD.MediaAssets.Web.ContentMetadata.Services
         #endregion
 
         #region Create
+        public bool CreateContent(){
+            return false;
+        }
         public bool CreateContentMetadataInfo(ContentMetadataInfoViewModel viewModel)
         {
             var result = false;

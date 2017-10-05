@@ -1,12 +1,9 @@
-﻿using HD.MediaAssets.ApplicationCore.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using HD.MediaAssets.ApplicationCore.Entities.MediaAsset;
 
 namespace HD.MediaAssets.ApplicationCore.Repositories
-{    
+{
     public interface IAssetTypeRepository : IRepository<AssetType>
     {
 
-    }    
+    }   
 }

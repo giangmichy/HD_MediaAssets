@@ -21,15 +21,13 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
 		public override IQueryable<TemplateItemAssetTypeRequest> Get(Guid id)
 		{
 			return _context.Query<TemplateItemAssetTypeRequest>()
-				.Where( a=> a.Id == id)
-				.Include(a => a.AssetType)
+				.Where( a=> a.Id == id)				
 				.Include(a => a.TemplateItem);
 		}
 
 		public override IQueryable<TemplateItemAssetTypeRequest> List()
 		{
-			return _context.Query<TemplateItemAssetTypeRequest>()
-				.Include(a => a.AssetType)
+			return _context.Query<TemplateItemAssetTypeRequest>()				
 				.Include(a => a.TemplateItem);
 
 		}

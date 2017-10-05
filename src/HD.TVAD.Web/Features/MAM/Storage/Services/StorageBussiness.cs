@@ -19,12 +19,12 @@ namespace HD.MediaAssets.Web.Features.Manage.MAM.Services
         private IStorageLocationAccessService _storageLocationAccessService;
         private IStorageLocationAccessZoneService _storageLocationAccessZoneService;
         private readonly IHostingEnvironment _hostingEnvironment;
-        private IAssetsTypeService _assetTypeService;
+        private IAssetTypeService _assetTypeService;
         private IMineTypeService _mineTypeService;
         private IAcessZoneService _acessZoneService;
         private IAssetLocatorService _assetLocatorService;
         public StorageBussiness(IStorageService storageService, IStorageLocationService locationService, IStorageLocationAccessService storageLocationAccessService, IStorageLocationAccessZoneService locationAccessZoneService,
-            IHostingEnvironment hostingEnvironment, IAssetsTypeService assetTypeService, IMineTypeService mineTypeService, IAcessZoneService originService, IAssetLocatorService assetLocatorService)
+            IHostingEnvironment hostingEnvironment, IAssetTypeService assetTypeService, IMineTypeService mineTypeService, IAcessZoneService originService, IAssetLocatorService assetLocatorService)
         {
             _storageService = storageService;
             _storageLocationService = locationService;

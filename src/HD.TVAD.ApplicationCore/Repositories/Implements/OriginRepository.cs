@@ -21,13 +21,13 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
         public override IQueryable<Origin> Get(Guid id)
         {
             return _context.Query<Origin>()
-                .Where(a => a.Id == id)
-                .Include(a => a.Scenes);                
+                .Where(a => a.Id == id);
+                                
         }
         public override IQueryable<Origin> List()
         {
-            return _context.Query<Origin>()                
-                .Include(a => a.Scenes);
+            return _context.Query<Origin>();               
+                
                 
         }
     }
