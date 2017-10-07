@@ -1,0 +1,103 @@
+﻿
+<div class="container-flex">
+	<div class="flex flex-1">
+		<div class="panel panel-flex panel-default">
+			<div class="panel-heading">
+				<h4>Search</h4>
+			</div>
+			<div class="panel-body">
+				@Html.Partial("_Search_Panel")
+			</div>
+		</div>
+	</div>
+	<div class="flex flex-3">
+		<div class="container-vertical-flex">
+			<div class="flex flex-2">
+				<div class="panel panel-flex panel-default">
+					<div class="panel-heading">
+						<h4>Detail</h4>
+					</div>
+					<div id="detail-partial" class="panel-body">
+						
+					</div>
+				</div>
+
+			</div>
+			<div class="flex flex-4">
+				<div class="panel panel-flex panel-default">
+					<div class="panel-heading">
+						<h4>Assets</h4>
+					</div>
+					<div class="panel-body">
+						<div id="asset-grid"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script id="approve-template" type="text/x-kendo-template">
+	#if(approve == 0){#
+		<div class="label label-danger"><span class="icon icon-block"></span></div>
+		#}else{#
+			#if(approve == 1){#
+			<div class="label label-success"><span class="icon icon-check"></span></div>
+			#}else{#
+					#if(approve == 2){#
+					<div class="label label-primary"><span class="icon icon-clock"></span></div>
+					#}else{#
+						<div class="label label-info"><span class="icon icon-minus"></span></div>
+					#}#
+		#}#
+	#}#
+</script>
+
+<script>
+	require(['module/MAM', 'knockout'], function (MAM, ko) {
+		MAM.init({
+			columns: [
+                {
+                	field: "code", title: "@Localizer["Code"]", width: 80
+                },
+                {
+                	field: "productName", title: "@Localizer["Product"]", width: 120
+                },
+                {
+                	field: "productModel", title: "@Localizer["Product Model"]", width: 100
+                },
+                {
+                	field: "blockDuration", title: "@Localizer["Duration"]", width: 60
+                },
+                {
+                	field: "createTime", title: "@Localizer["Create Time"]", format: "{0: yyyy-MM-dd}", width: 100
+                },
+                {
+                	field: "typeName", title: "@Localizer["Type"]", width: 60
+                },
+                {
+                	field: "registerName", title: "@Localizer["Register"]", width: 100,
+                },
+                {
+                	field: "producerName", title: "@Localizer["Producer"]", width: 100,
+                },
+                {
+                	field: "productGroupName", title: "@Localizer["Product Group"]", width: 100
+                },
+                {
+                	field: "approveStr", title: "@Localizer["Approve"]",
+                	template: function (dataItem) {
+                		return kendo.template($("#approve-template").html())({ approve: dataItem.approve });
+                	},
+                	width: 100,
+                },
+                {
+                	field: "approveEndDate", format: "{0: yyyy-MM-dd}", width: 100, title: "@Localizer["Approve End Date"]",
+                },
+                {
+                	field: "lastProductModelName", title: "@Localizer["Last Product Model"]", width: 100,
+                }
+			],
+		});
+	});
+</script>

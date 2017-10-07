@@ -1,0 +1,245 @@
+﻿@{
+	Layout = null;
+}
+@model AssetViewModel
+@inject IProducerService _producerService
+@inject IProductGroupService _productGroupService
+@inject IAssetTypeService _assetTypeService
+@inject IRegisterService _registerService
+@inject IAssetService _assetService
+@{
+	var _producerSelectItems = await _producerService.GetAll()
+		.Select( p => new SelectListItem() {
+			Value = p.Id.ToString(),
+			Text = p.Name,
+		}).ToListAsync();
+	var _productGroupSelectItems = await _productGroupService.GetAll()
+		.Select(p => new SelectListItem()
+		{
+			Value = p.Id.ToString(),
+			Text = p.Name,
+		}).ToListAsync();
+	var _assetSelectItems = await _assetTypeService.GetAll()
+		.Select(p => new SelectListItem()
+		{
+			Value = p.Id.ToString(),
+			Text = p.Name,
+		}).ToListAsync();
+	var _registerSelectItems = await _registerService.GetAll()
+		.Select(p => new SelectListItem()
+		{
+			Value = p.Id.ToString(),
+			Text = p.Name,
+		}).ToListAsync();
+	var _lastProductModelSelectItems = await _assetService.GetAll()
+		.Select(p => new SelectListItem()
+		{
+			Value = p.Id.ToString(),
+			Text = p.ProductModel,
+		}).ToListAsync();
+	var labelApproveStatus = "<div class='label label-info'><span class='icon icon-minus'></span></div>"; // default
+	var IsShowApproveEndDateClass = "";
+	if (Model.Approve != null)
+	{
+		switch (Model.Approve.Value)
+		{
+			case 1:
+				labelApproveStatus = "<div class='label label-success'><span class='icon icon-check'></span></div>";
+				IsShowApproveEndDateClass = "hidden";
+				break;
+			case 0:
+				labelApproveStatus = "<div class='label label-danger'><span class='icon icon-block'></span></div>";
+				IsShowApproveEndDateClass = "hidden";
+				break;
+			case 2: //
+				labelApproveStatus = "<div class='label label-primary'><span class='icon icon-clock'></span></div>";
+
+				break;
+
+			default:
+				labelApproveStatus = "<div class='label label-info'><span class='icon icon-minus'></span></div>";
+				IsShowApproveEndDateClass = "hidden";
+				break;
+		}
+	}
+	}
+
+<form id="edit-form" asp-area="Manager" asp-controller="Asset" asp-action="Edit" method="post" enctype="multipart/form-data" class="form-horizontal">
+	<div class="row">
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="Code"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="Code" class="form-control" />
+					<span asp-validation-for="Code" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ProductName"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="ProductName" class="form-control" />
+					<span asp-validation-for="ProductName" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ProductModel"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="ProductModel" class="form-control" />
+					<span asp-validation-for="ProductModel" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="CreateTime"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="CreateTime" type="date" class="form-control" />
+					<span asp-validation-for="CreateTime" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ProducerId"></label>
+				</div>
+				<div class="col-md-8">
+					<select asp-for="ProducerId" class="form-control" asp-items="_producerSelectItems"></select>
+					<span asp-validation-for="ProducerId" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ProductGroupId"></label>
+				</div>
+				<div class="col-md-8">
+					<select asp-for="ProductGroupId" class="form-control" asp-items="_productGroupSelectItems"></select>
+					<span asp-validation-for="ProductGroupId" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="TypeId"></label>
+				</div>
+				<div class="col-md-8">
+					<select asp-for="TypeId" class="form-control" asp-items="_assetSelectItems"></select>
+					<span asp-validation-for="TypeId" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="BlockDuration"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="BlockDuration" class="form-control" />
+					<span asp-validation-for="BlockDuration" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="RegisterId"></label>
+				</div>
+				<div class="col-md-8">
+					<select asp-for="RegisterId" class="form-control" asp-items="_registerSelectItems"></select>
+					<span asp-validation-for="RegisterId" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="LastProductModel"></label>
+				</div>
+				<div class="col-md-8">
+					<select asp-for="LastProductModel" class="form-control" asp-items="_lastProductModelSelectItems"></select>
+					<span asp-validation-for="LastProductModel" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ApproveStr"></label>
+				</div>
+				<div class="col-md-8">
+					@Html.Raw(labelApproveStatus) &emsp; <label>@Model.ApproveStr</label>
+
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4 @IsShowApproveEndDateClass">
+			<div class="form-group">
+				<div class="col-md-4 control-label">
+					<label asp-for="ApproveEndDate"></label>
+				</div>
+				<div class="col-md-8">
+					<input asp-for="ApproveEndDate" type="date" class="form-control" />
+					<span asp-validation-for="ApproveEndDate" class="text-danger"></span>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+
+		</div>
+		<div class="col-md-4">
+
+		</div>
+	</div>
+		<div class="row">
+			<div class="text-center" style="margin-top: 10px">
+				<div class="btn-group">
+					<button id="create-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-create"></span> Create new </button>
+					<button id="edit-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-edit"></span> Edit </button>
+					<button id="delete-btn" type="button" data-id="@Model.Id" class="btn btn-primary-outline"><span class="icon icon-action-delete"></span> Delete </button>
+					<button id="upload-btn" type="button" data-id="@Model.Id" class="btn btn-primary-outline"><span class="icon icon-action-upload"></span> Upload </button>
+					<button id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-primary-outline"><span class="icon icon-play"></span> Preview </button>
+
+				</div>
+			</div>
+		</div>
+
+</form>
+
+<div id="registerWindow" hidden></div>
+<div id="producerWindow" hidden></div>
+<div id="typeWindow" hidden></div>
+<div id="productGroupWindow" hidden></div>
+<div id="uploadWindow" hidden></div>
+<div id="previewWindow" hidden></div>
+
+<script>
+
+	require(['module/manager'], function (manager) {
+		manager.common.submitForm.init({
+			formId: 'edit-form',
+        });
+    });
+    require(['module/asset-detail'], function (assetDetailModule) {
+    	assetDetailModule.init({
+			assetId : "@Model.Id",
+    	});
+    });
+</script>
+
+
+

@@ -21,8 +21,8 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
         public override IQueryable<Content> Get(Guid id)
         {
             return _context.Query<Content>()
-                .Where(a => a.Id == id)                
-                .Include(a => a.Area)
+                .Where(a => a.Id == id)
+                .Include(a => a.Type)
                 .Include(a => a.Producer)
                 .Include(a => a.ProductGroup)
                 .Include(a => a.Register)
@@ -32,8 +32,8 @@ namespace HD.MediaAssets.ApplicationCore.Repositories
         }
         public override IQueryable<Content> List()
         {
-            return _context.Query<Content>()                
-                .Include(a => a.Area)
+            return _context.Query<Content>()
+                .Include(a => a.Type)
                 .Include(a => a.Producer)
                 .Include(a => a.ProductGroup)
                 .Include(a => a.Register)

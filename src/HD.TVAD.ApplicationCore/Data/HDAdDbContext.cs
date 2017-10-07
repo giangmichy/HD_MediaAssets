@@ -26,7 +26,8 @@ namespace HD.MediaAssets.ApplicationCore.Data
         public virtual DbSet<AssetDocument> AssetDocuments { get; set; }
         public virtual DbSet<AssetLocator> AssetLocator { get; set; }
         public virtual DbSet<AssetTimeBandLock> AssetTimeBandLocks { get; set; }
-        public virtual DbSet<Entities.MediaAsset.AssetType> AssetType { get; set; }        
+        public virtual DbSet<Entities.MediaAsset.AssetType> AssetType { get; set; }
+        public virtual DbSet<Entities.AssetType> AssetTypes { get; set; }
         public virtual DbSet<Content> Contents { get; set; }
         public virtual DbSet<ContentMetadata> ContentMetadatas { get; set; }
         public virtual DbSet<ContentMetadataFieldset> ContentMetadataFieldsets { get; set; }
@@ -234,6 +235,27 @@ namespace HD.MediaAssets.ApplicationCore.Data
                 entity.Property(e => e.Revision)
                     .HasColumnType("timestamp")
                     .ValueGeneratedOnAddOrUpdate();
+            });
+            modelBuilder.Entity<Entities.AssetType>(entity =>
+            {
+                entity.ToTable("AssetTypes", "Asset");
+
+                entity.HasIndex(e => e.Name)
+                    .HasName("IX_Types")
+                    .IsUnique();
+
+                entity.Property(e => e.Id).HasDefaultValueSql("newid()");
+
+                entity.Property(e => e.Index).HasDefaultValueSql("99");
+
+                entity.Property(e => e.IsBroadcast).HasDefaultValueSql("1");
+
+                entity.Property(e => e.IsIndexing).HasDefaultValueSql("1");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasMaxLength(256);
+
             });
             modelBuilder.Entity<MediaAsset>(entity =>
             {
@@ -692,13 +714,7 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .HasColumnType("datetime")
                     .HasDefaultValueSql("getdate()");
 
-                entity.Property(e => e.ProductName).IsRequired();
-
-                entity.HasOne(d => d.Area)
-                    .WithMany(p => p.Assets)
-                    .HasForeignKey(d => d.AreaId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_Assets_Areas");
+                entity.Property(e => e.ProductName).IsRequired();                
 
                 entity.HasOne(d => d.LastProductModelNavigation)
                     .WithMany(p => p.InverseLastProductModelNavigation)
@@ -721,8 +737,13 @@ namespace HD.MediaAssets.ApplicationCore.Data
                     .WithMany(p => p.Assets)
                     .HasForeignKey(d => d.RegisterId)
                     .OnDelete(DeleteBehavior.SetNull)
-                    .HasConstraintName("FK_Assets_Registers");                
-                
+                    .HasConstraintName("FK_Assets_Registers");
+                entity.HasOne(d => d.Type)
+                    .WithMany(p => p.Assets)
+                    .HasForeignKey(d => d.TypeId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_Assets_Types");
+
             });
             modelBuilder.Entity<ContentMetadata>(entity =>
             {

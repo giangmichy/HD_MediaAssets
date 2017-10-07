@@ -1,0 +1,201 @@
+﻿@model List<HD.TVAD.Web.Models.ProductGroupViewModel>
+@{
+    Layout = null;
+}
+<body>
+    <div class="container-flex">
+        <div class="flex flex-1">
+            <div class="panel panel-default">
+                <div class="panel-heading">@Localizer["Product Group Information"]</div>
+                <div class="panel-body">
+                    <form class="form-horizontal">
+                        <div class="form-group">
+                            <div class="col-sm-4"><label class="control-label"> @Localizer["Name"]: </label></div>
+                            <div class="col-sm-8"><input class="form-control" id="inpProductGroupName" /></div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-sm-4"><label class="control-label"> @Localizer["Code"]: </label></div>
+                            <div class="col-sm-8"><input class="form-control" id="inpProductGroupCode" /></div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-sm-4"><label class="control-label"> @Localizer["Description"]: </label></div>
+                            <div class="col-sm-8"><input class="form-control" id="inpProductGroupDescription" /></div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-sm-4"><label class="control-label"> @Localizer["Parent Name"]: </label></div>
+                            <div class="col-sm-8"><input class="form-control" id="inpProductGroupParentName" /></div>
+                        </div>
+                    </form>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary-outline" id="btnCreateProductGroup">@Localizer["Create"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnUpdateProductGroup">@Localizer["Update"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnDeleteProductGroup">@Localizer["Delete"]</button>
+                        <button type="button" class="btn btn-primary-outline" id="btnCloseProductGroupWindow">@Localizer["Close"]</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-3">
+            <div id="gridProductGroup"></div>
+        </div>
+    </div>
+</body>
+<script>
+    var productGroupData=@Json.Serialize(Model);
+    $("#inpProductGroupParentName").kendoDropDownList({
+        dataTextField: "name",
+        dataValueField: "id",
+        optionLabel: 'Choose...',
+        dataSource: productGroupData
+    });
+
+    var gridProductGroupDataSource = new kendo.data.DataSource({
+        type: "aspnetmvc-ajax",
+        data: productGroupData,
+        pageSize: 20,
+        schema: {
+            type: "json",
+            model: {
+                id: "id",
+                fields: {
+                    code: { type: "string" },
+                    parentName: { type: "string" },
+                    name: { type: "string" },
+                    description: { type: "string" }
+                }
+            }
+        }
+    });
+
+    $("#gridProductGroup").kendoGrid({
+        batch: true,
+        height: "500px",
+        dataSource: gridProductGroupDataSource,
+        columns: [            
+            { field: "name", title: "Name" },
+            { field: "code", title: "code" },
+            { field: "description", title: "Description" },
+            { field: "parentName", title: "Parent Name" }
+        ],
+        pageable: true
+    }).data("kendoGrid");
+
+    var productGroupItemId='';
+    $("#gridProductGroup").on("mousedown", "tr[role='row']", function (e) {
+        if (e.which === 1) {
+            $("#gridProductGroup tbody tr").removeClass("k-state-selected");
+            $(this).toggleClass("k-state-selected");
+            var gridProductGroupData = $("#gridProductGroup").data('kendoGrid');
+            //var selectedRowProductGroupData = gridProductGroupData.dataItem($('.k-grid').find("tr.k-state-selected"));
+            var selectedRowProductGroupData = gridProductGroupData.dataItem($(event.target).closest("tr"));
+            productGroupItemId = selectedRowProductGroupData.id;
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/Manager/Asset/GetProductGroup',
+                    dataType: 'json',
+                    data: { id: productGroupItemId },
+                    success: function (result) {
+                        console.log(result);
+                        $("#inpProductGroupName").val(result.name);
+                        $("#inpProductGroupCode").val(result.code);
+                        $("#inpProductGroupDescription").val(result.description);
+                        $("#inpProductGroupParentName").data("kendoDropDownList").text(result.parentName);
+                    }
+                });            
+        }
+    });
+
+    $("#btnCreateProductGroup").click(function (e) {
+        e.preventDefault();
+        
+        var proObj = {
+            Name: $("#inpProductGroupName").val(),
+            Code: $("#inpProductGroupCode").val(),
+            Description: $("#inpProductGroupDescription").val(),
+            ParentId: $("#inpProductGroupParentName").val().length <= 0 ? null : $("#inpProductGroupParentName").data('kendoDropDownList').dataSource.get($("#inpProductGroupParentName").val()).id,
+            ParentName: $("#inpProductGroupParentName").val()
+        };
+        //console.log(proObj);
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Manager/Asset/CreateProductGroup',
+                dataType: 'json',
+                data: { viewModel: proObj },
+                success: function (result) {
+                    alert(result.message);
+                    var newDs = new kendo.data.DataSource({
+                        transport: {
+                            read: '/Manager/Asset/GetAllProductGroup'
+                        }
+                    });
+                    $("#gridProductGroup").data('kendoGrid').setDataSource(newDs);
+                    $("#inpProductGroupParentName").data('kendoDropDownList').setDataSource(newDs);                    
+                }
+            });
+    });
+    $("#btnUpdateProductGroup").click(function (e) {
+        e.preventDefault();
+        if (productGroupItemId === '')
+            alert("Please choose an item first!");
+        else {
+            var proObj = {
+                Id: productGroupItemId,
+                Name: $("#inpProductGroupName").val(),
+                Code: $("#inpProductGroupCode").val(),
+                Description: $("#inpProductGroupDescription").val(),
+                ParentId: $("#inpProductGroupParentName").val().length <= 0 ? null : $("#inpProductGroupParentName").data('kendoDropDownList').dataSource.get($("#inpProductGroupParentName").val()).id,
+                ParentName: $("#inpProductGroupParentName").val()
+            };
+            //console.log(proObj);
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Manager/Asset/EditProductGroup',
+                    dataType: 'json',
+                    data: { viewModel: proObj },
+                    success: function (result) {
+                        alert(result.message);
+                        var newDs = new kendo.data.DataSource({
+                            transport: {
+                                read: '/Manager/Asset/GetAllProductGroup'
+                            }
+                        });
+                        $("#gridProductGroup").data('kendoGrid').setDataSource(newDs);
+                        $("#inpProductGroupParentName").data('kendoDropDownList').setDataSource(newDs);
+                    }
+                });
+        }
+    });
+    $("#btnDeleteProductGroup").click(function (e) {
+        e.preventDefault();
+        if (productGroupItemId === '')
+            alert("Please choose an item first!");
+        else {
+            if (confirm("Are you sure to delete this item?")) {
+                $.ajax(
+                    {
+                        type: 'POST',
+                        url: '/Manager/Asset/DeleteProductGroup',
+                        dataType: 'json',
+                        data: { id: productGroupItemId },
+                        success: function (result) {
+                            alert(result.message);
+                            var newDs = new kendo.data.DataSource({
+                                transport: {
+                                    read: '/Manager/Asset/GetAllProductGroup'
+                                }
+                            });
+                            $("#gridProductGroup").data('kendoGrid').setDataSource(newDs);
+                            $("#inpProductGroupParentName").data('kendoDropDownList').setDataSource(newDs);
+                        }
+                    });
+            }
+        }
+    });
+    $("#btnCloseProductGroupWindow").click(function (e) {
+        e.preventDefault();
+        $(this).closest(".k-window-content").data("kendoWindow").close();
+    });
+</script>

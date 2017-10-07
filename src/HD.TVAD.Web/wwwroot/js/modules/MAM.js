@@ -1,114 +1,87 @@
-﻿define(['jquery', 'kendo.core.min', 'kendo.grid.min'], function () {
+﻿define(['jquery', 'kendo.core.min', 'kendo.grid.min', 'kendo.aspnetmvc.min'], function () {
     var MAM = {
-        configs: {},
+        configs: {
+            columns: [],
+        },
         init: function (configs) {
             console.log(this);
             var _this = MAM;
+            $.extend(_this.configs, configs)
             _this.initGrid();
             _this.bindEvents();
         },
         initGrid: function () {
-            var _this = this;
-            $("#grid").kendoGrid({
+            var _this = MAM;
+            $("#asset-grid").kendoGrid({
                 dataSource: {
                     transport: {
                         read: {
-                            url: "Manager/Asset/GetAllAsset",
+                            url: "Content/Asset/GetAllAssetForGrid",
                             dataType: "JSON",
                             type: "GET"
                         }
                     },
                     schema: {
                         model: {
-                            id: 'Id',
+                            id: 'id',
                             fields: {
-                                Code: { type: "string" },
-                                ProductName: { type: "string" },
-                                ProductModel: { type: "string" },
-                                BlockDuration: { type: "number" },
-                                CreateTime: { type: "datetime" },
-                                TypeName: { type: "string" },
-                                RegisterName: { type: "string" },
-                                ProducerName: { type: "string" },
-                                AreaName: { type: "string" },
-                                ProductGroupName: { type: "string" },
-                                Approve: { type: "bool" },
-                                ApproveEndDate: { type: "datetime" },
-                                LastProductModel: { type: "string" }                                
+                                blockDuration: { type: "number" },
+                                createTime: { type: "date" },
+                                approve: { type: "bool" },
+                                approveEndDate: { type: "date" },
                             }
                         },
-                        data: "Data",
-                        total: "Total"
+                        data: "data",
+                        total: "total"
+                    },
+                    serverPaging: true,
+                    serverFiltering: true,
+                    type: "aspnetmvc-ajax",
+                    error: function (e) {
+                        switch (e.xhr.status) {
+                            case 401: // unauthorize
+                                alert("Session timeout, please login again!");
+                                var returnUrl = location.origin + "/Home/Auth/LogIn?ReturnUrl=" + location.pathname;
+                                location.replace(returnUrl);
+                                break;
+                            case 500: // inner server error
+                                alert("Internal Server Error");
+                                break;
+                            case 404: // Not Found
+                                alert("Not Found");
+                                break;
+                            case 403: // unauthenticaion
+                                alert("Not have perrmission");
+                                break;
+                        }
                     }
                 },
-                columns: [
-                    { field: "Code", title: "Mã băng" },
-                    { field: "ProductName", title: "Tên sản phẩm" },
-                    { field: "ProductModel", title: "Mẫu sản phẩm" },
-                    { field: "BlockDuration", title: "Thời lượng" },
-                    { field: "CreateTime", title: "Thời gian tạo" },
-                    { field: "TypeName", title: "Thể loại" },
-                    { field: "RegisterName", title: "Đơn vị gửi" },
-                    { field: "ProducerName", title: "Nhà sản xuất" },
-                    { field: "AreaName", title: "Khu vực" },
-                    { field: "ProductGroupName", title: "Nhóm sản phẩm" },
-                    { field: "Approve", title: "KQ Duyệt" },
-                    { field: "ApproveEndDate", title: "Thời hạn duyệt" },
-                    { field: "LastProductModelName", title: "Mẫu quảng cáo cũ" },
-                    {
-                        field: "",
-                        title: "Chỉnh sửa",
-                        template: kendo.template($("#edit-template").html()),
-                        width: "120px"
-                    }
-                ],
+                columns: _this.configs.columns,
                 selectable: "single",
                 dataBound: _this.onGirdBound,
                 change: _this.onGirdChange,
-
+                sortable: true,
                 pageable: {
-                    pageSize: 3
+                    pageSize: 10
                 }
 
             });
 
         },
         onGirdBound: function () {
-
-            $("button[role='edit']").bind("click", function () {
-                $("#modal .modal-content").load("Manager/Asset/" + this.dataset.id + "/Edit", function () {
-
-                    $("#modal").modal("show");
-                });
-            });
-            $("button[role='delete']").bind("click", function () {
-                $("#modal .modal-content").load("Manager/Asset/" + this.dataset.id + "/Delete", function () {
-
-                    $("#modal").modal("show");
-                });
-            });
-
-            //var grid = this;
-            //console.log(grid.dataSource.at(0));
-            //var uId = grid.dataSource.at(0).uid;
-            //grid.select("tr[data-uid='" + uId + "']");
+            var grid = this;
+            console.log(grid.dataSource.data());
+            if (grid.dataSource.at(0)) {
+                var uid = grid.dataSource.at(0).uid;
+                grid.select("tr[data-uid='" + uid + "']");
+            }
         },
         onGirdChange: function (arg) {
             var grid = arg.sender;
             var selected = grid.dataItem(this.select());
-            $("#tape").load("Manager/Asset/" + "LoadAsset/" + selected.id, function (response) {
-                //debugger;
-            });
+            $("#detail-partial").load("Content/Asset/" + "Detail/" + selected.id);
         },
         bindEvents: function () {
-
-            $("#btn-add").bind("click", function () {
-                $("#modal .modal-content").load("Manager/Asset/Create", function () {
-
-                    $("#modal").modal("show");
-                });
-            });
-
 
         }
     };

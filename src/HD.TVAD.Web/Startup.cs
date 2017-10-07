@@ -180,11 +180,11 @@ namespace HD.MediaAssets.Web
             app.UseMvc(routes =>
 			{
 				routes.MapAreaRoute(
-					name: "MAMDefaultRoute",
-					areaName: "MAM",
-					template: "MAM/{controller}/{action=Index}/{id?}"
+					name: "ContentDefaultRoute",
+					areaName: "Content",
+					template: "Content/{controller}/{action=Index}/{id?}"
 
-				);
+                );
 				routes.MapAreaRoute(
 					name: "AccountingDefaultRoute",
 					areaName: "Accounting",

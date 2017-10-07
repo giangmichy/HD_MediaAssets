@@ -37,13 +37,20 @@ namespace HD.MediaAssets.ApplicationCore.Entities
         public virtual ICollection<DiscountAnnexContractAsset> DiscountAnnexContractAssets { get; set; }
 		public virtual ICollection<SpotAssetByAsset> SpotAssetByAssets { get; set; }
 
-		public virtual ICollection<Version> Versions { get; set; }
-        public virtual Areas Area { get; set; }
+		public virtual ICollection<Version> Versions { get; set; }        
         public virtual Content LastProductModelNavigation { get; set; }
         public virtual ICollection<Content> InverseLastProductModelNavigation { get; set; }
 		public virtual Producer Producer { get; set; }
+        public virtual AssetType Type { get; set; }
         public virtual ProductGroup ProductGroup { get; set; }
         public virtual Register Register { get; set; }        
         public virtual ICollection<ContentMetadata> ContentMetadatas { get; set; }
+        public bool HasBooking
+        {
+            get
+            {
+                return AnnexContractAssets.Count > 0 || SpotAssetByAssets.Count > 0;
+            }
+        }
     }
 }
