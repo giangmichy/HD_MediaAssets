@@ -19,6 +19,8 @@ namespace HD.Localization
         /// </summary>
         public DbSet<LocalizableText> LocalizableTexts { get; set; }
 
+        //public DbSet<TranslatorView> TranslatorViews { get; set; }
+
         public LocalizationDbContext(DbContextOptions<LocalizationDbContext> options)
             : base(options)
         {
@@ -27,6 +29,9 @@ namespace HD.Localization
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            //modelBuilder.Ignore<TranslatorView>();
+            //modelBuilder.Entity<TranslatorView>();
+
             base.OnModelCreating(modelBuilder);
         }
     }

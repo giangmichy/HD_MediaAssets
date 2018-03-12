@@ -1,0 +1,198 @@
+﻿@model HD.TVAD.Web.Features.Tools.PermissionType.Models.PermissionTypeValueModel
+
+<div style="position:absolute;top:2px;bottom:2px;left:2px;right:2px;">
+    <div id="treePermissionValue"></div>
+</div>
+
+<script>
+    require(["jquery"], function ($) {
+        require(["devextreme-aspnet-data/js/dx.aspnet.data"], function (dData) {
+            if (!dxData)
+                dxData = dData;
+            require(["devextreme/js/aspnet/dx.aspnet.mvc"], function () {
+                $("#treePermissionValue").dxTreeList({
+                    keyExpr: "id",
+                    parentIdExpr: "parentId",
+                    showBorders: false,
+                    columnAutoWidth: false,
+                    allowColumnResizing: true,
+                    allowColumnReordering: true,
+                    columnResizingMode: "widget",
+                    columnChooser: { enabled: true },
+                    filterRow: { visible: true },
+                    headerFilter: { visible: true },
+                    selection: { mode: "single" },
+                    rowAlternationEnabled: true,
+                    searchPanel: { visible: true },
+                    hoverStateEnabled: true,
+                    sorting: { mode: "multiple" },
+                    height: "100%",
+                    editing: {
+                        mode: "form",
+                        allowUpdating: true,
+                        allowAdding: false,
+                        allowDeleting: true
+                    },
+                    dataSource: {
+                        store: dxData.createStore({
+                            key: "id",
+                            loadUrl: "/api/tools/PermissionTypeWebApi/GetPermissionTypeValues",
+                            loadParams: {
+                                typeId: permissionTypeId
+                            },
+                            insertUrl: "/api/tools/PermissionTypeWebApi/PostValue",
+                            updateUrl: "/api/tools/PermissionTypeWebApi/PutValue",
+                            deleteUrl: "/api/tools/PermissionTypeWebApi/DeleteValue"
+                        })
+                    },
+                    columns: [
+                        {
+                            dataField: "parentId",
+                            caption: "@Html.Raw(Html.DisplayNameFor(m => m.parentId))",
+                            visible: false,
+                            editCellTemplate: function (cellElement, cellInfo) {
+                                $("<div />").dxDropDownBox({
+                                    valueExpr: "id",
+                                    displayExpr: "name",
+                                    showClearButton: true,
+                                    dropDownOptions: {
+                                        height: 350,
+                                        width: 400
+                                    },
+                                    dataSource: {
+                                        store: dxData.createStore({
+                                            key: "id",
+                                            loadUrl: "/api/tools/PermissionTypeWebApi/GetPermissionValueParentCanSet",
+                                            loadParams: {
+                                                typeId: permissionTypeId,
+                                                valueId: editPermissionValueId
+                                            }
+                                        })
+                                    },
+                                    value: cellInfo.data && cellInfo.data.parentId ? cellInfo.data.parentId : null,
+                                    onValueChanged: function (e) {
+                                        cellInfo.setValue(e.value);
+                                    },
+                                    contentTemplate: function (e) {
+                                        var value = e.component.option("value");
+                                        console.log(value);
+                                        $treeList = $("<div />").dxTreeList({
+                                            dataSource: e.component.option("dataSource"),
+                                            keyExpr: "id",
+                                            parentIdExpr: "parentId",
+                                            filterRow: { visible: true },
+                                            headerFilter: { visible: true },
+                                            selection: { mode: "single" },
+                                            rowAlternationEnabled: true,
+                                            searchPanel: { visible: false },
+                                            hoverStateEnabled: true,
+                                            showColumnHeaders: false,
+                                            height: "100%",
+                                            columns: [{
+                                                dataField: "name",
+                                                caption: "@Html.Raw(Html.DisplayNameFor(m => m.name))",
+                                                sortOrder: "asc"
+                                            }],
+                                            autoExpandAll: true,
+                                            selectedRowKeys: [value],
+                                            onSelectionChanged: function (selectedItems) {
+                                                var keys = selectedItems.selectedRowKeys,
+                                                    hasSelection = keys.length;
+
+                                                e.component.option("value", hasSelection ? keys[0] : null);
+                                            }
+                                        });
+
+                                        treeList = $treeList.dxTreeList("instance");
+
+                                        e.component.on("valueChanged", function (args) {
+                                            treeList.selectRows(args.value, false);
+                                        });
+
+                                        return $treeList;
+                                    }
+                                }).appendTo(cellElement);
+                            }
+                        }, {
+                            dataField: "name",
+                            caption: "@Html.Raw(Html.DisplayNameFor(m => m.name))",
+                            sortOrder: "asc",
+                            sortIndex: 1,
+                            width: 250
+                        },{
+                            dataField: "displayName",
+                            caption: "@Html.Raw(Html.DisplayNameFor(m => m.displayName))",
+                            width: "100%"
+                        }, {
+                            dataField: "index",
+                            caption: "@Html.Raw(Html.DisplayNameFor(m => m.index))",
+                            sortOrder: "asc",
+                            sortIndex: 0,
+                            width: 100
+                        }],
+                    onContentReady: onGridContentReady,
+                    onCellPrepared: onGridCellPrepared,
+                    onToolbarPreparing: onPermissionValueToolbarPreparing,
+                    onInitNewRow: onPermissionTypeValueNewRow,
+                    onEditingStart: onPermissionValueEditStart
+                });
+            });
+        });
+    });
+
+    function onPermissionValueToolbarPreparing(e) {
+        var treeList = e.component;
+
+        e.toolbarOptions.items.unshift(
+            {
+                location: "before",
+                widget: "dxButton",
+                options: {
+                    icon: "refresh",
+                    hint: '@Html.Raw(Localizer["Refresh"].Value)',
+                    onClick: function () {
+                        treeList.refresh();
+                    }
+                }
+            }
+        );
+
+        for (var i = 0; i < e.toolbarOptions.items.length; ++i) {
+            var item = e.toolbarOptions.items[i];
+            if (item.name == "addRowButton") {
+                var pn = e.toolbarOptions.items[i];
+                e.toolbarOptions.items.splice(i, 1);
+                pn.location = "before";
+                e.toolbarOptions.items.splice(1, 0, pn);
+                break;
+            }
+        }
+    }
+
+    var syncTreeViewSelection = function (treeView, value) {
+        if (!value) {
+            treeView.unselectAll();
+        } else {
+            treeView.selectItem(value);
+        }
+    };
+
+    var valueId = null;
+    function onPermissionTypeValueNewRow(info) {
+        info.data.typeId = typeId;
+        if (!info.data.parentId || info.data.parentId == 0)
+            info.data.parentId = null;
+    }
+
+    function editPermissionValueId() {
+        return valueId;
+    }
+
+    function onPermissionValueEditStart(e) {
+        valueId = e.data.id;
+    }
+
+    function permissionTypeId() {
+        return typeId;
+    }
+</script>

@@ -13,6 +13,7 @@ namespace HD.Localization
     public class LocalizableText
     {
         [Key]
+        //[DatabaseGeneratedAttribute(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
         [Required]

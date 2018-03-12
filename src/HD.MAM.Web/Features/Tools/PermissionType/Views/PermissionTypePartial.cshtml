@@ -1,0 +1,156 @@
+﻿@model HD.TVAD.Web.Features.Tools.PermissionType.Models.PermissionTypeModel
+
+<div style="position:absolute;top:2px;bottom:2px;left:2px;right:2px;">
+    <div id="gridPermissionType"></div>
+</div>
+
+<script>
+    require(["jquery"], function ($) {
+        require(["devextreme-aspnet-data/js/dx.aspnet.data"], function (dData) {
+            if (!dxData)
+                dxData = dData;
+            require(["devextreme/js/aspnet/dx.aspnet.mvc"], function () {
+                $("#gridPermissionType").dxDataGrid({
+                    showBorders: false,
+                    height: "100%",
+                    columnAutoWidth: false,
+                    allowColumnResizing: true,
+                    allowColumnReordering: true,
+                    columnResizingMode: "widget",
+                    columnChooser: { enabled: true },
+                    filterRow: { visible: true },
+                    headerFilter: { visible: true },
+                    selection: { mode: "single" },
+                    rowAlternationEnabled: true,
+                    searchPanel: { visible: true },
+                    hoverStateEnabled: true,
+                    groupPanel: { visible: false },
+                    editing: {
+                        mode: "popup",
+                        popup: {
+                            title: "@Html.Raw(Localizer["Permission type info"].Value)",
+                            showTitle: true,
+                            width: 800,
+                            height: 400,
+                            position: {
+                                my: "center",
+                                at: "center",
+                                of: window
+                            }
+                        },
+                        allowAdding: true,
+                        allowUpdating: true,
+                        allowDeleting: true
+                    },
+                    onCellPrepared: onGridCellPrepared,
+                    onContentReady: onGridContentReady,
+                    dataSource: {
+                        store: dxData.createStore({
+                            key: "id",
+                            loadUrl: "/api/tools/PermissionTypeWebApi/Get",
+                            insertUrl: "/api/tools/PermissionTypeWebApi/Post",
+                            updateUrl: "/api/tools/PermissionTypeWebApi/Put",
+                            deleteUrl: "/api/tools/PermissionTypeWebApi/Delete"
+                        })
+                    },
+                    onSelectionChanged: onPermissionTypeChanged,
+                    onToolbarPreparing: onPermissionToolbarPreparing,
+                    columns: [{
+                        dataField: "name",
+                        caption: "@Html.Raw(Html.DisplayNameFor(m=>m.name))",
+                        sortOrder: "asc",
+                        sortIndex: 1,
+                        width: 150
+                    },
+                    {
+                        dataField: "displayName",
+                        caption: "@Html.Raw(Html.DisplayNameFor(m=>m.displayName))",
+                        width: 200
+                    },
+                    {
+                        dataField: "displayOrder",
+                        caption: "@Html.Raw(Html.DisplayNameFor(m=>m.displayOrder))",
+                        sortOrder: "asc",
+                        sortIndex: 0,
+                        width: 100,
+                        dataType: "number",
+                        editCellTemplate: function (cellElement, cellInfo) {
+                            $("<div />").dxNumberBox({
+                                showSpinButtons: true,
+                                value: cellInfo.value,
+                                onValueChanged: function (data) {
+                                    cellInfo.setValue(data.value);
+                                }
+                            }).appendTo(cellElement);
+                        }
+                    },
+                    {
+                        dataField: "needTranslate",
+                        caption: "@Html.Raw(Html.DisplayNameFor(m=>m.needTranslate))",
+                        width: 100,
+                        dataType: "boolean"
+                    },
+                    {
+                        dataField: "selectCommand",
+                        caption: "@Html.Raw(Html.DisplayNameFor(m=>m.selectCommand))",
+                        width: "100%",
+                        editCellTemplate: function (cellElement, cellInfo) {
+                            $("<div />").dxTextArea({
+                                value: cellInfo.value,
+                                width: 586,
+                                height: 140,
+                                onValueChanged: function (e) {
+                                    cellInfo.setValue(e.value);
+                                }
+                            }).appendTo(cellElement);
+                        }
+                    }]
+                });
+            });
+        });
+    });
+
+    function onPermissionToolbarPreparing(e) {
+        var component = e.component;
+
+        e.toolbarOptions.items.unshift(
+            {
+                location: "before",
+                widget: "dxButton",
+                options: {
+                    icon: "refresh",
+                    hint: '@Html.Raw(Localizer["Refresh"].Value)',
+                    onClick: function () {
+                        component.refresh();
+                    }
+                }
+            }
+        );
+
+        for (var i = 0; i < e.toolbarOptions.items.length; ++i) {
+            var item = e.toolbarOptions.items[i];
+            if (item.name == "addRowButton") {
+                var pn = e.toolbarOptions.items[i];
+                e.toolbarOptions.items.splice(i, 1);
+                pn.location = "before";
+                e.toolbarOptions.items.splice(1, 0, pn);
+                break;
+            }
+        }
+    }
+
+    function onPermissionTypeChanged(e) {
+        var gridPermissionType = $("#gridPermissionType").dxDataGrid("instance");
+        if (gridPermissionType.getSelectedRowsData() && gridPermissionType.getSelectedRowsData().length > 0)
+            typeId = gridPermissionType.getSelectedRowsData()[0].id;
+        else
+            typeId = null;
+
+        if (typeId)
+            $("#treePermissionValue").dxTreeList("instance").option("editing.allowAdding", true);
+        else
+            $("#treePermissionValue").dxTreeList("instance").option("editing.allowAdding", false);
+
+        $("#treePermissionValue").dxTreeList("instance").refresh();
+    }
+</script>

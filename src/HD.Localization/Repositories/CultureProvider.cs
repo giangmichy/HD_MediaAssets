@@ -37,5 +37,13 @@ namespace HD.Localization.Repositories
 
             return cultures.Select(c => new CultureInfo(c)).ToList();
         }
+
+        public Task<List<string>> GetSupportedOriginCultureAsync()
+        {
+            return DbContext.Cultures
+                .Where(c => !c.Disabled && c.Parent == null)
+                .Select(c => c.Name)
+                .ToListAsync();
+        }
     }
 }

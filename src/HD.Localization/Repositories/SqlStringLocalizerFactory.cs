@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using System;
@@ -13,25 +14,27 @@ namespace HD.Localization.Repositories
 
         IHostingEnvironment Environment { get; }
 
-        public SqlStringLocalizerFactory(LocalizationDbContext dbContext, ILogger<SqlStringLocalizer> logger, IHostingEnvironment env)
+        IMemoryCache _memoryCache;
+        public SqlStringLocalizerFactory(LocalizationDbContext dbContext, ILogger<SqlStringLocalizer> logger, IHostingEnvironment env, IMemoryCache memoryCache)
         {
             DbContext = dbContext;
             Logger = logger;
             Environment = env;
+            _memoryCache = memoryCache;
         }
 
         public IStringLocalizer Create(Type resourceSource)
         {
             var baseName = TrimBaseName(resourceSource.FullName);
 
-            return new SqlStringLocalizer(DbContext, baseName, Logger, Environment);
+            return new SqlStringLocalizer(DbContext, baseName, Logger, Environment, _memoryCache);
         }
 
         public IStringLocalizer Create(string baseName, string location)
         {
             baseName = TrimBaseName(baseName.Substring(location.Length));
 
-            return new SqlStringLocalizer(DbContext, baseName.TrimStart('.'), Logger, Environment);
+            return new SqlStringLocalizer(DbContext, baseName.TrimStart('.'), Logger, Environment, _memoryCache);
         }
 
         private string TrimBaseName(string baseName)
