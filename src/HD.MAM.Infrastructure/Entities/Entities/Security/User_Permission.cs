@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.Entities.Entities.Security
+namespace HD.MAM.Entities.Entities.Security
 {
     [Table("User_Permissions", Schema = "Security")]
     public partial class User_Permission

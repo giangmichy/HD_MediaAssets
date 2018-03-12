@@ -1,8 +1,8 @@
-﻿using HD.TVAD.Entities.Entities.Security;
+﻿using HD.MAM.Entities.Entities.Security;
 using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.Entities.Entities.UI
+namespace HD.MAM.Entities.Entities.UI
 {
     [Table("Menu_Permissions", Schema = "UI")]
     public partial class Menu_Permission

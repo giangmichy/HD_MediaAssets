@@ -1,5 +1,5 @@
-﻿using HD.TVAD.Entities.Context;
-using HD.TVAD.Entities.Entities.Security;
+﻿using HD.MAM.Entities.Context;
+using HD.MAM.Entities.Entities.Security;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.StartData
+namespace HD.MAM.Web.StartData
 {
     public enum UserPermissions
     {

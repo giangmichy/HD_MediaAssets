@@ -1,10 +1,10 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.ApplicationCore.Entities.Security;
+﻿using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities.Security;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.ApplicationCore.Repositories
+namespace HD.MAM.ApplicationCore.Repositories
 {
     public interface IPermissionRepository : IRepository<Permission>
     {

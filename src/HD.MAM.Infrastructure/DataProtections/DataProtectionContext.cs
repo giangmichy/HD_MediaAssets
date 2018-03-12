@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using JetBrains.Annotations;
 using Microsoft.Extensions.Options;
 
-namespace HD.TVAD.Infrastructure.DataProtections
+namespace HD.MAM.Infrastructure.DataProtections
 {
     public class DataProtectionContext : DbContext
     {

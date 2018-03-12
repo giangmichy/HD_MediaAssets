@@ -2,14 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using HD.TVAD.Infrastructure.Data;
+using HD.MAM.Infrastructure.Data;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using HD.TVAD.ApplicationCore.Repositories;
-using HD.TVAD.ApplicationCore.Entities.MediaAsset;
+using HD.MAM.ApplicationCore.Repositories;
+using HD.MAM.ApplicationCore.Entities.MediaAsset;
 using HD.Station;
 
-namespace HD.TVAD.Infrastructure.Repositories
+namespace HD.MAM.Infrastructure.Repositories
 {
     [Service(ServiceType = typeof(IAssetLocatorRepository))]
     public class AssetLocatorRepository : Repository<AssetLocator>, IAssetLocatorRepository

@@ -1,11 +1,11 @@
-﻿using HD.TVAD.Entities.Entities.Security;
+﻿using HD.MAM.Entities.Entities.Security;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Entities.Repositories.Security
+namespace HD.MAM.Entities.Repositories.Security
 {
     public interface IUserRepository<TUser> : IRepository<TUser> where TUser : class
     {

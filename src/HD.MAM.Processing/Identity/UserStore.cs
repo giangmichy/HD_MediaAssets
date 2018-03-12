@@ -1,5 +1,5 @@
-﻿using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Repositories;
+﻿using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Repositories;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -7,9 +7,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using HD.TVAD.Entities.Repositories.Security;
+using HD.MAM.Entities.Repositories.Security;
 
-namespace HD.TVAD.Processing.Identity
+namespace HD.MAM.Processing.Identity
 {
     public class UserStore<TUser>:
         IUserStore<TUser>,

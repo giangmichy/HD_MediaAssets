@@ -4,27 +4,27 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using HD.TVAD.Web.Services;
-using HD.TVAD.Web.Models;
+using HD.MAM.Web.Services;
+using HD.MAM.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
-using HD.TVAD.Web.Features.Manager;
+using HD.MAM.Web.Features.Manager;
 using Microsoft.Extensions.Options;
 using HD.Station.WebComponents.Fieldset;
-using HD.TVAD.Web.Features.MAM.Content.Business;
+using HD.MAM.Web.Features.MAM.Content.Business;
 using HD.Workflow.Data;
 using HD.Station.MediaAssets;
 using Microsoft.AspNetCore.Identity;
-using HD.TVAD.Entities.Entities.Security;
+using HD.MAM.Entities.Entities.Security;
 using System.Text.RegularExpressions;
 using HD.Station.MediaAssets.Data;
-using HD.TVAD.Web.Infrastructure;
-using HD.TVAD.Web.StartData;
+using HD.MAM.Web.Infrastructure;
+using HD.MAM.Web.StartData;
 
-namespace HD.TVAD.Web.Features.MAM.Assets
+namespace HD.MAM.Web.Features.MAM.Assets
 {
     [Area("MAM")]    
 	public class ContentController : MAMController

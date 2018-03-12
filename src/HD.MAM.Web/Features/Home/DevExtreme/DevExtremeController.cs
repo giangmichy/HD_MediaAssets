@@ -7,7 +7,7 @@ using System.Dynamic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Home.DevExtreme
+namespace HD.MAM.Web.Features.Home.DevExtreme
 {
     [Area("Home")]
     public class DevExtremeController : Controller

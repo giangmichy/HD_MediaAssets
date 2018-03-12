@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Models.AccountModels
+namespace HD.MAM.Web.Models.AccountModels
 {
     public class RegisterViewModel
     {

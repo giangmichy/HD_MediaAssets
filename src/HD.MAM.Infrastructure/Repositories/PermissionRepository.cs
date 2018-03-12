@@ -2,15 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.Infrastructure.Data;
+using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.Infrastructure.Data;
 using System.Threading.Tasks;
-using HD.TVAD.ApplicationCore.Repositories;
+using HD.MAM.ApplicationCore.Repositories;
 using Microsoft.EntityFrameworkCore;
 using HD.Station;
-using HD.TVAD.ApplicationCore.Entities.Security;
+using HD.MAM.ApplicationCore.Entities.Security;
 
-namespace HD.TVAD.Infrastructure.Repositories
+namespace HD.MAM.Infrastructure.Repositories
 {
 	[Service(ServiceType = typeof(IPermissionRepository))]
 	public class PermissionRepository : Repository<Permission>, IPermissionRepository

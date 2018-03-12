@@ -1,5 +1,5 @@
 ﻿using HD.Station;
-using HD.TVAD.Web.Services;
+using HD.MAM.Web.Services;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.ViewServices
+namespace HD.MAM.Web.ViewServices
 {
 	[Service(ServiceType = typeof(IProducerViewService))]
 	public class ProducerViewService : ViewService, IProducerViewService

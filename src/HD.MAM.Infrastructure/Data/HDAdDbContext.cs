@@ -1,13 +1,13 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.ApplicationCore.Entities.MediaAsset;
-using HD.TVAD.ApplicationCore.Entities.Security;
-using HD.TVAD.ApplicationCore.Entities.Storage;
-using HD.TVAD.ApplicationCore.Entities.UI;
+using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities.MediaAsset;
+using HD.MAM.ApplicationCore.Entities.Security;
+using HD.MAM.ApplicationCore.Entities.Storage;
+using HD.MAM.ApplicationCore.Entities.UI;
 
-namespace HD.TVAD.Infrastructure.Data
+namespace HD.MAM.Infrastructure.Data
 {
     public partial class HDAdDbContext : DbContext, IDataContext
 	{		

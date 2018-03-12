@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Storage.Models
+namespace HD.MAM.Web.Storage.Models
 {
     public class StorageLocationAccessViewModel
     {

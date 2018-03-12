@@ -1,5 +1,5 @@
-﻿using HD.TVAD.Entities.Context;
-using HD.TVAD.Entities.Entities.Security;
+﻿using HD.MAM.Entities.Context;
+using HD.MAM.Entities.Entities.Security;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Entities.Repositories.Security
+namespace HD.MAM.Entities.Repositories.Security
 {
     public class GroupRepository<TGroup> : Repository<TGroup>, IGroupRepository<TGroup> where TGroup : Group
     {

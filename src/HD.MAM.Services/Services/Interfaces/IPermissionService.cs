@@ -1,10 +1,10 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.ApplicationCore.Entities.Security;
+﻿using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities.Security;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.Web.Services
+namespace HD.MAM.Web.Services
 {
     public interface IPermissionService : IService<Permission>
 	{

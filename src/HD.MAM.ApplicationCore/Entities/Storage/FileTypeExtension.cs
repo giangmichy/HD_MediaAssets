@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace HD.TVAD.ApplicationCore.Entities.Storage
+namespace HD.MAM.ApplicationCore.Entities.Storage
 {
     [Table("FileTypeExtensions", Schema = "Storage")]
     public class FileTypeExtension

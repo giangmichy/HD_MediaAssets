@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.ApplicationCore.Entities
+namespace HD.MAM.ApplicationCore.Entities
 {
     public partial class FileType
     {

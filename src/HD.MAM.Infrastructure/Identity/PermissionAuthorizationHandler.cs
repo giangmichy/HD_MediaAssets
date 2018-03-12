@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using System.Security.Claims;
 
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
 	public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionRequirement>
 	{

@@ -23,7 +23,7 @@ using System.Data.SqlClient;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
-namespace HD.TVAD.Web.Features.Language.Translator
+namespace HD.MAM.Web.Features.Language.Translator
 {
     [Area("Tools")]
     [Route("api/tools/[controller]/[action]")]

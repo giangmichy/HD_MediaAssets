@@ -1,9 +1,9 @@
-﻿using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Web.Controllers;
-using HD.TVAD.Web.Features.Home.Auth.Models;
-using HD.TVAD.Web.Features.Manager;
-using HD.TVAD.Web.Models.AccountViewModels;
-using HD.TVAD.Web.Services;
+﻿using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Web.Controllers;
+using HD.MAM.Web.Features.Home.Auth.Models;
+using HD.MAM.Web.Features.Manager;
+using HD.MAM.Web.Models.AccountViewModels;
+using HD.MAM.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +20,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Home
+namespace HD.MAM.Web.Features.Home
 {
     [Area("Home")]
     [Authorize]

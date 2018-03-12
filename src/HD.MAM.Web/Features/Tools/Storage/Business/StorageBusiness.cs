@@ -1,6 +1,6 @@
-﻿using HD.TVAD.ApplicationCore.Entities.MediaAsset;
-using HD.TVAD.Web.Storage.Models;
-using HD.TVAD.Web.Services;
+﻿using HD.MAM.ApplicationCore.Entities.MediaAsset;
+using HD.MAM.Web.Storage.Models;
+using HD.MAM.Web.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Manage.MAM.Services
+namespace HD.MAM.Web.Features.Manage.MAM.Services
 {
     public class StorageBusiness
     {

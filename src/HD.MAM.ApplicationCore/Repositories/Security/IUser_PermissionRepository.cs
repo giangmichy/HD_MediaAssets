@@ -1,9 +1,9 @@
-﻿using HD.TVAD.ApplicationCore.Entities.Security;
+﻿using HD.MAM.ApplicationCore.Entities.Security;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.ApplicationCore.Repositories.Security
+namespace HD.MAM.ApplicationCore.Repositories.Security
 {
     public interface IUser_PermissionRepository : IRepository<User_Permission>
     {

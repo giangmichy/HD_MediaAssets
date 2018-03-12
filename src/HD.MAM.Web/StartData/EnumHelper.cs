@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.StartData
+namespace HD.MAM.Web.StartData
 {
     public static class EnumHelper
     {

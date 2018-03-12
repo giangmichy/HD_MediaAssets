@@ -3,7 +3,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HD.TVAD.Processing.Identity
+namespace HD.MAM.Processing.Identity
 {
     public class PasswordHasher<TUser> : IPasswordHasher<TUser> where TUser : class
 	{

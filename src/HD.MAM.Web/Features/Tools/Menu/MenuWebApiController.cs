@@ -6,31 +6,31 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using DevExtreme.AspNet.Data;
 using DevExtreme.AspNet.Mvc;
-using HD.TVAD.Entities.Repositories;
-using HD.TVAD.Web.Features.Tools.Menu.Models;
+using HD.MAM.Entities.Repositories;
+using HD.MAM.Web.Features.Tools.Menu.Models;
 using Newtonsoft.Json;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Web.Infrastructure;
 using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
-using HD.TVAD.Entities.Entities.Security;
+using HD.MAM.Entities.Entities.Security;
 
-namespace HD.TVAD.Web.Features.Tools.Menu
+namespace HD.MAM.Web.Features.Tools.Menu
 {
     [Area("Tools")]
     [Route("api/tools/[controller]/[action]")]
     public class MenuWebApiController : Controller
     {
-        IRepository<HD.TVAD.Entities.Entities.UI.Menu> _menuRepository;
+        IRepository<HD.MAM.Entities.Entities.UI.Menu> _menuRepository;
 
-        IRepository<HD.TVAD.Entities.Entities.Security.Permission> _permissionRepository;
+        IRepository<HD.MAM.Entities.Entities.Security.Permission> _permissionRepository;
 
-        IRepository<HD.TVAD.Entities.Entities.UI.Menu_Permission> _menuPermissionRepository;
+        IRepository<HD.MAM.Entities.Entities.UI.Menu_Permission> _menuPermissionRepository;
 
         readonly IStringLocalizer<MenuWebApiController> _localizer;
 
-        public MenuWebApiController(IRepository<HD.TVAD.Entities.Entities.UI.Menu> menuRepository,
-            IRepository<HD.TVAD.Entities.Entities.Security.Permission> permissionRepository,
-            IRepository<HD.TVAD.Entities.Entities.UI.Menu_Permission> menuPermissionRepository,
+        public MenuWebApiController(IRepository<HD.MAM.Entities.Entities.UI.Menu> menuRepository,
+            IRepository<HD.MAM.Entities.Entities.Security.Permission> permissionRepository,
+            IRepository<HD.MAM.Entities.Entities.UI.Menu_Permission> menuPermissionRepository,
             IStringLocalizer<MenuWebApiController> localizer)
         {
             _menuRepository = menuRepository;
@@ -74,7 +74,7 @@ namespace HD.TVAD.Web.Features.Tools.Menu
                 if (_menuRepository.Datas.Any(g => g.ParentId == model.parentId && g.Name == model.name))
                     throw new Exception(string.Format(_localizer["Menu {0} has exists"].Value, model.name));
 
-                var newMenu = new HD.TVAD.Entities.Entities.UI.Menu()
+                var newMenu = new HD.MAM.Entities.Entities.UI.Menu()
                 {
                     ParentId = model.parentId,
                     Name = model.name,
@@ -148,7 +148,7 @@ namespace HD.TVAD.Web.Features.Tools.Menu
             }
         }
 
-        void GetMenuToRemove(Guid key, List<HD.TVAD.Entities.Entities.UI.Menu> menuToRemoves)
+        void GetMenuToRemove(Guid key, List<HD.MAM.Entities.Entities.UI.Menu> menuToRemoves)
         {
             var menu = _menuRepository.Datas
                 .Where(g => g.Id == key)
@@ -169,7 +169,7 @@ namespace HD.TVAD.Web.Features.Tools.Menu
         {
             try
             {
-                List<HD.TVAD.Entities.Entities.UI.Menu> menuToRemoves = new List<Entities.Entities.UI.Menu>();
+                List<HD.MAM.Entities.Entities.UI.Menu> menuToRemoves = new List<Entities.Entities.UI.Menu>();
 
                 GetMenuToRemove(key, menuToRemoves);
 

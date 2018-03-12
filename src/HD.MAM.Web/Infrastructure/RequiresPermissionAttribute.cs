@@ -1,5 +1,5 @@
 ﻿using HD.AspNetCore.Mvc.Security;
-using HD.TVAD.Web.StartData;
+using HD.MAM.Web.StartData;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Infrastructure
+namespace HD.MAM.Web.Infrastructure
 {
 		public class RequiresPermissionAttribute : TypeFilterAttribute
 		{

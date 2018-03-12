@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Views.Shared.Components.CultureSelect
+namespace HD.MAM.Web.Views.Shared.Components.CultureSelect
 {
     public class CultureSelectViewModel
     {

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Managers.UserGroup.Models
+namespace HD.MAM.Web.Features.Managers.UserGroup.Models
 {
     public class GroupPermissionViewModel
     {

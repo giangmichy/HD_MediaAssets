@@ -1,10 +1,10 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
+﻿using HD.MAM.ApplicationCore.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Models
+namespace HD.MAM.Web.Models
 {
     public class SetGroupIndexViewModel
 	{

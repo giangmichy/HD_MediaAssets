@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace HD.TVAD.Entities.Entities.MediaAsset
+namespace HD.MAM.Entities.Entities.MediaAsset
 {
     [Table("ProductGroups", Schema = "Asset")]
     public class ProductGroup

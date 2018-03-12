@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.Entities.Entities.UI
+namespace HD.MAM.Entities.Entities.UI
 {
     [Table("Menus", Schema = "UI")]
     public partial class Menu

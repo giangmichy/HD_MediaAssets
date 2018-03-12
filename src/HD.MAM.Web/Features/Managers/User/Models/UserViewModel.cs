@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Managers.User.Models
+namespace HD.MAM.Web.Features.Managers.User.Models
 {
     public class UserViewModel
     {

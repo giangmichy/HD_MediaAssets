@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.ApplicationCore.Entities.Storage
+namespace HD.MAM.ApplicationCore.Entities.Storage
 {
     [Table("Storages", Schema = "Storage")]
     public partial class Storage

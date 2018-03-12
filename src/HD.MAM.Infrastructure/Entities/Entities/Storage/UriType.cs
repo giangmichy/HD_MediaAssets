@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace HD.TVAD.Entities.Entities.Storage
+namespace HD.MAM.Entities.Entities.Storage
 {
     [Table("UriTypes", Schema = "Storage")]
     public class UriType

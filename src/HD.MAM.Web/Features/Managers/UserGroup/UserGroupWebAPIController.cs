@@ -1,10 +1,10 @@
 ﻿using DevExtreme.AspNet.Data;
 using DevExtreme.AspNet.Mvc;
-using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Repositories;
-using HD.TVAD.Entities.Repositories.Security;
-using HD.TVAD.Web.Features.Managers.UserGroup.Models;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Repositories;
+using HD.MAM.Entities.Repositories.Security;
+using HD.MAM.Web.Features.Managers.UserGroup.Models;
+using HD.MAM.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +17,13 @@ using System.Dynamic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Managers.UserGroup
+namespace HD.MAM.Web.Features.Managers.UserGroup
 {
     [Route("api/managers/[controller]/[action]")]
     [Authorize]
     public class UserGroupWebAPIController : Controller
     {
-        readonly UserManager<HD.TVAD.Entities.Entities.Security.User> _userManager;
+        readonly UserManager<HD.MAM.Entities.Entities.Security.User> _userManager;
 
         readonly IGroupRepository<Group> _groupRepository;
 
@@ -35,7 +35,7 @@ namespace HD.TVAD.Web.Features.Managers.UserGroup
 
         readonly IStringLocalizer<UserGroupWebAPIController> _localizer;
 
-        public UserGroupWebAPIController(UserManager<HD.TVAD.Entities.Entities.Security.User> userManager,
+        public UserGroupWebAPIController(UserManager<HD.MAM.Entities.Entities.Security.User> userManager,
             IGroupRepository<Group> groupRepository,
             IUserRepository<Entities.Entities.Security.User> userRepository,
             Entities.Repositories.IRepository<Entities.Entities.Security.Permission> permissionRepository,

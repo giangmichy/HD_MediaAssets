@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using HD.TVAD.Web.Models;
-using HD.TVAD.Web.Models.ManageViewModels;
-using HD.TVAD.Web.Services;
-using HD.TVAD.Infrastructure.Identity;
-using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.ApplicationCore.Entities.Security;
+using HD.MAM.Web.Models;
+using HD.MAM.Web.Models.ManageViewModels;
+using HD.MAM.Web.Services;
+using HD.MAM.Infrastructure.Identity;
+using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities.Security;
 
-namespace HD.TVAD.Web.Controllers
+namespace HD.MAM.Web.Controllers
 {
     [Authorize]
     public class ManageController : Controller

@@ -1,9 +1,9 @@
 ﻿using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.MediaAssets.Models;
-using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.Web.Models;
-using HD.TVAD.Web.Services;
+using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.Web.Models;
+using HD.MAM.Web.Services;
 using HD.Workflow.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.MAM.Content.Business
+namespace HD.MAM.Web.Features.MAM.Content.Business
 {
     public class FileBusiness
     {               

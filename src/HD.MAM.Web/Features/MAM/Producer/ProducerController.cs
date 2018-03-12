@@ -5,17 +5,17 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using HD.TVAD.Web.Services;
-using HD.TVAD.Web.Models;
+using HD.MAM.Web.Services;
+using HD.MAM.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
-using HD.TVAD.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities;
 
 using Microsoft.EntityFrameworkCore;
 using System.Data.SqlClient;
 
-namespace HD.TVAD.Web.Features.Manager.Producers
+namespace HD.MAM.Web.Features.Manager.Producers
 {
 	[Area("MAM")]
 	public class ProducerController : MAMController

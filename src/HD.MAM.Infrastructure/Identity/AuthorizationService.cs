@@ -1,6 +1,6 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.ApplicationCore.Entities.Security;
-using HD.TVAD.Infrastructure.Data;
+﻿using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities.Security;
+using HD.MAM.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
 	public class AuthorizationTvadService : IAuthorizationTvadService
 	{

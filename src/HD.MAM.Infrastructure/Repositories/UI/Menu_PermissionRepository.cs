@@ -1,12 +1,12 @@
 ﻿using HD.Station;
-using HD.TVAD.ApplicationCore.Entities.UI;
-using HD.TVAD.ApplicationCore.Repositories.UI;
-using HD.TVAD.Infrastructure.Data;
+using HD.MAM.ApplicationCore.Entities.UI;
+using HD.MAM.ApplicationCore.Repositories.UI;
+using HD.MAM.Infrastructure.Data;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.Infrastructure.Repositories.UI
+namespace HD.MAM.Infrastructure.Repositories.UI
 {
     [Service(ServiceType = typeof(IMenu_PermissionRepository))]
     public class Menu_PermissionRepository : Repository<Menu_Permission>, IMenu_PermissionRepository

@@ -1,11 +1,11 @@
-﻿using HD.TVAD.Web.StartData;
+﻿using HD.MAM.Web.StartData;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Infrastructure
+namespace HD.MAM.Web.Infrastructure
 {
 	public interface IAuthorizationServices
 	{

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
 	public class PermissionRequirement : IAuthorizationRequirement
 	{

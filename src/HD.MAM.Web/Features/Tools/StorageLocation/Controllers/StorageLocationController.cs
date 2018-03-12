@@ -5,20 +5,20 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using HD.TVAD.Web.Services;
+using HD.MAM.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
-using HD.TVAD.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
-using HD.TVAD.ApplicationCore.Entities.Storage;
-using HD.TVAD.Web.Features.Manage.MAM.Services;
-using HD.TVAD.Web.Storage.Models;
-using HD.TVAD.Web.Models;
-using HD.TVAD.Web.Features.Manager;
+using HD.MAM.ApplicationCore.Entities.Storage;
+using HD.MAM.Web.Features.Manage.MAM.Services;
+using HD.MAM.Web.Storage.Models;
+using HD.MAM.Web.Models;
+using HD.MAM.Web.Features.Manager;
 
-namespace HD.TVAD.Web.Features.Manage
+namespace HD.MAM.Web.Features.Manage
 {
     [Area("Tools")]
     [Authorize]

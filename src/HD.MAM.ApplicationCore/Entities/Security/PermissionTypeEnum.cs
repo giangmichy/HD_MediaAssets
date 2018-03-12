@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace HD.TVAD.ApplicationCore.Entities.Security
+namespace HD.MAM.ApplicationCore.Entities.Security
 {
     public enum PermissionTypeEnum
     {

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-namespace HD.TVAD.Infrastructure.DataProtections
+namespace HD.MAM.Infrastructure.DataProtections
 {
     public class SqlServerDataProtectionKeyRepository : IXmlRepository
     {

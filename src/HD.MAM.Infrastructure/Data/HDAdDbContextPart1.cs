@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 
-namespace HD.TVAD.Infrastructure.Data
+namespace HD.MAM.Infrastructure.Data
 {
     public partial class HDAdDbContext :   IDataContext
     {

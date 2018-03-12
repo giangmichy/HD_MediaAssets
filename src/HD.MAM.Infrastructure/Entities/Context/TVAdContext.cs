@@ -1,11 +1,11 @@
-﻿using HD.TVAD.Entities.Entities.MediaAsset;
-using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Entities.Storage;
-using HD.TVAD.Entities.Entities.UI;
-using HD.TVAD.Entities.Entities.Workflow;
+﻿using HD.MAM.Entities.Entities.MediaAsset;
+using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Entities.Storage;
+using HD.MAM.Entities.Entities.UI;
+using HD.MAM.Entities.Entities.Workflow;
 using Microsoft.EntityFrameworkCore;
 
-namespace HD.TVAD.Entities.Context
+namespace HD.MAM.Entities.Context
 {
     public class TVAdContext : DbContext
     {

@@ -4,11 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using HD.TVAD.Web.Features.Manager;
+using HD.MAM.Web.Features.Manager;
 using Microsoft.Extensions.Logging;
-using HD.TVAD.Web.Models;
+using HD.MAM.Web.Models;
 
-namespace HD.TVAD.Web.Controllers
+namespace HD.MAM.Web.Controllers
 {
 //	[Authorize]
     public class HomeController : MAMController

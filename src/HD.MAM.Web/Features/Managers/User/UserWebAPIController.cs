@@ -1,10 +1,10 @@
 ﻿using DevExtreme.AspNet.Data;
 using DevExtreme.AspNet.Mvc;
-using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Repositories;
-using HD.TVAD.Entities.Repositories.Security;
-using HD.TVAD.Web.Features.Managers.User.Models;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Repositories;
+using HD.MAM.Entities.Repositories.Security;
+using HD.MAM.Web.Features.Managers.User.Models;
+using HD.MAM.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,29 +16,29 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Managers.User
+namespace HD.MAM.Web.Features.Managers.User
 {
     [Route("api/managers/[controller]/[action]")]
     [Authorize]
     public class UserWebAPIController : Controller
     {
-        readonly UserManager<HD.TVAD.Entities.Entities.Security.User> _userManager;
+        readonly UserManager<HD.MAM.Entities.Entities.Security.User> _userManager;
 
         readonly IGroupRepository<Group> _groupRepository;
 
-        readonly IUserRepository<HD.TVAD.Entities.Entities.Security.User> _userRepository;
+        readonly IUserRepository<HD.MAM.Entities.Entities.Security.User> _userRepository;
 
         readonly IRepository<Group_User> _groupUserRepository;
 
-        readonly IPasswordHasher<HD.TVAD.Entities.Entities.Security.User> _passwordHasher;
+        readonly IPasswordHasher<HD.MAM.Entities.Entities.Security.User> _passwordHasher;
 
         readonly IStringLocalizer<UserWebAPIController> _localizer;
 
-        public UserWebAPIController(UserManager<HD.TVAD.Entities.Entities.Security.User> userManager,
+        public UserWebAPIController(UserManager<HD.MAM.Entities.Entities.Security.User> userManager,
             IGroupRepository<Group> groupRepository,
-            IUserRepository<HD.TVAD.Entities.Entities.Security.User> userRepository,
+            IUserRepository<HD.MAM.Entities.Entities.Security.User> userRepository,
             IRepository<Group_User> groupUserRepository,
-            IPasswordHasher<HD.TVAD.Entities.Entities.Security.User> passwordHasher,
+            IPasswordHasher<HD.MAM.Entities.Entities.Security.User> passwordHasher,
             IStringLocalizer<UserWebAPIController> localizer)
         {
             _userManager = userManager;
@@ -103,7 +103,7 @@ namespace HD.TVAD.Web.Features.Managers.User
                 if (_userRepository.Datas.Any(u => u.UserName == userModel.userName))
                     throw new Exception(_localizer["User " + userModel.userName + " has exists"].Value);
 
-                var newUser = new HD.TVAD.Entities.Entities.Security.User()
+                var newUser = new HD.MAM.Entities.Entities.Security.User()
                 {
                     UserName = userModel.userName,
                     Name = userModel.name,

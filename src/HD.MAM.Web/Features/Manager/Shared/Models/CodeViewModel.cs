@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Collections;
-using HD.TVAD.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities;
 
-namespace HD.TVAD.Web.Models
+namespace HD.MAM.Web.Models
 {
     public class CodeViewModel
     {

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace HD.TVAD.Entities.Entities.Workflow
+namespace HD.MAM.Entities.Entities.Workflow
 {
     [Table("ActivityProvider", Schema = "Workflow")]
     public class ActivityProvider

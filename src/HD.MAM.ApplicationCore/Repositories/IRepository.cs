@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.ApplicationCore.Repositories
+namespace HD.MAM.ApplicationCore.Repositories
 {
 	public interface IRepository<T> where T : class
 	{

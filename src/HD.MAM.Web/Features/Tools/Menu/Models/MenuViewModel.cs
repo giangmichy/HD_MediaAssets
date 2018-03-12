@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Tools.Menu.Models
+namespace HD.MAM.Web.Features.Tools.Menu.Models
 {
     public class MenuViewModel
     {

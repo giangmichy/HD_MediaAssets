@@ -1,10 +1,10 @@
-﻿using HD.TVAD.ApplicationCore.Entities.UI;
+﻿using HD.MAM.ApplicationCore.Entities.UI;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace HD.TVAD.ApplicationCore.Entities.Security
+namespace HD.MAM.ApplicationCore.Entities.Security
 {
     [Table("Permissions", Schema = "Security")]
     public partial class Permission

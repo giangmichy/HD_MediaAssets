@@ -1,9 +1,9 @@
-﻿using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Infrastructure.Data;
-using HD.TVAD.Web.Controllers;
-using HD.TVAD.Web.Features.Home.Auth.Models;
-using HD.TVAD.Web.Models.AccountViewModels;
-using HD.TVAD.Web.Services;
+﻿using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Infrastructure.Data;
+using HD.MAM.Web.Controllers;
+using HD.MAM.Web.Features.Home.Auth.Models;
+using HD.MAM.Web.Models.AccountViewModels;
+using HD.MAM.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

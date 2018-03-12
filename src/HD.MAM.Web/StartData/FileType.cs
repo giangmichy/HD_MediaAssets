@@ -1,11 +1,11 @@
-﻿using HD.TVAD.Entities.Context;
-using HD.TVAD.Entities.Entities.Storage;
+﻿using HD.MAM.Entities.Context;
+using HD.MAM.Entities.Entities.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.StartData
+namespace HD.MAM.Web.StartData
 {
     public static class FileTypeEnumExtentions
     {

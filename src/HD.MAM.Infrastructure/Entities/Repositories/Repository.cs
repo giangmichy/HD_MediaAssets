@@ -1,15 +1,15 @@
-﻿using HD.TVAD.Entities.Entities.MediaAsset;
-using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Entities.Storage;
-using HD.TVAD.Entities.Entities.UI;
-using HD.TVAD.Entities.Repositories.Security;
+﻿using HD.MAM.Entities.Entities.MediaAsset;
+using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Entities.Storage;
+using HD.MAM.Entities.Entities.UI;
+using HD.MAM.Entities.Repositories.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Entities.Repositories
+namespace HD.MAM.Entities.Repositories
 {
     public class Repository<TEntity> : IRepository<TEntity> where TEntity : class
     {

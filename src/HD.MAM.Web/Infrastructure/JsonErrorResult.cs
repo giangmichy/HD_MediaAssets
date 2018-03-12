@@ -5,7 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Infrastructure
+namespace HD.MAM.Web.Infrastructure
 {
 	public class JsonErrorResult : JsonResult
 	{

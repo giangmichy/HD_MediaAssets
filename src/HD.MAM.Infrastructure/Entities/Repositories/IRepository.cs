@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Entities.Repositories
+namespace HD.MAM.Entities.Repositories
 {
     public interface IRepository<TEntity> where TEntity : class
     {

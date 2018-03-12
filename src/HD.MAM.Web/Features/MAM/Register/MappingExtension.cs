@@ -1,11 +1,11 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.Web.Models;
+﻿using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.Web.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Manager.Registers
+namespace HD.MAM.Web.Features.Manager.Registers
 {
     public static class MappingExtension
 	{

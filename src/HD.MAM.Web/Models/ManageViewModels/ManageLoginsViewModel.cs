@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http.Authentication;
 using Microsoft.AspNetCore.Identity;
 
-namespace HD.TVAD.Web.Models.ManageViewModels
+namespace HD.MAM.Web.Models.ManageViewModels
 {
     public class ManageLoginsViewModel
     {

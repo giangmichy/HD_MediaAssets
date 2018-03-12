@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
     public static class Utility
     {

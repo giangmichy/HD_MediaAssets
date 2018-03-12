@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
     /// <summary>
     /// Định nghĩa các quyền

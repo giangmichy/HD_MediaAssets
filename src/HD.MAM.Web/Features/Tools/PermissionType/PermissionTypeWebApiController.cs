@@ -1,9 +1,9 @@
 ﻿using DevExtreme.AspNet.Data;
 using DevExtreme.AspNet.Mvc;
-using HD.TVAD.Entities.Entities.Security;
-using HD.TVAD.Entities.Repositories;
-using HD.TVAD.Web.Features.Tools.PermissionType.Models;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Entities.Entities.Security;
+using HD.MAM.Entities.Repositories;
+using HD.MAM.Web.Features.Tools.PermissionType.Models;
+using HD.MAM.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -12,17 +12,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Tools.PermissionType
+namespace HD.MAM.Web.Features.Tools.PermissionType
 {
     [Area("Tools")]
     [Route("api/tools/[controller]/[action]")]
     public class PermissionTypeWebApiController : Controller
     {
-        private readonly IRepository<HD.TVAD.Entities.Entities.Security.PermissionType> _permisionTypeRepository;
+        private readonly IRepository<HD.MAM.Entities.Entities.Security.PermissionType> _permisionTypeRepository;
         private readonly IRepository<PermissionTypeValue> _permissionTypeValueRepository;
         private readonly IStringLocalizer<PermissionTypeWebApiController> _localizer;
 
-        public PermissionTypeWebApiController(IRepository<HD.TVAD.Entities.Entities.Security.PermissionType> permisionTypeRepository,
+        public PermissionTypeWebApiController(IRepository<HD.MAM.Entities.Entities.Security.PermissionType> permisionTypeRepository,
             IRepository<PermissionTypeValue> permissionTypeValueRepository,
             IStringLocalizer<PermissionTypeWebApiController> localizer)
         {
@@ -62,7 +62,7 @@ namespace HD.TVAD.Web.Features.Tools.PermissionType
                 if (_permisionTypeRepository.Datas.Any(t => t.Name == model.name))
                     throw new Exception(string.Format(_localizer["Permission type {0} has exists"].Value, model.name));
 
-                var newType = new HD.TVAD.Entities.Entities.Security.PermissionType
+                var newType = new HD.MAM.Entities.Entities.Security.PermissionType
                 {
                     Name = model.name,
                     DisplayName = model.displayName,
@@ -192,7 +192,7 @@ namespace HD.TVAD.Web.Features.Tools.PermissionType
                 if (_permissionTypeValueRepository.Datas.Any(v => v.TypeId == model.typeId && v.ParentId == model.parentId && v.Name == model.name))
                     throw new Exception(string.Format(_localizer["Permission value {0} has exists"].Value, model.name));
 
-                var newValue = new HD.TVAD.Entities.Entities.Security.PermissionTypeValue
+                var newValue = new HD.MAM.Entities.Entities.Security.PermissionTypeValue
                 {
                     TypeId = model.typeId,
                     ParentId = model.parentId,

@@ -1,12 +1,12 @@
-﻿using HD.TVAD.Web.Services;
-using HD.TVAD.Infrastructure.Repositories;
+﻿using HD.MAM.Web.Services;
+using HD.MAM.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using HD.TVAD.ApplicationCore.Entities;
+using HD.MAM.ApplicationCore.Entities;
 
-namespace HD.TVAD.Web
+namespace HD.MAM.Web
 {
     public static class RegisterServices
 	{

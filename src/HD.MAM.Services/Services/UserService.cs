@@ -1,8 +1,8 @@
 ﻿using HD.Station;
-using HD.TVAD.ApplicationCore.Entities.Security;
-using HD.TVAD.ApplicationCore.Repositories.Security;
+using HD.MAM.ApplicationCore.Entities.Security;
+using HD.MAM.ApplicationCore.Repositories.Security;
 
-namespace HD.TVAD.Web.Services
+namespace HD.MAM.Web.Services
 {
     [Service(ServiceType = typeof(IUserService))]
 	public class UserService : Service<User, IUserRepository>, IUserService

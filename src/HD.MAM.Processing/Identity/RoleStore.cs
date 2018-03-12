@@ -3,7 +3,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Processing.Identity
+namespace HD.MAM.Processing.Identity
 {
     public class RoleStore<TRole> : IRoleStore<TRole> where TRole : class
 	{

@@ -1,10 +1,10 @@
-﻿using HD.TVAD.ApplicationCore.Enums;
+﻿using HD.MAM.ApplicationCore.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.ApplicationCore.Util
+namespace HD.MAM.ApplicationCore.Util
 {
     public static class Util
     {

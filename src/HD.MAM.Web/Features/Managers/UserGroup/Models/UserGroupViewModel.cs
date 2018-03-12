@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace HD.TVAD.Web.Features.Managers.UserGroup.Models
+namespace HD.MAM.Web.Features.Managers.UserGroup.Models
 {
     public class UserGroupViewModel
     {

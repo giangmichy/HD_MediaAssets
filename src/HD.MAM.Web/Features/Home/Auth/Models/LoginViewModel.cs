@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.Home.Auth.Models
+namespace HD.MAM.Web.Features.Home.Auth.Models
 {
     public class LoginViewModel
 	{

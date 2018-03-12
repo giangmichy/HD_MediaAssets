@@ -1,5 +1,5 @@
 ﻿
-namespace HD.TVAD.Infrastructure.Identity
+namespace HD.MAM.Infrastructure.Identity
 {
 	public interface IAuthorizationTvadService
 	{

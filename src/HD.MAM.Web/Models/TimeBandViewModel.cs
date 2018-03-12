@@ -1,11 +1,11 @@
-﻿using HD.TVAD.ApplicationCore.Util;
+﻿using HD.MAM.ApplicationCore.Util;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Models
+namespace HD.MAM.Web.Models
 {
     public class TimeBandViewModel
     {

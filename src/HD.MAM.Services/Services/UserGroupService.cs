@@ -1,12 +1,12 @@
 ﻿using HD.Station;
-using HD.TVAD.ApplicationCore.Entities.Security;
-using HD.TVAD.ApplicationCore.Repositories.Security;
+using HD.MAM.ApplicationCore.Entities.Security;
+using HD.MAM.ApplicationCore.Repositories.Security;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Services
+namespace HD.MAM.Web.Services
 {
     [Service(ServiceType = typeof(IUserGroupService))]
 	public class UserGroupService : Service<Group, IGroupRepository>, IUserGroupService

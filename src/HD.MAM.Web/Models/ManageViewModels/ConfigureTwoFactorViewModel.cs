@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace HD.TVAD.Web.Models.ManageViewModels
+namespace HD.MAM.Web.Models.ManageViewModels
 {
     public class ConfigureTwoFactorViewModel
     {

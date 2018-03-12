@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.ViewServices
+namespace HD.MAM.Web.ViewServices
 {
 	public interface IRegisterViewService : IViewService
 	{

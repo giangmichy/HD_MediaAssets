@@ -1,12 +1,12 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
-using HD.TVAD.Web.Features.Managers.UserGroup.Models;
+﻿using HD.MAM.ApplicationCore.Entities;
+using HD.MAM.Web.Features.Managers.UserGroup.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Models
+namespace HD.MAM.Web.Models
 {
     public class UserGroupCreateViewModel
 	{

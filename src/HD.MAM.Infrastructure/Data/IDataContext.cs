@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Infrastructure.Data
+namespace HD.MAM.Infrastructure.Data
 {
     public interface IDataContext
     {

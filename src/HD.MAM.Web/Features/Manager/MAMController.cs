@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using HD.TVAD.Web.Models;
+using HD.MAM.Web.Models;
 using System.ComponentModel.DataAnnotations;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Web.Infrastructure;
 
-namespace HD.TVAD.Web.Features.Manager
+namespace HD.MAM.Web.Features.Manager
 {
     [SetTheme]
     public class MAMController : Controller

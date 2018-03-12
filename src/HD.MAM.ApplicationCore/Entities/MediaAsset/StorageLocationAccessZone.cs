@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace HD.TVAD.ApplicationCore.Entities.MediaAsset
+namespace HD.MAM.ApplicationCore.Entities.MediaAsset
 {
     public partial class StorageLocationAccessZone
     {

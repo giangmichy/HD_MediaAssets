@@ -1,4 +1,4 @@
-﻿using HD.TVAD.Entities.Context;
+﻿using HD.MAM.Entities.Context;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.StartData
+namespace HD.MAM.Web.StartData
 {
     public static class StorageExtentions
     {

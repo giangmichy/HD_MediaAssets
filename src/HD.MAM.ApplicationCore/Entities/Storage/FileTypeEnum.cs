@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace HD.TVAD.ApplicationCore.Entities.Storage
+namespace HD.MAM.ApplicationCore.Entities.Storage
 {
     public enum FileTypeEnum
     {

@@ -1,13 +1,13 @@
 ﻿using HD.Station;
-using HD.TVAD.ApplicationCore.Entities.Security;
-using HD.TVAD.ApplicationCore.Repositories.Security;
-using HD.TVAD.Infrastructure.Data;
+using HD.MAM.ApplicationCore.Entities.Security;
+using HD.MAM.ApplicationCore.Repositories.Security;
+using HD.MAM.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Infrastructure.Repositories.Security
+namespace HD.MAM.Infrastructure.Repositories.Security
 {
     [Service(ServiceType = typeof(IGroupRepository))]
 	public class GroupRepository : Repository<Group>, IGroupRepository

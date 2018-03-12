@@ -1,13 +1,13 @@
-﻿using HD.TVAD.Infrastructure.Data;
+﻿using HD.MAM.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using HD.TVAD.Web.StartData;
+using HD.MAM.Web.StartData;
 using System.Security.Claims;
 
-namespace HD.TVAD.Web.Infrastructure
+namespace HD.MAM.Web.Infrastructure
 {
 
 	public class AuthorizationServices : IAuthorizationServices
@@ -15,8 +15,7 @@ namespace HD.TVAD.Web.Infrastructure
 		private IDataContext _dbContext;
 		public AuthorizationServices(IServiceProvider serviceProvider)
 		{
-			_dbContext = serviceProvider.GetRequiredService<HDAdDbContext>();
-			//_dbContext = context;
+            _dbContext = serviceProvider.GetRequiredService<HDAdDbContext>();			
 		}
 
 		public bool CheckPermission(ClaimsPrincipal user, UserPermissions permission, object resource)

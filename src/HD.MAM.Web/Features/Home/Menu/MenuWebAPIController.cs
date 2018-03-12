@@ -1,23 +1,23 @@
 ﻿using DevExtreme.AspNet.Mvc;
-using HD.TVAD.Entities.Repositories;
+using HD.MAM.Entities.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using HD.TVAD.Entities.Entities.UI;
-using HD.TVAD.Web.Features.Home.Menu.Models;
+using HD.MAM.Entities.Entities.UI;
+using HD.MAM.Web.Features.Home.Menu.Models;
 using Microsoft.EntityFrameworkCore;
-using HD.TVAD.Entities.Entities.Security;
+using HD.MAM.Entities.Entities.Security;
 using DevExtreme.AspNet.Data;
 using Microsoft.Extensions.Localization;
-using HD.TVAD.Entities.Repositories.Security;
+using HD.MAM.Entities.Repositories.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System.Text;
 
-namespace HD.TVAD.Web.Features.Home.Menu
+namespace HD.MAM.Web.Features.Home.Menu
 {
 	[Route("api/home/[controller]/[action]")]
 	public class MenuWebAPIController : Controller

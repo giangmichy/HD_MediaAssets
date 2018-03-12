@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Infrastructure
+namespace HD.MAM.Web.Infrastructure
 {
     public static class IdentityConfigure
     {
@@ -16,9 +16,9 @@ namespace HD.TVAD.Web.Infrastructure
 		{
 			// Add framework services.			
 
-			services.AddScoped<IPasswordHasher<HD.TVAD.Entities.Entities.Security.User>, HD.TVAD.Processing.Identity.PasswordHasher<HD.TVAD.Entities.Entities.Security.User>>();
-			services.AddScoped<IUserPasswordStore<HD.TVAD.Entities.Entities.Security.User>, HD.TVAD.Processing.Identity.UserStore<HD.TVAD.Entities.Entities.Security.User>>();
-			services.AddScoped<IUserRoleStore<HD.TVAD.Entities.Entities.Security.User>, HD.TVAD.Processing.Identity.UserStore<HD.TVAD.Entities.Entities.Security.User>>();
+			services.AddScoped<IPasswordHasher<HD.MAM.Entities.Entities.Security.User>, HD.MAM.Processing.Identity.PasswordHasher<HD.MAM.Entities.Entities.Security.User>>();
+			services.AddScoped<IUserPasswordStore<HD.MAM.Entities.Entities.Security.User>, HD.MAM.Processing.Identity.UserStore<HD.MAM.Entities.Entities.Security.User>>();
+			services.AddScoped<IUserRoleStore<HD.MAM.Entities.Entities.Security.User>, HD.MAM.Processing.Identity.UserStore<HD.MAM.Entities.Entities.Security.User>>();
 
 			services.AddScoped<IAuthorizationServices, AuthorizationServices>();
 			services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -45,9 +45,9 @@ namespace HD.TVAD.Web.Infrastructure
 				//};
 			});
 
-			services.AddIdentity<Entities.Entities.Security.User, HD.TVAD.Entities.Entities.Security.Permission>()
-				.AddUserStore<Processing.Identity.UserStore<HD.TVAD.Entities.Entities.Security.User>>()
-				.AddRoleStore<HD.TVAD.Processing.Identity.RoleStore<HD.TVAD.Entities.Entities.Security.Permission>>()
+			services.AddIdentity<Entities.Entities.Security.User, HD.MAM.Entities.Entities.Security.Permission>()
+				.AddUserStore<Processing.Identity.UserStore<HD.MAM.Entities.Entities.Security.User>>()
+				.AddRoleStore<HD.MAM.Processing.Identity.RoleStore<HD.MAM.Entities.Entities.Security.Permission>>()
 				.AddDefaultTokenProviders();
 
 			services.AddAuthentication(options =>

@@ -2,7 +2,7 @@
 using HD.Station.Infrastructure.Conventions;
 using HD.Station.WebComponents;
 using HD.Station.MediaAssets.Services;
-using HD.TVAD.Web.Infrastructure;
+using HD.MAM.Web.Infrastructure;
 using HD.Workflow;
 using HD.Workflow.Middlewares;
 using Microsoft.AspNetCore.Builder;
@@ -14,16 +14,16 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Serialization;
 using Microsoft.AspNetCore.DataProtection;
-using HD.TVAD.Infrastructure.DataProtections;
-using HD.TVAD.Entities.Repositories;
+using HD.MAM.Infrastructure.DataProtections;
+using HD.MAM.Entities.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using HD.TVAD.ApplicationCore.Repositories;
-using HD.TVAD.Infrastructure.Repositories;
+using HD.MAM.ApplicationCore.Repositories;
+using HD.MAM.Infrastructure.Repositories;
 
-namespace HD.TVAD.Web
+namespace HD.MAM.Web
 {
 	public class Startup
 	{

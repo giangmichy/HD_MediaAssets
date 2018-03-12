@@ -1,8 +1,8 @@
-﻿using HD.TVAD.ApplicationCore.Entities;
+﻿using HD.MAM.ApplicationCore.Entities;
 using System;
 using System.Collections.Generic;
 
-namespace HD.TVAD.ApplicationCore.Entities.MediaAsset
+namespace HD.MAM.ApplicationCore.Entities.MediaAsset
 {
     public partial class Asset
     {

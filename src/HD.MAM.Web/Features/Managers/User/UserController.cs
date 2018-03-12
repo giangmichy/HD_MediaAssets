@@ -4,10 +4,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using HD.TVAD.Web.Features.Managers.User.Models;
-using HD.TVAD.Web.Features.Manager;
+using HD.MAM.Web.Features.Managers.User.Models;
+using HD.MAM.Web.Features.Manager;
 
-namespace HD.TVAD.Web.Features.Managers.User
+namespace HD.MAM.Web.Features.Managers.User
 {
     [Area("Managers")]
     [Authorize]
