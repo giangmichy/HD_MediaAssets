@@ -1,0 +1,3 @@
+[submodule "Shared"]
+	path = Shared
+	url = https://tfs.hdstation.net/tfs/HDUltrasoft/Infrastructure/_git/HD.Shared
