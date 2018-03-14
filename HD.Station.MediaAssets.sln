@@ -5,7 +5,9 @@ VisualStudioVersion = 15.0.26730.16
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A676F430-39BE-4968-A293-A2238631FF4E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HD.MediaAssets.Web", "src\HD.MediaAssets.Web\HD.MediaAssets.Web.csproj", "{A2F66949-0482-459F-8A6A-8827D292E688}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HD.MediaAssets.Web", "src\HD.MediaAssets.Web\HD.MediaAssets.Web.csproj", "{A2F66949-0482-459F-8A6A-8827D292E688}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HD.Station.MediaAssets", "src\HD.MediaAssets.Libs\HD.Station.MediaAssets.csproj", "{6132E867-8699-4C40-9656-DB3A5D3A2492}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,6 +25,14 @@ Global
 		{A2F66949-0482-459F-8A6A-8827D292E688}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A2F66949-0482-459F-8A6A-8827D292E688}.Release|x86.ActiveCfg = Release|Any CPU
 		{A2F66949-0482-459F-8A6A-8827D292E688}.Release|x86.Build.0 = Release|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Debug|x86.Build.0 = Debug|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Release|x86.ActiveCfg = Release|Any CPU
+		{6132E867-8699-4C40-9656-DB3A5D3A2492}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

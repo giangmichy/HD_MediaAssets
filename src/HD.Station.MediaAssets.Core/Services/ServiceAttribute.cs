@@ -1,0 +1,16 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Text;
+
+namespace HD.Station.MediaAssets.Core.Services
+{
+    [DebuggerDisplay("Lifetime = {Lifetime}, ServiceType = {ServiceType}")]
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
+    public class ServiceAttribute : Attribute
+    {
+        public ServiceLifetime Lifetime { get; set; } = ServiceLifetime.Transient;
+        public Type ServiceType { get; set; }
+    }
+}
