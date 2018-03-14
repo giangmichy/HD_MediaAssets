@@ -17,7 +17,7 @@ using System.Data.SqlClient;
 using HD.MediaAssets.Web.Features.MAM;
 using HD.Station.MediaAssets.Web.Features.MAM.Shared;
 
-namespace HD.Station.MediaAssets.Features.Manager.ContentTypes
+namespace HD.Station.MediaAssets.Features.MAM.ContentTypes
 {
 	[Area("MAM")]
 	public class ContentTypeController : MAMController

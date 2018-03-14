@@ -3,20 +3,27 @@
   <PropertyGroup>
     <TargetFramework>netcoreapp2.0</TargetFramework>
   </PropertyGroup>
-
+<ImportGroup>
+    <Import Project="..\..\Shared\common.props" />
+  </ImportGroup>
   <ItemGroup>
-    <PackageReference Include="HD.AspNetCore.Mvc" Version="4.1.0-ci20180312.3" />
-    <PackageReference Include="HD.Station.MediaAssets.Service" Version="4.1.0-ci20180314.5" />
-    <PackageReference Include="HD.Station.MediaAssets.Upload" Version="4.1.0-ci20180314.2" />
-    <PackageReference Include="HD.Station.WebComponents.Fieldset" Version="4.1.0-ci20180314.2" />
-    <PackageReference Include="HD.Station.WebComponents.Mediainfojs" Version="4.1.0-ci20180314.2" />
-    <PackageReference Include="HD.Workflow.Extensions.Content" Version="4.1.0-ci20180314.1" />
-    <PackageReference Include="Microsoft.AspNetCore.All" Version="2.0.5" />
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="2.0.2" />
+    <PackageReference Include="HD.AspNetCore.Mvc" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.SqlLocalization" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Station.Security.Abstractions" Version="4.1.0-ci*" />    
+    <PackageReference Include="HD.Workflow.Extensions.Background" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Workflow.Extensions.Censorship" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Workflow.Extensions.Content" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Workflow.Extensions.Upload" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Workflow.WebComponents" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Workflow.WebComponents.Management" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Station.MediaAssets.Upload" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Station.WebComponents.Fieldset" Version="4.1.0-ci*" />
+    
   </ItemGroup>
 
   <ItemGroup>
-    <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools" Version="2.0.2" />
+    <PackageReference Include="Microsoft.AspNetCore" Version="2.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="2.0.0" />
   </ItemGroup>
 
   <ItemGroup>

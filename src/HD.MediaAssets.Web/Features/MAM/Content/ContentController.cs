@@ -6,24 +6,18 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using HD.Station.MediaAssets.Services;
 using HD.Station.MediaAssets.Models;
-using Microsoft.AspNetCore.Authorization;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
-using HD.Station.MediaAssets.Features.Manager;
 using Microsoft.Extensions.Options;
-using HD.Station.WebComponents.Fieldset;
 using HD.Station.MediaAssets.Features.MAM.Content.Business;
 using HD.Workflow.Data;
-using HD.Station.MediaAssets;
-using Microsoft.AspNetCore.Identity;
 using System.Text.RegularExpressions;
-using HD.Station.MediaAssets.Core.Context;
-using HD.Station.MediaAssets.Core;
 using HD.MediaAssets.Web.Features.MAM;
 using HD.Station.MediaAssets.Web;
 using HD.Station.MediaAssets.Web.Features.MAM.Shared;
+using HD.Station.WebComponents.Fieldset;
 
 namespace HD.Station.MediaAssets.Features.MAM.Assets
 {
@@ -37,12 +31,12 @@ namespace HD.Station.MediaAssets.Features.MAM.Assets
         private IContentDocumentService _contentDocumentService;
         private FileBusiness _fileBusiness;
 
-        private MetadataServiceProvider DataProvider;        
+        private IMetadataServiceDataProvider DataProvider;        
 
         public ContentController(
             IOptions<Settings> settings,
             IContentService contentService,
-            MetadataServiceProvider contentMetadataDataProvider,
+            IMetadataServiceDataProvider contentMetadataDataProvider,
             IHostingEnvironment hostingEnvironment, WorkflowDataProvider workflowDataProvider,
             IMediaAssetService mediaAssetService,            
             IRegisterService registerService,
@@ -57,6 +51,7 @@ namespace HD.Station.MediaAssets.Features.MAM.Assets
             _fileBusiness = new FileBusiness(hostingEnvironment, workflowDataProvider, mediaAssetService, assetService);
             _registerService = registerService;
             _mediaAssetService = mediaAssetBusiness;
+            _contentDocumentService = contentDocumentService;
         }
         [HttpGet]		
 		public IActionResult Index()

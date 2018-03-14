@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.Station.MediaAssets.Features.Manager.Registers
+namespace HD.Station.MediaAssets.Features.MAM.Registers
 {
     public static class MappingExtension
 	{

@@ -17,39 +17,40 @@ using System.Data.SqlClient;
 using HD.MediaAssets.Web.Features.MAM;
 using HD.Station.MediaAssets.Web.Features.MAM.Shared;
 
-namespace HD.Station.MediaAssets.Features.Manager.Producers
+namespace HD.Station.MediaAssets.Features.MAM.Producers
 {
-	[Area("MAM")]
-	public class ProducerController : MAMController
-	{
-		private IProducerService _producerService;
-		public ProducerController(IProducerService producerService) {
+    [Area("MAM")]
+    public class ProducerController : MAMController
+    {
+        private IProducerService _producerService;
+        public ProducerController(IProducerService producerService)
+        {
 
-			_producerService = producerService;
-		}
-		[HttpGet]
-		public IActionResult Index()
-		{
-			return View();
-		}
+            _producerService = producerService;
+        }
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return View();
+        }
 
-		[HttpGet]
-		public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request)
-		{
-			var producers = _producerService.GetAll()
-				.ToViewModel();
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request)
+        {
+            var producers = _producerService.GetAll()
+                .ToViewModel();
 
-			var dataSourceResult = await producers.ToDataSourceResultAsync(request);
+            var dataSourceResult = await producers.ToDataSourceResultAsync(request);
 
-			foreach (ProducerViewModel producer in dataSourceResult.Data)
-			{
-				if (!dataSourceResult.Data.Cast<ProducerViewModel>().Any(a => a.Id == producer.ParentId))
-				{
-					producer.ParentId = null;
-				}
-			}
-			return Json(dataSourceResult);
-		}
+            foreach (ProducerViewModel producer in dataSourceResult.Data)
+            {
+                if (!dataSourceResult.Data.Cast<ProducerViewModel>().Any(a => a.Id == producer.ParentId))
+                {
+                    producer.ParentId = null;
+                }
+            }
+            return Json(dataSourceResult);
+        }
 
         [HttpGet]
         public IActionResult Create()
@@ -59,100 +60,100 @@ namespace HD.Station.MediaAssets.Features.Manager.Producers
         }
 
         [HttpPost]
-		public async Task<IActionResult> CreateAsync(ProducerCreateViewModel viewModel)
-		{
-			if (ModelState.IsValid)
-			{
-				var dataModel = viewModel.ToDataModel();
-				try
-				{
-					var result = await _producerService.Create(dataModel);
+        public async Task<IActionResult> CreateAsync(ProducerCreateViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                var dataModel = viewModel.ToDataModel();
+                try
+                {
+                    var result = await _producerService.Create(dataModel);
 
-					return JsonResponse(result, ActionType.Create, dataModel.Id);
-				}
-				catch (Exception ex)
-				{
+                    return JsonResponse(result, ActionType.Create, dataModel.Id);
+                }
+                catch (Exception ex)
+                {
 
-					return Json(new JsonResponse("ERROR", ex.Message));
-				}	
-			}
-			else
-			{
-				return Json(ModelState);
-			}
-		}
+                    return Json(new JsonResponse("ERROR", ex.Message));
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
 
-		[HttpGet]
-		public async Task<IActionResult> DeleteAsync(Guid id)
-		{
-			try
-			{
-				var producer = await _producerService.Get(id).FirstOrDefaultAsync();
-				var viewModel = producer.ToDeleteViewModel();
+        [HttpGet]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            try
+            {
+                var producer = await _producerService.Get(id).FirstOrDefaultAsync();
+                var viewModel = producer.ToDeleteViewModel();
 
-				return View(viewModel);
-			}
-			catch (Exception)
-			{
-				throw;
-			}
-		}
-		[HttpPost]
-		public async Task<IActionResult> DeleteAsync(DeleteViewModel viewModel)
-		{
-			try
-			{
-				var producer = await _producerService.Get(viewModel.Id).FirstOrDefaultAsync();
-				var result = await _producerService.Delete(producer);
+                return View(viewModel);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeleteAsync(DeleteViewModel viewModel)
+        {
+            try
+            {
+                var producer = await _producerService.Get(viewModel.Id).FirstOrDefaultAsync();
+                var result = await _producerService.Delete(producer);
 
-				return JsonResponse(result, ActionType.Delete);
-			}
-			catch (Exception)
-			{
-				throw;
-			}
-		}
+                return JsonResponse(result, ActionType.Delete);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
 
-		[HttpGet]
-		public async Task<IActionResult> EditAsync(Guid id)
-		{
-			try
-			{
-				var producer = await _producerService.Get(id).FirstOrDefaultAsync();
-				var viewModel = producer.ToViewModel();
+        [HttpGet]
+        public async Task<IActionResult> EditAsync(Guid id)
+        {
+            try
+            {
+                var producer = await _producerService.Get(id).FirstOrDefaultAsync();
+                var viewModel = producer.ToViewModel();
 
-				return View(viewModel);
-			}
-			catch (Exception)
-			{
+                return View(viewModel);
+            }
+            catch (Exception)
+            {
 
-				throw;
-			}
-		}
-		[HttpPost]
-		public async Task<IActionResult> EditAsync(ProducerEditViewModel viewModel)
-		{
-			if (ModelState.IsValid)
-			{
-				try
-				{
-					var producer = await _producerService.Get(viewModel.Id).FirstOrDefaultAsync();
-					producer.EditDataModel(viewModel);
+                throw;
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditAsync(ProducerEditViewModel viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var producer = await _producerService.Get(viewModel.Id).FirstOrDefaultAsync();
+                    producer.EditDataModel(viewModel);
 
-					var result = await _producerService.Update(producer);
+                    var result = await _producerService.Update(producer);
 
-					return JsonResponse(result, ActionType.Edit, producer.Id);
-				}
-				catch (Exception)
-				{
-					throw;
-				}
-			}
-			else
-			{
-				return Json(ModelState);
-			}
-		}
-		
-	}
+                    return JsonResponse(result, ActionType.Edit, producer.Id);
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                return Json(ModelState);
+            }
+        }
+
+    }
 }
