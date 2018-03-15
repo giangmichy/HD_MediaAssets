@@ -1,0 +1,15 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+<script>
+    require(['hd/validate/Validate']);
+</script>
+<div class="col-md-12 h-100 workflow-container">
+
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @RenderSection("scripts", required: false)
+}

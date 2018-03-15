@@ -1,0 +1,132 @@
+﻿.workflow-container 
+{
+    padding:0;
+    overflow: hidden;
+}
+.workflow-container {
+    .form-control > div {
+        background: transparent !important;
+    }
+
+    .form-control.k-state-focused {
+        background: #ffffff !important;
+    }
+
+    .form-control.k-widget, .form-control.k-textbox {
+        border: none;
+    }
+
+    .form-fill .form-group {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .form-control[type=color] {
+        padding: 0;
+    }
+
+    .form-group .w-100 {
+        width: 100%;
+    }
+
+    .form-group .w-100 .custom-control-indicator {
+        left: 50%;
+    }
+
+    .form-group .content-left .custom-control-indicator {
+        left: 0;
+    }
+
+    .form-group span.k-input {
+        color: #fff;
+    }
+
+    .k-list-container {
+        background: #ffffff !important;
+    }
+
+    select[multiple] {
+        display: block !important;
+        visibility: hidden;
+        height: 0;
+    }
+
+    .field-validation-error {
+        display: block;
+    }
+
+    .field-validation-error span {
+        color: #f00;
+    }
+
+    .form-label-left.form-horizontal .control-label {
+        text-align: left;
+    }
+
+    .btn-block-contain {
+        margin-top: 5px;
+    }
+
+    .field-required::after {
+        content: "*";
+        position: absolute;
+        top: 0px;
+        left: 0;
+        font-size: x-large;
+        color: red;
+    }
+}
+
+    /*Custom-control*/
+.workflow-container {
+    .custom-control input[disabled] {
+        opacity: 0;
+    }
+
+    .custom-control input:disabled ~ .custom-control-indicator {
+        background: #4a4a4a;
+    }
+
+    .custom-control .custom-control-indicator {
+        background: #738887;
+    }
+
+    .custom-control.control-center .custom-control-indicator {
+        left: 50%;
+    }
+
+    .input-group-addon .custom-control-indicator {
+        left: 0;
+        top: calc(50% - 18px);
+    }
+
+    .input-group-addon label {
+        padding-left: 15px;
+    }
+
+    .custom-checkbox label {
+        width: 100%;
+    }
+}
+
+    /*Boostrap*/
+.workflow-container {
+    .input-group .vertical-addon {
+        float: left;
+        display: inline-table;
+        padding-bottom: 0;
+        padding-top: 0;
+    }
+
+    .input-group .vertical-addon .form-control {
+        height: 22px;
+    }
+
+    .input-group-addon .vertical-addon .custom-control-indicator {
+        margin-top: 3px;
+    }
+
+    .row * {
+        box-sizing: border-box;
+    }
+}

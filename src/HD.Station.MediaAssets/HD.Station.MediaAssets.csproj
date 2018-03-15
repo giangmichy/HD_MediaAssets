@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ImportGroup>
+    <Import Project="..\..\Shared\common.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetFramework>netcoreapp2.0</TargetFramework>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <VersionPrefix>4.1.0</VersionPrefix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.cshtml" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Program.cs" />
+    <Compile Remove="Startup.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="**\*.cshtml" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="wwwroot\**\*.css" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="wwwroot\**\*.js" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Station.WebComponents.Common" Version="4.1.0-ci*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.MediaAssets.Service\HD.Station.MediaAssets.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\MAM\Shared\" />
+    <Folder Include="wwwroot\lib\content\" />
+    <Folder Include="wwwroot\lib\module\" />
+  </ItemGroup>
+
+</Project>

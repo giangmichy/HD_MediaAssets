@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ImportGroup>
+    <Import Project="..\..\Shared\common.props" />
+  </ImportGroup>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>    
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <VersionPrefix>4.1.0</VersionPrefix>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.MediaAssets.Abstractions\HD.Station.MediaAssets.Abstractions.csproj" />
+    <ProjectReference Include="..\HD.Station.MediaAssets.Data\HD.Station.MediaAssets.Data.csproj" />
+  </ItemGroup>
+
+</Project>
