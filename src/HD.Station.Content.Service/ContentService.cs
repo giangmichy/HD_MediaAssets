@@ -10,10 +10,10 @@ using Dapper;
 namespace HD.Station.Content.Services
 {
     [Service(ServiceType = typeof(IContentService))]
-    public class MediaAssetService : IContentService
+    public class ContentService : IContentService
     {
         MediaAssetsDbContext DbContext;
-        public MediaAssetService(MediaAssetsDbContext dbContext)
+        public ContentService(MediaAssetsDbContext dbContext)
         {
             DbContext = dbContext;
         }
@@ -590,7 +590,21 @@ namespace HD.Station.Content.Services
         #region Content
         public IQueryable<Core.Data.Producer> GetAllProducersAsync()
         {
-            return DbContext.Query<Core.Data.Producer>();
+            try
+            {
+                return DbContext.Query<Producer>().Select(a => new Core.Data.Producer
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    Description = a.Description,
+                    ParentId = a.ParentId,
+                    ParentName = a.ParentId == null ? "" : a.Parent.Name
+                });
+            }
+            catch (Exception ex)
+            {
+                throw (ex);
+            }
         }
         public async Task<Core.Data.Producer> GetProducerAsync(Guid producerId)
         {
@@ -664,7 +678,13 @@ namespace HD.Station.Content.Services
 
         public IQueryable<Core.Data.Register> GetAllRegistersAsync()
         {
-            return DbContext.Query<Core.Data.Register>();
+            return DbContext.Query<Register>().Select(a => new Core.Data.Register
+            {
+                Id = a.Id,
+                Name = a.Name,
+                Description = a.Description,
+                Code = a.Code
+            });
         }
         public async Task<Core.Data.Register> GetRegisterAsync(Guid producerId)
         {
@@ -734,7 +754,15 @@ namespace HD.Station.Content.Services
 
         public IQueryable<Core.Data.ProductGroup> GetAllProductGroupsAsync()
         {
-            return DbContext.Query<Core.Data.ProductGroup>();
+            return DbContext.Query<ProductGroup>().Select(a => new Core.Data.ProductGroup
+            {
+                Id = a.Id,
+                Name = a.Name,
+                Code = a.Code,
+                Description = a.Description,
+                ParentId = a.ParentId,
+                ParentName = a.ParentId == null ? "" : a.Parent.Name
+            });
         }
         public async Task<Core.Data.ProductGroup> GetProductGroupAsync(Guid producerId)
         {
@@ -808,7 +836,13 @@ namespace HD.Station.Content.Services
 
         public IQueryable<Core.Data.Content> GetAllContentsAsync()
         {
-            return DbContext.Query<Core.Data.Content>();
+            return DbContext.Query<Data.Content>().Select(a => new Core.Data.Content
+            {
+                Id = a.Id,
+                ProducerId = a.ProducerId,
+                ProducerName = a.Producer.Name,
+                ProductName = a.ProductName
+            });
         }
         public async Task<Core.Data.Content> GetContentAsync(Guid producerId)
         {
@@ -922,7 +956,16 @@ namespace HD.Station.Content.Services
 
         public IQueryable<Core.Data.ContentType> GetAllContentTypesAsync()
         {
-            return DbContext.Query<Core.Data.ContentType>();
+            return DbContext.Query<ContentType>().Select(a => new Core.Data.ContentType
+            {
+                Id = a.Id,
+                Name = a.Name,
+                Description = a.Description,
+                Index = a.Index,
+                IsBroadcast = a.IsBroadcast,
+                IsIndexing = a.IsIndexing,
+                FileTypeId = a.FileTypeId
+            });
         }
         public async Task<Core.Data.ContentType> GetContentTypeAsync(Guid producerId)
         {

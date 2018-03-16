@@ -1,4 +1,4 @@
-﻿define(['jquery', 'knockout'], function ($, ko) {
+﻿define(['jquery', 'knockout/dist/knockout'], function ($, ko) {
 
 	var search = {
 		configs: {

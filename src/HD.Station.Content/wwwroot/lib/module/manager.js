@@ -1,7 +1,7 @@
-﻿define(['jquery','blockUI', 'kendo.core.min', 'kendo.aspnetmvc.min', 'kendo.grid.min', 'kendo.treelist.min', 'kendo.notification.min'], function () {
+﻿define(['jquery', 'kendo.core.min', 'kendo.aspnetmvc.min', 'kendo.grid.min', 'kendo.treelist.min', 'kendo.notification.min'], function () {
 
     //	$.validator.setDefaults({ ignore: [] }); // Enable validation for hidden fields
-
+    window._localizer = {};
     $.ajaxSetup({
         timeout: 10000,
         error: function (event, request, settings) {
@@ -192,7 +192,7 @@
                 },
                 initGrid: function () {
                     var _this = this;
-                    var url = _this.configs.url;
+                    var url = _this.configs.url;                    
                     var DOMid = _this.configs.DOMid;
                     var DOMclass = manager.common.makeGrid.configs.DOMclass;
                     $("#" + DOMid.grid).kendoGrid({

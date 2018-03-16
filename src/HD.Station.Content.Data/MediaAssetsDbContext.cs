@@ -22,10 +22,10 @@ namespace HD.Station.Content.Data
         public virtual DbSet<MimeType> MimeType { get; set; }
         public virtual DbSet<Scene> Scene { get; set; }
         public virtual DbSet<SceneComment> SceneComment { get; set; }
-        public virtual DbSet<Storage> Storage { get; set; }
-        public virtual DbSet<StorageLocation> StorageLocation { get; set; }
-        public virtual DbSet<StorageLocationAccess> StorageLocationAccess { get; set; }
-        public virtual DbSet<StorageLocationAccessZone> StorageLocationAccessZone { get; set; }
+        //public virtual DbSet<Storage> Storage { get; set; }
+        //public virtual DbSet<StorageLocation> StorageLocation { get; set; }
+        //public virtual DbSet<StorageLocationAccess> StorageLocationAccess { get; set; }
+        //public virtual DbSet<StorageLocationAccessZone> StorageLocationAccessZone { get; set; }
 
         protected override void OnModelCreatingImpl(ModelBuilder modelBuilder)
         {
@@ -354,93 +354,93 @@ namespace HD.Station.Content.Data
                     .HasColumnType("Name");
             });
 
-            modelBuilder.Entity<StorageLocation>(entity =>
-            {
-                entity.ToTable("StorageLocation", "MediaAssets");
+            //modelBuilder.Entity<StorageLocation>(entity =>
+            //{
+            //    entity.ToTable("StorageLocation", "MediaAssets");
 
-                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+            //    entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
-                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+            //    entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Name)
-                    .IsRequired()
-                    .HasColumnType("Name");
+            //    entity.Property(e => e.Name)
+            //        .IsRequired()
+            //        .HasColumnType("Name");
 
-                entity.Property(e => e.Path).HasColumnType("URI");
+            //    entity.Property(e => e.Path).HasColumnType("URI");
 
-                entity.Property(e => e.StorageType).HasColumnType("StorageType");
+            //    entity.Property(e => e.StorageType).HasColumnType("StorageType");
 
-                entity.Property(e => e.StorageTypeDescription)
-                    .HasMaxLength(32)
-                    .HasComputedColumnSql("[MediaAssets].[FN_GetStorageTypeDescription]([StorageType])")
-                    .ValueGeneratedOnAddOrUpdate();
+            //    entity.Property(e => e.StorageTypeDescription)
+            //        .HasMaxLength(32)
+            //        .HasComputedColumnSql("[MediaAssets].[FN_GetStorageTypeDescription]([StorageType])")
+            //        .ValueGeneratedOnAddOrUpdate();
 
-                entity.Property(e => e.UncPath).HasColumnType("URI");
+            //    entity.Property(e => e.UncPath).HasColumnType("URI");
 
-                entity.HasOne(d => d.AssetType)
-                    .WithMany(p => p.StorageLocation)
-                    .HasForeignKey(d => d.AssetTypeId)
-                    .HasConstraintName("FK_StorageLocation_AssetType");
+            //    entity.HasOne(d => d.AssetType)
+            //        .WithMany(p => p.StorageLocation)
+            //        .HasForeignKey(d => d.AssetTypeId)
+            //        .HasConstraintName("FK_StorageLocation_AssetType");
 
-                entity.HasOne(d => d.Storage)
-                    .WithMany(p => p.StorageLocation)
-                    .HasForeignKey(d => d.StorageId)
-                    .HasConstraintName("FK_StorageLocation_Storage");
-            });
+            //    entity.HasOne(d => d.Storage)
+            //        .WithMany(p => p.StorageLocation)
+            //        .HasForeignKey(d => d.StorageId)
+            //        .HasConstraintName("FK_StorageLocation_Storage");
+            //});
 
-            modelBuilder.Entity<StorageLocationAccess>(entity =>
-            {
-                entity.ToTable("StorageLocationAccess", "MediaAssets");
+            //modelBuilder.Entity<StorageLocationAccess>(entity =>
+            //{
+            //    entity.ToTable("StorageLocationAccess", "MediaAssets");
 
-                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+            //    entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
-                entity.Property(e => e.Description).HasColumnType("ShortDescription");
+            //    entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Host).HasMaxLength(50);
+            //    entity.Property(e => e.Host).HasMaxLength(50);
 
-                entity.Property(e => e.Identity)
-                    .IsRequired()
-                    .HasMaxLength(50);
+            //    entity.Property(e => e.Identity)
+            //        .IsRequired()
+            //        .HasMaxLength(50);
 
-                entity.Property(e => e.Name)
-                    .IsRequired()
-                    .HasColumnType("Name");
+            //    entity.Property(e => e.Name)
+            //        .IsRequired()
+            //        .HasColumnType("Name");
 
-                entity.Property(e => e.Password).HasMaxLength(50);
+            //    entity.Property(e => e.Password).HasMaxLength(50);
 
-                entity.Property(e => e.Path).HasMaxLength(500);
+            //    entity.Property(e => e.Path).HasMaxLength(500);
 
-                entity.Property(e => e.Readable).HasDefaultValueSql("1");
+            //    entity.Property(e => e.Readable).HasDefaultValueSql("1");
 
-                entity.Property(e => e.Writeable).HasDefaultValueSql("1");
-
-
-                entity.HasOne(d => d.StorageLocation)
-                    .WithMany(p => p.StorageLocationAccess)
-                    .HasForeignKey(d => d.StorageLocationId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_StorageLocationAccess_StorageLocation");
-            });
+            //    entity.Property(e => e.Writeable).HasDefaultValueSql("1");
 
 
-            modelBuilder.Entity<StorageLocationAccessZone>(entity =>
-            {
-                entity.ToTable("StorageLocationAccessZone", "MediaAssets");
+            //    entity.HasOne(d => d.StorageLocation)
+            //        .WithMany(p => p.StorageLocationAccess)
+            //        .HasForeignKey(d => d.StorageLocationId)
+            //        .OnDelete(DeleteBehavior.Restrict)
+            //        .HasConstraintName("FK_StorageLocationAccess_StorageLocation");
+            //});
 
-                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
-                entity.HasOne(d => d.AccessZone)
-                    .WithMany(p => p.StorageLocationAccessZone)
-                    .HasForeignKey(d => d.AccessZoneId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_StorageLocationAccessZone_AcessZone");
+            //modelBuilder.Entity<StorageLocationAccessZone>(entity =>
+            //{
+            //    entity.ToTable("StorageLocationAccessZone", "MediaAssets");
 
-                entity.HasOne(d => d.StorageLocationAccess)
-                    .WithMany(p => p.StorageLocationAccessZone)
-                    .HasForeignKey(d => d.StorageLocationAccessId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_StorageLocationAccessZone_StorageLocationAccess");
-            });
+            //    entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+
+            //    entity.HasOne(d => d.AccessZone)
+            //        .WithMany(p => p.StorageLocationAccessZone)
+            //        .HasForeignKey(d => d.AccessZoneId)
+            //        .OnDelete(DeleteBehavior.Restrict)
+            //        .HasConstraintName("FK_StorageLocationAccessZone_AcessZone");
+
+            //    entity.HasOne(d => d.StorageLocationAccess)
+            //        .WithMany(p => p.StorageLocationAccessZone)
+            //        .HasForeignKey(d => d.StorageLocationAccessId)
+            //        .OnDelete(DeleteBehavior.Restrict)
+            //        .HasConstraintName("FK_StorageLocationAccessZone_StorageLocationAccess");
+            //});
 
             modelBuilder.Entity<AssetFilterProfile>(entity =>
             {

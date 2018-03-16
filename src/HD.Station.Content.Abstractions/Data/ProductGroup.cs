@@ -10,5 +10,6 @@ namespace HD.Station.Content.Core.Data
         public string Name { get; set; }
         public string Description { get; set; }
         public Guid? ParentId { get; set; }
+        public string ParentName { get; set; }
     }
 }
