@@ -21,7 +21,7 @@ namespace HD.Station.Content.Features.MAM.Producers
 			//	ParentName = item.Parent.Name,
 			};
 		}
-		public static IEnumerable<ProducerViewModel> ToViewModel(this IQueryable<Core.Data.Producer> items)
+		public static IEnumerable<ProducerViewModel> ToViewModel(this IQueryable<Producer> items)
 		{
 			foreach (var item in items)
 			{

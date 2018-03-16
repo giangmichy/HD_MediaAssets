@@ -29,6 +29,8 @@
   <ItemGroup>
     <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="4.1.0-ci*" />
     <PackageReference Include="HD.Station.WebComponents.Common" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Station.WebComponents.Fieldset" Version="4.1.0-ci20180314.2" />
+    <PackageReference Include="HD.Workflow.Extensions.Content" Version="4.1.0-ci20180314.7" />
   </ItemGroup>
 
   <ItemGroup>

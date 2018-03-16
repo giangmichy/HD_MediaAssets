@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace HD.Station.Content
 {
-    public interface IMediaAssetService
+    public interface IContentService
     {
         Task<List<AssetType>> LstMainAssetTypeAsync();
         Task<AssetType> GetPreviewAssetTypeAsync();
@@ -42,6 +42,30 @@ namespace HD.Station.Content
         Task<OperationResult> CreateProducerAsync(Producer producer);
         Task<OperationResult> DeleteProducerAsync(Producer producer);
         Task<OperationResult> UpdateProducerAsync(Producer producer);
+
+        IQueryable<ProductGroup> GetAllProductGroupsAsync();
+        Task<ProductGroup> GetProductGroupAsync(Guid producerId);
+        Task<OperationResult> CreateProductGroupAsync(ProductGroup producer);
+        Task<OperationResult> DeleteProductGroupAsync(ProductGroup producer);
+        Task<OperationResult> UpdateProductGroupAsync(ProductGroup producer);
+
+        IQueryable<ContentType> GetAllContentTypesAsync();
+        Task<ContentType> GetContentTypeAsync(Guid producerId);
+        Task<OperationResult> CreateContentTypeAsync(ContentType producer);
+        Task<OperationResult> DeleteContentTypeAsync(ContentType producer);
+        Task<OperationResult> UpdateContentTypeAsync(ContentType producer);
+
+        IQueryable<Register> GetAllRegistersAsync();
+        Task<Register> GetRegisterAsync(Guid producerId);
+        Task<OperationResult> CreateRegisterAsync(Register producer);
+        Task<OperationResult> DeleteRegisterAsync(Register producer);
+        Task<OperationResult> UpdateRegisterAsync(Register producer);
+
+        IQueryable<Core.Data.Content> GetAllContentsAsync();
+        Task<Core.Data.Content> GetContentAsync(Guid producerId);
+        Task<OperationResult> CreateContentAsync(Core.Data.Content producer);
+        Task<OperationResult> DeleteContentAsync(Core.Data.Content producer);
+        Task<OperationResult> UpdateContentAsync(Core.Data.Content producer);
         #endregion
     }
 }

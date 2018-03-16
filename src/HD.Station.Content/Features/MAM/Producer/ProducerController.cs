@@ -19,8 +19,8 @@ namespace HD.Station.Content.Features.MAM.Producers
     [Area("MAM")]
     public class ProducerController : MAMController
     {
-        private IMediaAssetService _mediaAssetService;
-        public ProducerController(IMediaAssetService producerService)
+        private IContentService _mediaAssetService;
+        public ProducerController(IContentService producerService)
         {
 
             _mediaAssetService = producerService;

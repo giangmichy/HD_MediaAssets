@@ -9,8 +9,8 @@ using Dapper;
 
 namespace HD.Station.Content.Services
 {
-    [Service(ServiceType = typeof(IMediaAssetService))]
-    public class MediaAssetService : IMediaAssetService
+    [Service(ServiceType = typeof(IContentService))]
+    public class MediaAssetService : IContentService
     {
         MediaAssetsDbContext DbContext;
         public MediaAssetService(MediaAssetsDbContext dbContext)
@@ -587,7 +587,7 @@ namespace HD.Station.Content.Services
 
         #endregion
 
-        #region
+        #region Content
         public IQueryable<Core.Data.Producer> GetAllProducersAsync()
         {
             return DbContext.Query<Core.Data.Producer>();
@@ -610,7 +610,7 @@ namespace HD.Station.Content.Services
             {
                 DbContext.Add(new Producer
                 {
-                    Id=producer.Id,
+                    Id = producer.Id,
                     Name = producer.Name,
                     Description = producer.Description,
                     ParentId = producer.ParentId
@@ -652,6 +652,347 @@ namespace HD.Station.Content.Services
                     Name = producer.Name,
                     Description = producer.Description,
                     ParentId = producer.ParentId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        public IQueryable<Core.Data.Register> GetAllRegistersAsync()
+        {
+            return DbContext.Query<Core.Data.Register>();
+        }
+        public async Task<Core.Data.Register> GetRegisterAsync(Guid producerId)
+        {
+            return await DbContext.Query<Register>()
+                .Where(a => a.Id == producerId)
+                .Select(a => new Core.Data.Register
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    Description = a.Description
+                }).FirstOrDefaultAsync();
+        }
+        public async Task<OperationResult> CreateRegisterAsync(Core.Data.Register producer)
+        {
+            try
+            {
+                DbContext.Add(new Register
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> UpdateRegisterAsync(Core.Data.Register producer)
+        {
+            try
+            {
+                DbContext.Update(new Register
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> DeleteRegisterAsync(Core.Data.Register producer)
+        {
+            try
+            {
+                DbContext.Remove(new Register
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        public IQueryable<Core.Data.ProductGroup> GetAllProductGroupsAsync()
+        {
+            return DbContext.Query<Core.Data.ProductGroup>();
+        }
+        public async Task<Core.Data.ProductGroup> GetProductGroupAsync(Guid producerId)
+        {
+            return await DbContext.Query<ProductGroup>()
+                .Where(a => a.Id == producerId)
+                .Select(a => new Core.Data.ProductGroup
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    Description = a.Description,
+                    ParentId = a.ParentId
+                }).FirstOrDefaultAsync();
+        }
+        public async Task<OperationResult> CreateProductGroupAsync(Core.Data.ProductGroup producer)
+        {
+            try
+            {
+                DbContext.Add(new ProductGroup
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    ParentId = producer.ParentId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> UpdateProductGroupAsync(Core.Data.ProductGroup producer)
+        {
+            try
+            {
+                DbContext.Update(new ProductGroup
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    ParentId = producer.ParentId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> DeleteProductGroupAsync(Core.Data.ProductGroup producer)
+        {
+            try
+            {
+                DbContext.Remove(new ProductGroup
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    ParentId = producer.ParentId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        public IQueryable<Core.Data.Content> GetAllContentsAsync()
+        {
+            return DbContext.Query<Core.Data.Content>();
+        }
+        public async Task<Core.Data.Content> GetContentAsync(Guid producerId)
+        {
+            return await DbContext.Query<Data.Content>()
+                .Where(a => a.Id == producerId)
+                .Select(a => new Core.Data.Content
+                {
+                    Id = a.Id,
+                    Code = a.Code,
+                    ProductName = a.ProductName,
+                    ProducerId = a.ProducerId,
+                    RegisterId = a.RegisterId,
+                    ProductGroupId = a.ProductGroupId,
+                    Approve = a.Approve,
+                    CreateTime = a.CreateTime,
+                    ApproveEndDate = a.ApproveEndDate,
+                    BlockDuration = a.BlockDuration,
+                    EndDate = a.EndDate,
+                    ProductModel = a.ProductModel,
+                    Text = a.Text,
+                    TypeId = a.TypeId
+                }).FirstOrDefaultAsync();
+        }
+        public async Task<OperationResult> CreateContentAsync(Core.Data.Content producer)
+        {
+            try
+            {
+                DbContext.Add(new Data.Content
+                {
+                    Id = producer.Id,
+                    Code = producer.Code,
+                    ProductName = producer.ProductName,
+                    ProducerId = producer.ProducerId,
+                    RegisterId = producer.RegisterId,
+                    ProductGroupId = producer.ProductGroupId,
+                    Approve = producer.Approve,
+                    CreateTime = producer.CreateTime,
+                    ApproveEndDate = producer.ApproveEndDate,
+                    BlockDuration = producer.BlockDuration,
+                    EndDate = producer.EndDate,
+                    ProductModel = producer.ProductModel,
+                    Text = producer.Text,
+                    TypeId = producer.TypeId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> UpdateContentAsync(Core.Data.Content producer)
+        {
+            try
+            {
+                DbContext.Update(new Data.Content
+                {
+                    Id = producer.Id,
+                    Code = producer.Code,
+                    ProductName = producer.ProductName,
+                    ProducerId = producer.ProducerId,
+                    RegisterId = producer.RegisterId,
+                    ProductGroupId = producer.ProductGroupId,
+                    Approve = producer.Approve,
+                    CreateTime = producer.CreateTime,
+                    ApproveEndDate = producer.ApproveEndDate,
+                    BlockDuration = producer.BlockDuration,
+                    EndDate = producer.EndDate,
+                    ProductModel = producer.ProductModel,
+                    Text = producer.Text,
+                    TypeId = producer.TypeId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> DeleteContentAsync(Core.Data.Content producer)
+        {
+            try
+            {
+                DbContext.Remove(new Data.Content
+                {
+                    Id = producer.Id,
+                    Code = producer.Code,
+                    ProductName = producer.ProductName,
+                    ProducerId = producer.ProducerId,
+                    RegisterId = producer.RegisterId,
+                    ProductGroupId = producer.ProductGroupId,
+                    Approve = producer.Approve,
+                    CreateTime = producer.CreateTime,
+                    ApproveEndDate = producer.ApproveEndDate,
+                    BlockDuration = producer.BlockDuration,
+                    EndDate = producer.EndDate,
+                    ProductModel = producer.ProductModel,
+                    Text = producer.Text,
+                    TypeId = producer.TypeId
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        public IQueryable<Core.Data.ContentType> GetAllContentTypesAsync()
+        {
+            return DbContext.Query<Core.Data.ContentType>();
+        }
+        public async Task<Core.Data.ContentType> GetContentTypeAsync(Guid producerId)
+        {
+            return await DbContext.Query<ContentType>()
+                .Where(a => a.Id == producerId)
+                .Select(a => new Core.Data.ContentType
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    Description = a.Description,
+                    Index = a.Index,
+                    IsBroadcast = a.IsBroadcast,
+                    IsIndexing = a.IsIndexing
+                }).FirstOrDefaultAsync();
+        }
+        public async Task<OperationResult> CreateContentTypeAsync(Core.Data.ContentType producer)
+        {
+            try
+            {
+                DbContext.Add(new ContentType
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    IsIndexing = producer.IsIndexing,
+                    IsBroadcast = producer.IsBroadcast,
+                    Index = producer.Index
+
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> UpdateContentTypeAsync(Core.Data.ContentType producer)
+        {
+            try
+            {
+                DbContext.Update(new ContentType
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    IsIndexing = producer.IsIndexing,
+                    IsBroadcast = producer.IsBroadcast,
+                    Index = producer.Index
+                });
+                await DbContext.SaveChangesAsync();
+                return OperationResult.Success;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<OperationResult> DeleteContentTypeAsync(Core.Data.ContentType producer)
+        {
+            try
+            {
+                DbContext.Remove(new ContentType
+                {
+                    Id = producer.Id,
+                    Name = producer.Name,
+                    Description = producer.Description,
+                    IsIndexing = producer.IsIndexing,
+                    IsBroadcast = producer.IsBroadcast,
+                    Index = producer.Index
                 });
                 await DbContext.SaveChangesAsync();
                 return OperationResult.Success;
