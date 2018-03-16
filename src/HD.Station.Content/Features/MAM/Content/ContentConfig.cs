@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Features.MAM.Content
+namespace HD.Station.Content.Features.MAM.Content
 {
     public static class ContentConfig
     {

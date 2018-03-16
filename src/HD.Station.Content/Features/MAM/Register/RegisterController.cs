@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using HD.TVAD.Web.Models;
+using HD.Station.Content.Models;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
 

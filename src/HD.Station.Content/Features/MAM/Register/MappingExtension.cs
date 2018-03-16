@@ -1,6 +1,6 @@
 ﻿using HD.Station.Content.Core.Data;
 using HD.Station.Content.Features.MAM.Shared;
-using HD.TVAD.Web.Models;
+using HD.Station.Content.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;

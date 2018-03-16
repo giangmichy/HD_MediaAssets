@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace HD.TVAD.Web.Models
+namespace HD.Station.Content.Models
 {
 	public class ProductGroupViewModel
 	{
