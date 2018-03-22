@@ -17,8 +17,7 @@ namespace HD.Station.Content.Data
         public virtual DbSet<AccessZone> AcessZone { get; set; }
         public virtual DbSet<Asset> Asset { get; set; }
         public virtual DbSet<AssetLocator> AssetLocator { get; set; }
-        public virtual DbSet<AssetType> AssetType { get; set; }
-        public virtual DbSet<MediaAsset> MediaAsset { get; set; }
+        public virtual DbSet<AssetType> AssetType { get; set; }        
         public virtual DbSet<MimeType> MimeType { get; set; }
         public virtual DbSet<Scene> Scene { get; set; }
         public virtual DbSet<SceneComment> SceneComment { get; set; }
@@ -198,12 +197,7 @@ namespace HD.Station.Content.Data
                 entity.HasOne(d => d.AssetType)
                     .WithMany(p => p.Asset)
                     .HasForeignKey(d => d.AssetTypeId)
-                    .HasConstraintName("FK_Asset_AssetType");
-
-                entity.HasOne(d => d.MediaAsset)
-                    .WithMany(p => p.Asset)
-                    .HasForeignKey(d => d.MediaAssetId)
-                    .HasConstraintName("FK_Asset_MediaAsset");
+                    .HasConstraintName("FK_Asset_AssetType");                
 
                 entity.HasOne(d => d.MimeTypeNavigation)
                     .WithMany(p => p.Asset)
@@ -268,22 +262,7 @@ namespace HD.Station.Content.Data
                 entity.Property(e => e.Revision)
                     .HasColumnType("timestamp")
                     .ValueGeneratedOnAddOrUpdate();
-            });
-
-
-
-            modelBuilder.Entity<MediaAsset>(entity =>
-            {
-                entity.ToTable("MediaAsset", "MediaAssets");
-
-                entity.Property(e => e.Id).ValueGeneratedNever();
-
-                entity.Property(e => e.ContainerFormat).HasMaxLength(256);
-
-                entity.Property(e => e.FramerateDemoniator).HasColumnName("Framerate_Demoniator");
-
-                entity.Property(e => e.FramerateNumerator).HasColumnName("Framerate_Numerator");
-            });
+            });            
 
             modelBuilder.Entity<MimeType>(entity =>
             {

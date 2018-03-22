@@ -1,4 +1,4 @@
-﻿using HD.Station.Content.Core.Data;
+﻿using HD.Station.MediaAssets.Core.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;

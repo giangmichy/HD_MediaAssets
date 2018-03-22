@@ -7,35 +7,7 @@ using System.Threading.Tasks;
 namespace HD.Station.Content
 {
     public interface IContentService
-    {
-        Task<List<AssetType>> LstMainAssetTypeAsync();
-        Task<AssetType> GetPreviewAssetTypeAsync();
-        Task<StorageLocation> GetStorageLocationAsync(Guid storageLocationId);
-        Task<IEnumerable<ILocationInfo>> LstLocationsAccessAsync(Guid storageLocationId);
-        Task<AssetType> GetDocsAssetTypeAsync();
-
-
-        #region Get data by assetId
-        Task<MediaAsset> GetMediaAssetAsync(Guid assetId);
-        Task<List<AssetPart>> LstAssetPartByAssetId(Guid assetId);
-        Task<List<string>> LstPreviewUrlAsync(Guid assetId);
-        Task<List<string>> LstUncPathAsync(Guid assetId);
-        Task<Asset> GetAssetWithLocationAsync(Guid assetId);
-        Task<List<string>> LstDocsUrlAsync(Guid assetId);
-
-        #endregion
-        #region Get data by assetType
-        Task<List<Asset>> LstAssetByTypeIdAsync(Guid externalId, Guid assetTypeId);
-        Task<List<StorageLocation>> LstStorageLocationAsync(Guid assetTypeId);
-        #endregion
-        #region Change mediaasset
-        Task<OperationResult> ActiveAssetAsync(Asset asset);
-        Task AddAssetAsync(Asset asset);
-        Task AddAssetReferenceAsync(List<AssetPart> lstAssetPart);
-        Task SetAssetReferenceAsync(List<AssetPart> lstAssetPart, Guid assetTypeId);
-        Task AddMediaAssetAsync(MediaAsset mediaAsset, Guid assetId);
-        #endregion
-
+    {  
         #region Content
         IQueryable<Producer> GetAllProducersAsync();
         Task<Producer> GetProducerAsync(Guid producerId);
@@ -66,6 +38,51 @@ namespace HD.Station.Content
         Task<OperationResult> CreateContentAsync(Core.Data.Content producer);
         Task<OperationResult> DeleteContentAsync(Core.Data.Content producer);
         Task<OperationResult> UpdateContentAsync(Core.Data.Content producer);
+
+        #region ContentDocument
+        IQueryable<ContentDocument> GetAllContentDocumentsAsync();
+        Task<OperationResult> CreateContentDocumentAsync(ContentDocument producer);
+        #endregion
+
+        Task<Core.Data.Content> FindByCodeAsync(string code);
+        Task<bool> ExistCodeAsync(string code);
+
+        #region Evidence
+        IQueryable<Evidence> GetAllEvidencesAsync();
+        Task<Evidence> GetEvidenceAsync(Guid producerId);
+        #endregion
+
+        #region Channel
+        IQueryable<Channel> GetAllChannelsAsync();
+        Task<Channel> GetChannelAsync(Guid producerId);
+        #endregion
+
+        #region ContentChannelLock
+        IQueryable<ContentChannelLock> GetAllContentChannelLocksAsync();
+        Task<ContentChannelLock> GetContentChannelLockAsync(Guid producerId);
+        Task<OperationResult> CreateContentChannelLockAsync(ContentChannelLock producer);
+        Task<OperationResult> DeleteContentChannelLockAsync(ContentChannelLock producer);
+        Task<OperationResult> UpdateContentChannelLockAsync(ContentChannelLock producer);
+        #endregion
+
+        #region ContentTimeBandLock
+        IQueryable<ContentTimeBandLock> GetAllContentTimeBandLocksAsync();
+        Task<ContentTimeBandLock> GetContentTimeBandLockAsync(Guid producerId);
+        Task<OperationResult> CreateContentTimeBandLockAsync(ContentTimeBandLock producer);
+        Task<OperationResult> DeleteContentTimeBandLockAsync(ContentTimeBandLock producer);
+        Task<OperationResult> UpdateContentTimeBandLockAsync(ContentTimeBandLock producer);
+        #endregion
+
+        #region TimeBand
+        Task<TimeBand> GetTimeBandAsync(Guid producerId);
+        IQueryable<TimeBand> GetAllTimeBandsAsync();
+        #endregion
+
+        #region ContentChannelLockTimeBandBaseNoLock
+        Task<ContentChannelLockTimeBandBaseNoLock> GetContentChannelLockTimeBandBaseNoLockAsync(Guid producerId);
+        Task<OperationResult> CreateContentChannelLockTimeBandBaseNoLockAsync(ContentChannelLockTimeBandBaseNoLock producer);
+        Task<OperationResult> DeleteContentChannelLockTimeBandBaseNoLockAsync(ContentChannelLockTimeBandBaseNoLock producer);
+        #endregion
         #endregion
     }
 }

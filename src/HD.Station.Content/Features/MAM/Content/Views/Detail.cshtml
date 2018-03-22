@@ -1,10 +1,8 @@
-﻿@using HD.Station.WebComponents.Upload
-@using HD.Workflow.Data
+﻿@using HD.Workflow.Data
 @model ContentViewModel
 @inject WorkflowUploadHelper _workflowUploadHelper
 @inject WorkflowDataProvider _wfDataProvider
-@inject HD.Station.MediaAssets.IMediaAssetService _mamService
-@inject IContentDocumentService _contentDocumentService
+@inject IContentService _contentService
 @{
     Layout = null;
     var mode = HD.Station.WebComponents.FormMode.Details;
@@ -15,43 +13,43 @@
     var docTypeId = _settings.Value.AppSettings.AssetTypeDocsId;
 
     var workflow = await _wfDataProvider.GetMainWorkflowByExternalIdAsync(Model.Id);
-    var lstAsset = new List<HD.Station.MediaAssets.Models.AssetVM>();
+    var lstAsset = new List<Asset>();
     try
     {
-        lstAsset = await _mamService.LstAssetByTypeIdAsync(Model.Id, sdTypeId);
+        lstAsset = await _contentService.LstAssetByTypeIdAsync(Model.Id, sdTypeId);
     }
     catch
     {
-        lstAsset = new List<HD.Station.MediaAssets.Models.AssetVM>();
+        lstAsset = new List<Asset>();
     }
-    var lstAssetHD = new List<HD.Station.MediaAssets.Models.AssetVM>();
+    var lstAssetHD = new List<Asset>();
     try
     {
-        lstAssetHD = await _mamService.LstAssetByTypeIdAsync(Model.Id, hdTypeId);
+        lstAssetHD = await _contentService.LstAssetByTypeIdAsync(Model.Id, hdTypeId);
     }
     catch
     {
-        lstAssetHD = new List<HD.Station.MediaAssets.Models.AssetVM>();
+        lstAssetHD = new List<Asset>();
     }
     var totalAsset = lstAsset.Concat(lstAssetHD).ToList();
 
-    var lstAssetDocs = new List<HD.Station.MediaAssets.Models.AssetVM>();
+    var lstAssetDocs = new List<Asset>();
     try {
-        var lstExternalAsset = await _contentDocumentService.GetAll().Where(c => c.ContentId == Model.Id).Select(c => c.Asset).ToListAsync();
+        var lstExternalAsset = _contentService.GetAllContentDocumentsAsync().Where(c => c.ContentId == Model.Id).Select(c => c.Asset).ToList();
         foreach (var item in lstExternalAsset)
         {
-            lstAssetDocs.Add(new HD.Station.MediaAssets.Models.AssetVM
+            lstAssetDocs.Add(new Asset
             {
                 Id = item.Id,
                 ContentId = item.ContentId,
                 Name = item.Name
             });
         }
-        lstAssetDocs.AddRange(await _mamService.LstAssetByTypeIdAsync(Model.Id, docTypeId));
+        lstAssetDocs.AddRange(await _contentService.LstAssetByTypeIdAsync(Model.Id, docTypeId));
     }
     catch
     {
-        lstAssetDocs = new List<HD.Station.MediaAssets.Models.AssetVM>();
+        lstAssetDocs = new List<Asset>();
     }
 
     var lstPreviewUrl = new List<string>();
@@ -61,7 +59,7 @@
     {
         foreach (var asset in totalAsset)
         {
-            lstPreviewUrl.AddRange(await _mamService.LstPreviewUrlAsync(asset.Id));
+            lstPreviewUrl.AddRange(await _contentService.LstPreviewUrlAsync(asset.Id));
         }
     }
 
@@ -69,7 +67,7 @@
     {
         foreach (var assetDoc in lstAssetDocs)
         {
-            lstDocsUrl.AddRange(await _mamService.LstDocsUrlAsync(assetDoc.Id));
+            lstDocsUrl.AddRange(await _contentService.LstDocsUrlAsync(assetDoc.Id));
         }
     }
 }

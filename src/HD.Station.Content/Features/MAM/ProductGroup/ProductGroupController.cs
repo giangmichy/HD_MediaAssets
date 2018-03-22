@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using HD.Station.Content.Models;
 using Kendo.Mvc.UI;
 using Kendo.Mvc.Extensions;
-
-using Microsoft.EntityFrameworkCore;
 using HD.Station.Content.Features.MAM.Shared;
 
 namespace HD.Station.Content.Features.MAM.ProductGroups

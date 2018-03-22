@@ -9,7 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="HD.Core" Version="4.1.0-ci*" />
-    <PackageReference Include="HD.Data" Version="4.1.0-ci*" />
+    <PackageReference Include="HD.Data" Version="4.1.0-ci20180320.1" />
+    <PackageReference Include="HD.Data.SqlServer" Version="4.1.0-ci20180320.1" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Models\" />

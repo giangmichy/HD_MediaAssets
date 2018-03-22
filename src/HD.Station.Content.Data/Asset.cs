@@ -29,8 +29,7 @@ namespace HD.Station.Content.Data
 
         public virtual ICollection<AssetLocator> AssetLocator { get; set; }
         public virtual ICollection<Scene> Scene { get; set; }
-        public virtual AssetType AssetType { get; set; }
-        public virtual MediaAsset MediaAsset { get; set; }
+        public virtual AssetType AssetType { get; set; }        
         public virtual MimeType MimeTypeNavigation { get; set; }
     }
 }
