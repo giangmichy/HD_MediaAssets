@@ -23,6 +23,7 @@ namespace HD.Station.Startup
 
             services.AddHdMvc(Configuration)
                 ;
+            services.AddKendo();
         }
 
         public IConfigurationRoot Configuration;
@@ -41,13 +42,12 @@ namespace HD.Station.Startup
 
             app.UseHdModules(env);
 
-            app.PrintRoutesAndEndpoints();
-
         }
     }
 
     [Feature(Required = true,
         Dependencies = new string[] {
+            "HD_SqlLocalization",
             "Contents_Mvc", "Contents_SqlServer",
             "Contents_Dashboard","Contents_Notification", "Contents_Authorization",
             "Dashboard_SqlServer", "Dashboard_Mvc",

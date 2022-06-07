@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
-using System.Text;
 using System.Threading.Tasks;
 using HD.Station.ComponentModel;
 using HD.Station.Contents.Data;
@@ -36,7 +35,7 @@ namespace HD.Station.Contents.Metadata
                 : ContentOperations.Read;
             var wfIds = (await _programmeManager.GetAuthorizedProgrammesAsync(operation)).OrderBy(a => a.Name);
             IEnumerable<ValueOption> wfSelectItems = null;
-            if (wfIds.Count() > 0)
+            if (wfIds.Any())
             {
                 wfSelectItems = wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
             }

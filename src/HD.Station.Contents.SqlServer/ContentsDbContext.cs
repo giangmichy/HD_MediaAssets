@@ -1,21 +1,24 @@
 ﻿using System;
-using Microsoft.EntityFrameworkCore;
 using HD.Data;
 using HD.Station.Contents.Censorship;
+using HD.Station.Contents.SqlServer;
+using HD.Station.HumanResource;
+using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Workflow.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using HD.Station.MediaAssets;
-using HD.Station.HumanResource;
-using HD.Station.Contents.SqlServer;
 
-namespace HD.Station.Contents.Data {
-    public partial class ContentsDbContext : DbContextBase {
+namespace HD.Station.Contents.Data
+{
+    public partial class ContentsDbContext : DbContextBase
+    {
         IOptionsSnapshot<StoreOptions> _optionsSnapshot;
         IOptions<HumanResourceOptions> _hrOptions;
         public string AssetSchema => _optionsSnapshot.Value?.Schema??"MediaAssets";
         public string GroupSchema => _hrOptions.Value.GroupSchema;
-        public ContentsDbContext(IServiceProvider serviceProvider, IOptionsSnapshot<StoreOptions> snapshot, DbContextOptions<ContentsDbContext> options, IOptions<HumanResourceOptions> hrOptions) : base(serviceProvider, options) {
+        public ContentsDbContext(IServiceProvider serviceProvider, IOptionsSnapshot<StoreOptions> snapshot, DbContextOptions<ContentsDbContext> options, IOptions<HumanResourceOptions> hrOptions) : base(serviceProvider, options)
+        {
             _optionsSnapshot = snapshot;
             _hrOptions = hrOptions;
         }
@@ -41,13 +44,15 @@ namespace HD.Station.Contents.Data {
         public virtual DbSet<ContentApproval> ContentApprovals { get; set; }
         public virtual DbSet<ProgrammeGroup> ProgrammeGroups { get; set; }
 
-        protected override void OnModelCreatingImpl(ModelBuilder modelBuilder) {
+        protected override void OnModelCreatingImpl(ModelBuilder modelBuilder)
+        {
 
-            modelBuilder.Entity<Channel>(entity => {
+            modelBuilder.Entity<Channel>(entity =>
+            {
                 entity.ToTable("Channel", "MediaAssets");
 
                 entity.HasIndex(e => e.Code)
-                    .HasName("UIX_Channel_Code")
+                    .HasDatabaseName("UIX_Channel_Code")
                     .IsUnique();
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -58,7 +63,7 @@ namespace HD.Station.Contents.Data {
 
                 entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Disabled).HasColumnType("Flag");
+                entity.Property(e => e.Disabled);
 
                 entity.Property(e => e.Name)
                     .IsRequired()
@@ -71,18 +76,19 @@ namespace HD.Station.Contents.Data {
 
             });
 
-            modelBuilder.Entity<Content>(entity => {
+            modelBuilder.Entity<Content>(entity =>
+            {
                 entity.ToTable("Content", "MediaAssets");
 
                 //entity.HasIndex(e => e.ProgrammeId)
                 //    .HasName("IX_Content_ProgrammeId");
 
                 entity.HasIndex(e => e.Status)
-                    .HasName("IX_Content_Status");
+                    .HasDatabaseName("IX_Content_Status");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
-                entity.Property(e => e.Archived).HasColumnType("Flag");
+                entity.Property(e => e.Archived);
 
                 entity.Property(e => e.Code).HasMaxLength(256)
                     .HasColumnType("MediaAssets.ContentCode");
@@ -124,7 +130,8 @@ namespace HD.Station.Contents.Data {
                 .HasForeignKey<ContentEpisode>(e => e.Id);
             });
             //OTT 
-            modelBuilder.Entity<OTT>(entity => {
+            modelBuilder.Entity<OTT>(entity =>
+            {
                 entity.ToTable("OTT", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -140,12 +147,12 @@ namespace HD.Station.Contents.Data {
                     .HasColumnType("int");
 
                 entity.Property(e => e.Enabled)
-                    .IsRequired()
-                    .HasColumnType("Flag");
+                    .IsRequired();
 
             });
             //ContentEpisode
-            modelBuilder.Entity<ContentEpisode>(entity => {
+            modelBuilder.Entity<ContentEpisode>(entity =>
+            {
                 entity.ToTable("ContentEpisode", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -194,7 +201,8 @@ namespace HD.Station.Contents.Data {
                     .HasDefaultValueSql("{}");
 
             });
-            modelBuilder.Entity<ContentType>(entity => {
+            modelBuilder.Entity<ContentType>(entity =>
+            {
                 entity.ToTable("ContentType", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -210,23 +218,24 @@ namespace HD.Station.Contents.Data {
                 entity.ToTable("ContentGenre", "MediaAssets");
 
                 entity.HasIndex(e => e.ContentId)
-                    .HasName("IX_ContentGenre_ContentId");
+                    .HasDatabaseName("IX_ContentGenre_ContentId");
 
                 entity.HasIndex(e => e.GenreId)
-                    .HasName("IX_ContentGenre_GenreId");
+                    .HasDatabaseName("IX_ContentGenre_GenreId");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<ContentSubject>(entity => {
+            modelBuilder.Entity<ContentSubject>(entity =>
+            {
                 entity.ToTable("ContentSubject", "MediaAssets");
 
                 entity.HasIndex(e => e.ContentId)
-                    .HasName("IX_ContentSubject_ContentId");
+                    .HasDatabaseName("IX_ContentSubject_ContentId");
 
                 entity.HasIndex(e => e.SubjectId)
-                    .HasName("IX_ContentSubject_SubjectId");
+                    .HasDatabaseName("IX_ContentSubject_SubjectId");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
@@ -269,14 +278,15 @@ namespace HD.Station.Contents.Data {
 
 
 
-            modelBuilder.Entity<Genre>(entity => {
+            modelBuilder.Entity<Genre>(entity =>
+            {
                 entity.ToTable("Genre", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
                 entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Disabled).HasColumnType("Flag");
+                entity.Property(e => e.Disabled);
 
                 entity.Property(e => e.Name)
                     .IsRequired()
@@ -289,11 +299,12 @@ namespace HD.Station.Contents.Data {
 
             });
 
-            modelBuilder.Entity<Programme>(entity => {
+            modelBuilder.Entity<Programme>(entity =>
+            {
                 entity.ToTable("Programme", "MediaAssets");
 
                 entity.HasIndex(e => e.Code)
-                    .HasName("UIX_Programme_Code")
+                    .HasDatabaseName("UIX_Programme_Code")
                     .IsUnique();
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -304,7 +315,7 @@ namespace HD.Station.Contents.Data {
 
                 entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Disabled).HasColumnType("Flag");
+                entity.Property(e => e.Disabled);
 
                 entity.Property(e => e.Name)
                     .IsRequired()
@@ -322,7 +333,8 @@ namespace HD.Station.Contents.Data {
 
             });
 
-            modelBuilder.Entity<ProgrammeChannel>(entity => {
+            modelBuilder.Entity<ProgrammeChannel>(entity =>
+            {
                 entity.ToTable("ProgrammeChannel", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -337,7 +349,8 @@ namespace HD.Station.Contents.Data {
                     .HasForeignKey(d => d.ProgrammeId)
                     .HasConstraintName("FK_ProgrammeChannel_Programme");
             });
-            modelBuilder.Entity<ProgrammeGenre>(entity => {
+            modelBuilder.Entity<ProgrammeGenre>(entity =>
+            {
                 entity.ToTable("ProgrammeGenre", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -353,7 +366,8 @@ namespace HD.Station.Contents.Data {
                     .HasConstraintName("FK_ProgrammeGenre_Programme");
             });
 
-            modelBuilder.Entity<ProgrammeWorkflow>(entity => {
+            modelBuilder.Entity<ProgrammeWorkflow>(entity =>
+            {
                 entity.ToTable("ProgrammeWorkflow", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
@@ -364,14 +378,15 @@ namespace HD.Station.Contents.Data {
                     .HasConstraintName("FK_ProgrammeWorkflow_Programme");
             });
 
-            modelBuilder.Entity<Subject>(entity => {
+            modelBuilder.Entity<Subject>(entity =>
+            {
                 entity.ToTable("Subject", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newid()");
 
                 entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Disabled).HasColumnType("Flag");
+                entity.Property(e => e.Disabled);
 
                 entity.Property(e => e.Name)
                     .IsRequired()
@@ -383,14 +398,15 @@ namespace HD.Station.Contents.Data {
                     .ValueGeneratedOnAddOrUpdate();
             });
 
-            modelBuilder.Entity<TargetAudience>(entity => {
+            modelBuilder.Entity<TargetAudience>(entity =>
+            {
                 entity.ToTable("TargetAudience", "MediaAssets");
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
                 entity.Property(e => e.Description).HasColumnType("ShortDescription");
 
-                entity.Property(e => e.Disabled).HasColumnType("Flag");
+                entity.Property(e => e.Disabled);
 
                 entity.Property(e => e.Name)
                     .IsRequired()
@@ -408,43 +424,50 @@ namespace HD.Station.Contents.Data {
             //    .HasPrincipalKey<Content>(c => c.Id)
             //    .HasForeignKey<ContentProductionAccept>(ca => ca.Id);
 
-            modelBuilder.Entity<ApprovalLevel>(entity => {
+            modelBuilder.Entity<ApprovalLevel>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<ApprovalType>(entity => {
+            modelBuilder.Entity<ApprovalType>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<ApprovalState>(entity => {
+            modelBuilder.Entity<ApprovalState>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<Request>(entity => {
+            modelBuilder.Entity<Request>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<ContentApproval>(entity => {
+            modelBuilder.Entity<ContentApproval>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<ContentApprovalState>(entity => {
+            modelBuilder.Entity<ContentApprovalState>(entity =>
+            {
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
 
-            modelBuilder.Entity<Asset>(entity => {
+            modelBuilder.Entity<Asset>(entity =>
+            {
                 entity.ToTable(nameof(Asset), AssetSchema);
 
                 entity.HasOne(d => d.AssetType);
@@ -455,26 +478,30 @@ namespace HD.Station.Contents.Data {
 
                 entity.HasOne(d => d.MimeTypeNavigation);
             });
-            modelBuilder.Entity<ContentActiveAsset>(entity => {
+            modelBuilder.Entity<ContentActiveAsset>(entity =>
+            {
                 entity.ToTable(nameof(ContentActiveAsset), AssetSchema);
             });
 
-            modelBuilder.Entity<ContentOrganizationalUnit>(entity => {
+            modelBuilder.Entity<ContentOrganizationalUnit>(entity =>
+            {
                 entity.ToTable(nameof(ContentOrganizationalUnit), AssetSchema);
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
                 //entity.HasOne(d => d.Content)
-                    //.WithMany(p => p.ContentOrganizationalUnits)
-                    //.HasForeignKey(d => d.ContentId)
-                    //.OnDelete(DeleteBehavior.Cascade)
-                    ;
+                //.WithMany(p => p.ContentOrganizationalUnits)
+                //.HasForeignKey(d => d.ContentId)
+                //.OnDelete(DeleteBehavior.Cascade)
+                ;
             });
 
-            modelBuilder.Entity<MediaAssetTags>(entity => {
+            modelBuilder.Entity<MediaAssetTags>(entity =>
+            {
                 entity.ToTable(nameof(MediaAssetTags), AssetSchema);
                 entity.HasKey(at => new { at.AssetId, at.TagId });
             });
 
-            modelBuilder.Entity<MimeType>(entity => {
+            modelBuilder.Entity<MimeType>(entity =>
+            {
                 entity.HasKey(e => e.InternetMediaType)
                     .HasName("PK_MimeType");
                 entity.ToTable("MimeType", AssetSchema);
@@ -483,7 +510,8 @@ namespace HD.Station.Contents.Data {
             modelBuilder.Entity<Activity>();
             modelBuilder.Entity<ActivityRunningModel>();
             modelBuilder.Entity<ActivityRunningState>();
-            modelBuilder.Entity<Groups>(entity => {
+            modelBuilder.Entity<Groups>(entity =>
+            {
                 entity.ToTable(nameof(Groups), GroupSchema);
             });
 
