@@ -42,6 +42,7 @@ namespace HD.Station.Startup
 
             app.UseHdModules(env);
 
+            //app.PrintRoutesAndEndpoints();
         }
     }
 

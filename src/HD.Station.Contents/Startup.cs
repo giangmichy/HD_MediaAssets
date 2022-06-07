@@ -21,7 +21,7 @@ namespace HD.Station.Contents
 
         public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
         {
-
+            routes.MapAreaControllerRoute("mam_route", "MAM", "MAM/{controller}/{action}/{id:guid}");
         }
     }
 }
