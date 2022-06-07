@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.cshtml" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Features\**\*.cshtml" />
+    <None Remove="wwwroot\**\*.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\MAM\ContentMaterial\Models\" />
+    <Folder Include="Features\Shared\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Jobs.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Upload.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Common.States.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
+    <ProjectReference Include="..\HD.Station.Contents.Manager\HD.Station.Contents.Manager.csproj" />
+    <ProjectReference Include="..\HD.Station.Contents.SqlServer\HD.Station.Contents.SqlServer.csproj" />
+  </ItemGroup>
+
+</Project>

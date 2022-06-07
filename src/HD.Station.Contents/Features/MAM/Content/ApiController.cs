@@ -1,0 +1,731 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using HD.AspNetCore.Authorization;
+using HD.Station.Common.States;
+using HD.Station.Contents.Censorship;
+using HD.Station.Contents.Data;
+using HD.Station.Contents.Features.MAM.Contents.Models;
+using HD.Station.Contents.Models;
+using HD.Station.Contents.Stores;
+using HD.Station.HumanResource;
+using HD.Station.Jobs;
+using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Models;
+using HD.Station.Security;
+using HD.Station.Security.Data;
+using HD.Workflow;
+using HD.Workflow.Core;
+using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+
+namespace HD.Station.Contents.Features.MAM.Contents
+{
+    [AllowAuthenticated]
+    [Area("MAM")]
+    public class ApiController : Controller
+    {
+        private IContentsManager _contentsManager;
+        private IContentStore _contentStore;
+        private IProgrammeWorkflowStore _programmeWorkflowStore;
+        private IWorkflowService _workflowService;
+        private IWorkflowDiagramStore _diagramStore;
+        private IProgrammeStore _programmeStore;
+
+        private IContentEpisodeManager _contentEpisodeManager;
+        private IOTTManager _oTTManager;
+
+        private ISecurityGroupStore<Groups, Users, Roles> _groupStore;
+
+
+        private ServiceManager _serviceManager;
+
+        private IStateProvider _stateProvider;
+
+        private AssetManager _assetManager;
+        private ILogger _logger;
+        private IContentApprovalStore _approvalStore;
+        ContentOptions _options;
+
+        public ApiController(IContentsManager contentsManager, IServiceProvider serviceProvider,
+            IContentStore contentStore, IWorkflowService workflowService,
+            IProgrammeWorkflowStore programmeWorkflowStore,
+            IWorkflowDiagramStore diagramStore,
+            IProgrammeStore programmeManager,
+            IContentEpisodeManager contentEpisodeManager,
+            IOTTManager oTTManager,
+            IContentApprovalStore approvalStore,
+            IOptionsSnapshot<ContentOptions> options,
+            ISecurityGroupStore<Groups, Users, Roles> groupStore,
+            IResourceAuthorizationService resourceAuthorization
+            , AssetManager assetManager
+            , ILogger<ApiController> logger
+            )
+        {
+            _contentsManager = contentsManager;
+            _serviceManager = serviceProvider.GetService<ServiceManager>();
+            _contentStore = contentStore;
+            _programmeWorkflowStore = programmeWorkflowStore;
+            _workflowService = workflowService;
+            _programmeStore = programmeManager;
+            _diagramStore = diagramStore;
+            _contentEpisodeManager = contentEpisodeManager;
+            _oTTManager = oTTManager;
+            _stateProvider = serviceProvider.GetService<IStateProvider<AssetMaterialModel>>();
+            _assetManager = assetManager;
+            _logger = logger;
+            _approvalStore = approvalStore;
+            _options = options.Value;
+            _groupStore = groupStore;
+
+        }
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> DeletePermanentlyAsync(Guid id, bool deleteAssetPermanently = false, bool force = false)
+        {
+            var state = await _contentsManager.DeletePermanentlyAsync(id, deleteAssetPermanently);
+            return Json(state);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetContentAsync(Guid id)
+        {
+            try
+            {
+                var rs = await _contentStore.FindAsync(c => c.Id == id);
+
+                return Json((OperationResult.Success, rs));
+            }
+            catch (Exception ex)
+            {
+                return Json((OperationResult.Failed(null, ex.StackTrace), new Content()));
+            }
+        }
+        [HttpGet]
+        public async Task<IActionResult> SearchContentAsync(string filterText, int skip = 0, int take = 20)
+        {
+            try
+            {
+                var contents = (await _contentsManager.QueryAsync())
+                    .Where(a => filterText == null || a.Name.Contains(filterText) || a.Code.Contains(filterText))
+                    .OrderByDescending(a => a.CreatedDate)
+                    .Skip(skip)
+                    .Take(take)
+                    .ToList();
+
+                return Json(contents);
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> QueryAsync([DataSourceRequest] DataSourceRequest request
+            , [FromServices] IContentSubjectStore contentSubjectStore
+            , [FromServices] IContentActiveAssetStore activeAssetStore
+            , [FromServices] IOptionsSnapshot<ContentOptions> contentOptionsSnapshot
+            , string filterText
+           , string materialStatus
+           , FilterModel filterModel
+           , ContentFilterProfile filterVal = ContentFilterProfile.None
+           , DateTimeOffset? createdDate = null, DateTimeOffset? broadcastDate = null
+           , DateTimeOffset? startDate = null, DateTimeOffset? endDate = null
+           , DateTimeOffset? startBroadcastDate = null, DateTimeOffset? endBroadcastDate = null
+           , Guid[] subjectIds = null
+           , Guid[] programmeIds = null
+           , Guid[] departmentIds = null
+           , Guid[] assetTypeIds = null
+           )
+        {
+            try
+            {
+                if (request.PageSize == 0)
+                {
+                    request.PageSize = 50;
+                }
+                request.PageSize = Math.Min(request.PageSize, 100);
+                if (filterModel != null && string.IsNullOrEmpty(filterModel.SearchText))
+                {
+                    filterModel.SearchText = filterText;
+                }
+                var checkMaterialFilterable = filterVal.Equals(ContentFilterProfile.None) && !string.IsNullOrEmpty(materialStatus) && EnumUtil.GetValues<ContentFilterProfile>().Any(a => a.StringValue().Equals(materialStatus));
+                if (checkMaterialFilterable)
+                {
+                    filterVal = (ContentFilterProfile)Enum.Parse(typeof(ContentFilterProfile), materialStatus);
+                }
+                var contents = await _contentsManager.GetQueryByFilterProfileAsync(filterVal, filterModel, materialStatus, assetTypeIds, null);
+                if (contents == null)
+                {
+                    return Json(new List<Content>());
+                }
+                if (createdDate.HasValue)
+                {
+                    contents = contents.Where(a => a.CreatedDate.Date == createdDate.Value.Date);
+                }
+                else if (startDate.HasValue)
+                {
+                    contents = contents.Where(a => a.CreatedDate.Date >= startDate.Value.Date && a.CreatedDate.Date <= endDate.Value.Date);
+                }
+                if (broadcastDate.HasValue)
+                {
+                    contents = contents.Where(a => a.BroadcastDate.Value.Date == broadcastDate.Value.Date);
+                }
+                else if (startBroadcastDate.HasValue)
+                {
+                    contents = contents.Where(a => a.BroadcastDate.Value.Date >= startBroadcastDate.Value.Date && a.BroadcastDate.Value.Date <= endBroadcastDate.Value.Date);
+                }
+                var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
+
+                var vm = from c in contents
+                         join ce in episodes on c.Id equals ce.Id into temp
+                         from e in temp.DefaultIfEmpty()
+                         join cp in _programmeStore.Query() on c.ProgrammeId equals cp.Id into cpjoin
+                         from p in cpjoin.DefaultIfEmpty()
+                         select new ContentApiVM
+                         {
+                             Id = c.Id,
+                             Name = c.Name,
+                             Code = c.Code,
+                             Description = c.Description,
+                             ContentTypeId = c.ContentTypeId,
+                             ContentTypeName = c.ContentType.Name ?? "",
+                             ProgrammeName = p.Name ?? "",
+                             ProgrammeId = c.ProgrammeId,
+                             Archived = c.Archived,
+                             Duration = c.Duration,
+                             Status = c.Status,
+                             Revision = c.Revision,
+                             OUId = c.OUId,
+                             Group = c.Group,
+                             CreatedUser = c.CreatedUser,
+                             ModifiedUser = c.ModifiedUser,
+                             CreatedDate = c.CreatedDate,
+                             BroadcastDate = c.BroadcastDate,
+                             ContentEpisode= (e!=null) ? new ContentEpisodeViewModel
+                             {
+                                 Id = e.Id,
+                                 ContentSeriesId = e.ContentSeriesId,
+                                 EpisodeNumber = e.EpisodeNumber,
+                                 RunsCount = e.EpisodeNumber,
+                                 TitleEN = e.TitleEN,
+                                 TitleVI = e.TitleVI,
+                                 SubtitleEN = e.SubtitleEN,
+                                 SubtitleVI = e.SubtitleVI,
+                                 SummaryVI = e.SummaryVI,
+                                 ShortSummaryVI = e.ShortSummaryVI,
+                                 Director = e.Director,
+                                 Cast = e.Cast
+
+                             } : null,
+                             IsLive = c.IsLive,
+                             MaterialStatus = (_stateProvider != null) ? string.IsNullOrEmpty(new ContentMaterialModel(c).MaterialStatus) ? ""
+                                    : (new ContentMaterialModel(c).MaterialStatus.Equals("Cancelled")) ? "" : new ContentMaterialModel(c).MaterialStatus
+                                    : ""
+                                    ,
+                             SerializedProperties = c.SerializedProperties,
+                             //Subjects = c.ContentSubjects.Select(cs => cs.Subject).ToArray()
+                             NowShowing = p.NowShowing
+                         };
+
+
+                if ((request?.Filters?.Count ?? 0) > 0)
+                {
+                    request.Filters.ExcludeMember("SubjectsName");
+                    request.Filters.ExcludeMember("ProgrammeName");
+                    request.Filters.ExcludeMember("MaterialStatus");
+                }
+
+                if (subjectIds.Length > 0)
+                {
+                    vm = vm.Where(content => contentSubjectStore.Query()
+                                                    .Any(cs => cs.ContentId == content.Id && subjectIds.Contains(cs.SubjectId)));
+                }
+                if (programmeIds.Length > 0)
+                {
+                    vm = vm.Where(content => programmeIds.Contains(content.ProgrammeId));
+                }
+                if (departmentIds.Length > 0)
+                {
+
+                    vm = vm.Where(content => departmentIds.Contains(content.OUId.Value));
+                }
+
+                var dataSourceResult = await vm
+                                               .ToDataSourceResultAsync(request);
+
+                if (dataSourceResult.Data is IEnumerable<ContentApiVM> data)
+                {
+                    try
+                    {
+                        var Options = contentOptionsSnapshot.Value;
+                        var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;
+                        if (assetTypeFinal == Guid.Empty)
+                        {
+                            _logger.LogWarning("Missing config for AssetOptions.AssetTypes(.Final)");
+                        }
+                        var contentIds = data.Select(c => c.Id);
+
+                        var activeAssets = (await activeAssetStore.FindAllAsync(a =>
+                            contentIds.Contains(a.ContentId)
+                            && a.AssetTypeId == assetTypeFinal
+                            && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
+                        )).Select(a => a.ActiveAsset);
+
+                        var contentSubjects = contentSubjectStore.Query()
+                            .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
+
+                        var contentApprovals = (await _approvalStore.FindAllAsync(ca => contentIds.Contains(ca.ContentId.Value) && (_options.RTBIds == null || _options.RTBIds.Contains(ca.ActivityId.Value)))).OrderByDescending(ca => ca.CreatedDate);
+
+
+                        dataSourceResult.Data = data.Select(c =>
+                        {
+                            var asset = activeAssets.FirstOrDefault(a => a.ContentId == c.Id);
+                            var contentApproval = contentApprovals.FirstOrDefault(a => a.ContentId == c.Id);
+                            c.PackageSize = asset?.PackageSize ?? 0;
+                            c.HasActiveAsset = asset != null;
+                            c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
+                            if (contentApproval != null)
+                            {
+                                c.Approved = contentApproval.State == TaskState.Succeeded ? true : false;
+                                c.Approver = contentApproval.CreatedUser;
+                                c.ApproveComment = contentApproval.Note;
+                            }
+                            return c;
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Get queried content's active assets failed {ex.Message}");
+                        _logger.LogTrace(ex, "Get queried content's active assets failed");
+                    }
+                }
+                return Json(dataSourceResult);
+            }
+            catch (Exception ex)
+            {
+                return Json(new DataSourceResult() { Data = null, Total = 0, Errors = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateContentAsync(ContentCreateViewModel content)
+        {
+            if (ModelState.IsValid)
+            {
+                var (state, model) = await _contentsManager.CreateAsync(content.ToModel());
+                if (state.Succeeded && content.WorkflowId != Guid.Empty)
+                {
+                    var wfState = await _workflowService.WorkflowAttachAsync(model.Id, content.WorkflowId);
+                    var rs = new OperationResult { Message = wfState.Message }.OperationSucceeded();
+                    rs.Data = model;
+                    return Json(rs);
+                }
+                else
+                {
+                    if (state.Succeeded)
+                    {
+                        state.Data = model;
+                    }
+                    return Json(state.ToJsonSafetyResult());
+                }
+            }
+            else
+            {
+                var rs = OperationResult.Failed(null, "Content is invalid");
+                rs.Data = ModelState;
+                return Json(rs);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetProgrammeAsync(Guid id)
+        {
+            try
+            {
+                var p = await _programmeStore.ReadByIdAsync(id);
+                if (p != null)
+                {
+                    var wfs = await _programmeWorkflowStore.FindAllAsync(pw => pw.ProgrammeId == p.Id);
+                    p.ProgrammeWorkflows = wfs.Select(pw => { pw.Programme = null; return pw; }).ToArray();
+                }
+                return Json(new OperationResult { Data = p }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+
+        [HttpGet("[action]/{code:required}")]
+        public async Task<IActionResult> FindProgrammeByCodeAsync(string code)
+        {
+            try
+            {
+                var p = await _programmeStore.FindAsync(e => e.Code == code);
+                if (p != null)
+                {
+                    var wfs = await _programmeWorkflowStore.FindAllAsync(pw => pw.ProgrammeId == p.Id);
+                    var usableWfs = await _diagramStore.FindAllAsync(w => wfs.Select(wf => wf.WorkflowDiagramId).Contains(w.Id) && !w.Disabled);
+                    p.ProgrammeWorkflows = wfs.Where(w => usableWfs.Select(wf => wf.Id).Contains(w.WorkflowDiagramId))
+                        .Select(pw => { pw.Programme = null; return pw; }).ToArray();
+                }
+                return Json(new OperationResult { Data = p }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+
+        [HttpGet("[action]/{id:guid}/{name:required}")]
+        public async Task<IActionResult> ContentExistByProgrammeAndNameAsync(Guid id, string name)
+        {
+            try
+            {
+                var exist = _contentStore.Query().Any(c => c.ProgrammeId == id && c.Name == name);
+                return Json(new OperationResult { Data = exist }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+
+            }
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> RunLogAsync(Guid id, DateTimeOffset dateTime, string channel, string issuer)
+        {
+
+            try
+            {
+
+                if (id == Guid.Empty)
+                {
+                    return Json(OperationResult.Failed(null, "Arg Id required and cannot be empty"));
+                }
+                if (dateTime == DateTimeOffset.MinValue)
+                {
+                    return Json(OperationResult.Failed(null, "Arg DateTime required and cannot be empty"));
+                }
+                if (string.IsNullOrEmpty(channel))
+                {
+                    return Json(OperationResult.Failed(null, "Arg Channel required and cannot be empty"));
+                }
+                var content = await _contentStore.ReadByIdAsync(id);
+                if (content == null)
+                {
+                    throw new Exception("Content not found");
+                }
+                if (content.LastRun.Value.DateTime == dateTime.DateTime)
+                {
+                    return Json(OperationResult.Failed(null, "Last run date of content already exists"));
+                };
+                var state = await _contentsManager.AddRunLogAsync(new ContentRunLogs
+                {
+                    ContentId = id,
+                    Code = content.Code,
+                    DateTime = dateTime,
+                    Channel = channel,
+                    Issuer = issuer
+                });
+
+                _logger.LogDebug($"RunLogAsync {JsonConvert.SerializeObject(state)}");
+                return Json(state.ToJsonSafetyResult());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogTrace(ex, "Has error when set log");
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+
+        [HttpPost("[action]")]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> RunLogJsonAsync([FromBody] ContentRunLogs logs)
+        {
+
+            if (logs.ContentId == Guid.Empty)
+            {
+                return Json(OperationResult.Failed(null, "Arg Id required and cannot be empty"));
+            }
+            if (logs.DateTime == DateTimeOffset.MinValue)
+            {
+                return Json(OperationResult.Failed(null, "Arg DateTime required and cannot be empty"));
+            }
+            if (string.IsNullOrEmpty(logs.Channel))
+            {
+                return Json(OperationResult.Failed(null, "Arg Channel required and cannot be empty"));
+            }
+            try
+            {
+                var content = await _contentStore.ReadByIdAsync(logs.ContentId);
+                if (content == null)
+                {
+                    throw new Exception("Content not found");
+                }
+
+                var state = await _contentsManager.AddRunLogAsync(new ContentRunLogs
+                {
+                    ContentId = logs.ContentId,
+                    Code = content.Code,
+                    DateTime = logs.DateTime,
+                    Channel = logs.Channel,
+                    Issuer = logs.Issuer,
+                    CorrelationId = logs.CorrelationId
+                });
+
+                return Json(state.ToJsonSafetyResult());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+        //private async Task<bool> IsKnownServiceAsync()
+        //{
+        //    var serviceId = HttpContext.Request.Headers.ContainsKey("X-ServiceId") ? HttpContext.Request.Headers["X-ServiceId"].ToString() : null;
+
+        //    if (_serviceManager == null || serviceId == null || !Guid.TryParse(serviceId, out Guid guid))
+        //    {
+        //        return false;
+        //    }
+
+        //    var (serviceState, service) = await _serviceManager.ReadByIdAsync(guid);
+        //    if (serviceState.Succeeded && service != null && !service.Disabled)
+        //    {
+        //        return true;
+        //    }
+
+        //    return false;
+        //}
+
+        [HttpPost("[action]/{id:guid}")]
+        public IActionResult Test([FromRoute] Guid id, [FromForm] Content model)
+        {
+            return Json((id, model));
+        }
+
+
+        /// <summary>
+        /// Content Episode + OTT
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        public async Task<IActionResult> GetContentMetadataAsync(Guid id)
+        {
+            if (id.Equals(Guid.Empty)) return Json(new { Succeeded = false, Data = "", Exception = new Exception($"Parameter cannot be null: {nameof(id)}") });
+            try
+            {
+                var (state, md) = await _contentsManager.GetByIdAsync(id);
+                if (state.Succeeded)
+                {
+                    if (md != null)
+                    {
+                        var message = "";
+                        var ContentEpisode = new ContentEpisodeViewModel();
+                        var OTT = new OTT();
+                        var (stateE, contentEpisodeR) = await _contentEpisodeManager.GetByIdAsync(id);
+
+                        if (!stateE.Succeeded)
+                        {
+                            message += " ContentEpisode: " + stateE.Message;
+                        }
+                        else
+                        {
+                            ContentEpisode = new ContentEpisodeViewModel
+                            {
+                                Id = contentEpisodeR.Id,
+                                ContentSeriesId =contentEpisodeR.ContentSeriesId,
+                                EpisodeNumber =contentEpisodeR.EpisodeNumber,
+                                RunsCount =contentEpisodeR.RunsCount,
+                                TitleEN =contentEpisodeR.TitleEN,
+                                TitleVI = contentEpisodeR.TitleVI,
+                                SubtitleEN = contentEpisodeR.SubtitleEN,
+                                SubtitleVI =contentEpisodeR.SubtitleVI,
+                                SummaryEN =contentEpisodeR.SummaryEN,
+                                SummaryVI =contentEpisodeR.SummaryVI,
+                                ShortSummaryEN =contentEpisodeR.ShortSummaryEN,
+                                ShortSummaryVI = contentEpisodeR.ShortSummaryVI,
+                                Director = contentEpisodeR.Director,
+                                Cast = contentEpisodeR.Cast
+                            };
+                        }
+                        var (stateO, ottR) = await _oTTManager.GetByIdAsync(id);
+                        if (!stateO.Succeeded)
+                        {
+                            message += " OTT: " + stateO.Message;
+                        }
+                        else
+                        {
+                            OTT = ottR;
+                        }
+                        var result = new
+                        {
+                            ContentEpisode = ContentEpisode,
+                            OTT = OTT
+                        };
+                        return Json(result);
+                    }
+                    return Json(new { Succeeded = true, Data = "", Exception = new Exception("Content is null") });
+                }
+                return Json(new { Succeeded = false, Data = "", Exception = state.Exception });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Succeeded = false, Data = "", Exception = ex });
+            }
+        }
+
+        [AllowKnownService]
+        [HttpPost]
+        /// <summary>
+        /// Return result after handle job in action update material status
+        /// </summary>
+        /// <param name="requesterId"></param>
+        /// <param name="requesterType"></param>
+        /// <param name="state"></param>
+        /// <returns></returns>
+        public async Task<IActionResult> ArchiveReportAsync(Guid requesterId, int requesterType, JobState state)
+        {
+
+            try
+            {
+                if (requesterId.Equals(Guid.Empty)) return Json(OperationResult.Failed(null, $"RequesterId - {requesterId} invalid"));
+                _logger.LogDebug("[ArchiveReportAsync] requesterId={0} & requesterType={1} & JobState={2}", requesterId, requesterType, state);
+                var materialStatus = state == JobState.Succeeded ? "Archived" : "ArchivingError";
+                if (_stateProvider != null)
+                {
+                    var materialStateNode = await _stateProvider.GetStateAsync(nameof(AssetMaterialModel.MaterialStatus), materialStatus);
+                    if (materialStateNode.state == null)
+                    {
+                        return Json(OperationResult.Failed(null, $"State - {state.StringValue()} & material status : {materialStatus} not found"));
+                    }
+                    if (requesterType == 2)
+                    {
+                        var (aResult, asset) = await _assetManager.GetByIdAsync(requesterId);
+                        if (aResult.Succeeded && asset != null)
+                        {
+                            var update = await _assetManager.UpdateMaterialStatusAsync(asset, materialStatus);
+                            if (update.Succeeded && asset.ContentId.HasValue)
+                            {
+                                var (cResult, content) = await _contentsManager.GetByIdAsync(asset.ContentId.Value);
+                                if (cResult.Succeeded && content != null)
+                                {
+                                    if (state == JobState.Succeeded) content.Archived = true; ///Content archived
+                                    await _contentsManager.UpdateMaterialStatusAsync(content, materialStatus);
+                                }
+                            }
+                            return Json(update.ToJsonSafetyResult());
+                        }
+                        return Json(OperationResult.Failed(null, aResult.Succeeded ? "Asset is null" : aResult.Message).ToJsonSafetyResult());
+                    }
+                    else if (requesterType == 1)
+                    {
+                        var (cResult, content) = await _contentsManager.GetByIdAsync(requesterId);
+                        if (cResult.Succeeded && content != null)
+                        {
+                            if (state == JobState.Succeeded) content.Archived = true; ///Content archived
+                            var update = await _contentsManager.UpdateMaterialStatusAsync(content, materialStatus);
+                            return Json(update.ToJsonSafetyResult());
+                        }
+                        return Json(OperationResult.Failed(null, cResult.Succeeded ? "Content is null" : cResult.Message).ToJsonSafetyResult());
+                    }
+                }
+                else
+                {
+                    return Json(OperationResult.Failed(null, "Not supported yet"));
+                }
+                return Json(OperationResult.Failed(null, $"RequesterType - {requesterType} invalid").ToJsonSafetyResult());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+
+        [HttpPost]
+        [AllowKnownService]
+        public async Task<IActionResult> SetThumbnailAssetAsync(Guid id, Guid assetId)
+        {
+
+            if (id == Guid.Empty)
+            {
+                return Json(OperationResult.Failed(null, "Arg Id required and cannot be empty"));
+            }
+
+            var manager = HttpContext.RequestServices.GetService<IContentsManager>();
+            var rs = await manager.SetThumbnailAssetIdAsync(id, assetId);
+            return Json(rs.ToJsonSafetyResult());
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetDepartmentsAsync()
+        {
+            try
+            {
+
+                var departments = _groupStore.Query()
+                .Where(g => !g.Disabled)
+                .Where(g => g.OULevel == OULevel.Department.IntValue())
+                .OrderBy(g => g.Name)
+                  .OrderBy(g => g.Name);
+                return Json(new OperationResult { Data = departments }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetProgrammesAsync()
+        {
+            try
+            {
+                var data = _programmeStore.Query();
+
+                return Json(new OperationResult { Data = data }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetSubjectsAsync([FromServices] ISubjectManager subjectManager)
+        {
+            try
+            {
+                var subjects = subjectManager.GetAllAsync().Result
+             .Where(e => !e.Disabled)
+             .OrderBy(e => e.Name)
+             .ToList();
+                return Json(new OperationResult { Data = subjects }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+    }
+}

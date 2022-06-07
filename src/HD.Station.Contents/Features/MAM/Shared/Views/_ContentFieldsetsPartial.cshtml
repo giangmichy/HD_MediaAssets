@@ -1,0 +1,113 @@
+﻿@model (IEnumerable<HD.Station.Metadata.MetadataFieldSet> Fieldsets, object Object)
+@using HD.Station.ComponentModel
+@using Microsoft.AspNetCore.Mvc.Localization
+
+
+<fieldsets name="@Model.Object.GetType().Name">
+    @{
+        var mode = (FormMode)ViewData["Mode"];
+        foreach (var fieldset in Model.Fieldsets.OrderBy(f => f.DisplayOrder))
+        {
+            await Html.RenderPartialAsync("_FieldsetPartial", Model.Object, new ViewDataDictionary(ViewData) {
+            { "Fieldset", fieldset }
+        });
+        }
+
+        if (mode != FormMode.Details)
+        {
+            <script>
+                require(["jquery", "luxon.min", "kendo/kendo.all.min"], function ($, luxon) {
+
+                    function toValidQueryName(name) {
+                        return name.replace(/[\\]*(\.|\[|\])/g, "\\$1");
+                    }
+
+                    let fieldsets = $("fieldsets[name=@Model.Object.GetType().Name]");
+
+                /** Date */
+                    $("input[type=date]", fieldsets).change(function () {
+                        let name = toValidQueryName( this.name);
+                        let val = luxon.DateTime.fromISO(this.value)
+                        .setLocale('@System.Globalization.CultureInfo.CurrentUICulture.Name');
+                        $(`input[data-for=${name}]`, fieldsets)
+                            .val(val
+                                .toLocaleString({ year: "numeric", month: "2-digit", day: "2-digit" }));
+                    });
+
+                    $("input.date-placeholder", fieldsets).on('focusin', function () {
+                        this.dataset.val = this.value;
+                    });
+
+                    $("input.date-placeholder:not([readonly])", fieldsets).kendoMaskedTextBox({
+                        mask: "00/00/0000",
+                        change: function (event) {
+                            let val = luxon.DateTime.fromFormat(this.value(), 'D', { locale: '@System.Globalization.CultureInfo.CurrentUICulture.Name' });
+
+                            let element = this.element.get(0);
+
+                            if (!val.invalid) {
+                                let name = toValidQueryName(element.dataset.for);
+
+                                $(`input[type=date][name=${name}]`,fieldsets).val(val.toISODate());
+                            } else {
+                                if ($(element).attr("value")) {
+                                        var oldVal = luxon.DateTime.fromFormat($(element).attr("value"), 'D', { locale: '@System.Globalization.CultureInfo.CurrentUICulture.Name' });
+                                    if (!oldVal.invalid) {
+                                        this.value($(element).attr("value"));
+                                    }
+                                }
+                                alert('@Localizer["Invalid format of date"]');
+                            }
+                        }
+                    });
+
+
+                    /** Datetime */
+                    $("input[type=datetime-local]", fieldsets).change(function () {
+                        let name = toValidQueryName(this.name);
+                        let val = luxon.DateTime.fromISO(this.value)
+                            .setLocale('@System.Globalization.CultureInfo.CurrentUICulture.Name');
+
+                        let display = val
+                            .toLocaleString({ year: "numeric", month: "2-digit", day: "2-digit" })
+                            + ' ' + val.toLocaleString(luxon.DateTime.TIME_24_SIMPLE);
+
+                        console.log(val);
+
+                        $(`input[data-for=${name}]`, fieldsets)
+                            .val(display);
+                    });
+                    $("input.datetime-placeholder", fieldsets).on('focusin', function () {
+                        this.dataset.val = this.value;
+                    });
+
+                    $("input.datetime-placeholder:not([readonly])", fieldsets).kendoMaskedTextBox({
+                        mask: "00/00/0000 00:00",
+                        change: function (event) {
+                            let val = luxon.DateTime.fromFormat(this.value(), 'D T', { locale: '@System.Globalization.CultureInfo.CurrentUICulture.Name' });
+
+                            let element = this.element.get(0);
+
+                            if (!val.invalid) {
+                                let iso = val
+                                    .toISODate()
+                                    + 'T' + val.toLocaleString(luxon.DateTime.TIME_24_SIMPLE);
+                                let name = toValidQueryName(element.dataset.for);
+                                $(`input[type=datetime-local][name=${name}]`, fieldsets).val(iso);
+                            } else {
+                                if ($(element).attr("value")) {
+                                    var oldVal = luxon.DateTime.fromFormat($(element).attr("value"), 'D', { locale: '@System.Globalization.CultureInfo.CurrentUICulture.Name' });
+                                    if (!oldVal.invalid) {
+                                        this.value($(element).attr("value"));
+                                    }
+                                }
+                                alert('@Localizer["Invalid format of date"]');
+                            }
+                        }
+                    });
+
+                })
+            </script>
+        }
+    }
+</fieldsets>

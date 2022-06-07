@@ -1,0 +1,64 @@
+﻿@{
+    Layout = "_Layout";
+}
+<script>
+    
+    const Timecode = (function () {
+        const zeroPad = (num, places) => String(num).padStart(places, '0')
+        function Timecode(h, m, s, f, r) {
+            this.hours = parseInt(h);
+            this.minutes = parseInt(m);
+            this.seconds = parseInt(s);
+            this.frames = parseFloat(f);
+            this.rational = r;
+            this.invalid = null;
+            if (this.minutes > 59) {
+                this.invalid = '@Localizer["Minute is invalid"]';
+            }
+            if (this.seconds > 59) {
+                this.invalid = '@Localizer["Second is invalid"]';
+            }
+            if (this.frames >= this.rational) {
+                this.invalid = '@Localizer["Frame is invalid"]';
+            }
+
+            if (this.rational <= 0) {
+                 this.invalid = '@Localizer["Rational is invalid"]';
+            }
+
+            this.toString = function () {
+                return this.invalid ? '@Localizer["Invalid timecode"]'
+                    :`${zeroPad(this.hours, 2)}:${zeroPad(this.minutes, 2)}:${zeroPad(this.seconds, 2)}.${zeroPad(this.frames, 2)}`;
+            }
+
+           this.totalMiliseconds = function () {
+                return this.invalid ? 0 : (this.hours * 3600 + this.minutes * 60 + this.seconds) * 1000 + this.frames * (1000 / this.rational);
+            }
+
+        }
+        function parse(timecode, rational=25) {
+            var match = new RegExp(/(?<h>[0-9]{2}):(?<m>[0-9]{2}):(?<s>[0-9]{2})[\.:](?<f>[0-9]{2})/gm).exec(timecode);
+            if (match) {
+                return new Timecode(match.groups['h'], match.groups['m'], match.groups['s'], match.groups['f'], rational);
+            }
+            return undefined;
+        }
+
+        function fromMiliseconds(miliseconds, rational = 25) {
+            if (rational <= 0 ) {
+                return undefined;
+            }
+            let totalSeconds = Math.floor(miliseconds / 1000);
+            let hours = Math.floor(totalSeconds / 3600);
+            let minutes = Math.floor((totalSeconds - hours * 3600) / 60);
+            let seconds = (totalSeconds - hours * 3600 - minutes * 60);
+            let frames = Math.floor((miliseconds - totalSeconds * 1000) /(1000 / rational));
+            return new Timecode(hours, minutes, seconds, frames, rational);
+        }
+        return {
+            parse: parse,
+            fromMiliseconds: fromMiliseconds
+        };
+    })();
+
+</script>

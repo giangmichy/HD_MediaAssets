@@ -1,0 +1,229 @@
+﻿@model ContentDetailViewModel
+
+@{
+    Layout = null;
+    var mode = HD.Station.ComponentModel.FormMode.Details;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var profileId = _options.Value.MetadataId;
+    var pathBase = ViewData["Message"];
+
+    var docTypeId = _options.Value.AssetTypes.Docs;
+    var docExists = false;
+
+    var disableEdit = (bool) ViewBag.IsEditable ? "" : "disabled";
+    var disableEditMessage = (string)ViewBag.IsEditableMessage ?? "";
+
+    var allowReadContent = ViewBag.AllowReadContent != null ? (bool)ViewBag.AllowReadContent : (bool) ViewBag.IsEditable;
+    var disableRead = allowReadContent ? "" : "disabled";
+
+
+    var useUploadDropdownButton = _options.Value.ContentUIOptions.UseUploadDropDownButton;
+}
+<script>
+
+    if ("@docTypeId" == null || "@docTypeId" == "" || "@docTypeId" == "00000000-0000-0000-0000-000000000000") {
+        alert("@Localizer["Asset Type Document was not configured!"]");
+    }
+
+    console.log("Info_TimeToGetUploadTypes", "@ViewBag.Info_TimeToGetUploadTypes");
+    console.log("Info_Editable", @Json.Serialize(ViewBag.IsEditable));
+</script>
+<form id="contentDetailForm" asp-action="UpdateMetadata" class="form-horizontal form-sm">
+
+    @{
+        var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync("MAM.Content", Model.Content ?? new Content(), culture, mode);
+        await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
+                { "Mode", mode} });
+
+    }
+    @*@await Component.InvokeAsync("HD.Station.WebComponents.Fieldset", new { id = Model.Id, profileId = profileId, mode = mode })*@
+
+
+        <div class="text-center" style="margin-top: 10px">
+            <div class="btn-group p-l p-r" style="display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;">
+                <button id="create-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
+                <button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
+                <button id="delete-btn" @disableRead type="button" @disableEdit data-id="@Model.Id" class="btn btn-danger-outline"><span class="icon icon-action-delete"></span> @Localizer["Delete"] </button>
+                @if (useUploadDropdownButton)
+                {
+                    <div class="btn-group" id="upload-btn-group">
+                        @{
+                            var defaultUpload = Model?.UploadTypes?.FirstOrDefault();
+                            if (string.IsNullOrEmpty(defaultUpload?.DisplayName))
+                            {
+
+                                <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
+                            }
+                            else
+                            {
+                                <a @disableRead href="#" class="btn btn-primary-outline"
+                                   data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
+                                    <span class="icon icon-action-upload"></span>
+                                    @(defaultUpload.DisplayName)
+                                </a>
+                                <button @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
+                                        class="btn btn-primary-outline" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
+                                    <span class="caret"></span>
+                                    <span class="sr-only">@Localizer["Upload options"]</span>
+                                </button>
+                                <ul @disableRead id="upload-menu" class="dropdown-menu">
+                                    @{
+                                        if (Model.UploadTypes != null)
+                                        {
+                                            foreach (var upload in Model.UploadTypes)
+                                            {
+                                                <li><a href="#" data-id="@Model.Id" data-name="@upload.Name" data-uploadtype="@upload.Id" data-assettype="@upload.AssetTypeId" data-isoverwrite="@upload.IsOverwite.ToString().ToLower()">@upload.DisplayName</a></li>
+                                            }
+                                        }
+                                    }
+                                </ul>
+                                        }
+                        }
+
+                    </div>
+                                        }
+                                        else
+                                        {
+                    <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline @(Model.Uploadable ? "" : "disabled")" @(Model.Uploadable ? "" : "disabled") data-id="@Model.Id"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
+                    <button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
+                                        }
+                <button @disableRead id="viewWorkflow-btn"  type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
+                @*<button id="viewdoc-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewDocsWindow"><span class="icon icon-eye"></span> @Localizer["View Documents"] </button>*@
+                <button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
+                <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline hidden-xs"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
+                @*<button id="btnOpenOTT" type="button" data-id="@Model.Id" class="btn btn-success-outline">
+            <span class="icon icon-mobile"></span>@Localizer["OTT"]
+        </button>
+        <button id="btnOpenEpisode" type="button" data-id="@Model.Id" class="btn btn-success-outline">
+            <span class="icon icon-menu"></span>@Localizer["Episode"]
+        </button>*@
+                <button @disableRead id="btnOpenMetadata" type="button" data-id="@Model.Id" class="btn btn-success-outline hidden-xs">
+                    <span class="icon icon-menu"></span>@Localizer["Metadata"]
+                </button>
+            </div>
+            
+        </div>
+</form>
+
+
+
+<div id="viewDocsWindow" class="modal fade col-md-12 col-lg-10 col-lg-offset-1" role="dialog">
+    <div class="modal-dialog w-full">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["View Documents"]</h4>
+            </div>
+            <div id="viewDocModal" class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="MetadataModal" class="modal fade" tabindex="-1" role="dialog">
+
+</div>
+
+<script>
+    require(['content/detail'], function (assetDetailModule) {
+    	assetDetailModule.init({
+            contentId: "@Model.Id",
+            previewWindowName: "@Localizer["Preview and Approve"]",
+            viewWorkflowWindowName: "@Localizer["View Workflow"] - " + $("#contentDetailForm [name=Name]").val(),
+            uploadWindowName: "@Localizer["Upload Management"]",
+            basePath: "@Url.Content("~/")",
+            confirmDelete:"@Localizer["Are you sure to delete this item?"]"
+        });
+
+        $(document).ready(function () {
+            if (!$("#contentDetailForm [name=Workflow]").val()) {
+                @*$("#preview-btn").attr("disabled", true);
+                $("#preview-btn").attr("title", "@Localizer["This content has invalid workflow attached!"]");*@
+                $("#viewWorkflow-btn").attr("disabled", true);
+                $("#viewWorkflow-btn").attr("title", "@Localizer["This content has invalid workflow attached!"]");
+                $("#upload-btn").attr("disabled", true);
+                $("#upload-btn").attr("title", "@Localizer["This content doesn't allow to Upload, check its workflow again!"]");
+                $("#ingest-btn").attr("disabled", true);
+				$("#ingest-btn").attr("title", "@Localizer["This content doesn't allow to Ingest, check its workflow again!"]");
+				//$("#btnOpenOTT").attr("disabled", true);
+				//$("#btnOpenEpisode").attr("disabled", true);
+            }
+
+            var docExists = @Json.Serialize(docExists);
+            if (!docExists) {
+                $("#viewdoc-btn").attr("disabled", true);
+                $("#viewdoc-btn").attr("title", "@Localizer["This content doesn't has any document files for preview!"]");
+            }
+
+
+            $("#btnOpenMetadata").on('click', function (e) {
+				if ($(this).data("id") === '@Guid.Empty') {
+					alert('@Localizer["Select a content first"]');
+					return;
+				}
+				LoadMetadata($(this).data("id"));
+			});
+			//Load Metadata
+			function LoadMetadata(idOTT) {
+				console.log("Load Metadata " + idOTT);
+				$("#MetadataModal")
+                    .load(`@Url.Action("OTTExtension", new { id = Model.Id })`
+						, function () {
+							$.validator.unobtrusive.parse("#MetadataConfig")
+						}
+					);
+				$("#MetadataModal").modal("show");
+				console.log("Show Metadata");
+			}
+
+			@*$("#btnOpenOTT").on('click', function (e) {
+				if ($(this).data("id") === '@Guid.Empty') {
+					alert('@Localizer["Content null"]');
+					return;
+				}
+				LoadOTT($(this).data("id"));
+			});
+			$("#btnOpenEpisode").on('click', function (e) {
+				if ($(this).data("id") === '@Guid.Empty') {
+					alert('@Localizer["Content null"]');
+					return;
+				}
+				LoadEpisode($(this).data("id"));
+			});
+			// Load OTT
+			function LoadOTT(idOTT) {
+				console.log("Load OTT " + idOTT);
+				$("#OttModal")
+					.load('mam/content/OTTDetails?contentId=' + idOTT
+                    , function () {
+						$.validator.unobtrusive.parse("#EditOTT")
+                    }
+                    );
+				$("#OttModal").modal("show");
+				console.log("OTT done" + $("#OttModal"));
+			}
+			// Load ContentEpisode
+			function LoadEpisode(idEpisode) {
+				console.log("Load Content Episode " + idEpisode);
+				$("#contentEpisodeModal")
+						.load('mam/content/ContentEpisode?contentId=' + idEpisode
+						, function () {
+							$.validator.unobtrusive.parse("#ContentEpisodeForm")
+						}
+					);
+				$("#contentEpisodeModal").modal("show");
+				console.log("Episode done");
+			}*@
+        });
+        $("#contentDetailForm select[multiple]").kendoMultiSelect();
+         //$('input[name="Duration"]').kendoMaskedTextBox({
+         //               mask: "00:00:00"                    
+         //           });
+    });
+</script>

@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Features\Shared\Components\AssetDownload\Default.cshtml" />
+    <None Remove="Features\Shared\Components\AssetDownload\_ViewImports.cshtml" />
+    <None Remove="Features\Shared\Components\ApprovedContentsReport\Default.cshtml" />
+    <None Remove="Features\Shared\Components\ApprovedContentsReport\_ViewImports.cshtml" />
+    <None Remove="Features\Shared\Components\ApprovedContents\Default.cshtml" />
+    <None Remove="Features\Shared\Components\ApprovedContents\_ViewImports.cshtml" />
+    <None Remove="Features\Shared\Components\ContentReport\Default.cshtml" />
+    <None Remove="Features\Shared\Components\ContentReport\_ViewImports.cshtml" />
+    <None Remove="Features\Shared\Components\GeneralProgramme\Default.cshtml" />
+    <None Remove="Features\Shared\Components\GeneralProgramme\_ViewImports.cshtml" />
+    <None Remove="Features\Shared\Components\GeneralReport\Default.cshtml" />
+    <None Remove="Features\Shared\Components\GeneralReport\_ViewImports.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Dashboard.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Common" Version="$(STATION_REF_VERSION)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Features\Shared\Views\" />
+    <Folder Include="wwwroot\lib\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Features\Shared\Components\AssetDownload\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\AssetDownload\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ApprovedContentsReport\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ApprovedContentsReport\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ApprovedContents\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ApprovedContents\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ContentReport\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ContentReport\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\GeneralProgramme\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\GeneralProgramme\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\GeneralReport\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\GeneralReport\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ContentsOfUser\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\ContentsOfUser\_ViewImports.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="wwwroot\js\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\**\*.*" />
+  </ItemGroup>
+</Project>

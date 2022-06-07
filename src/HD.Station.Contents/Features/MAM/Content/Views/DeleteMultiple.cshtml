@@ -1,0 +1,154 @@
+﻿@{
+    Layout = null;
+    var disabledAll = ((Model?.Allowed?.Any() ?? false) || (Model?.AdminAllowed?.Any() ?? false)) ? "" : "disabled";
+    var forceDeleteDisabled = (Model?.ForceDeleteAllowed ?? false) ? "" : "disabled";
+}
+@model ContentDeleteMultipleViewModel
+<div class="modal-header flex-0">
+    <button type="button" class="close" data-dismiss="modal">&times;</button>
+    <h4 class="modal-title">@Localizer["Confirm for delete"]</h4>
+</div>
+<div class="modal-body flex-1" style="height: calc(100% - 120px)">
+    <form id="delete-multiple-form" asp-area="MAM" asp-controller="Content" asp-action="DeleteMultiple" method="post" class="form-horizontal">
+        <div class="form-group row" style="max-height: 250px; overflow: auto">
+            @{
+                foreach (var content in Model.Contents)
+                {
+                    var adminAllowed = Model.AdminAllowed.Contains(content.Id);
+                    var allowed = Model.Allowed.Contains(content.Id) || adminAllowed;
+
+                    var disabled = allowed || adminAllowed ? "" : "disabled";
+                    var check = allowed || adminAllowed ? "checked" : "";
+
+                    <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
+                        <label>
+                            <input name="ids[]" @disabled @check @(allowed? "data-allowed":"") @(adminAllowed? "data-admin-allowed":"") value="@content.Id" type="checkbox">
+                            <span class="custom-control-indicator" style="top: -1px;"></span>
+                            @content.Code - @content.Name
+                        </label>
+                    </div>
+                }
+            }
+        </div>
+        <div class="form-group row">
+            <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
+                <label>
+                    <input name="ForceDelete" @forceDeleteDisabled value="true" type="checkbox" title="@((Model?.ForceDeleteAllowed ?? false) ? Localizer["Unauthorized"].Value : "")">
+                    <span class="custom-control-indicator" style="top: -1px;"></span>
+                    @Localizer["Request delete immediately"]
+                    @if (!string.IsNullOrEmpty(Model.ForceDeleteMessage))
+                    {
+                        <strong>(@Model.ForceDeleteMessage)</strong>
+                    }
+                </label>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-8 col-md-offset-1">
+              
+                    @{ if (Model?.Templates != null) {
+                            foreach (var option in Model.Templates) {
+                        <div class="radio">
+                            <label>
+                                <input type="radio" name="JobTemplateId" value="@option.Id" disabled style="margin-top: 2px;"/>
+                                @Localizer[option.Name]
+                            </label>
+                            <br />
+                            <label class="text-muted">@option.Description</label>
+                        </div>
+                                } }
+                        }
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"> <label>@Localizer["Priority"]</label></div>
+            <div class="col-md-8">
+                @{
+                    var priority = Priority.Medium;
+
+                    var options = EnumUtil.GetValues<Priority>()
+                                .Select(e => new SelectListItem { Text = e.DisplayValue(), Value = e.StringValue(), Selected = priority.IntValue() == e.IntValue() });}
+                <select class="form-control" name="Priority" disabled asp-items="@options"></select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"> <label>@Localizer["Description"]</label></div>
+            <div class="col-md-8">
+                <textarea class="form-control" disabled name="Description"></textarea>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer flex-0">
+    <button id="submitMultipleDelete" @disabledAll type="submit" form="delete-multiple-form" class="btn btn-danger"><span class="icon icon-trash"></span> @Localizer["Delete"]</button>
+    <button type="button" class="btn btn-primary" data-dismiss="modal">@Localizer["Close"] </button>
+
+</div>
+
+<script>
+    require(['module/manager'], function (manager) {
+        var notification = $("#notification").kendoNotification().data("kendoNotification");
+
+        $("#delete-multiple-form input[name=ForceDelete]").change(function () {
+            if ($(this).is(":checked")) {
+                $("#delete-multiple-form select, #delete-multiple-form input[type=radio], #delete-multiple-form textarea").removeAttr("disabled");
+                $("#delete-multiple-form [name=ids\\[\\]]").attr("disabled", "");
+                $("#delete-multiple-form [data-admin-allowed]").removeAttr("disabled");
+                if ($("#delete-multiple-form input[type=radio][name=JobTemplateId]").length > 0) {
+                    $("#delete-multiple-form input[type=radio][name=JobTemplateId]").get(0).checked = true;
+                }
+            } else {
+                $("#delete-multiple-form select, #delete-multiple-form input[type=radio], #delete-multiple-form textarea").attr("disabled", "");
+                $("#delete-multiple-form [name=ids\\[\\]]").attr("disabled", "");
+                $("#delete-multiple-form [data-allowed]").removeAttr("disabled");
+                if ($("#delete-multiple-form input[type=radio][name=JobTemplateId]").length > 0) {
+                    $("#delete-multiple-form input[type=radio][name=JobTemplateId]").prop("checked", false);
+                }
+            }
+            checkDeleteEnabled();
+        });
+        function checkDeleteEnabled() {
+            if ($("#delete-multiple-form [name=ids\\[\\]][data-allowed]:checked:not(:disabled)").length > 0
+                ||$("#delete-multiple-form [name=ids\\[\\]][data-admin-allowed]:checked:not(:disabled)").length > 0) {
+                $("#submitMultipleDelete").removeAttr("disabled");
+            } else {
+                $("#submitMultipleDelete").attr("disabled", "");
+            }
+        }
+        checkDeleteEnabled();
+
+        manager.common.submitForm.init({
+            formId: 'delete-multiple-form',
+            responseCallback: function (response) {
+                console.log(response);
+                if (typeof response == 'object') {
+                    if (response.Succeeded) {
+                        $("#deleteModal").modal("hide");
+                        notification.show(response.Message);
+                        setTimeout(function () {
+                            var grid = $(".k-grid").data('kendoGrid');
+                            if (grid) {
+                                grid.dataSource.read();
+                            }
+                        }, 300);
+                        $("#detail-partial").load("MAM/Content/Detail", function () {
+                            $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
+                        });
+                        var stateObj = { id: "" };
+                        history.pushState(stateObj, "Content Management", "MAM/Content/Index");
+                    }
+                    else {
+                        alert(response.Message);
+                    }
+                }
+                else {
+                    alert(response);
+                }
+            }
+        });
+    });
+</script>
+
+
+
+

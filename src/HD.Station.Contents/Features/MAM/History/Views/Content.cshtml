@@ -1,0 +1,517 @@
+﻿@model HistoryContentViewModel
+@{
+    var layout = ViewBag.Layout != null ? (string)ViewBag.Layout : "_Layout";
+    var message = ViewBag.Notice as NoticeModel;
+    ViewData["Title"] = Localizer["Content Log - {0}",Model.ContentName];
+    var downloadStatusDic = ViewBag.DownloadStatusDic != null ? (Dictionary<int, DownloadStatusContextual>)ViewBag.DownloadStatusDic: new Dictionary<int, DownloadStatusContextual>().DefaultIfEmpty();
+    var selectedHistoryType = (ViewBag.SelectedHistoryType != null) ? (ContentHistoryType)ViewBag.SelectedHistoryType : ContentHistoryType.ContentLog;
+}
+@{
+    var properties = typeof(HistoryContentModel).GetProperties().OrderBy(p => p.GetCustomAttribute<GridDisplayAttribute>()?.Order ?? 999);
+    List<object> mockList = new List<object> { };
+    var groupable = false;
+    var groups = new List<object>();
+}
+<head>
+    <script src="~/lib/google/diff_match_patch.js"></script>
+</head>
+<style>
+    #gridLogContent {
+        height: 100% !important;
+        width: 100%;
+    }
+
+    #gridLogContent-Container {
+        height: calc(100% - 75px) !important;
+        display: flex;
+        flex-direction: row;
+    }
+
+    #gridLogContent-CompareView {
+        width: 40%;
+    }
+
+    #comparePanel {
+        background: #fff;
+        color: #000;
+        white-space: pre;
+    }
+    #comparePanel ins {
+        background: #e6ffe6;
+    }
+
+    #comparePanel del {
+        background: #ffe6e6;
+    }
+</style>
+@{
+    if (selectedHistoryType.Equals(ContentHistoryType.Audit))
+    {
+       <style>
+           #gridLogContent{
+               width:60%;
+           }
+       </style>
+    }
+}
+@if (layout.Equals("_ModalLayout"))
+{
+    Layout = null;
+    <div class="modal-dialog modal-lg" style="width:90%;height:90%">
+        <div class="modal-content h-100" style="display:flex;flex-direction:column">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title text-center">@Localizer["Content History"] - @Model.ContentName</h4>
+            </div>
+            <div class="modal-body" style="display:flex;flex-direction:column;flex:1">
+                <div notice-for="message"></div>
+                <div class="flextable table-actions">
+                    <div class="flextable-item flextable-primary">
+                        <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+                            <span class="icon icon-search"></span>
+                            <input type="search" id="filterText" class="form-control input-block " value="@Model.FilterText" placeholder="Search...">
+                        </div>
+                        <div class="btn-toolbar-item input-with-icon">
+                            <button id="clearFilter" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
+                        </div>
+                    </div>
+                    <div class="flextable-item">
+                        <div class="checkbox custom-control custom-checkbox" style="margin: 0 10px 0 0">
+                            <label>
+                                <input id="swDescriptionViewType" type="checkbox" class="form-control">
+                                <span class="custom-control-indicator"></span>
+                                @Localizer["Raw"]
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flextable-item">
+                        <select id="contentHistoryType" class="form-control" style="width:max-content">
+                            @{
+                                <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
+                            }
+                            @{
+                                foreach (var item in Model.ContentHistoryType.Where(a=>a.Text!=selectedHistoryType.DisplayValue()))
+                                {
+                                    <option value="@item.Value">@Localizer[item.Text]</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div id="gridLogContent-Container">
+                    @(Html.Kendo()
+            .Grid(mockList)
+            .Name("gridLogContent")
+            .Columns(columns =>
+            {
+                foreach (var property in properties)
+                {
+                    if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                    {
+                        var attr = property.GetCustomAttribute<GridDisplayAttribute>();
+                        var name = attr.Name ?? property.Name;
+                        var bound = columns.Bound(name)
+                                           .Sortable(attr.Sortable)
+                                           .Filterable(attr.Filterable)
+                                           .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
+                                           .Width(attr.Width)
+                                           .Groupable(attr.Groupable);
+                        if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                        {
+                            bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                        }
+                        else if (name.Equals(nameof(HistoryContentModel.Description)))
+                        {
+                            bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
+                        }
+                    }
+                }
+            })
+            .Events(events => events.Change("gridLogContent_OnRowSelect"))
+            .NoRecords(x => x.Template(Localizer["No records found"].Value))
+            .HtmlAttributes(new { @class = "k-grid-dynamic h-100" })
+            .Scrollable(scroll => scroll
+                .Enabled(true)
+            )
+            .Pageable(pageable => pageable
+                .Refresh(true)
+                .PageSizes(new int[] { 50, 100, 150 })
+                .ButtonCount(5)
+            )
+            .Selectable(selectable => selectable
+                .Mode(GridSelectionMode.Multiple)
+            )
+            .Filterable()
+            .Sortable()
+            .Groupable(groupable)
+            .ColumnMenu(true)
+            .Resizable(config => { config.Columns(true); })
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(50)
+                .Sort(s => s.Add("DateTime").Descending())
+                .Read(read => read.Action("Read","History",new {id=Model.ContentId, contentHistoryType=selectedHistoryType}))
+            )
+            .Deferred()
+            )
+                    <div id="gridLogContent-CompareView"  class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
+                        <div class="flex-0">
+                            <span id="compareStatus" style="margin-top: 5px;"></span>
+                        </div>
+                        <div class="flex-1">
+                            <div id="comparePanel" class="panel panel-default p-a-0"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-Close" type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    Layout = layout;
+    <div class="hr-divider">
+        <h3 class="hr-divider-content hr-divider-heading">@Model.ContentName</h3>
+    </div>
+    <div notice-for="message"></div>
+    <div class="flextable table-actions">
+        <div class="flextable-item flextable-primary">
+            <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+                <span class="icon icon-search"></span>
+                <input type="search" id="filterText" class="form-control input-block " value="@Model.FilterText" placeholder="Search...">
+            </div>
+            <div class="btn-toolbar-item input-with-icon">
+                <button id="clearFilter" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
+            </div>
+        </div>
+        <div class="flextable-item">
+            <div class="checkbox custom-control custom-checkbox" style="margin: 0 10px 0 0">
+                <label>
+                    <input id="swDescriptionViewType" type="checkbox" class="form-control">
+                    <span class="custom-control-indicator"></span>
+                    @Localizer["Raw"]
+                </label>
+            </div>
+        </div>
+        <div class="flextable-item">
+            <select id="contentHistoryType" class="form-control" style="width:max-content">
+                @{
+                    <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
+                }
+                @{
+                    foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
+                    {
+                        <option value="@item.Value">@Localizer[item.Text]</option>
+                    } 
+                }
+            </select>
+        </div>
+    </div>
+    <div id="gridLogContent-Container">
+        @(Html.Kendo()
+            .Grid(mockList)
+            .Name("gridLogContent")
+            .Columns(columns =>
+            {
+                foreach (var property in properties)
+                {
+                    if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                    {
+                        var attr = property.GetCustomAttribute<GridDisplayAttribute>();
+                        var name = attr.Name ?? property.Name;
+                        var bound = columns.Bound(name)
+                                           .Sortable(attr.Sortable)
+                                           .Filterable(attr.Filterable)
+                                           .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
+                                           .Width(attr.Width)
+                                           .Groupable(attr.Groupable);
+                        if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                        {
+                            bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                        }
+                        else if (name.Equals(nameof(HistoryContentModel.Description)))
+                        {
+                            bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
+                        }
+                    }
+                }
+            })
+            .Events(events => events.Change("gridLogContent_OnRowSelect"))
+            .NoRecords(x => x.Template(Localizer["No records found"].Value))
+            .HtmlAttributes(new { @class = "k-grid-dynamic " })
+            .Scrollable(scroll => scroll
+                .Enabled(true)
+            )
+            .Pageable(pageable => pageable
+                .Refresh(true)
+                .PageSizes(new int[] { 50, 100, 150 })
+                .ButtonCount(5)
+            )
+            .Selectable(selectable => selectable
+                .Mode(GridSelectionMode.Multiple)
+            )
+            .Filterable()
+            .Sortable()
+            .Groupable(groupable)
+            .ColumnMenu(true)
+            .Resizable(config => { config.Columns(true); })
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(50)
+                .Sort(s => s.Add("DateTime").Descending())
+                .Read(read => read.Action("Read","History",new {Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
+            )
+            .Deferred()
+            )
+        <div id="gridLogContent-CompareView" class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
+            <div class="flex-0">
+                <span id="compareStatus" style="margin-top: 5px;"></span>
+            </div>
+            <div class="flex-1">
+                <div id="comparePanel" class="panel panel-default p-a-0"></div>
+            </div>
+        </div>
+    </div>
+}
+<script id="ContentHistoryAuditDescription" type="text/x-kendo-template">
+    @*Audit*@
+    @*<span onclick="ViewDetailAuditDescription(#=data.Audit.Id#)">#=Description#</span>*@
+</script>
+<script id="ContentHistoryContentDeleteDescription" type="text/x-kendo-template">
+    @*ContentDelete*@
+    #var status = data.ContentDelete.Status;#
+    #var fileName = data.ContentDelete.FileName || "";#
+    #var AssetId = data.ContentDelete.AssetId || "";#
+    #var url = "@Url.Action("Index", "Assets", new { Area = "MediaAssets", AssetId = "$AssetId" })";#
+    #url = url.replace("$AssetId",AssetId);#
+    @*#var contextual = downloadStatusDic[status].Contextual || "";#*@
+    <a href="#=url#">#=fileName#</a>
+    <span class="icon icon-right"></span>
+    @*<span class="text-#=contextual#">#=downloadStatusDic[status].Name#</span>*@
+    <span>#=status#</span>
+    @*#=Description#*@
+</script>
+<script id="ContentHistoryContentLogDescription" type="text/x-kendo-template">
+    @*ContentLog*@
+    #=Description#
+</script>
+<script id="ContentHistoryAssetDownloadDescription" type="text/x-kendo-template">
+    @*AssetDownload*@
+    #var status = data.AssetDownload.Status;#
+    #var fileName = data.AssetDownload.FileName || "";#
+    #var AssetId = data.AssetDownload.AssetId || "";#
+    #var url = "@Url.Action("Index", "Assets", new { Area = "MediaAssets", AssetId = "$AssetId" })";#
+    #url = url.replace("$AssetId",AssetId);#
+    #var contextual = downloadStatusDic[status].Contextual || "";#
+    <a href="#=url#">#=fileName#</a>
+    <span class="icon icon-right"></span>
+    <span class="text-#=contextual#">#=downloadStatusDic[status].Name#</span>
+    @*#=Description#*@
+</script>
+<script id="ContentHistoryAssetDeleteDescription" type="text/x-kendo-template">
+    @*AssetDelete*@
+    #var status = data.AssetDelete.Status;#
+    #var fileName = data.AssetDelete.FileName || "";#
+    #var AssetId = data.AssetDelete.AssetId || "";#
+    #var url = "@Url.Action("Index", "Assets", new { Area = "MediaAssets", AssetId = "$AssetId" })";#
+    #url = url.replace("$AssetId",AssetId);#
+    @*#var contextual = downloadStatusDic[status].Contextual || "";#*@
+    <a href="#=url#">#=fileName#</a>
+    <span class="icon icon-right"></span>
+    @*<span class="text-#=contextual#">#=downloadStatusDic[status].Name#</span>*@
+    <span>#=status#</span>
+    @*#=Description#*@
+</script>
+<script>
+    var downloadStatusDic = @Html.Raw(Json.Serialize(downloadStatusDic));
+    function RenderContentHistoryDescription(data) {
+        @*var listHistoryFilterType = @Html.Raw(Json.Serialize(Model.ContentHistoryType));*@
+        //console.log(listHistoryFilterType);
+        try {
+            if (!($("#swDescriptionViewType").is(":checked"))) {
+                var currentHistoryType = $("#contentHistoryType").val();
+                switch (currentHistoryType) {
+                    //case "0": {
+                    //    var template = kendo.template($("#ContentHistoryAuditDescription").html());
+                    //    var result = template(data);
+                    //    return result;
+                    //}
+                    //    break;
+                    case "1": {
+                        var template = kendo.template($("#ContentHistoryContentLogDescription").html());
+                        var result = template(data);
+                        return result;
+                    }
+                        break;
+                    case "2": {
+                        var template = kendo.template($("#ContentHistoryAssetDownloadDescription").html());
+                        var result = template(data);
+                        return result;
+                    }
+                        break;
+                    case "3": {
+                        var template = kendo.template($("#ContentHistoryContentDeleteDescription").html());
+                        var result = template(data);
+                        return result;
+                    }
+                        break;
+                    case "4": {
+                        var template = kendo.template($("#ContentHistoryAssetDeleteDescription").html());
+                        var result = template(data);
+                        return result;
+                    }
+                        break;
+                }
+            }
+        } catch (e) {
+            console.log(e);
+            return data.Description;
+        }
+        return data.Description;
+    }
+    require(["jquery", 'kendo.grid.min', 'kendo.aspnetmvc.min',"luxon/luxon"], function ($) {
+        // put deferred grid javascript inside require
+        @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
+        InitEventGrid();
+        function InitEventGrid() {
+            var getData = function () {
+                console.log($("#contentHistoryType").val());
+                return {
+                    contentHistoryType: $("#contentHistoryType").val(),
+                    filterText: $("#filterText").val()
+                }
+            }
+
+            var refreshData = function () {
+                refreshView();
+                var grid = $("#gridLogContent").data("kendoGrid");
+                $("#gridLogContent").data("kendoGrid").dataSource.data([]);
+                grid.dataSource.transport.options.read.data = getData;
+                $("#gridLogContent").data("kendoGrid").dataSource.read();
+                $("#gridLogContent").data("kendoGrid").refresh();
+            }
+            $("#contentHistoryType").change(function (e) {
+                refreshData();
+            });
+
+            function refreshView() {
+                console.log("Test");
+                var currentHistoryType = $("#contentHistoryType").val();
+                if (currentHistoryType != "1") { //Audit
+                    $("#gridLogContent-CompareView").addClass("hidden");
+                    $("#gridLogContent").css("width", "100%");
+                } else {
+                    $("#gridLogContent-CompareView").removeClass("hidden");
+                    $("#gridLogContent").css("width", "60%");
+                }
+                refreshCompareView();
+            }
+            $("#swDescriptionViewType").change(function (e) {
+                refreshData();
+            });
+
+            $("#filterText").keypress(function (e) {
+                var keyCode = e.keyCode ? e.keyCode : e.which;
+                if (keyCode == 13 || keyCode == 10) {
+                    refreshData();
+                }
+            });
+
+            $("#clearFilter").click(function () {
+                $("#filterText").val("");
+                refreshData();
+            });
+        }
+        function refreshCompareView() {
+            $("#comparePanel").empty();
+            $("#compareStatus").empty();
+            countChange = 0;
+        }
+        function gridLogContent_OnRowSelect(e) {
+            var currentHistoryType = $("#contentHistoryType").val();
+            if (currentHistoryType == "1") { //Audit
+                var rows = e.sender.select();
+                var grid = $("#gridLogContent").data("kendoGrid");
+                var dataItem = grid.dataItem(rows);
+                if (dataItem) {
+                    refreshCompareView();
+                    //var currentValues = dataItem.Audit.CurrentValues;
+                    //var originalValues = dataItem.Audit.OriginValue;
+                    var properties = dataItem.AuditProperties || [""];
+                    ///Foreach properties audit display compare
+                    for (var i = 0; i < properties.length; i++) {
+                        console.log(properties[i]);
+                        var property = properties[i];
+                        var text1 = dataItem.Audit.OriginalValues[property] != null ? $("<div></div>").html(property + ": " + dataItem.Audit.OriginalValues[property]).text() : $("<div></div>").html(property + ": " + "").text();
+                        var text2 = dataItem.Audit.CurrentValues[property] != null ? $("<div></div>").html(property + ": " + dataItem.Audit.CurrentValues[property]).text() : $("<div></div>").html(property + ": " + "").text();
+                        launchCompare(text1, text2);
+                    }
+                }
+            }
+        }
+        var dmp = new diff_match_patch();
+        var countChange = 0;
+        function displayResult(ds, count, mode) {
+            countChange += count;
+            mode = mode ? ` - ${mode}` : "";
+            if (countChange == 0) {
+                document.getElementById("compareStatus").innerHTML = `<span class="text-primary">@Localizer["Nothing change"]</span>${mode}`;
+            } else {
+                document.getElementById("compareStatus").innerHTML = `<span class="text-primary">${countChange} @Localizer["changes"]</span>${mode}`;
+            }
+            $("#comparePanel").append($(`<div class="diff-container"></div>`).html(ds));
+        }
+
+        function launchCompare(text1, text2) {
+            dmp.Diff_Timeout = parseFloat(4); // seconds
+            dmp.Diff_EditCost = parseFloat(4);
+            var ms_start = (new Date()).getTime();
+            var d = dmp.diff_main(text1, text2);
+            var ms_end = (new Date()).getTime();
+            //if (document.getElementById('semantic').checked) {
+            dmp.diff_cleanupSemantic(d);
+            //}
+            //if (document.getElementById('efficiency').checked) {
+            //dmp.diff_cleanupEfficiency(d);
+            //}
+            diff_prettyHtml(d, displayResult);
+        }
+
+        diff_prettyHtml = function (diffs, callback) {
+            var html = [];
+            var pattern_amp = /&/g;
+            var pattern_lt = /</g;
+            var pattern_gt = />/g;
+            var pattern_para = /\n/g;
+            var diffCount = 0;
+            for (var x = 0; x < diffs.length; x++) {
+                var op = diffs[x][0];    // Operation (insert, delete, equal)
+                var data = diffs[x][1];  // Text of change.
+                var text = data.replace(pattern_amp, '&amp;').replace(pattern_lt, '&lt;')
+                    .replace(pattern_gt, '&gt;')
+                    .replace(pattern_para, '<br>');
+                switch (op) {
+                    case DIFF_INSERT:
+                        diffCount++;
+                        html[x] = '<ins>' + text + '</ins>';
+                        break;
+                    case DIFF_DELETE:
+                        diffCount++;
+                        html[x] = '<del>' + text + '</del>';
+                        break;
+                    case DIFF_EQUAL:
+                        html[x] = '<span>' + text + '</span>';
+                        break;
+                }
+            }
+            var rs = html.join('');
+            if (typeof callback == "function") {
+                callback(rs, diffCount, "@Localizer["Compare"]");
+            }
+            return rs;
+        };
+    });
+</script>

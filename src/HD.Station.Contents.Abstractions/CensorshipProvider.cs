@@ -1,0 +1,298 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using HD.Station.ComponentModel;
+using HD.Station.Contents;
+using HD.Station.Contents.Censorship;
+using HD.Station.Contents.Stores;
+using HD.Workflow.Models;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
+using HD.Station.Contents.Data;
+using Microsoft.Extensions.Localization;
+
+namespace HD.Workflow.Core {
+    //[Service(ServiceType = typeof(IActivityProvider))]
+    public class CensorshipProvider : ProviderBase {
+        private ILogger _logger;
+        private IRequestStore _requestStore;
+        private IApprovalStateStore _approvalStore;
+        private IApprovalTypeStore _approvalTypeStore;
+        private IApprovalLevelStore _approvalLevelStore;
+        private static readonly TaskState[] _States = new TaskState[] { TaskState.Empty, TaskState.Pending, TaskState.Succeeded, TaskState.Failed };
+        private IContentApprovalStore _contentApprovalStore;
+        private IContentsManager _contentsManager;
+        private IContentLogStore _contentLogStore;
+        private IStringLocalizer _s;
+        public CensorshipProvider(IServiceProvider serviceProvider,
+            /*ILogManager logManager,*/ IMemoryCache mc,
+            ILogger<CensorshipProvider> logger,
+            IContentApprovalStore stateStore,
+            IRequestStore requestStore,
+            IApprovalStateStore approvalStore,
+            IApprovalTypeStore approvalTypeStore,
+            IApprovalLevelStore approvalLevelStore
+            ,IContentsManager contentsManager
+            )
+            : base(serviceProvider, /*logManager,*/ mc, stateStore) {
+            _contentApprovalStore = stateStore;
+            _requestStore = requestStore;
+            _approvalStore = approvalStore;
+            _approvalTypeStore = approvalTypeStore;
+            _approvalLevelStore = approvalLevelStore;
+            _logger = logger;
+            _contentsManager = contentsManager;
+            _contentLogStore = serviceProvider.GetService<IContentLogStore>();
+            _s = serviceProvider.GetService<IStringLocalizer<CensorshipProvider>>();
+        }
+
+        public override TaskState[] States {
+            get {
+                return _States;
+            }
+        }
+
+
+        public override List<ParamInfoModel> HardDefinedParameters() {
+            var Parameters = new List<ParamInfoModel>
+            {
+                new ParamInfoModel()
+                {
+                    Name = "OperationAuthorizationRequirement",
+                    Prompt = "Operation authorization requirement",
+                    DefaultValue = null,
+                    SettableOnWorkflow = false,
+                    FormInputType = FormInputType.Select,
+                    ValueOptions = new ValueOptions()
+                    {
+                        IncludeDataset = true,
+                        Dataset = new List<ValueOption>
+                    {
+                        new ValueOption{Value = WorkflowOperations.RequestPending.Name, Text = WorkflowOperations.RequestPending.Name},
+                        new ValueOption{Value = WorkflowOperations.RequestProcessing.Name, Text = WorkflowOperations.RequestProcessing.Name},
+                        new ValueOption{Value = WorkflowOperations.RequestResult.Name, Text = WorkflowOperations.RequestResult.Name}
+                    }
+                    }
+                },
+                new ParamInfoModel()
+                {
+                    Name = "LevelId",
+                    Prompt = "Approval level",
+                    DefaultValue = null,
+                    SettableOnWorkflow = false,
+                    FormInputType = FormInputType.Select,
+                    ValueOptions = new ValueOptions()
+                    {
+                        IncludeDataset = true,
+                        Dataset = (GetApprovalLevelOptionsAsync().GetAwaiter().GetResult())
+                    }
+                },
+                new ParamInfoModel()
+                {
+                    Name = "LockEditing",
+                    Prompt = "Lock Editing",
+                    DefaultValue = false,
+                    SettableOnWorkflow = false,
+                    FormInputType = FormInputType.Checkbox,
+                    ValueOptions = new ValueOptions()
+                    {
+                        IncludeDataset = true,
+                        Dataset = EnumUtil.GetValues<TaskState>().Select(a=>new ValueOption(){ Text = a.DisplayValue(), Value = a.StringValue() }).ToList()
+                    }
+                }
+            };
+
+            var baseParameters = base.HardDefinedParameters() ?? new List<ParamInfoModel>();
+            return baseParameters.Merge(Parameters);
+        }
+
+        async Task<List<ValueOption>> GetApprovalLevelOptionsAsync() {
+            return (await _approvalLevelStore.FindAllAsync(l => true)).Select(l => new ValueOption {
+                Text = l.Name,
+                Value = l.Id.ToString()
+            }).ToList();
+        }
+
+        public override async Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity) {
+            var requestId = activity.Parameters.GetOption<Guid>("$RequestId");
+            var levelId = activity.Parameters.GetOption<Guid>("LevelId");
+            var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
+            var lockEditing = activity.Parameters.GetOption<TaskState[]>("LockEditing");
+            var contentRating = activity.Parameters.GetOption<string>("ContentRating");
+            var logs = new List<ContentLog>();
+            var lockeditContent = (lockEditing?.Contains(activity.State) ?? false);
+            var setContentRating = !string.IsNullOrEmpty(contentRating);
+            var configContentRating = activity.Parameters.ContainsKey("Rating");
+            var configLockEditContent = activity.Parameters.ContainsKey("LockEditing");
+
+            var checkLockEditContent = (lockeditContent && configLockEditContent);
+            var checkSetRatingContent = (setContentRating && configContentRating && (new List<TaskState>() { TaskState.Failed, TaskState.Succeeded }.Contains(activity.State)));
+            if (checkLockEditContent || checkSetRatingContent)
+            {
+                //Update Content
+                try
+                {
+                    var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
+                    if (oResult.Succeeded && content != null)
+                    {
+                        if (checkLockEditContent)
+                        {
+                            content.IsLockedForEditing = true;
+                            _logger.LogDebug($"[CensorshipProvider][Update Approval] Update content locked for editng");
+                            logs.Add(new ContentLog()
+                            {
+                                ContentId = content.Id,
+                                Name = $"{activity.ActivityName}",
+                                Description = $"Request set Locked edit content on Activity state = {activity.State.DisplayValue()}"
+                            });
+                        }
+                        if (checkSetRatingContent)
+                        {
+                            content.Rating = contentRating;
+                            _logger.LogDebug($"[CensorshipProvider][Update Approval] Update content rating : {contentRating}");
+                            logs.Add(new ContentLog()
+                            {
+                                ContentId = content.Id,
+                                Name = $"{activity.ActivityName}",
+                                Description = $"Request set content rating = {content.Rating}"
+                            });
+                        }
+                        var updateContent = await _contentsManager.UpdateAsync(content);
+                        _logger.LogDebug($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}, ContentId = {externalId} & update content & Update = {updateContent.Succeeded} & Message = {updateContent.Message}");
+                        if (updateContent.Succeeded)
+                        {
+                            logs.Add(new ContentLog
+                            {
+                                ContentId = content.Id,
+                                Name = $"{activity.ActivityName}",
+                                Description = $"Update content succeeded"
+                            });
+                        }
+                        else
+                        {
+                            logs.Add(new ContentLog
+                            {
+                                ContentId = content.Id,
+                                Name = $"{activity.ActivityName}",
+                                Description = $"Update content failed {updateContent.Exception?.Message ?? updateContent.Message}"
+                            });
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}, ContentId = {externalId} & update content & Message = {oResult.Message ?? "Content null"}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}, ContentId = {externalId} & update content & Message = {ex.Message}");
+                }
+            }
+
+            if (requestId != Guid.Empty && levelId != Guid.Empty && (activity.State != TaskState.Empty)) {
+                // Approve request
+                try {
+                    var request = await _requestStore.ReadByIdAsync(requestId);
+                    if (request != null && request.State == RequestState.Active) {
+                        await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState {
+                            RequestId = request.Id,
+                            ApprovalLevelId = levelId,
+                            State = GetApprovalStatus(activity.State),
+                            Reason = activity.Note,
+                            ContentId = externalId
+                        });
+                        
+                        logs.Add(new ContentLog
+                        {
+                            ContentId = externalId,
+                            Name = "Request was approved",
+                            Description = $"Request for {request.ApprovalType.Name} was {activity.State.DisplayValue()}"
+                        });
+                    }
+                }
+                catch (Exception ex) {
+                    _logger.LogWarning($"[CensorshipProvider][Update Approval] error: {ex.Message}, requestId: {requestId}, levelId: {levelId}");
+                }
+            }
+            else if (requestId == Guid.Empty && levelId != Guid.Empty
+               && (activity.State == TaskState.Pending || activity.State == TaskState.Processing)) {
+
+                // Create new approve request
+                var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
+                var approvalTypeId = activity.Parameters.GetValueOrDefault<Guid>("ApprovalTypeId");
+                if (approvalTypeId != Guid.Empty) {
+                    try {
+                        var (state, request) = await _requestStore.AddAsync(new Request {
+                            AssetId = assetId,
+                            ApprovalTypeId = approvalTypeId,
+                            ContentId = externalId,
+                            StartDate = DateTimeOffset.Now,
+                            State = RequestState.New,
+                            Status = ApprovalStatus.Pending
+                        });
+                        if (state.Succeeded) {
+                            activity.Note += $"Created request {request.Id}";
+                            var activeState = await _requestStore.ActiveRequestAsync(request.Id);
+                            if (activeState.Succeeded) {
+                                await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState {
+                                    RequestId = request.Id,
+                                    ApprovalLevelId = levelId,
+                                    State = GetApprovalStatus(activity.State),
+                                    Reason = activity.Note,
+                                    ContentId = externalId
+                                });
+
+                                logs.Add(new ContentLog
+                                {
+                                    ContentId = externalId,
+                                    Name = "Request was created",
+                                    Description = $"Request for {request.ApprovalType.Name} was created"
+                                });
+                            }
+                        }
+
+                    }
+                    catch (Exception ex) {
+
+                    }
+                }
+            }
+            else {
+                _logger.LogWarning($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}");
+                //if (activity.State != TaskState.Empty)
+                //{
+                //    var newLog = new ContentLog
+                //    {
+                //        ContentId = externalId,
+                //        Name = activity.ActivityName
+                //    };
+                //    if (activity.State == TaskState.Pending || activity.State == TaskState.Processing)
+                //    {
+                //        newLog.Description = "Content approve was requested";
+                //    }
+                //    else
+                //    {
+                //        newLog.Description = activity.State.DisplayValue();
+                //    }
+                //    logs.Add(newLog);
+                //}
+            }
+            (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();
+            try
+            {
+                await _contentLogStore.AddRangeAsync(logs);
+            }
+            catch { }
+
+        }
+
+        ApprovalStatus GetApprovalStatus(TaskState state) {
+            return state == TaskState.Succeeded ? ApprovalStatus.Accepted
+                : state == TaskState.Failed ? ApprovalStatus.Rejected
+                : state == TaskState.Pending || state == TaskState.Processing ? ApprovalStatus.Pending
+                : ApprovalStatus.Empty;
+        }
+    }
+}

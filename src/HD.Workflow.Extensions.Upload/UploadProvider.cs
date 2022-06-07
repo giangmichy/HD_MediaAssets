@@ -1,0 +1,255 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using System.Threading.Tasks;
+using System.Linq;
+using HD.Station.WebComponents.Upload;
+using HD.Station.ComponentModel;
+using HD.Workflow.Models;
+using HD.Data;
+using HD.Station.MediaAssets.Data;
+using HD.Station.MediaAssets;
+using Microsoft.Extensions.Logging;
+
+namespace HD.Workflow.Extensions
+{
+    public class UploadProvider : ProviderBase
+    {
+        protected IStore<AssetType, Guid> AssetTypeStore { get; set; }
+        protected IStore<StorageLocation, Guid> StorageLocationStore { get; set; }
+        protected IStore<AssetFilterProfile, Guid> AssetFilterProfileStore { get; set; }
+		protected IServiceProvider ServiceProvider { get; set; }
+		
+        public UploadProvider(
+            IStore<AssetType, Guid> assetTypeStore,
+            IStore<StorageLocation, Guid> storageStore,
+            IStore<AssetFilterProfile, Guid> filterStore,
+            IServiceProvider serviceProvider,
+            /*ILogManager logManager, */IMemoryCache mc,
+            IStateStore<DefaultProvider> stateStore) : base(serviceProvider, /*logManager,*/ mc, stateStore)
+        {
+            AssetTypeStore = assetTypeStore;
+            StorageLocationStore = storageStore;
+            AssetFilterProfileStore = filterStore;
+			ServiceProvider = serviceProvider;
+        }
+
+        public override List<ParamInfoModel> HardDefinedParameters()
+        {
+            var Parameters = new List<ParamInfoModel> {
+                new ParamInfoModel()
+                {
+                    Name = "OperationAuthorizationRequirement",
+                    Prompt = "Operation authorization requirement",
+                    DefaultValue = null,
+                    SettableOnWorkflow = false,
+                    FormInputType = FormInputType.Select,
+                    ValueOptions = new ValueOptions()
+                    {
+                        IncludeDataset = true,
+                        Dataset = new List<ValueOption>
+                        {
+                            new ValueOption{Value = WorkflowOperations.RequestPending.Name, Text = WorkflowOperations.RequestPending.Name},
+                            new ValueOption{Value = WorkflowOperations.RequestProcessing.Name, Text = WorkflowOperations.RequestProcessing.Name},
+                            new ValueOption{Value = WorkflowOperations.RequestResult.Name, Text = WorkflowOperations.RequestResult.Name}
+                        }
+                    }
+                }
+            };
+
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.ASSET_TYPE,
+                Prompt = "Asset type",
+                DefaultValue = null,
+                SettableOnWorkflow = false,
+                FormInputType = FormInputType.Select,
+                ValueOptions = new ValueOptions()
+                {
+                    IncludeDataset=true,
+                    Dataset = (AssetTypeValueOptionsAsync().GetAwaiter().GetResult())
+                }
+            });
+
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.STORAGE_LOCATION_ID,
+                Prompt = "Storage location",
+                DefaultValue = null,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Select,
+                ValueOptions = new ValueOptions()
+                {
+                    IncludeDataset = true,
+                    Dataset = (StorageLocationValueOptionsAsync().GetAwaiter().GetResult())
+                }
+            });
+
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.BACKUP_STORAGE_LOCATION_IDs,
+                Prompt = "Backup storage locations",
+                DefaultValue = null,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Multiselect,
+                ValueOptions = new ValueOptions()
+                {
+                    IncludeDataset = true,
+                    Dataset = (StorageLocationValueOptionsAsync().GetAwaiter().GetResult())
+                }
+            });
+
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.MI_PROFILE,
+                Prompt = "Validate profile",
+                DefaultValue = null,
+                SettableOnWorkflow = false,
+                FormInputType = FormInputType.Select,
+                ValueOptions = new ValueOptions()
+                {
+                    IncludeDataset = true,
+                    Dataset = (MIProfileValueOptionsAsync().GetAwaiter().GetResult())
+                }
+            });
+
+			Parameters.Add(new ParamInfoModel()
+			{
+				Name = UploadParamterName.ALLOW_TRANSCODE_REQUEST,
+				Prompt = "Allow confirmation for request transcode invalid file",
+				DefaultValue = null,
+				SettableOnWorkflow = true,
+				FormInputType = FormInputType.Checkbox
+			});
+
+			Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.ALLOW_OVERWRITE,
+                Prompt = "Allow overwrite completed upload",
+                DefaultValue = null,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox
+            });
+
+			Parameters.Add(new ParamInfoModel()
+			{
+				Name = "ReplaceAsset",
+				Prompt = "Replace other assets of same type by remove them",
+				DefaultValue = false,
+				SettableOnWorkflow = true,
+				FormInputType = FormInputType.Checkbox
+			});
+
+			Parameters.Add(new ParamInfoModel { 
+				Name = "CheckFilenameSameContent",
+				Prompt = "Check filename same content",
+				SettableOnWorkflow = true,
+				FormInputType = FormInputType.Select,
+				ValueOptions = new ValueOptions
+				{
+					IncludeDataset = true,
+					Dataset =  new List<ValueOption>
+					{
+						new ValueOption
+						{
+							Text = "Code",
+							Value = "ContentCode"
+						},
+						new ValueOption
+						{
+							Text = "Name",
+							Value = "ContentName"
+						},
+						new ValueOption
+						{
+							Text = "Code - Name",
+							Value = "Program"
+						},
+					}
+				}
+			});
+
+			var baseParameters = base.HardDefinedParameters()??new List<ParamInfoModel>();
+            return baseParameters.Merge(Parameters);
+        }
+        async Task<List<ValueOption>> AssetTypeValueOptionsAsync()
+        {
+            return await GetOrCreateAsync("UploadProvider.AssetTypeValueOptions", AssetTypeValueOptionsFactoryAsync);
+        }
+        async Task<List<ValueOption>> AssetTypeValueOptionsFactoryAsync(ICacheEntry arg)
+        {
+            return (await AssetTypeStore.FindAllAsync(a=> true))
+                .Select(at => new ValueOption() { Text=at.Name, Value=at.Id.ToString()})
+                .ToList();
+        }
+
+        async Task<List<ValueOption>> StorageLocationValueOptionsAsync()
+        {
+            return await GetOrCreateAsync("UploadProvider.StorageLocationValueOptions", StorageLocationValueOptionsFactoryAsync);
+        }
+        async Task<List<ValueOption>> StorageLocationValueOptionsFactoryAsync(ICacheEntry arg)
+        {
+            return (await StorageLocationStore.FindAllAsync(a=>true))
+                .Select(at => new ValueOption() { Text = at.Name, Value = at.Id.ToString() })
+                .ToList();
+        }
+
+        async Task<List<ValueOption>> MIProfileValueOptionsAsync()
+        {
+            return await GetOrCreateAsync("UploadProvider.MIProfileValueOptions", MIProfileValueOptionsFactoryAsync);
+        }
+        async Task<List<ValueOption>> MIProfileValueOptionsFactoryAsync(ICacheEntry arg)
+        {
+            return (await AssetFilterProfileStore.FindAllAsync(a=>true))
+                .Select(at => new ValueOption() { Text = at.Name, Value = at.Id.ToString() })
+                .ToList();
+        }
+
+        private async Task<TItem> GetOrCreateAsync<TItem>(object key, Func<ICacheEntry, Task<TItem>> factory, bool fetch = false)
+        {
+            if (fetch)
+            {
+                MemCache.Set(key, factory.Invoke(MemCache.CreateEntry(key)).GetAwaiter().GetResult());
+            }
+            return await MemCache.GetOrCreateAsync(key, factory);
+        }
+
+
+		public async override Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
+		{
+			var logger = ServiceProvider.GetService<ILogger<UploadProvider>>();
+			try
+			{
+				var assetId = activity.Parameters.GetOption<Guid>("$AssetId");
+				var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
+				var assetTypeId = activity.Parameters.GetOption<Guid>(UploadParamterName.ASSET_TYPE);
+				var store = ServiceProvider.GetService<IAssetStore>();
+				var replace = activity.Parameters.GetOption<bool>("ReplaceAsset");
+				if (replace && assetId!=Guid.Empty && assetTypeId!=Guid.Empty && store!=null && externalId !=Guid.Empty)
+				{
+					var others = (await store.FindAllAsync(a => a.ContentId == externalId && a.AssetTypeId == assetTypeId && a.Status!=MediaStatus.Removed && a.Id != assetId))
+						.Select(a => { a.Status = MediaStatus.Removed; return a; });
+					var(state, count) = await store.UpdateRangeAsync(others);
+					if (state.Succeeded)
+					{
+						logger?.LogInformation($"Replaced {count} assets");
+					}
+					else
+					{
+						logger?.LogError($"Error when replace assets {state.ToString()}");
+					}
+				}
+				else
+				{
+					logger?.LogInformation($"Do not replace assets. replace: {replace}, assetId: {assetId}, assetTypeId: {assetTypeId}, store: {store!=null}");
+				}
+			}
+			catch (Exception ex) {
+				logger?.LogError($"Error when replace assets {ex.Message}", ex);
+			}
+			await base.UpdateActivityStateAsync(workflowId, activity);
+		}
+	}
+}

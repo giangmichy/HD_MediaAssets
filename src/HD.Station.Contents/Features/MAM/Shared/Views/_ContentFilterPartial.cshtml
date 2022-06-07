@@ -1,0 +1,45 @@
+﻿@inject HD.Station.Metadata.V2.IMetadataProvider _metadataProvider
+@{
+    var model = (ViewBag.Filter as HD.Station.Contents.Models.AdvanceFilterModel) ?? new HD.Station.Contents.Models.AdvanceFilterModel();
+    var mode = HD.Station.ComponentModel.FormMode.Edit;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+}
+
+<style>
+    #advanceFilterForm fieldsets {
+        display: flex;
+    }
+
+    #advanceFilterForm fieldset {
+        padding: 0 10px;
+    }
+
+    advanceFilterForm fieldset .fieldset-container {
+        padding-top: 5px;
+    }
+</style>
+
+<form id="advanceFilterForm" class="form-horizontal form-sm">
+
+    @{
+        var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync("MAM.Filter", model, culture, mode);
+        await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
+            { "Mode", mode} });
+
+    }
+    <div class="text-center" style="margin-top: 10px">
+        <button type="reset" class="btn btn-sm btn-info-outline">
+            <span class="icon icon-cancel"></span>
+            @Localizer["Clear Filter"]
+        </button>
+        <button type="submit" class="btn btn-sm btn-primary-outline">
+            <span class="icon icon-search"></span>
+            @Localizer["Search"]
+        </button>
+    </div>
+</form>
+<script>
+    require(["jquery", "kendo.all.min"], function ($) {
+        $("#advanceFilterForm select[multiple]").kendoMultiSelect();
+    })
+</script>

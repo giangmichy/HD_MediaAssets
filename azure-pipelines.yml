@@ -1,0 +1,29 @@
+# ASP.NET Core Build
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+resources:
+  repositories:
+    - repository: pipelines
+      type: git
+      name: DevOps/pipelines
+      ref: refs/heads/master
+
+trigger:
+  batch: true
+  branches:
+    include:
+      - '*'
+  paths:
+    include:
+      - "*"
+    exclude:
+      - "*.md"
+      - "demo/*"
+      - "docs/*"
+
+extends:
+  template: templates/library-build-pipeline.yml@pipelines
+  parameters:
+    ${{ if eq(variables['build.sourceBranch'], 'refs/heads/master') }}:
+      publishPackage: true

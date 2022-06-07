@@ -1,0 +1,141 @@
+﻿@using HD.Station.Contents.Dashboard.ViewComponents.Models;
+@using Kendo.Mvc.UI
+@using Newtonsoft.Json;
+
+<style>
+    .chart-container-responsive {
+        position: relative;
+        height: 40vh;
+        width: 100%
+    }
+    .box-shadow-chart {
+        box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    }
+</style>
+@model ContentStatesReport;
+<div class="container-chart">
+    <div id="approved-content-widget" class="row mx-4">
+        @*<div class="chart-container col-sm-6 box-shadow-chart">
+            <div class="col-sm-12" style=" ">
+                <h3 class="text-muted text-center text-uppercase">@Localizer["Today"]</h3>
+                <div class="chart-container-responsive">
+                    <canvas id="approvedContentsChart"></canvas>
+                    <div class="row text-center" style="margin-top:3px;margin-bottom:3px">
+                        <span class="mr-3"> @Model.Obj1.Total @Localizer["Contents"]</span> (  @Model.Obj1.Processing <span>@Localizer["is processing"]</span>,  @Model.Obj1.Complete <span">@Localizer["is successed"]</span>)
+                    </div>
+                </div>
+            
+
+                </div>
+            </div>*@
+        <div class="chart-container ">
+            <div class="col-sm-12">
+                <h3 class="text-muted text-center text-uppercase">@Localizer["This week"]</h3>
+                <div class="chart-container-responsive">
+                    <canvas id="approvedContentsChart_2"></canvas>
+                    <div class="row text-center" style="margin-top:3px;margin-bottom:3px">
+                        <span class="mr-3"> @Model.Obj2.Total @Localizer["Contents"]</span> (  @Model.Obj2.Processing <span>@Localizer["is processing"]</span>,  @Model.Obj2.Complete <span>@Localizer["is successed"]</span>)
+                    </div>
+                    <div class="text-center" style="margin-top:10px"><small class="text-muted"><i>@Localizer["Content statistics chart approved"]</i></small></div>
+                </div>
+
+
+            </div>
+            </div>
+
+        </div>
+
+    </div>
+
+<style>
+
+</style>
+<script>
+    require(["jquery", "lib/chartjs/Chart.bundle.min.js"], function ($) {
+
+
+    @*var ctx = document.getElementById('approvedContentsChart').getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['(%)Đang chờ duyệt', '(%)Đã duyệt'],
+            datasets: [{
+                label: '# of Votes',
+                data: [@Model.Obj1.ProcessingPercent , @Model.Obj1.CompletePercent],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.2)',
+                    'rgba(255, 99, 132, 0.2)',
+
+
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 99, 132, 1)',
+
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Chart'
+                },
+                datalabels: {
+                    formatter: function (value, context) {
+                        return context.chart.data.labels[context.dataIndex] + "%";
+                    }
+                }
+            }
+        }
+    });*@
+
+
+
+    var ctx_2 = document.getElementById('approvedContentsChart_2').getContext('2d');
+    var myChart_2 = new Chart(ctx_2, {
+        type: 'pie',
+        data: {
+            labels: ['(%)Đang chờ duyệt', '(%)Đã duyệt'],
+            datasets: [{
+                label: '# of Votes',
+                 data: [@Model.Obj2.ProcessingPercent , @Model.Obj2.CompletePercent],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.2)',
+                    'rgba(255, 99, 132, 0.2)',
+                    
+
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 99, 132, 1)',
+                   
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Chart.js Pie Chart'
+                }
+            }
+        }
+    });
+
+
+    })
+
+
+</script>
+

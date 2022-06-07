@@ -1,0 +1,14 @@
+﻿@using HD.Station.Contents.Dashboard.ViewComponents.Models
+@model List<GeneralProgrammeModel>
+<div class="general-report-dashboard">
+    <div class="bg-info" style="padding: 30px; background-color: #17b897; position: relative">
+        
+            @foreach (var item in Model)
+            {
+                <h5 class="text-uppercase"><span style="padding:5px;border:1px solid white">@item.ContentsNumber</span>@item.Programme</h5>
+            }
+           
+
+        <i class="icon icon-chart-line" style="position:absolute; right:10px;top:10px;opacity:0.4;font-size:3em;"></i>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+﻿@{
+	Layout = null;
+	//Model
+	var ContentId = ViewData["ContentId"];
+	var ContentName = ViewData["ContentName"];
+}
+@model OTTViewModel;
+<style>
+	.vcard-label {
+		/*text-align: right;*/
+		flex: 2 0;
+		/*margin-right: 25px;*/
+		font-weight: bold;
+		margin-top: 5px;
+	}
+
+	.vcard-data {
+		text-align: left;
+		flex: 3 0;
+		position: relative;
+	}
+
+	.vcard-prop {
+		display: flex;
+		flex-direction: row;
+		flex: 1;
+		padding-top: 5px;
+		margin-bottom: 20px;
+	}
+</style>
+<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+	<div class="modal-content">
+		<div class="modal-header" style="">
+			<h4 class="modal-title" style="display:inline"><strong>@Localizer["OTT"] - </strong></h4>
+			<h4 class="modal-title" style="display:inline">@ContentName</h4>
+			<button type="button" style="display:inline" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		</div>
+		<div class="modal-body">
+			<div class="container-fluid p-a-0">
+				<div class="" style="padding-left:50px;padding-right:50px">
+					<form id="EditOTT" method="post" enctype="multipart/form-data">
+						<div class="Info">
+							<div class="vcard-prop">
+								<div class="vcard-label">
+									<div>
+										@Localizer["StartDate"] :
+									</div>
+								</div>
+								<div class="vcard-data fn">
+									<input class="form-control" type="date" asp-for="StartDate" />
+									<span asp-validation-for="StartDate" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop">
+								<div class="vcard-label">
+									<div>
+										@Localizer["EndDate"] :
+									</div>
+								</div>
+								<div class="vcard-data fn">
+									<input class="form-control" type="date" asp-for="EndDate" />
+									<span asp-validation-for="EndDate" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop">
+								<div class="vcard-label">
+									<div>
+										@Localizer["RunsCount"] :
+									</div>
+								</div>
+								<div class="vcard-data fn">
+									<input class="form-control" readonly type="number" step="1" asp-for="RunsCount" />
+									<span asp-validation-for="RunsCount" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop">
+								<div class="vcard-label">
+									<div>
+										@Localizer["Enabled"] :
+									</div>
+								</div>
+								<div class="vcard-data fn">
+									<div title="@Localizer["Enabled"]" class="checkbox custom-control custom-checkbox">
+										<label style="line-height:1.6em;">
+											<input type="checkbox" class="form-control hidden" asp-for="Enabled" />
+											<span asp-validation-for="Enabled" class="text-warning custom-control-indicator"></span>
+										</label>
+									</div>
+								</div>
+							</div>
+							<input asp-for="Id" style="display:none" value="@ViewData["ContentId"]" />
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button id="EditOTTSubmit" onclick='$("#EditOTT").submit();' class="btn btn-primary btn-action-save">
+				<span class="icon icon-action-save"></span>
+				@Localizer["Save"]
+			</button>
+			<button id="btnCloseOTT" style="" type="button" class="btn btn-default" data-dismiss="modal"><span class="icon icon-cancel"></span>@Localizer["Close"]</button>
+		</div>
+	</div>
+</div>
+<style>
+	.k-grid .k-edit-cell {
+		padding: 7px;
+	}
+</style>
+<script type="text/javascript">
+    requirejs(["jquery", "kendo.all.min", 'kendo.aspnetmvc.min'], function ($) {
+		$(document).ready(function () {
+			$("#EditOTT").submit(function (evt) {
+				$.validator.unobtrusive.parse(this);
+				$("#EditOTT").validate();
+				if ($("#EditOTT").valid()) {
+				if ('@Model.Id' == '') {
+					alert('@Localizer["ContentId invalid"]');
+					return false;
+				}
+				console.log("Update OTT: " + '@Model.Id');
+				$.ajax({
+					async: false,
+					url: '@Html.Raw(Url.Action("UpdateOTT","Content"))',
+					type: this.method,
+					data: $(this).serialize(),
+					dataType: "json",
+					success: function (result) {
+						console.log("Result return: " + result.Message + " & " + result.Succeeded);
+						if (result.Succeeded == false) {
+							alert(result.Message);
+						} else {
+							$("#btnCloseOTT").click();
+						}
+					},
+					error: function (response) {
+						alert(response);
+					}
+					});
+				}
+				else {
+					// Failed show errors
+				}
+				return false;
+			});
+        });
+    });
+</script>

@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Features\Workflow\Shared\Templates\WorkflowEvent.cshtml" />
+    <None Remove="Features\Workflow\Shared\Templates\_ViewImports.cshtml" />
+    <None Remove="Features\Workflow\Shared\Templates\_ViewStart.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Features\Workflow\Shared\Templates\WorkflowEvent.cshtml" />
+    <EmbeddedResource Include="Features\Workflow\Shared\Templates\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Workflow\Shared\Templates\_ViewStart.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="HD.Station.Notification.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Extensions.Audit" Version="$(STATION_REF_VERSION)" />
+  </ItemGroup>
+
+</Project>

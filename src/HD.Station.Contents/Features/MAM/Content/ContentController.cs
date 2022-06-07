@@ -1,0 +1,1984 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using HD.Station.Common.States;
+using HD.Station.Contents.Data;
+using HD.Station.Contents.Features.MAM.Contents.Models;
+using HD.Station.Contents.Features.MAM.Shared;
+using HD.Station.Contents.Models;
+using HD.Station.Contents.SqlServer;
+using HD.Station.Contents.Stores;
+using HD.Station.HumanResource;
+using HD.Station.Jobs;
+using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Models;
+using HD.Station.Metadata.V2;
+using HD.Station.Security;
+using HD.Station.Security.Data;
+using HD.Station.WebComponents.Upload;
+using HD.Workflow;
+using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+
+namespace HD.Station.Contents.Features.MAM.Contents
+{
+    [Area("MAM")]
+    public class ContentController : MAMController
+    {
+        private readonly IAssetStore _assetStore;
+        private readonly IContentActiveAssetStore _activeAssetStore;
+        private readonly IContentEpisodeManager _contentEpisodeManager;
+        private readonly IContentsManager _contentManager;
+        private readonly IContentSubjectStore _contentSubjectStore;
+        private readonly ICurrentUserAccessor _currentUserAccessor;
+        private readonly ILogger _logger;
+        private readonly IMediaAssetService _mediaAssetService;
+        private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
+        private ContentOptions Options => _contentOptionsSnapshot.Value;
+        private readonly IProgrammeManager _programmeManager;
+        private readonly IResourceAuthorizationService _resourceAuthorization;
+        private readonly ISceneCommentStore _sceneCommentStore;
+        private readonly ISceneStore _sceneStore;
+        private readonly IStringLocalizer _localizer;
+        private readonly ISubjectManager _subjectManager;
+        private readonly IUploadTypeProvider _uploadTypeProvider;
+        private readonly IWorkflowStore _workflowStore;
+        private readonly JobManager _jobManager;
+        private readonly JobTemplateManager _templateManager;
+        private readonly SceneManager _sceneManager;
+
+        private readonly ISceneCaptionStore _sceneCaptionStore;
+        //OTT & ContentEpisode
+        private readonly IOTTManager _oTTManager;
+
+        private INotificationService _notificationService;
+
+        private readonly IStateProvider _stateProvider;
+        private readonly IOptionsSnapshot<AssetOptions> _assetOptionsSnapshot;
+        private AssetOptions AssetOptions => _assetOptionsSnapshot.Value;
+
+        public const string FILTER_METADATA = "MAM.Filter";
+        public const string CONTENT_METADATA = "MAM.Content";
+        public const string EXTENDED_METADATA = "MAM.Metadata";
+
+        public ContentController(
+            IAssetStore assetStore,
+            IContentActiveAssetStore activeAssetStore,
+            IContentEpisodeManager contentEpisodeManager,
+            IContentsManager contentService,
+            IContentSubjectStore contentSubjectStore,
+            ICurrentUserAccessor currentUserAccessor,
+            ILogger<ContentController> logger,
+            IMediaAssetService mediaAssetService,
+            IOTTManager oTTManager,
+            IProgrammeManager programmeStore,
+            ISceneCommentStore sceneCommentStore,
+            ISceneStore sceneStore,
+            IServiceProvider serviceProvider,
+            IStringLocalizer<ContentController> localizer,
+            ISubjectManager subjectManager,
+            IUploadTypeProvider uploadTypeProvider,
+            IWorkflowStore workflowStore,
+            SceneManager sceneManager,
+            ISceneCaptionStore sceneCaptionStore,
+            INotificationService notificationService
+            , IOptionsSnapshot<AssetOptions> assetOptionsSnapshot,
+            IOptionsSnapshot<ContentOptions> contentOptionsSnapshot
+            )
+        {
+            _activeAssetStore = activeAssetStore;
+            _assetStore = assetStore;
+            _contentEpisodeManager = contentEpisodeManager;
+            _contentManager = contentService;
+            _contentSubjectStore = contentSubjectStore;
+            _currentUserAccessor = currentUserAccessor;
+            _jobManager = serviceProvider.GetService<JobManager>();
+            _localizer = localizer;
+            _logger = logger;
+            _mediaAssetService = mediaAssetService;
+            _contentOptionsSnapshot = contentOptionsSnapshot;
+            _oTTManager = oTTManager;
+            _programmeManager = programmeStore;
+            _resourceAuthorization = serviceProvider.GetService<IResourceAuthorizationService>();
+            _sceneCommentStore = sceneCommentStore;
+            _sceneManager = sceneManager;
+            _sceneStore = sceneStore;
+            _subjectManager = subjectManager;
+            _templateManager = serviceProvider.GetService<JobTemplateManager>();
+            _uploadTypeProvider = uploadTypeProvider;
+            _workflowStore = workflowStore;
+            _sceneCaptionStore = sceneCaptionStore;
+            _stateProvider = serviceProvider.GetService<IStateProvider<AssetMaterialModel>>();
+            _notificationService = notificationService;
+            _assetOptionsSnapshot = assetOptionsSnapshot;
+        }
+
+        #region Content CRUD View
+
+        [HttpGet]
+        public async Task<IActionResult> IndexAsync([FromServices] IChannelManager channelManager,
+            [FromServices] IContentStore store,
+            Guid? id = null, Guid? channelId = default(Guid?), bool showDetail = true, bool isEmbeded = false)
+        {
+            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
+            ViewBag.IsEmbeded = isEmbeded;
+            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
+            ViewBag.UseFullTextSearch = Options?.UseFulltext;
+
+            ViewBag.ChannelId = channelId;
+
+            var channels = channelManager.GetAvailableChannelAsync();
+            ViewBag.Channels = channels;
+
+
+            if (Options?.ContentUIOptions?.ContentColumns != null)
+            {
+                var contentColumns = new List<ContentColumnModel>();
+                foreach (var item in Options.ContentUIOptions.ContentColumns)
+                {
+                    if (item.Value != null)
+                    {
+                        contentColumns.Add(new ContentColumnModel()
+                        {
+                            FieldName = item.Value.FieldName ?? item.Key,
+                            Locked = item.Value.Locked,
+                            Width = item.Value.Width,
+                            Formatter = item.Value.Formatter,
+                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
+                            ContentField = item.Value.ContentField,
+                            Hidden = item.Value.Hidden,
+                            Order = item.Value.Order
+                        });
+                    }
+                }
+                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
+            }
+            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
+            ViewBag.StateProviderExistBol = false;
+            if (_stateProvider != null)
+            {
+                ViewBag.StateProviderExistBol = true;
+                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
+                if (materialStatus != null && materialStatus.Count() > 0)
+                {
+                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    ViewBag.MaterialStatus = materialStatusModel;
+                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
+                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
+                    if (materialStatusFilterOption?.Any() ?? false)
+                    {
+                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                    }
+                }
+            }
+            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+
+            var templates = new List<JobTemplate>();
+            var queueJobAuthorization = _resourceAuthorization == null ||
+                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
+            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
+            {
+                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+            }
+            ViewBag.JobTemplates = templates;
+            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
+            if (id.HasValue)
+            {
+                var viewModel = new ContentDetailViewModel()
+                {
+                    Id = id.Value
+                };
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+
+                return View(viewModel);
+            }
+            else
+            {
+                ViewBag.IsEditable = false;
+            }
+
+            return View(null);
+        }
+
+
+
+        [HttpPost]
+        [Permission("Index")]
+        public async Task<IActionResult> GetAllAssetForGridAsync([DataSourceRequest] DataSourceRequest request,
+            AdvanceFilterModel model,
+            [FromServices] IMetadataProvider metadataProvider,
+            [FromServices] ContentsDbContext contentsDbContext
+            )
+        {
+            try
+            {
+                await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
+
+                var contents = await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
+                    contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+
+                //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
+
+                var vm = from c in contents
+                             //join ce in episodes on c.Id equals ce.Id into temp
+                             //from e in temp.DefaultIfEmpty()
+                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                         from p in cpjoin.DefaultIfEmpty()
+                         select new ContentVM
+                         {
+                             Id = c.Id,
+                             Name = c.Name,
+                             Code = c.Code,
+                             Description = c.Description,
+                             ContentTypeId = c.ContentTypeId,
+                             ContentTypeName = c.ContentType.Name ?? "",
+                             ProgrammeName = p.Name ?? "",
+                             ProgrammeId = c.ProgrammeId,
+                             Archived = c.Archived,
+                             Duration = c.Duration,
+                             Status = c.Status,
+                             Revision = c.Revision,
+                             CreatedUser = c.CreatedUser,
+                             ModifiedUser = c.ModifiedUser,
+                             CreatedDate = c.CreatedDate,
+                             BroadcastDate = c.BroadcastDate,
+                             OUId = c.OUId,
+                             Group = c.Group,
+                             RemovedUser = c.RemovedUser,
+                             RemovedDate = c.RemovedDate,
+                             ContentEpisode = c.Episode,
+                             SerializedProperties = c.SerializedProperties
+                         };
+
+
+                if (request.Filters.Count > 0)
+                {
+                    request.Filters.ExcludeMember("SubjectsName");
+                    request.Filters.ExcludeMember("ProgrammeName");
+                    request.Filters.ExcludeMember("MaterialStatus");
+                    request.Filters.ExcludeMember("GroupName");
+                }
+
+                var dataSourceResult = await vm.ToDataSourceResultAsync(request);
+
+                if (dataSourceResult.Data is IEnumerable<ContentVM> data)
+                {
+                    try
+                    {
+                        var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;
+                        if (assetTypeFinal == Guid.Empty)
+                        {
+                            _logger.LogWarning("Missing config for AssetOptions.AssetTypes(.Final)");
+                        }
+                        var contentIds = data.Select(c => c.Id);
+
+                        var activeAssets = (await _activeAssetStore.FindAllAsync(a =>
+                            contentIds.Contains(a.ContentId)
+                            && (a.AssetTypeId == assetTypeFinal || (Options.AssetTypes.Broadcast != null && Options.AssetTypes.Broadcast.Contains(a.AssetTypeId)))
+                            && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
+                        )).Select(a => a.ActiveAsset);
+
+                        var contentSubjects = _contentSubjectStore.Query()
+                            .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
+
+                        dataSourceResult.Data = data.Select(c =>
+                        {
+                            var asset = activeAssets.FirstOrDefault(a => a.ContentId == c.Id);
+                            c.PackageSize = asset?.PackageSize ?? 0;
+                            c.HasActiveAsset = asset != null;
+                            c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
+                            return c;
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Get queried content's active assets failed {ex.Message}");
+                        _logger.LogTrace(ex, "Get queried content's active assets failed");
+                    }
+                }
+                return Json(dataSourceResult);
+            }
+            catch (Exception ex)
+            {
+                return Json(new DataSourceResult() { Data = null, Total = 0, Errors = ex.Message });
+            }
+        }
+
+        [Permission("Index")]
+        public async Task<IActionResult> GetAllSubjectsAsync() => Json((await _subjectManager.GetAllAsync()).OrderBy(s => s.Name).ToArray());
+
+        [HttpGet]
+        public IActionResult Create(Guid lastContentId, string layout = null)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+            ViewData["layout"] = layout;
+            var vM = new ContentVM()
+            {
+                LastContentId = lastContentId,
+            };
+            return View(vM);
+        }
+
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> DetailAsync(Guid id, [FromServices] IContentStore store)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+            var viewModel = new ContentDetailViewModel()
+            {
+                Id = id
+            };
+            try
+            {
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
+                    );
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.IsEditable = true;
+            }
+            try
+            {
+                var start = DateTimeOffset.Now;
+
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                ViewBag.Info_TimeToGetUploadTypes = TimeHelper.ToHumanDuration(DateTimeOffset.Now - start);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.UploadMessage = ex.Message;
+            }
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditAsync(Guid id, [FromServices] IContentStore store)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+            var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+            if (content == null)
+            {
+                return NotFound("Content not found");
+            }
+
+            var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+            ViewBag.IsEditable = content != null
+                && (editAuthorization).Succeeded;
+
+            if (!editAuthorization.Succeeded)
+            {
+                ViewBag.Layout = "";
+                return View("AccessDenied");
+            }
+            return View(content);
+        }
+
+        [HttpPost]
+        [Permission("Delete")]
+        public async Task<IActionResult> DeleteConfirmedAsync(Guid id, [FromForm] ContentDeleteConfirmedViewModel confirmedViewModel)
+        {
+            try
+            {
+                var result = await _contentManager.DeleteAsync(id);
+                if (result.Succeeded && _jobManager != null && _templateManager != null && confirmedViewModel.ForceDelete)
+                {
+                    var (templateState, jobTemplate) = await _templateManager.GetByIdAsync(confirmedViewModel.JobTemplateId);
+                    if (!templateState.Succeeded)
+                    {
+                        return JsonResponse(new OperationResult { Message = templateState.Message }.OperationSucceeded(), ActionType.Delete);
+                    }
+                    if (jobTemplate == null)
+                    {
+                        return JsonResponse(new OperationResult { Message = "Job template for request delete immediately not found" }.OperationSucceeded(), ActionType.Delete);
+                    }
+                    var parameters = new Dictionary<string, string>
+                    {
+                        ["$ExternalId"] = id.ToString()
+                    };
+                    var (state, job) = await _jobManager.AddAsync(new Job
+                    {
+                        JobTemplateId = jobTemplate.Id,
+                        Name = jobTemplate.Name,
+                        Description = confirmedViewModel.Description ?? jobTemplate.Description,
+                        Priority = confirmedViewModel.Priority,
+                        CreatedUser = User.GetName(),
+                        JobState = JobState.Empty,
+                        JobStatus = JobStatus.New,
+                        Parameters = JsonConvert.SerializeObject(parameters)
+                    });
+                    if (!state.Succeeded)
+                    {
+                        return JsonResponse(new OperationResult { Message = state.Message }.OperationSucceeded(), ActionType.Delete);
+                    }
+                }
+                return JsonResponse(result, ActionType.Delete);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            try
+            {
+                var (state, content) = await _contentManager.DeletePreCheckAsync(id);
+                var adminDeleteAuth = _resourceAuthorization == null ? OperationResult.Success : await _resourceAuthorization.AuthorizeAsync(User, ContentOperations.AdminDelete, content);
+                var templateIds = Options?.JobTemplates?.ContentDeleteTemplateIds ?? new Guid[] { };
+                var message = "";
+                if (!adminDeleteAuth.Succeeded)
+                {
+                    message = _localizer["You are unauthorized to perform {0}", _localizer["Request delete immediately"]];
+                }
+                else
+                if (_jobManager == null || _templateManager == null)
+                {
+                    message = _localizer["Not supported yet"];
+                }
+                else
+                if (!templateIds.Any())
+                {
+                    message = _localizer["{0} option must be configure before request delete immediately", "ContentDeleteTemplateIds"];
+                }
+                var templates = new List<JobTemplate>();
+                if (_templateManager != null && templateIds.Any())
+                {
+                    templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+                }
+                return View(new ContentDeleteViewModel
+                {
+                    Content = content,
+                    DeleteAllowed = state.Succeeded,
+                    Message = state.Succeeded ? "" : _localizer[state.ToString()],
+                    ForceDeleteAllowed = adminDeleteAuth.Succeeded && _jobManager != null && _templateManager != null && templateIds.Any(),
+                    Templates = templates,
+                    ForceDeleteMessage = message
+                });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [Permission("Delete")]
+        public async Task<IActionResult> DeleteMultipleAsync([FromQuery] Guid[] ids)
+        {
+            try
+            {
+                var query = await _contentManager.QueryAsync();
+                var contents = query.Where(c => ids.Contains(c.Id)).ToList();
+
+                IEnumerable<Guid> allowed = (await contents.AsQueryable().AuthorizeAsync(_resourceAuthorization, ContentOperations.Delete))
+                    .Select(c => c.Id).ToList();
+                IEnumerable<Guid> adminAllowed = (await contents.AsQueryable().AuthorizeAsync(_resourceAuthorization, ContentOperations.AdminDelete))
+                    .Select(c => c.Id).ToList();
+
+                var templateIds = Options?.JobTemplates?.ContentDeleteTemplateIds ?? new Guid[] { };
+                var message = "";
+
+                if (_jobManager == null || _templateManager == null)
+                {
+                    message = _localizer["Not supported yet"];
+                }
+                else
+                if (!templateIds.Any())
+                {
+                    message = _localizer["{0} option must be configure before request delete immediately", "ContentDeleteTemplateIds"];
+                }
+                else if (!adminAllowed.Any())
+                {
+                    message = _localizer["You are unauthorized to perform {0}", _localizer["Request delete immediately"]];
+                }
+                var templates = new List<JobTemplate>();
+                if (_templateManager != null && templateIds.Any())
+                {
+                    templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+                }
+                return View(new ContentDeleteMultipleViewModel
+                {
+                    Contents = contents,
+                    ForceDeleteAllowed = _jobManager != null && templates.Any() && adminAllowed.Any(),
+                    ForceDeleteMessage = message,
+                    Templates = templates,
+                    Allowed = allowed,
+                    AdminAllowed = adminAllowed
+                });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        [Permission("Delete")]
+        public async Task<IActionResult> DeleteMultipleAsync(ContentDeleteMultipleConfirmedViewModel model)
+        {
+            try
+            {
+                var query = await _contentManager.QueryAsync();
+                var contents = query.Where(c => model.Ids.Contains(c.Id)).ToList();
+
+                IEnumerable<Guid> allowed = (await contents.AsQueryable().AuthorizeAsync(_resourceAuthorization, ContentOperations.Delete))
+                    .Select(c => c.Id).ToList();
+                IEnumerable<Guid> adminAllowed = (await contents.AsQueryable().AuthorizeAsync(_resourceAuthorization, ContentOperations.AdminDelete))
+                    .Select(c => c.Id).ToList();
+
+                string adminMessage = "", message = "";
+
+                if (_jobManager == null || _templateManager == null)
+                {
+                    adminMessage = "Not supported yet";
+                }
+                else if (!adminAllowed.Any())
+                {
+                    adminMessage = "You are unauthorized to perform {0}";
+                }
+                else if (model.ForceDelete && model.JobTemplateId == Guid.Empty)
+                {
+                    adminMessage = "No delete template selected";
+                }
+
+                if (allowed.Any() || adminAllowed.Any())
+                {
+                    var removeState = await _contentManager.DeleteRangeAsync(contents.FindAll(c => allowed.Contains(c.Id) || adminAllowed.Contains(c.Id)));
+                    message = removeState.Succeeded ? _localizer["Contents delete requested"] : _localizer[removeState.ToString()];
+                }
+                else
+                {
+                    message = _localizer["No content deleted"];
+                }
+
+                if (_templateManager != null && _jobManager != null && model.ForceDelete && model.JobTemplateId != Guid.Empty && adminAllowed.Any())
+                {
+                    // add jobs
+                    var (templateState, template) = await _templateManager.ReadByIdAsync(model.JobTemplateId);
+                    if (templateState.Succeeded && template != null)
+                    {
+                        var contentsForJob = contents.FindAll(c => adminAllowed.Contains(c.Id));
+                        var parameters = new Dictionary<string, string>();
+                        Guid? parentId = null;
+                        if (contentsForJob.Count > 1)
+                        {
+                            var (state, job) = await _jobManager.AddAsync(new Job
+                            {
+                                JobTemplateId = model.JobTemplateId,
+                                Name = template.Name,
+                                Description = string.IsNullOrEmpty(model.Description)
+                                    ? $"Delete multiple contents {TimeHelper.ToStringBySystemTimeZoneId(DateTimeOffset.Now, User.GetTimeZone())}"
+                                    : model.Description,
+                                Priority = model.Priority,
+                                CreatedUser = User.GetName(),
+                                JobState = JobState.Empty,
+                                JobStatus = JobStatus.WaitingForChild,
+                                Parameters = JsonConvert.SerializeObject(parameters)
+                            });
+                            parentId = job?.Id;
+                        }
+
+                        var (state1, rs) = await _jobManager.AddRangeAsync(contentsForJob.Select(a =>
+                        {
+                            parameters = new Dictionary<string, string> {
+                                { "$ExternalId", a.Id.ToString()}
+                            };
+                            return new Job
+                            {
+                                JobTemplateId = model.JobTemplateId,
+                                Name = template.Name,
+                                Description = a.Code + " - " + a.Name,
+                                Priority = model.Priority,
+                                CreatedUser = User.GetName(),
+                                JobState = JobState.Empty,
+                                JobStatus = JobStatus.New,
+                                Parameters = JsonConvert.SerializeObject(parameters),
+                                ParentId = parentId
+                            };
+                        }));
+                        adminMessage = state1.Succeeded ? "Succeeded" : state1.ToString();
+                    }
+                    else if (!templateState.Succeeded)
+                    {
+                        adminMessage = templateState.ToString();
+                    }
+                    else
+                    {
+                        adminMessage = "JobTemplate not found";
+                    }
+                }
+                if (model.ForceDelete)
+                {
+                    message += $". {_localizer["Queue jobs status"]}: " + _localizer[adminMessage, _localizer["Request delete immediately"]];
+                }
+                return Json(new OperationResult { Message = message }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(null, ex.Message));
+            }
+        }
+
+        [HttpGet]
+        [Permission("QueueJobs")]
+        public async Task<IActionResult> QueueJobsAsync([FromQuery] Guid[] ids, Guid templateId)
+        {
+            var (state, model) = await CreateContentJobsModelAsync(ids, templateId);
+            if (state.Succeeded)
+            {
+                return View(model);
+            }
+            return View(new ContentJobsViewModel
+            {
+                Allowed = new List<Guid>(),
+                Contents = new List<Content>(),
+                Message = state.ToString()
+            });
+        }
+
+        private async Task<(OperationResult State, ContentJobsViewModel Model)> CreateContentJobsModelAsync(Guid[] ids, Guid templateId)
+        {
+            try
+            {
+                IEnumerable<Guid> allowed = new List<Guid>();
+
+                if (!ids.Any())
+                {
+                    throw new Exception("Select contents first");
+                }
+
+                if (templateId == Guid.Empty)
+                {
+                    throw new Exception("Template is required");
+                }
+                if (_jobManager == null || _templateManager == null)
+                {
+                    throw new Exception("Not supported yet");
+                }
+
+                var (templateState, template) = await _templateManager.ReadByIdAsync(templateId);
+                templateState.ThrowIfNotSuccess();
+
+                if (template == null)
+                {
+                    throw new Exception("Template not found");
+                }
+
+                var query = await _contentManager.QueryAsync();
+                var contents = query.Where(c => ids.Contains(c.Id)).ToList();
+
+                allowed = string.IsNullOrEmpty(template.ManualOperationRequirement) ?
+                    contents.Select(c => c.Id).ToList()
+                    : (await contents.AsQueryable().AuthorizeAsync(_resourceAuthorization, new ContentOperationAuthorizationRequirement { Name = template.ManualOperationRequirement }))
+                    .Select(c => c.Id).ToList();
+                return (OperationResult.Success, new ContentJobsViewModel
+                {
+                    Allowed = allowed,
+                    Contents = contents,
+                    Name = template.Name,
+                    TemplateId = template.Id
+                });
+            }
+            catch (Exception ex)
+            {
+                return (OperationResult.Failed(ex), null);
+            }
+        }
+
+        [HttpPost]
+        [Permission("QueueJobs")]
+        public async Task<IActionResult> QueueJobsAsync(ContentJobsViewModel model)
+        {
+            try
+            {
+                var (templateState, jobsModel) = await CreateContentJobsModelAsync(model.Ids, model.TemplateId);
+                var message = "";
+                if (templateState.Succeeded && jobsModel != null)
+                {
+                    var contentsForJob = jobsModel.Contents;
+                    var parameters = new Dictionary<string, string>();
+                    Guid? parentId = null;
+                    if (contentsForJob.Count() > 1)
+                    {
+                        var (state, job) = await _jobManager.AddAsync(new Job
+                        {
+                            JobTemplateId = jobsModel.TemplateId,
+                            Name = jobsModel.Name,
+                            Description = string.IsNullOrEmpty(model.Description)
+                                ? $"{jobsModel.Name} multiple contents {TimeHelper.ToStringBySystemTimeZoneId(DateTimeOffset.Now, User.GetTimeZone())}"
+                                : model.Description,
+                            Priority = model.Priority,
+                            CreatedUser = User.GetName(),
+                            JobState = JobState.Empty,
+                            JobStatus = JobStatus.WaitingForChild,
+                            Parameters = JsonConvert.SerializeObject(parameters)
+                        });
+                        parentId = job?.Id;
+                    }
+
+                    var (state1, rs) = await _jobManager.AddRangeAsync(contentsForJob.Select(a =>
+                    {
+                        parameters = new Dictionary<string, string> {
+                                { "$ExternalId", a.Id.ToString()}
+                            };
+                        return new Job
+                        {
+                            JobTemplateId = jobsModel.TemplateId,
+                            Name = jobsModel.Name,
+                            Description = a.Code + " - " + a.Name,
+                            Priority = model.Priority,
+                            CreatedUser = User.GetName(),
+                            JobState = JobState.Empty,
+                            JobStatus = JobStatus.New,
+                            Parameters = JsonConvert.SerializeObject(parameters),
+                            ParentId = parentId
+                        };
+                    }));
+                    message = state1.Succeeded ? "Succeeded" : state1.ToString();
+                }
+                else if (!templateState.Succeeded)
+                {
+                    message = templateState.ToString();
+                }
+                else
+                {
+                    message = "JobTemplate not found";
+                }
+
+                return Json(new OperationResult { Message = _localizer[message] }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(null, ex.Message));
+            }
+        }
+
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IActionResult> CreateMetadataAsync(Guid? id,
+            Content model,
+            [FromServices] IMetadataProvider metadataProvider)
+        {
+            try
+            {
+                var start = DateTime.Now;
+                var formData = HttpContext.Request.Form;
+                var contentCode = formData["Code"].FirstOrDefault();
+                if (contentCode == null)
+                {
+                    throw new Exception("Code is empty!");
+                }
+                Guid.TryParse(formData["ProgrammeId"], out var ProgrammeId);
+                var authorize = await _contentManager.CheckCreatePermission(new Content { ProgrammeId = ProgrammeId });
+                authorize.ThrowIfNotSuccess();
+
+
+                try
+                {
+                    var item = await metadataProvider.SaveAsync<Content, Guid>(CONTENT_METADATA, model, formData, ComponentModel.FormMode.Create);
+
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        Id = item.Id,
+                        Succeeded = true,
+                        Message = "Created",
+                        DebugMessage = "Success"
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        //Id = result.Id,
+                        Succeeded = false,
+                        Message = ex.Message,
+                        DebugMessage = ex.Message,
+                    });
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new UpdateContentJsonResult()
+                {
+                    Succeeded = false,
+                    Message = ex.Message,
+                });
+            }
+        }
+
+        [HttpPost]
+        [Permission("Edit")]
+        public async Task<IActionResult> UpdateMetadataAsync(Guid? id,
+            Content model,
+            [FromServices] IMetadataProvider metadataProvider)
+        {
+            try
+            {
+
+                var start = DateTime.Now;
+                var formData = HttpContext.Request.Form;
+                var contentCode = formData["Code"].FirstOrDefault();
+                if (contentCode == null)
+                {
+                    throw new Exception("Code is empty!");
+                }
+                try
+                {
+                    var content = await metadataProvider.SaveAsync<Content, Guid>(CONTENT_METADATA, model, Request.Form, ComponentModel.FormMode.Edit);
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        Id = content.Id,
+                        Succeeded = true,
+                        Message = "Created",
+                        DebugMessage = "Success"
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        //Id = result.Id,
+                        Succeeded = false,
+                        Message = ex.Message,
+                        DebugMessage = ex.Message,
+                    });
+                }
+
+
+                //var sqlOperationResult = await _dataProvider.SetValuesAsync(Options.MetadataId, id.Value, formData);
+                //var result = sqlOperationResult[".netcore2.0"];
+                //if (result.Succeeded)
+                //{
+                //    return Json(new UpdateContentJsonResult()
+                //    {
+                //        Id = id,
+                //        Succeeded = result.Succeeded,
+                //        Message = "Updated",
+                //        DebugMessage = result.Message,
+                //    });
+                //}
+                //else
+                //{
+                //    return Json(new UpdateContentJsonResult()
+                //    {
+                //        Id = id,
+                //        Succeeded = result.Succeeded,
+                //        Message = result.Message,
+                //        DebugMessage = result.Message,
+                //    });
+                //}
+            }
+            catch (Exception ex)
+            {
+                return Json(new UpdateContentJsonResult()
+                {
+                    Succeeded = false,
+                    Message = ex.Message,
+                });
+            }
+        }
+
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IEnumerable<SelectListItem>> GetEditWorkflowListItemAsync(Guid programmeId)
+        {
+            try
+            {
+                var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(programmeId)).OrderBy(a => a.Name);
+                var wfSelectItems = new List<SelectListItem>();
+                if (wfIds.Count() > 0)
+                {
+                    foreach (var temp in wfIds)
+                    {
+                        wfSelectItems.Add(new SelectListItem
+                        {
+                            Value = temp.Id.ToString(),
+                            Text = temp.Name
+                        });
+                    }
+                }
+                return wfSelectItems;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [Permission(nameof(Create))]
+        public async Task<JsonResult> GetAllProgrammeAsync(Guid? channelId)
+        {
+            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            if (channelId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            var result = query.OrderBy(a => a.Name);
+
+            return Json(result);
+        }
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<JsonResult> GetAuthorizedProgrammesAsync(Guid? channelId)
+        {
+            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            if (channelId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            var result = query.OrderBy(a => a.Name);
+
+            return Json(result);
+        }
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<JsonResult> GetAuthorizedGroupsAsync([FromServices] ISecurityGroupStore<Groups, Users, Roles> groupStore)
+        {
+            var result = await groupStore.Query().AuthorizeAsync(_resourceAuthorization, new OperationAuthorizationRequirement { Name = "ListContent" });
+            return Json(result);
+        }
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IActionResult> GenerateCodeAsync(Guid programmeId)
+        {
+            var code = await _contentManager.GenerateCodeAsync(programmeId);
+            return Content(code);
+        }
+
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IActionResult> GetProgrammeAsync(Guid programmeId)
+        {
+            var prog = (await _programmeManager.GetByIdAsync(programmeId)).EditItem;
+            return Json(prog ?? new Programme());
+        }
+
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public bool CheckContentHasFile(Guid contentId) => _contentManager.CheckContentHasFile(contentId);
+
+        [HttpPost]
+        public async Task<IActionResult> ArchiveAsync(Guid[] ids)
+        {
+            var rs = await _contentManager.MarkAsArchivedAsync(ids);
+            return Json(rs.ToJsonSafetyResult());
+        }
+
+        [HttpGet]
+        [Permission(nameof(Create))]
+        public async Task<bool> CheckContentNameExistAsync(string name, Guid programmeId, Guid? contentId)
+        {
+            var _checkOption = Options?.SecurityOptions?.CheckDuplicateContentName;
+            if (string.IsNullOrEmpty(_checkOption))
+            {
+                return true;
+            }
+            var exist = (await _contentManager.QueryAsync())
+                    .FirstOrDefault(
+                        a => (_checkOption.Equals("Programme")) ? (a.ProgrammeId == programmeId && a.Name.Equals(name)) : (a.Name.Equals(name))
+                    )
+                    ;
+            if ((exist != null && !contentId.HasValue) || (exist != null && contentId.HasValue && exist.Id != contentId))
+            {
+                return false;
+            }
+            return true;
+        }
+        #endregion Content CRUD View
+
+        #region Content Documents
+
+        [HttpGet]
+        public async Task<ActionResult> ViewDocAsync(Guid contentId)
+        {
+            try
+            {
+                ViewData["Message"] = $"{Request.PathBase}";
+                var content = (await _contentManager.GetAsync(contentId)).Value;
+                var lstAssetVM = new List<AssetModel>();
+                if (content != null)
+                {
+                    lstAssetVM.AddRange(await _mediaAssetService.LstAssetByTypeIdAsync(contentId, Options.AssetTypes.Docs));
+                    var model = new PreviewAndApproveViewModel()
+                    {
+                        ContentId = contentId,
+                        AssetVMs = lstAssetVM,
+                        ProviderId = Options.Workflow.MediaCensorProvidersJoined,
+                        WorkflowId = (await _workflowStore.GetByExternalIdAsync(contentId)).Value.Id
+                    };
+
+                    return View(model);
+                }
+                else
+                {
+                    throw new NullReferenceException();
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [Permission(nameof(ViewDocAsync))]
+        public async Task<List<AssetModel>> GetAllAssetForContentByAssetTypeAsync(Guid contentId, Guid assetTypeId) => await _mediaAssetService.LstAssetByTypeIdAsync(contentId, assetTypeId);
+
+        [HttpPost]
+        [Permission(nameof(ViewDocAsync))]
+        public async Task<List<string>> GetLstDocsUrlAsync(Guid assetId) => await _mediaAssetService.LstDocsUrlAsync(assetId);
+
+        #endregion Content Documents
+
+        #region Preview & Download
+
+        [HttpGet]
+        public async Task<IActionResult> PreviewWithApproveAsync(Guid id)
+        {
+            try
+            {
+                var content = (await _contentManager.GetAsync(id)).Value;
+
+                if (content != null)
+                {
+                    var model = new PreviewAndApproveViewModel()
+                    {
+                        ContentId = id,
+                        AssetVMs = (await _mediaAssetService.GetLstActivatedAssetAsync(id))
+                        .Select(a => new AssetModel
+                        {
+                            Id = a.Id,
+                            AssetTypeId = a.AssetTypeId,
+                            ContentId = a.ContentId,
+                            FileName = a.FileName,
+                            Name = a.Name,
+                            Path = a.FileName,
+                            UploadedDate = a.UploadedDate
+                        }).ToList(),
+                        ProviderId = Options.Workflow.MediaCensorProvidersJoined,
+                        WorkflowId = (await _workflowStore.GetByExternalIdAsync(id)).Value.Id
+                    };
+                    return View(model);
+                }
+                else
+                {
+                    return NotFound("Content not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> PreviewAsync(Guid id)
+        {
+            try
+            {
+                var content = (await _contentManager.GetAsync(id)).Value;
+
+                if (content != null)
+                {
+                    var model = new PreviewAndApproveViewModel()
+                    {
+                        ContentId = id,
+                        AssetVMs = (await _mediaAssetService.GetLstActivatedAssetAsync(id))
+                        .Select(a => new AssetModel
+                        {
+                            Id = a.Id,
+                            AssetTypeId = a.AssetTypeId,
+                            ContentId = a.ContentId,
+                            FileName = a.FileName,
+                            Name = a.Name,
+                            Path = a.FileName,
+                            UploadedDate = a.UploadedDate
+                        }).ToList(),
+                        ProviderId = Options.Workflow.MediaCensorProvidersJoined,
+                        WorkflowId = (await _workflowStore.GetByExternalIdAsync(id)).Value.Id
+                    };
+                    return View(model);
+                }
+                else
+                {
+                    return NotFound("Content not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> PreviewAndApproveAsync(Guid id)
+        {
+            try
+            {
+                ViewData["Message"] = $"{Request.PathBase}";
+                _logger.LogDebug("[PreviewAndApprove] Da vao Preview");
+                var content = (await _contentManager.GetAsync(id)).Value;
+                _logger.LogDebug("[PreviewAndApprove] Get content done");
+                if (content != null)
+                {
+                    var assetTypes = new List<Guid>();
+                    assetTypes.AddRange(Options.AssetTypes.Production ?? new Guid[] { });
+                    assetTypes.AddRange(Options.AssetTypes.Broadcast ?? new Guid[] { });
+                    assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
+
+                    var assetTypeIds = assetTypes.Where(t => t != Guid.Empty).Distinct().ToArray();
+
+                    var displayAssetName = _assetOptionsSnapshot.Value.AssetUIOptions?.DisplayAssetName;
+                    var model = new PreviewAndApproveViewModel()
+                    {
+                        ContentId = id,
+                        AssetVMs = (await _mediaAssetService.GetLstActivatedAssetAsync(id))
+                        .Select(a => new AssetModel
+                        {
+                            Id = a.Id,
+                            AssetTypeId = a.AssetTypeId,
+                            ContentId = a.ContentId,
+                            FileName = a.FileName,
+                            Name = displayAssetName.HasValue && displayAssetName == DisplayAssetName.OriginFileName ? a.OriginFileName : a.Name,
+                            Path = a.FileName,
+                            UploadedDate = a.UploadedDate
+                        }).Where(a => assetTypeIds.Contains(a.AssetTypeId.Value))
+                        .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
+                        .ToList(),
+                        ProviderId = Options.Workflow.MediaCensorProvidersJoined,
+                        WorkflowId = (await _workflowStore.GetByExternalIdAsync(id)).Value.Id
+                    };
+                    _logger.LogDebug("[PreviewAndApprove] Done gan model");
+                    return View(model);
+                }
+                else
+                {
+                    return NotFound("Content not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug("[PreviewAndApprove]" + ex.StackTrace);
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public async Task<IActionResult> CensorshipAsync(Guid id)
+        {
+            try
+            {
+                _logger.LogDebug("[Censorship] Da vao Preview");
+                var content = (await _contentManager.GetAsync(id)).Value;
+                _logger.LogDebug("[Censorship] Get content done");
+                if (content != null)
+                {
+                    ViewBag.Rating = content.Rating;
+                    ViewData["providers"] = Options.Workflow.MediaCensorProvidersJoined;
+                    var (state, workflow) = await _workflowStore.GetByExternalIdAsync(id);
+                    if (state.Succeeded && workflow != null)
+                    {
+                        ViewData["id"] = workflow.Id;
+                    }
+                    else
+                    {
+                        ViewData["id"] = Guid.Empty;
+                    }
+                    _logger.LogDebug("[Censorship] Done gan model");
+                    return View();
+                }
+                else
+                {
+                    return NotFound("Content not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug("[PreviewAndApprove]" + ex.StackTrace);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Lấy tất cả các asset highres của 1 content
+        /// </summary>
+        /// <param name="contentId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public List<AssetPreviewApproveModel> GetAllAssetForContentAsync(Guid contentId)
+        {
+            var assetTypes = new List<Guid>();
+            assetTypes.AddRange(Options.AssetTypes.Production ?? new Guid[] { });
+            assetTypes.AddRange(Options.AssetTypes.Broadcast ?? new Guid[] { });
+            assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
+            assetTypes.Add(Options.AssetTypes.Docs);
+            var assetTypeIds = assetTypes.Where(t => t != Guid.Empty).Distinct().ToArray();
+            var status = new MediaStatus[] { MediaStatus.Online, MediaStatus.Offline, MediaStatus.Processing };
+
+            var displayAssetName = _assetOptionsSnapshot.Value.AssetUIOptions?.DisplayAssetName;
+            var excludeReferenceTypes = new ReferenceType[] { ReferenceType.Default, ReferenceType.ProductReference, ReferenceType.ProductLink, ReferenceType.ProductPart };
+            var result = _assetStore.Query()
+                .Where(a => a.ContentId == contentId && status.Contains(a.Status)
+                    && a.AssetTypeId.HasValue && assetTypeIds.Contains(a.AssetTypeId.Value))
+                .Where(a => !a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value))
+                .ToList();
+
+
+            var assetIds = result.Select(a => a.Id).ToArray();
+            var resultModel = result.Select(a => new AssetPreviewApproveModel
+            {
+                Id = a.Id,
+                AssetTypeId = a.AssetTypeId,
+                AssetTypeName = a.AssetType?.Name,
+                ContentId = a.ContentId,
+                FileName = a.FileName,
+                PackageSize = a.PackageSize,
+                Name = displayAssetName.HasValue && displayAssetName == DisplayAssetName.OriginFileName ? a.OriginFileName : a.Name,
+                Path = a.FileName,
+                OriginFileName = a.OriginFileName,
+                UploadedDate = a.UploadedDate,
+                IsActivated = _mediaAssetService.CheckAssetIsActivated(contentId, a.Id),
+                MediaAsset = _mediaAssetService.GetMediaAssetAsync(a.Id).Result,
+                FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : ""
+            })
+            .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
+            .ToList();
+            var webRefs = _assetStore.Query().Where(a => (contentId == Guid.Empty || a.ContentId == contentId) && assetIds.Contains(a.ReferenceAssetId.Value)
+            && (a.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Web)).Select(a => a.ReferenceAssetId).ToList();
+            resultModel = resultModel.Select(a => { a.HasLowres = webRefs.Contains(a.Id); return a; }).ToList();
+            return resultModel;
+        }
+
+        /// <summary>
+        /// Get stream of lowres from highres Id
+        /// </summary>
+        /// <param name="id">highres asset id</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public async Task<FileStreamResult> StreamPreviewAsync(Guid id)
+        {
+            try
+            {
+                var (State, fs, fileName) = await _mediaAssetService.GetFileStreamAsync(id, Options.AssetTypes.Web);
+                return File(fs, "video/mp4");
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        //[HttpGet]
+        //public async Task<FileStreamResult> DownloadLowresAsync(Guid assetId) {
+        //    try {
+        //        var id = await _mediaAssetService.GetPreviewAssetIdAsync(assetId);
+        //        var result = await _mediaAssetService.GetFileStream(id);
+        //        return File(result.fs, "video/mp4", result.fileName);
+        //    }
+        //    catch (Exception ex) {
+        //        throw ex;
+        //        //return null;
+        //    }
+        //}
+        //[HttpGet]
+        //public async Task<FileStreamResult> DownloadHighresAsync(Guid assetId) {
+        //    try {
+        //        var result = await _mediaAssetService.GetFileStream(assetId);
+        //        return File(result.fs, "video/mp4", result.fileName);
+        //    }
+        //    catch (Exception ex) {
+        //        throw ex;
+        //        //return null;
+        //    }
+        //}
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<bool> CheckHighresHasLowresAsync(Guid highresId)
+        {
+            var result = await _mediaAssetService.GetPreviewAssetIdAsync(highresId);
+            return result == Guid.Empty ? false : true;
+        }
+
+        [HttpPost]
+        [Permission("SetAssetActive")]
+        public async Task<OperationResult> SetAssetActiveAsync(MediaAssets.Data.ContentActiveAsset contentActiveAsset)
+        {
+            try
+            {
+                var (state, content) = await _contentManager.GetByIdAsync(contentActiveAsset.ContentId);
+                var mediaAsset = await _mediaAssetService.GetMediaAssetAsync(contentActiveAsset.ActiveAssetId);
+                if (mediaAsset != null)
+                {
+                    content.Duration = mediaAsset.Duration ?? 0;
+                    var result = await _contentManager.UpdateAsync(content);
+                    if (!result.Succeeded)
+                    {
+                        return OperationResult.Failed(null, "Can't update content!");
+                    }
+                }
+                state = await _mediaAssetService.SetAssetActiveAsync(contentActiveAsset);
+                if (!state.Succeeded && state.Exception != null)
+                {
+                    return OperationResult.Failed(null, state.Exception.Message + (state.Exception.InnerException?.Message ?? "") + state.Exception.StackTrace);
+                }
+                return state;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(null, ex.Message + ex.StackTrace);
+            }
+        }
+
+        [HttpPost]
+        [Permission("DeleteAsset")]
+        public async Task<OperationResult> DeleteFileAsync(Guid assetId) => await _mediaAssetService.DeleteFileAsync(assetId);
+
+        #endregion Preview & Download
+
+        #region Comment
+
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public List<SceneViewModel> GetScenesAsync(Guid assetId)
+        {
+            if (assetId == Guid.Empty)
+            {
+                return new List<SceneViewModel>();
+            }
+            return _sceneManager.GetSceneCommentsByAsset(assetId);
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> AddSceneAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var lstSceneComment = new List<MediaAssets.Data.SceneComment>
+                {
+                    new MediaAssets.Data.SceneComment
+                    {
+                        Text = viewModel.Text,
+                        CommentAt = DateTime.Now,
+                        CommentBy = _currentUserAccessor.ClaimsPrincipal.GetName()
+                    }
+                };
+                var (State, Value) = await _sceneStore.AddAsync(new MediaAssets.Data.Scene
+                {
+                    AssetId = viewModel.AssetId,
+                    SceneTypeId = _sceneManager.GetCommentSceneTypeAsync().Result.Id,
+                    StartOffset = viewModel.Markin,
+                    Duration = viewModel.Markout - viewModel.Markin,
+                    SceneComment = lstSceneComment
+                });
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> UpdateSceneAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var result = new OperationResult();
+                var scene = await _sceneStore.GetByIdAsync((Guid)viewModel.SceneId);
+                var sceneComment = _sceneCommentStore.Query().Where(a => a.SceneId == viewModel.SceneId).FirstOrDefault();
+                sceneComment.Text = viewModel.Text;
+                sceneComment.LastEditBy = _currentUserAccessor.ClaimsPrincipal.GetName();
+                sceneComment.LastEditAt = DateTime.Now;
+                var result1 = await _sceneCommentStore.UpdateAsync(sceneComment);
+                if (result1 == OperationResult.Success)
+                {
+                    scene.StartOffset = viewModel.Markin;
+                    scene.Duration = viewModel.Markout - viewModel.Markin;
+                    result = await _sceneStore.UpdateAsync(scene);
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> DeleteSceneAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var result = new OperationResult();
+                var scene = await _sceneStore.GetByIdAsync((Guid)viewModel.SceneId);
+                var sceneComment = _sceneCommentStore.Query().Where(a => a.SceneId == viewModel.SceneId).FirstOrDefault();
+
+                var result1 = await _sceneCommentStore.DeleteAsync(sceneComment);
+                if (result1 == OperationResult.Success)
+                {
+                    result = await _sceneStore.DeleteAsync(scene);
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        #endregion Comment
+
+        [Permission("Index")]
+        [HttpGet]
+        public async Task<IActionResult> OTTExtensionAsync(Guid id)
+        {
+            ViewData["ContentId"] = id;
+            ViewData["ContentName"] = _contentManager.GetByIdAsync(id).Result.EditItem.Name;
+            var rtMd = new Content()
+            {
+                Id = id
+            };
+            rtMd.OTT = (await _oTTManager.GetInfoOTT(id)).Value;
+            rtMd.Episode = _contentEpisodeManager.GetInfoContentEpisode(id).Result.Value;
+
+            return View(rtMd);
+        }
+
+        [Permission("Edit")]
+        [HttpPost]
+        public virtual async Task<IActionResult> UpdateOTTextensionAsync(Content model, [FromServices] IMetadataProvider metadataProvider)
+        {
+
+            try
+            {
+                var aggregate = await metadataProvider.SaveAsync<Content, Guid>(EXTENDED_METADATA, model, Request.Form, ComponentModel.FormMode.Edit);
+                return Json(new { resultOTT = true, resultContentE = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Message = ex.Message, StackTrace = ex.StackTrace });
+            }
+
+        }
+
+        //[Permission(nameof(IndexAsync))]
+        //[HttpGet]
+        //public async Task<IActionResult> OTTDetailsAsync(Guid contentId)
+        //{
+        //	ViewData["ContentId"] = contentId;
+        //	ViewData["ContentName"] = _contentManager.GetByIdAsync(contentId).Result.EditItem.Name;
+        //	var rs = _oTTManager.GetInfoOTT(contentId);
+        //	if (rs.Result.Value != null)
+        //	{
+        //		var rsMd = rs.Result.Value;
+        //		OTTViewModel oTTViewModel = new OTTViewModel()
+        //		{
+        //			Id = rsMd.Id,
+        //			StartDate = rsMd.StartDate,
+        //			EndDate = rsMd.EndDate,
+        //			RunsCount = rsMd.RunsCount,
+        //			Enabled = rsMd.Enabled
+        //		};
+        //		return View(oTTViewModel);
+        //	}
+        //	var rtMd = new OTTViewModel()
+        //	{
+        //		Id = contentId
+        //	};
+        //	return View(rtMd);
+        //}
+        //[Permission(nameof(IndexAsync))]
+        //[HttpGet]
+        //public async Task<IActionResult> ContentEpisodeAsync(Guid contentId)
+        //{
+        //	ViewData["ContentId"] = contentId;
+        //	ViewData["ContentName"] = _contentManager.GetByIdAsync(contentId).Result.EditItem.Name;
+        //	var rs = _contentEpisodeManager.GetInfoContentEpisode(contentId);
+        //	if (rs.Result.Value != null)
+        //	{
+        //		var rsMd = rs.Result.Value;
+        //		ContentEpisodeViewModel contentEpisodeViewModel = new ContentEpisodeViewModel()
+        //		{
+        //			Id = rsMd.Id,
+        //			Cast = rsMd.Cast,
+        //			ContentSeriesId = rsMd.ContentSeriesId,
+        //			Director = rsMd.Director,
+        //			EpisodeNumber = rsMd.EpisodeNumber,
+        //			RunsCount = rsMd.RunsCount,
+        //			ShortSummaryEN = rsMd.ShortSummaryEN,
+        //			ShortSummaryVI = rsMd.ShortSummaryVI,
+        //			SubtitleEN = rsMd.SubtitleEN,
+        //		    SubtitleVI = rsMd.SubtitleVI,
+        //			SummaryEN = rsMd.SummaryEN,
+        //			SummaryVI = rsMd.SummaryVI,
+        //			TitleEN = rsMd.TitleEN,
+        //			TitleVI = rsMd.TitleVI
+        //		};
+        //		return View(contentEpisodeViewModel);
+        //	}
+        //	var cEMd = new ContentEpisodeViewModel()
+        //	{
+        //		Id = contentId
+        //	};
+        //	return View(cEMd);
+        //}
+        //[HttpPost]
+        //[Permission(nameof(IndexAsync))]
+        //public virtual async Task<IActionResult> UpdateOTTAsync(OTTViewModel model)
+        //{
+        //	if (!ModelState.IsValid)
+        //	{
+        //		return View();
+        //	}
+        //	OTT oTT = new OTT()
+        //	{
+        //		Id = model.Id,
+        //		StartDate = model.StartDate,
+        //		EndDate = model.EndDate,
+        //		RunsCount = model.RunsCount,
+        //		Enabled = model.Enabled
+        //	};
+        //	try
+        //	{
+        //		var ottExs = _oTTManager.GetByIdAsync(model.Id).Result.EditItem;
+        //		if (ottExs != null)
+        //		{
+        //			ottExs.StartDate = model.StartDate;
+        //			ottExs.EndDate = model.EndDate;
+        //			ottExs.RunsCount = model.RunsCount;
+        //			ottExs.Enabled = model.Enabled;
+        //			var rs = _oTTManager.UpdateAsync(ottExs);
+        //			return Json(new { rs.Result.Message, rs.Result.Succeeded });
+        //		}
+        //		else
+        //		{
+        //			var rs = _oTTManager.AddAsync(oTT);
+        //			return Json(new {rs.Result.State.Message,rs.Result.State.Succeeded });
+        //		}
+        //	}
+        //	catch (Exception ex)
+        //	{
+        //		return Json(new { Message = ex.Message, ex.StackTrace });
+        //	}
+        //}
+        //[HttpPost]
+        //[Permission(nameof(IndexAsync))]
+        //public virtual async Task<IActionResult> UpdateContentEpisodeAsync(ContentEpisodeViewModel model)
+        //{
+        //	if (!ModelState.IsValid)
+        //	{
+        //		return View();
+        //	}
+        //	ContentEpisode contE  = new ContentEpisode()
+        //	{
+        //		Id = model.Id,
+        //		Cast = model.Cast,
+        //		ContentSeriesId = model.ContentSeriesId,
+        //		Director = model.Director,
+        //		EpisodeNumber = model.EpisodeNumber,
+        //		RunsCount = model.RunsCount,
+        //		ShortSummaryEN = model.ShortSummaryEN,
+        //		ShortSummaryVI = model.ShortSummaryVI,
+        //		SubtitleEN = model.SubtitleEN,
+        //		SubtitleVI = model.SubtitleVI,
+        //		SummaryEN = model.SummaryEN,
+        //		SummaryVI = model.SummaryVI,
+        //		TitleEN = model.TitleEN,
+        //		TitleVI = model.TitleVI
+        //	};
+        //	try
+        //	{
+        //		var ceExs = _contentEpisodeManager.GetByIdAsync(model.Id).Result.EditItem;
+        //		if (ceExs != null)
+        //		{
+        //			ceExs.RunsCount = model.RunsCount;
+        //			ceExs.ShortSummaryEN = model.ShortSummaryEN;
+        //			ceExs.ShortSummaryVI = model.ShortSummaryVI;
+        //			ceExs.SubtitleEN = model.SubtitleEN;
+        //			ceExs.SubtitleVI = model.SubtitleVI;
+        //			ceExs.SummaryEN = model.SummaryEN;
+        //			ceExs.SummaryVI = model.SummaryVI;
+        //			ceExs.TitleEN = model.TitleEN;
+        //			ceExs.TitleVI = model.TitleVI;
+        //			ceExs.ContentSeriesId = model.ContentSeriesId;
+        //			ceExs.Cast = model.Cast;
+        //			ceExs.Director = model.Director;
+        //			ceExs.EpisodeNumber = model.EpisodeNumber;
+        //			var rs = _contentEpisodeManager.UpdateAsync(ceExs);
+        //			return Json(new { rs.Result.Message, rs.Result.Succeeded });
+        //		}
+        //		else
+        //		{
+        //			var rs = _contentEpisodeManager.AddAsync(contE);
+        //			return Json(new { rs.Result.State.Message, rs.Result.State.Succeeded });
+        //		}
+        //	}
+        //	catch (Exception ex)
+        //	{
+        //		return Json(new { Message = ex.Message, ex.StackTrace });
+        //	}
+        //}
+        //[HttpPost]
+        //[Permission(nameof(IndexAsync))]
+        //public virtual async Task<IActionResult> DeleteOTTAsync(Guid ottId)
+        //{
+        //	try
+        //	{
+        //		var rs = _oTTManager.DeleteByIdAsync(ottId);
+        //		return Json(new { rs.Result.Message, rs.Result.Succeeded });
+        //	}
+        //	catch (Exception ex)
+        //	{
+        //		return Json(new {Message = ex.Message, ex.StackTrace });
+        //	}
+        //}
+        //[HttpPost]
+        //[Permission(nameof(IndexAsync))]
+        //public virtual async Task<IActionResult> DeleteContentEpisodeAsync(Guid contentEpisodeId)
+        //{
+        //	try
+        //	{
+        //		var rs = _contentEpisodeManager.DeleteByIdAsync(contentEpisodeId);
+        //		return Json(new { rs.Result.Message, rs.Result.Succeeded });
+        //	}
+        //	catch (Exception ex)
+        //	{
+        //		return Json(new {Message = ex.Message, ex.StackTrace });
+        //	}
+        //}
+
+
+        #region Preview and Approve
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> AddCaptionAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var lstSceneComment = new List<MediaAssets.Data.SceneCaption>
+                {
+                    new MediaAssets.Data.SceneCaption
+                    {
+                        Text = viewModel.Text,
+                        CommentAt = DateTime.Now,
+                        CommentBy = _currentUserAccessor.ClaimsPrincipal.GetName()
+                    }
+                };
+                var (State, Value) = await _sceneStore.AddAsync(new MediaAssets.Data.Scene
+                {
+                    AssetId = viewModel.AssetId,
+                    SceneTypeId = _sceneManager.GetCommentSceneTypeAsync().Result.Id,
+                    StartOffset = viewModel.Markin,
+                    Duration = viewModel.Markout - viewModel.Markin,
+                    SceneCaptions = lstSceneComment
+                });
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> UpdateCaptionAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var result = new OperationResult();
+                var scene = await _sceneStore.GetByIdAsync((Guid)viewModel.SceneId);
+                var sceneCaption = _sceneCaptionStore.Query().Where(a => a.SceneId == viewModel.SceneId).FirstOrDefault();
+                sceneCaption.Text = viewModel.Text;
+                var result1 = await _sceneCaptionStore.UpdateAsync(sceneCaption);
+                if (result1 == OperationResult.Success)
+                {
+                    scene.StartOffset = viewModel.Markin;
+                    scene.Duration = viewModel.Markout - viewModel.Markin;
+                    result = await _sceneStore.UpdateAsync(scene);
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> DeleteCaptionAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var result = new OperationResult();
+                var scene = await _sceneStore.GetByIdAsync((Guid)viewModel.SceneId);
+                var sceneCaption = _sceneCaptionStore.Query().Where(a => a.SceneId == viewModel.SceneId).FirstOrDefault();
+
+                var result1 = await _sceneCaptionStore.DeleteAsync(sceneCaption);
+                var sceneComments = _sceneCommentStore.Query().Where(a => a.SceneId == viewModel.SceneId);
+                foreach (var item in sceneComments)
+                {
+                    await _sceneCommentStore.DeleteByIdAsync(item.Id);
+                }
+                if (result1 == OperationResult.Success)
+                {
+                    result = await _sceneStore.DeleteAsync(scene);
+                }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public async Task<IActionResult> GetAllScenesOfAssetAsync(Guid? assetId = null)
+        {
+            if (assetId == Guid.Empty)
+            {
+                return null;
+            }
+            try
+            {
+                var sceneTypeComment = await _sceneManager.GetCommentSceneTypeAsync();
+                if (sceneTypeComment != null)
+                {
+                    var scenes = (await _sceneManager.QueryAsync())
+                    .Where(a => a.AssetId == assetId)
+                    .Where(a => a.SceneTypeId == sceneTypeComment.Id)
+                    .OrderBy(a => a.StartOffset)
+                    .ToList()
+                    ;
+                    foreach (var item in scenes)
+                    {
+                        item.SceneComment = (_sceneCommentStore.Query().Where(a => a.SceneId == item.Id)).OrderBy(a => a.CommentAt)
+                            .Select(a => new MediaAssets.Data.SceneComment()
+                            {
+                                Id = a.Id,
+                                CommentAt = a.CommentAt,
+                                CommentBy = a.CommentBy,
+                                Culture = a.Culture,
+                                LastEditAt = a.LastEditAt,
+                                LastEditBy = a.LastEditBy,
+                                SceneId = a.SceneId,
+                                Text = a.Text
+                            })
+                            .ToList()
+                            ;
+                        item.SceneCaptions = _sceneCaptionStore.Query().Where(a => a.SceneId == item.Id)
+                            .Select(a => new MediaAssets.Data.SceneCaption()
+                            {
+                                Id = a.Id,
+                                CaptionStyleId = a.CaptionStyleId,
+                                Culture = a.Culture,
+                                Event = a.Event,
+                                People = a.People,
+                                Place = a.Place,
+                                SceneId = a.SceneId,
+                                Text = a.Text,
+                                Time = a.Time,
+                                CommentAt = a.CommentAt,
+                                CommentBy = a.CommentBy,
+                                LastEditAt = a.LastEditAt,
+                                LastEditBy = a.LastEditBy
+                            })
+                            .ToList();
+                    }
+                    return Json(new { Succeeded = true, Data = scenes, Exception = "" });
+                }
+                else
+                {
+                    return Json(new { Succeeded = false, Data = "", Exception = new Exception("Scene type Comment id null") });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Succeeded = false, Data = "", Exception = ex });
+                throw;
+            }
+        }
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> AddSceneCommentAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var (State, Value) = await _sceneCommentStore.AddAsync(new MediaAssets.Data.SceneComment
+                {
+                    CommentAt = DateTime.Now,
+                    CommentBy = _currentUserAccessor.ClaimsPrincipal.GetName(),
+                    SceneId = viewModel.SceneId.Value,
+                    Text = viewModel.Text
+                });
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> UpdateSceneCommentAsync(Guid sceneCommentId, string text)
+        {
+            try
+            {
+                var sceneComment = await _sceneCommentStore.GetByIdAsync(sceneCommentId);
+                if (sceneComment != null)
+                {
+                    sceneComment.Text = text;
+                    sceneComment.LastEditAt = DateTime.Now;
+                    sceneComment.LastEditBy = _currentUserAccessor.ClaimsPrincipal.GetName();
+                }
+                var State = await _sceneCommentStore.UpdateAsync(sceneComment);
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> DeleteSceneCommentAsync(Guid id)
+        {
+            try
+            {
+                var State = await _sceneCommentStore.DeleteByIdAsync(id);
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
+        #endregion
+
+        [HttpPost]
+        [Permission(nameof(Operations.Update))]
+        public async Task<IActionResult> RestoreMultipleByStatusAsync(Guid[] ids)
+        {
+            try
+            {
+                var contents = (await _contentManager.QueryAsync()).Where(a => ids.Contains(a.Id)).ToList();
+                if (contents.Any())
+                {
+                    var update = await _contentManager.RestoreMultipleByStatusAsync(ids);
+                    return Json(update);
+                }
+                else
+                {
+                    return Json(OperationResult.Failed(null, _localizer["Contents not found"]));
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex, ex.Message));
+            }
+        }
+    }
+}

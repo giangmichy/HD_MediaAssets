@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HD.Data" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.MediaAssets.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.Core" Version="$(STATION_REF_VERSION)" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Data\Censorship\" />
+    <Folder Include="Extensions\" />
+  </ItemGroup>  
+
+</Project>

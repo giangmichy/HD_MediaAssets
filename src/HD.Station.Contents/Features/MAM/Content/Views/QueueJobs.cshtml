@@ -1,0 +1,94 @@
+﻿@{
+    Layout = null;
+}
+@model ContentJobsViewModel
+
+    <form id="jobs-form" asp-area="MAM" asp-controller="Content" asp-action="QueueJobs" method="post" class="form-horizontal">
+        @{
+            if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <strong>@Localizer[Model.Message]</strong>
+            }
+        }
+        <div class="form-group row" style="max-height: 250px; overflow: auto">
+            @{
+                foreach (var content in Model.Contents)
+                {
+                    var allowed = Model.Allowed.Contains(content.Id);
+
+                    var disabled = allowed ? "" : "disabled";
+                    var check = allowed ? "checked" : "";
+
+                    <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
+                        <label>
+                            <input name="Ids[]" @disabled @check @(allowed? "data-allowed":"") value="@content.Id" type="checkbox">
+                            <span class="custom-control-indicator" style="top: -1px;"></span>
+                            @content.Code - @content.Name
+                        </label>
+                    </div>
+                }
+            }
+        </div>
+        
+        <div class="form-group row">
+            <div class="col-md-3"> <label>@Localizer["Name"]</label></div>
+            <div class="col-md-8">
+                <input type="hidden" class="hidden" value="@Model.TemplateId" name="TemplateId">
+                <input type="text" class="form-control" value="@Model.Name" name="Name">
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"> <label>@Localizer["Priority"]</label></div>
+            <div class="col-md-8">
+                @{
+                    var priority = Priority.Medium;
+
+                    var options = EnumUtil.GetValues<Priority>()
+                                .Select(e => new SelectListItem { Text = e.DisplayValue(), Value = e.StringValue(), Selected = priority.IntValue() == e.IntValue() });}
+                <select class="form-control" name="Priority" asp-items="@options"></select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"> <label>@Localizer["Description"]</label></div>
+            <div class="col-md-8">
+                <textarea class="form-control" name="Description"></textarea>
+            </div>
+        </div>
+    </form>
+
+<script>
+    require(['module/manager'], function (manager) {
+        var notification = $("#notification").kendoNotification().data("kendoNotification");
+
+
+        manager.common.submitForm.init({
+            formId: 'jobs-form',
+            responseCallback: function (response) {
+                console.log(response);
+                if (typeof response == 'object') {
+                    if (response.Succeeded) {
+                        $("#queueJobModal").modal("hide");
+                        notification.show(response.Message);
+                        setTimeout(function () {
+                            var grid = $(".k-grid").data('kendoGrid');
+                            if (grid) {
+                                grid.dataSource.read();
+                            }
+                        }, 300);
+
+                    }
+                    else {
+                        alert(response.Message);
+                    }
+                }
+                else {
+                    alert(response);
+                }
+            }
+        });
+    });
+</script>
+
+
+
+

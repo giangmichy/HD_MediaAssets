@@ -1,0 +1,204 @@
+﻿@using HD.Station.ComponentModel
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Primitives
+@inject IStringLocalizerFactory _localizerFactory
+@{
+
+    var fieldset = (HD.Station.Metadata.MetadataFieldSet)ViewData["Fieldset"];
+    var fieldsetName = Model.GetType().Name == fieldset.Name ? "" : fieldset.Name;
+    var Localizer = _localizerFactory.Create(fieldset.Name, default);
+
+    IDictionary<string, object> AddClass(IDictionary<string, object> src, string cssclass)
+    {
+        if (src.ContainsKey("class"))
+        {
+            src["class"] += " " + cssclass;
+        }
+        else
+        {
+            src["class"] = cssclass;
+        }
+        return src;
+    }
+}
+<fieldset name="@fieldsetName" class="custom-fieldset" style="        flex-wrap: nowrap;
+        flex-direction: row;
+">
+    @if (!string.IsNullOrEmpty(fieldset.Description))
+    {
+        <div class="hr-divider">
+            <h3 class="hr-divider-content hr-divider-heading advance-label">
+                @fieldset.Description
+            </h3>
+        </div>
+    }
+    <div class="fieldset-container" style="flex: 1 auto; width: calc(100% - 200px);">
+        @{
+            var mode = (FormMode)ViewData["Mode"];
+            var col = Math.Min(12, Math.Max(1, fieldset.Columns != 0 ? 12 / fieldset.Columns : 1));
+
+            foreach (var member in fieldset.MetadataFields.OrderBy(a => a.DisplayOrder))
+            {
+                if (member.DataFieldModel != null)
+                {
+                    string lb = member.DataFieldModel?.DisplayName ?? member.DataField.Name;
+                    string mname = (fieldsetName != "" ? fieldsetName + "." : "") + member.DataField.Name;
+                    var tag = member.DataFieldModel?.DataType;
+                    var custom = member.DataFieldModel?.CustomType;
+                    var required = member.DataFieldModel.Required;
+                    var disable = member.DataField.Disabled; // temporary use this property for readonly field, value cannot be initial
+                    var editable = !disable && mode != FormMode.Details && (mode == FormMode.Create || member.DataField.IsEditable); // value can editable before creaeted or not
+                    var htmlAttrs = member.DataFieldModel?.HtmlAttrs ?? new Dictionary<string, object>();
+                    var valueOptions = member.DataFieldModel?.ValueOptions;
+                    var val = member.Value;
+                    var cssClass = member.DataFieldModel?.CssClass;
+                    var prompt = !string.IsNullOrEmpty(member.DataFieldModel?.Prompt) ? Localizer[member.DataFieldModel.Prompt] : "";
+
+                    // set htmlAtrrs
+                    if (!editable)
+                    {
+                        if (custom == FormInputType.Select
+                                        || custom == FormInputType.Checkbox
+                                        || custom == FormInputType.InlineCheckbox
+                                        || custom == FormInputType.Radio
+                                        || custom == FormInputType.InlineRadio)
+                        {
+                            htmlAttrs.Add("disabled", "disabled");
+                        }
+                        else
+                        {
+                            htmlAttrs.Add("readonly", "readonly");
+                        }
+                    }
+                    if (required && editable && custom != FormInputType.Hidden)
+                    {
+                        htmlAttrs.Add("required", "required");
+                    }
+
+                    if (tag == DataType.Custom && custom == FormInputType.Hidden)
+                    {
+                        //@Html.Hidden(mname, val, new { @class = cssClass, data_datafieldid = member.DataFieldId });
+                        //htmlAttrs.Add("class", "form-control ");
+                        @Html.Hidden(mname, val, htmlAttrs)
+                    }
+                    else
+                    {
+                        <div class="form-group @cssClass">
+
+                            <div class="w-full" style="position: relative;">
+                                @{
+                                    htmlAttrs["data-label"] = @Localizer[lb].Value;
+                                    switch (custom)
+                                    {
+                                        case FormInputType.Select:
+                                            AddClass(htmlAttrs, "form-control ");
+                                            var items = valueOptions != null ? valueOptions.ToList() : new List<ValueOption>();
+                                            //new SelectList(valueOptions, "Value", "Text", val) : new SelectList(Enumerable.Empty<SelectListItem>());
+                                            if (!items.Any(i => string.IsNullOrEmpty(i.Value) || (int.TryParse(i.Value, out var intVal) && intVal == 0)))
+                                            {
+                                                items.Insert(0, new ValueOption { Value = "", Text =
+                                                     member.DataFieldModel?.Prompt
+                                                    ?? member.DataFieldModel?.DisplayName
+                                                    ?? member.DataField.Name });
+                                            }
+                                            @Html.DropDownList(mname, new SelectList(items, "Value", "Text", val), htmlAttrs)
+                                            break;
+                                        case FormInputType.Checkbox:
+                                            val = val != null ? val : false;
+                                            AddClass(htmlAttrs, "control-center ");
+                                            <div class="checkbox custom-control custom-checkbox">
+                                                <label>
+                                                    @Html.CheckBox(mname, (bool)val, htmlAttrs)
+                                                    <span class="custom-control-indicator"></span>
+                                                </label>
+                                            </div>
+                                            break;
+                                        case FormInputType.Textarea:
+                                            AddClass(htmlAttrs, "form-control ");
+                                            @Html.TextArea(mname, val?.ToString() ?? "", htmlAttrs)
+                                            break;
+                                        case FormInputType.Number:
+                                            AddClass(htmlAttrs, "form-control ");
+                                            htmlAttrs.Add("type", "number");
+                                            @Html.TextBox(mname, val, htmlAttrs)
+                                            break;
+                                        case FormInputType.Multiselect:
+                                            AddClass(htmlAttrs, "form-control ");
+                                            htmlAttrs.Add("multiple", "multiple");
+                                            var values = val != null ? ((StringValues)val).Select(v => v.ToLower()) : default;
+                                            @Html.DropDownList(mname,
+                                                valueOptions != null ? new MultiSelectList(valueOptions, "Value", "Text", values) : new SelectList(Enumerable.Empty<SelectListItem>()),
+                                                htmlAttrs)
+                                            break;
+                                        case FormInputType.Date:
+                                            {
+                                                AddClass(htmlAttrs, "form-control ");
+                                                htmlAttrs.Add("type", "date");
+                                                var date = val == null ? default(DateTime)
+                                                    : typeof(DateTimeOffset).IsAssignableFrom(val.GetType()) ? ((DateTimeOffset)val).Date
+                                                    : typeof(DateTime).IsAssignableFrom(val.GetType()) ? ((DateTime)val)
+                                                    : default(DateTime);
+
+                                                var dateString = date != default ? date.ToString("yyyy-MM-dd") : null;
+
+                                                @Html.TextBox(mname, dateString, htmlAttrs)
+
+                                                var dateDisplay = date != default ? date.ToString("d", @System.Globalization.CultureInfo.CurrentUICulture) : null;
+                                                var attrs = new Dictionary<string, object>(htmlAttrs);
+                                                attrs["type"] = "text";
+                                                attrs["class"] = "form-control date-placeholder";
+                                                attrs["placeholder"] = prompt;
+                                                attrs["data-for"] = mname;
+                                                @Html.TextBox(mname + "Display", dateDisplay, attrs)
+                                            }
+                                            break;
+                                        case FormInputType.Datetimelocal:
+                                            {
+                                                AddClass(htmlAttrs, "form-control ");
+                                                htmlAttrs.Add("type", "datetime-local");
+                                                var date = val == null ? default(DateTimeOffset)
+                                                    : typeof(DateTimeOffset).IsAssignableFrom(val.GetType())
+                                                    ? ((DateTimeOffset)val)
+                                                    : typeof(DateTime).IsAssignableFrom(val.GetType())
+                                                    ? new DateTimeOffset(((DateTime)val))
+                                                    : default(DateTimeOffset);
+
+                                                var dateString = date != default ? date.ToString("s") : null;
+
+                                                @Html.TextBox(mname, dateString, htmlAttrs)
+
+                                                // date format by UI Culture but time format 23:59 forcely
+                                                var dateDisplay = date != default
+                                                    ? date.ToString("d",
+                                                    @System.Globalization.CultureInfo.CurrentUICulture)
+                                                    + " "
+                                                    + date.ToString("t", @System.Globalization.CultureInfo.CreateSpecificCulture("es-ES"))
+                                                    : null;
+                                                var attrs = new Dictionary<string, object>(htmlAttrs);
+                                                attrs["type"] = "text";
+                                                attrs["class"] = "form-control datetime-placeholder";
+                                                attrs["data-for"] = mname;
+                                                attrs["placeholder"] = prompt;
+                                                @Html.TextBox(mname + "Display", dateDisplay, attrs)
+                                            }
+                                            break;
+                                        default:
+                                            AddClass(htmlAttrs, "form-control ");
+                                            htmlAttrs["placeholder"] = prompt;
+                                            @Html.TextBox(mname, val, htmlAttrs)
+
+                                            break;
+                                    }
+
+                                }
+                                <span class="field-validation-valid" data-valmsg-for="@mname" data-valmsg-replace="true"></span>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+
+        }
+    </div>
+</fieldset>

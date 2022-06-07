@@ -1,0 +1,95 @@
+﻿@{
+    Layout = null;
+    //Model
+    var mode = HD.Station.ComponentModel.FormMode.Edit;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var ContentId = ViewData["ContentId"];
+    var ContentName = ViewData["ContentName"];
+}
+@model Content
+<style>
+</style>
+<div class="modal-dialog modal-dialog-centered w-full" role="document" style="display: flex; align-items: center; flex-direction: column;">
+    <div class="modal-content col-md-10 col-lg-8">
+        <div class="modal-header" style="">
+            <h4 class="modal-title" style="display:inline"><strong>@Localizer["Metadata"] - </strong></h4>
+            <h4 class="modal-title" style="display:inline">@ContentName</h4>
+            <button type="button" style="display:inline" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="modal-body">
+            <div class="container-fluid p-a-0">
+                <div class="">
+                    <form id="MetadataConfig" class="form-sm form-horizontal" method="post" enctype="multipart/form-data">
+                        <input asp-for="Id" class="hidden" value="@ViewData["ContentId"]" />
+                        @{
+                            var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync("MAM.Metadata", Model, culture, mode);
+                            await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
+                { "Mode", mode}, { "IdSuffix", "Metadata"} });
+
+                        }
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="MetadataSubmit" onclick='$("#MetadataConfig").submit();' class="btn btn-primary btn-action-save">
+                <span class="icon icon-action-save"></span>
+                @Localizer["Save"]
+            </button>
+            <button id="btnCloseMetadata" style="" type="button" class="btn btn-default" data-dismiss="modal"><span class="icon icon-cancel"></span>@Localizer["Close"]</button>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    requirejs(["jquery", "kendo.all.min", 'kendo.aspnetmvc.min'], function ($) {
+		$(document).ready(function () {
+			$("#MetadataConfig").submit(function (evt) {
+				$.validator.unobtrusive.parse(this);
+				$("#MetadataConfig").validate();
+				if ($("#MetadataConfig").valid()) {
+				if ('@Model.Id' == '') {
+					alert('@Localizer["Content invalid"]');
+					return false;
+				}
+				console.log("Update Metadata: " + '@Model.Id');
+				$.ajax({
+					async: false,
+					url: '@Html.Raw(Url.Action("UpdateOTTextension","Content"))',
+					type: this.method,
+					data: $(this).serialize(),
+					dataType: "json",
+					success: function (result) {
+						console.log("Result return: " + result.resultOTT + " & " + result.resultContentE);
+						if (result.resultOTT == undefined && result.resultContentE == undefined) {
+							alert("Error Update Metadata");
+							return;
+						}
+						if (result.resultOTT != undefined && result.resultOTT == false) {
+							alert("Error update OTT");
+							return;
+						}
+						if (result.resultContentE != undefined && result.resultContentE == false) {
+							alert("Error update ContentEpisode");
+							return;
+						}
+						$("#btnCloseMetadata").click();
+					},
+					error: function (response) {
+						alert(response);
+					}
+					});
+				}
+				else {
+					// Failed show errors
+				}
+				return false;
+			});
+        });
+    });
+</script>
+<style>
+    #MetadataConfig textarea.form-control {
+        height: auto !important;
+    }
+</style>

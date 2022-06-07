@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+@using System.Reflection
+@using System.Diagnostics
+@using Microsoft.Extensions.Options
+@using HD.AspNetCore.Mvc
+@using Microsoft.AspNetCore.Mvc.Localization
+@using HD.Station
+@inject IViewLocalizer Localizer
+@inject ITheme Theme
+
+@inject IOptionsSnapshot<AppOptions> optionAccessor
+@{
+    var culture = @System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var assembly = Assembly.GetEntryAssembly();
+    FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
+    string version = fvi.ProductVersion;
+    string product = fvi.ProductName;
+    string author = fvi.CompanyName;
+    string copyright = fvi.LegalCopyright;
+    string companyLogo = optionAccessor.Value?.CompanyLogo;
+    string containerCssClass = ViewData["containerCssClass"]?.ToString() ?? "container-fluid";
+}
+<html lang="@culture">
+<head>
+    <base href="~/" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="Author" content="@author" />
+    <title>@ViewData["Title"] - @product</title>
+
+    <link rel="icon" href="~/@(optionAccessor.Value?.Favicon ?? "favicon.ico")">
+
+    @* Kendo UI Style *@
+    @{ var theme = Theme.Name ?? "toolkit-inverse"; }
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.common-@(theme).min.css" async />
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.@(theme).min.css" async />
+    <link rel="stylesheet" href="~/lib/kendo/styles/kendo.@(theme).mobile.min.css" async />
+
+    <link rel="stylesheet" href="~/lib/dashboard/dist/@(theme).min.css" id="dashboard-css" media="all" async />
+    <link rel="stylesheet" href="~/css/kendo.@(theme).css?@version" />
+    <link rel="stylesheet" href="~/css/station-@(theme).css?@version" />
+
+    <link rel="stylesheet" href="~/lib/flag_icon_css/css/flag-icon.min.css" async />
+    <link rel="stylesheet" href="~/lib/fontello/css/fontello.css" async />
+    <script src="~/lib/requirejs/require.js"></script>
+    <script src="~/js/config.js"></script>
+    <script>
+        require(["hd"], function () {
+            $.blockUI.defaults.message = '<h3><span class="icon icon-spin6 animate-spin"></span>@Localizer["Please wait"]...</h3>';
+        });
+        require(['kendo/messages/kendo.messages.@(culture).min'], function () { });
+        isEmbeded = true;
+    </script>
+</head>
+<body>
+    <nav class="navbar navbar-fixed-top">
+        <div class="container-flex">
+            <div class="navbar-header">
+
+                <a href="@Url.Content("~")" class="navbar-brand">
+                    <img src="~/images/@(companyLogo ?? "hd-ultrasoft.png")" style="height: 100%" />
+                </a>
+            </div>
+            <div id="main-navigator" class="navbar-collapse collapse" style="margin-left:0; flex: 1;">
+                
+            </div>
+            <ul class="nav navbar-nav navbar-right" style="margin: 0 5px 0 0; top:0; display: flex;">
+                
+               
+                @try
+                {
+                    @await Html.PartialAsync("_LoginPartial")
+                }
+                catch (Exception ex)
+                {
+                    <info data-error="@ex.Message"></info>
+                }
+
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#main-navigator">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+            </ul>
+
+
+        </div>
+    </nav>
+    <div class="@containerCssClass">
+        @RenderBody()
+    </div>
+
+    <footer class="footer navbar-fixed-bottom">
+        <div class="hidden-xs hidden-sm hidden-print">
+            <vc:culture-select></vc:culture-select>
+        </div>
+
+        <div class="text-center w-sm-full">
+            <span class="text-muted credit">&copy; 2009 - 2016 - @product - Powered by @copyright</span>
+        </div>
+
+        @{
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
+            {
+                <div class="hidden-xs hidden-sm hidden-print ">
+                    <span class="credit">@Environment.MachineName</span><span class="credit">@version</span>
+                </div>
+            }
+            
+        }
+    </footer>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,259 @@
+﻿@{
+    Layout = null;
+}
+@model ProgrammeViewModel
+@inject ProgrammeViewService _programmeViewService
+@{
+    var workflowItems = Enumerable.Empty<SelectListItem>();
+    var channelItems = Enumerable.Empty<SelectListItem>();
+    var genreItems = Enumerable.Empty<SelectListItem>();
+    var programmeGroups = Enumerable.Empty<SelectListItem>();
+    try
+    {
+        workflowItems = _programmeViewService.GetSelectWorkflowItems();
+        channelItems = _programmeViewService.GetSelectChannelItems();
+        genreItems = _programmeViewService.GetSelectGenreItems();
+        programmeGroups = (await _programmeViewService.GetSelectProgrammeGroupItemsAsync()).AsEnumerable();
+    }
+    catch (Exception ex)
+    {
+
+        throw;
+    }
+}
+<style>
+    .k-i-warning {
+        display: none;
+    }
+</style>
+<form id="create-form" asp-area="MAM" asp-controller="Programme" asp-action="Create" method="post" enctype="multipart/form-data" class="form-horizontal">
+    <div class="modal-header">
+        <button type="button" id="btnCloseModal" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title">@Localizer["Add Programme"]</h4>
+    </div>
+    <div class="modal-body">
+
+        <h3 class="text-center text-danger"> @ViewBag.Message</h3>
+
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Name">@Localizer["Name"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input asp-for="Name" class="form-control" type="text" autofocus />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Code">@Localizer["Code"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input asp-for="Code" class="form-control" type="text" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Duration">@Localizer["Duration"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input id="iptDurationString" asp-for="DurationStr" class="form-control" type="text" title="@Localizer["Duration Invalid"]" />
+                <input id="iptDuration" asp-for="Duration" class="form-control hidden" type="number" />
+                <span asp-validation-for="Duration" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Description">@Localizer["Description"]:</label>
+            </div>
+            <div class="col-md-8">
+                <textarea class="form-control" type="text" asp-for="Description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Color">@Localizer["Color"]:</label>
+            </div>
+            @{
+                var emptyColor = string.IsNullOrEmpty(Model?.Color);
+            }
+            <div class="col-md-4">
+                <input class="form-control col-md-5" type="color" asp-for="Color" style="display:@(emptyColor?"none":"")" />
+                <span asp-validation-for="Color" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <div class="checkbox custom-control custom-checkbox" style="padding: 0px;">
+                    <label style="margin-top: 0px;">
+                        <input type="checkbox" class="form-control" id="clear-color" @(emptyColor ? "checked" : "")>
+                        <span class="custom-control-indicator"></span>
+                        <span style="margin-top:7px;position:absolute">@Localizer["Empty"]</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="WorkflowIds">@Localizer["Workflows"]:</label>
+            </div>
+            <div class="col-md-8">
+                <select id="selWfs" asp-for="WorkflowIds" class="form-control" type="text" asp-items="workflowItems" multiple></select>
+                <span asp-validation-for="WorkflowIds" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="ChannelIds">@Localizer["Channel"]:</label>
+            </div>
+            <div class="col-md-8">
+                <select id="selChannels" asp-for="ChannelIds" class="form-control" type="text" asp-items="channelItems" multiple>
+                </select>
+                <span asp-validation-for="ChannelIds" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="GenreIds">@Localizer["Genre"]:</label>
+            </div>
+            <div class="col-md-8">
+                <select id="selGenre" asp-for="GenreIds" class="form-control" type="text" asp-items="genreItems">
+                    <option value="" selected>@Localizer["Select Genres"]</option>
+                </select>
+                <span asp-validation-for="GenreIds" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="ProgrammeGroupId">@Localizer["Programme Group"]:</label>
+            </div>
+            <div class="col-md-8">
+                <select asp-for="ProgrammeGroupId" class="form-control" type="text" asp-items="programmeGroups">
+                    <option value="" selected>@Localizer["Select group..."]</option>
+                </select>
+                <span asp-validation-for="ProgrammeGroupId" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="NowShowing">@Localizer["Now Showing"]:</label>
+            </div>
+            <div class="col-md-8">
+                <div class="checkbox custom-control custom-checkbox">
+                    <label>
+                        <input asp-for="NowShowing" type="checkbox" class="form-control">
+                        <span class="custom-control-indicator"></span>
+                    </label>
+                </div>
+                <span asp-validation-for="NowShowing" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Disabled">@Localizer["Disabled"]:</label>
+            </div>
+            <div class="col-md-8">
+                <div class="checkbox custom-control custom-checkbox">
+                    <label>
+                        <input asp-for="Disabled" type="checkbox" class="form-control">
+                        <span class="custom-control-indicator"></span>
+                    </label>
+                </div>
+                <span asp-validation-for="Disabled" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <div class="text-center">
+                <button id="submit" value="" class="btn btn-primary"><span class="icon icon-action-create"></span> @Localizer["Create"] </button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal"><span class="icon icon-action-back"></span> @Localizer["Back"]</button>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+
+<script>
+    require(['module/manager', 'kendo.all.min'], function (manager) {
+        manager.common.submitForm.init({
+            formId: 'create-form',
+        });
+
+        $("#submit").on('click', function (e) {
+            console.log("Submit form");
+            submitColor();
+            var value = $("#iptDurationString").val();
+            if (!((/^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/).test(value))) {
+                alert('@Localizer["Duration invalid (Max:23:59:59)"]');
+                $("#iptDurationString").focus();
+                e.preventDefault();
+                return;
+            }
+        });
+
+        function onChange() {
+            var value = this.value();
+            console.log("Change :: " + value);
+            if (value == "" || value == null) {
+                $("#iptDurationString").val("00:00:00");
+                $("#iptDuration").val(null);
+                return;
+            }
+            value = value.replace(/_/g, '0');
+            $("#iptDurationString").val(value);
+            console.log(value);
+
+            if ((/^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/).test(value)) {
+                console.log("Set: " + convertStringToMs(value));
+                $("#iptDuration").val(convertStringToMs(value));
+            }
+        }
+
+        $("#iptDurationString").kendoMaskedTextBox({
+            mask: "00:00:00",
+            value: "00:00:00",
+            change: onChange
+        });
+
+        $("#selWfs").kendoMultiSelect({
+            placeholder: '@Localizer["Select Workflow(s)..."]',
+            dataTextField: "Text",
+            dataValueField: "Value",
+            dataSource: @Json.Serialize(workflowItems)
+        });
+
+        $("#selChannels").kendoMultiSelect({
+            placeholder: '@Localizer["Select channels"]',
+            dataTextField: "Text",
+            dataValueField: "Value",
+            dataSource: @Json.Serialize(channelItems),
+            value: [$("#channelFilter").val()]
+        });
+        $("#selGenre").kendoMultiSelect({
+            placeholder: '@Localizer["Select genres"]',
+            dataTextField: "Text",
+            dataValueField: "Value",
+            dataSource: @Json.Serialize(genreItems),
+        });
+        $("#clear-color").on('change', function () {
+            if ($(this).is(":checked")) {
+                $("input[name='Color']").hide();
+            } else {
+                $("input[name='Color']").show();
+            }
+        });
+        function submitColor() {
+            var emptyColor = $("#clear-color").is(":checked");
+            if (emptyColor) {
+                $("input[name='Color']").attr("type", "");
+                $("input[name='Color']").val(null);
+            }
+        }
+
+    });
+
+</script>
+
+
+

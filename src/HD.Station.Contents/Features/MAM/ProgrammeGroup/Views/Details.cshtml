@@ -1,0 +1,93 @@
+﻿@using HD.Station
+@using HD.Station.ComponentModel.DataAnnotations
+@using HD.Station.Contents.Models
+@model ProgrammeGroupViewModel
+@{
+	Layout = "_Layout";
+	ViewData["Title"] = Localizer["Detai"].Value + " - " + Model.Name;
+	ViewData["SubTitle"] = Localizer["Details"];
+	var message = ViewBag.Notice as NoticeModel;
+	var groupClass = ViewData["groupClass"] != null ? ViewData["groupClass"] : "form-group";
+	var labelClass = ViewData["labelClass"] != null ? ViewData["labelClass"] : "col-md-3";
+	var fieldClass = ViewData["fieldClass"] != null ? ViewData["fieldClass"] : "col-md-8";
+}
+@{
+	var returnUrl = ViewData["ReturnUrl"] ?? Url.Action("Index",new { Id = "" });
+	var currentUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<div class="panel panel-flex panel-default">
+	<div class="panel-heading">
+		<div class="dashhead">
+			<div class="dashhead-titles">
+				<div class="dashhead-title">
+					<h2>@Localizer[typeof(ProgrammeGroup).DisplayName()].Value</h2>
+				</div>
+			</div>
+			<div style="float:right">
+				<a icon-name="action-create" class="btn btn-default-outline" href="@returnUrl">
+					<span class="icon icon-back"></span>
+					@Localizer["Back"]
+				</a>
+			</div>
+		</div>
+	</div>
+	<div class="panel-body">
+		<div class="hr-divider">
+			<h3 class="hr-divider-content hr-divider-heading">
+				@Localizer[typeof(ProgrammeGroup).DisplayName()]
+			</h3>
+		</div>
+
+		<div notice-for="message"></div>
+		<div class="form-horizontal">
+			<fieldset>
+				<dl class="dl-horizontal">
+					@foreach (var member in Model.GetType().DisplayProperties())
+					{
+						string mname = member.Name;
+
+						if (member.IsHidden())
+						{
+							@Html.Hidden(mname)
+							;
+						}
+						else
+						{
+							<dt>
+								@Localizer[member.DisplayName()]:
+							</dt>
+							<dd>
+								@{
+									var description = member.DisplayDescription();
+									if (!string.IsNullOrWhiteSpace(description))
+									{
+										@*<p>
+											@Localizer[description]
+											</p>*@
+									}
+									var value = member.TryGetValue((object)Model);
+									if (value != null && typeof(bool).IsAssignableFrom(value.GetType()))
+									{
+										value = ((bool)value) ? Localizer["Yes"] : Localizer["No"];
+									}
+									if (member.PropertyType == typeof(DateTimeOffset))
+									{
+										value = DateTimeOffset.Parse(value.ToString()).ToString("HH:mm dd/MM/yyyy");
+									}
+								}
+								@value
+							</dd>
+						}
+					}
+				</dl>
+			</fieldset>
+		</div>
+	</div>
+</div>
+
+
+
+@* @section actions{
+
+	}*@

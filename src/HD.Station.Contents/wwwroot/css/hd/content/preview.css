@@ -1,0 +1,53 @@
+﻿/*
+    Document   : preview
+    Created on : May 10, 2018, 03:40:00 PM
+    Author     : Chien Dang
+    Description:
+        Purpose of the stylesheet follows.
+*/
+
+
+
+#txtComment{
+    resize: vertical;
+}
+@media (min-width: 1367px) {
+    #previewWindow {
+        width: 90% !important;
+        max-width: 1500px !important;
+        margin: auto;
+    }
+    #previewModal .k-grid-content {
+        min-height: 150px ;
+        max-height: 210px ;
+    }
+}
+@media (min-width: 768px) {
+    .modal-xl {
+        width: 90% !important;
+        max-width: 1500px !important;
+    }
+
+    #previewModal .col + .col {
+        padding-left: 0;
+    }
+
+    #grid .k-grid-content {
+        min-height: 210px ;
+    }
+
+}
+
+@media (max-width: 1366px) {
+    #previewModal .k-grid-content {
+        min-height: 100px;
+        max-height: 210px;
+    }
+}
+/* 
+@media (max-width: 768px) {
+    #previewModal .k-grid-content {
+        min-height: 100px;
+        max-height: 210px;
+    }
+} */

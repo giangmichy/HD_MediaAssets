@@ -1,0 +1,283 @@
+﻿@using HD.Station
+@using HD.Station.Contents.Data
+@model Content
+@{
+    ViewBag.Title = Localizer["MAM"].Value;
+    Layout = "_Layout";
+    var message = ViewBag.Notice as NoticeModel;
+}
+
+<script type="text/javascript" src="~/lib/asset/timecode.js"></script>
+<div notice-for="message"></div>
+<div class="panel panel-flex panel-default">
+    <div class="panel-heading">
+        <div class="dashhead">
+            <div class="dashhead-titles">
+                <div class="dashhead-title">
+                    <h2>@Localizer["Log"] - @Model.Name</h2>
+                </div>
+            </div>
+        </div>
+        <div class="flextable table-actions">
+            @*<div class="flextable-item">
+                    <div class="btn-toolbar-item" style="width: 70%; max-width: 600px; display:inline-block">
+                        <input type="search" id="filterText" class="form-control">
+                    </div>
+                </div>*@
+            @*<div class="flextable-item">
+                    <div class="checkbox custom-control custom-checkbox">
+                        <label>
+                            <input id="filterDisabled" type="checkbox" class="form-control">
+                            <span class="custom-control-indicator"></span>
+                            @Localizer["Include Disabled"]
+                        </label>
+                    </div>
+                </div>*@
+        </div>
+
+    </div>
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+<script>
+    require(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
+
+        $("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "MAM/History/GetHistory",
+                        dataType: "JSON",
+                        type: "POST",
+                        data: { id: '@Model.Id' }
+                    }
+                },
+                schema: {
+                    model: {
+                        fields: {
+                            Date: { type: "date" },
+                        }
+                    },
+                    data: "Data",
+                    total: "Total"
+                },
+                serverPaging: true,
+                serverFiltering: true,
+                serverSorting: true,
+                type: "aspnetmvc-ajax",
+                error: function (e) {
+                    switch (e.xhr.status) {
+                        case 401: // unauthorize
+                            alert("Session timeout, please login again!");
+                            var returnUrl = location.origin + "/Home/Auth/LogIn?ReturnUrl=" + location.pathname;
+                            location.replace(returnUrl);
+                            break;
+                        case 500: // inner server error
+                            alert("Internal Server Error");
+                            break;
+                        case 404: // Not Found
+                            alert("Not Found");
+                            break;
+                        case 403: // unauthenticaion
+                            alert("Not have perrmission");
+                            break;
+                    }
+                },
+            },
+            columns: [
+                {
+                    field: "AssetId",
+                    title: '@Localizer["Asset Id"]',
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: false,
+                    hidden: true
+                },
+                {
+                    field: "AssetName",
+                    title: "@Localizer["File Name"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "contains",
+                            suggestionOperator: "contains",
+                            delay: 1500
+                        }
+
+                    },
+                },
+                {
+                    field: "ChangeType",
+                    title: "@Localizer["Type"]",
+                    values: [
+                        { text: "@Localizer["Download"]", value: 0 },
+                        { text: "@Localizer["Insert"]", value: 1 },
+                        { text: "@Localizer["Modified"]", value: 2 },
+                        { text: "@Localizer["Delete"]", value: 3 },
+                    ],
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "equal",
+                            suggestionOperator: "equal",
+                            delay: 1500
+                        }
+                    },
+                },
+                {
+                    field: "Date",
+                    title: "@Localizer["Date"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    type: "date",
+                    format: "{0: dd-MM-yyyy HH:mm:ss}",
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "equal",
+                            suggestionOperator: "equal",
+                            delay: 1500
+                        }
+                    },
+                },
+                {
+                    field: "OldValue",
+                    title: "@Localizer["Original value"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "cotains",
+                            suggestionOperator: "cotains",
+                            delay: 1500
+                        }
+                    },
+                },
+                {
+                    field: "NewValue",
+                    title: "@Localizer["New value"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "cotains",
+                            suggestionOperator: "cotains",
+                            delay: 1500
+                        }
+                    },
+                },
+                {
+                    field: "User",
+                    title: "@Localizer["User"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: {
+                        cell: {
+                            showOperators: false,
+                            operator: "cotains",
+                            suggestionOperator: "cotains",
+                            delay: 1500
+                        }
+                    },
+                },
+            ],
+            pageable: {
+                pageSize: 20,
+                refresh: true,
+                pageSizes: [10, 15, 20, 25, 30, 50],
+                buttonCount: 5
+            },
+            sortable: {
+                mode: "multiple",
+                allowUnsort: true,
+                showIndexes: true
+            },
+            resizable: true,
+            filterable: {
+                mode: "row"
+            }
+        });
+
+        function filterText_select(e) {
+            var item = e.dataItem;
+            var id = item.Id;
+            var dataSource = $("#grid").data("kendoGrid").dataSource;
+            dataSource.data({ id: id });
+            dataSource.read();
+        }
+
+
+        try {
+            $('#filterText').kendoAutoComplete({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "MAM/History/GetAllContent",
+                            dataType: "JSON",
+                            type: "GET",
+                        }
+                    },
+                    schema: {
+                        model: {
+                            id: 'Id',
+                            fields: {
+                                Code: { type: "string" },
+                            }
+                        },
+                        data: "Data",
+                        total: "Total"
+                    },
+                    type: "aspnetmvc-ajax",
+                    serverPaging: false,
+                    serverFiltering: true,
+                },
+                dataTextField: "Code",
+                delay: 500,
+                filter: "contains",
+                placeholder: '@Localizer["Search"]',
+                clearButton: true,
+            });
+            $("#filterText").data("kendoAutoComplete").bind("select", filterText_select);
+        } catch (e) {
+            console.log(e);
+        }
+    })
+</script>
+<style>
+    .k-autocomplete #filterText.k-input {
+        height: 100%;
+        padding: 0px 0px;
+    }
+</style>

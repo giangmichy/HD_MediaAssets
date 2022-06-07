@@ -1,0 +1,14 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using HD.Station
+@using HD.Station.Security
+@using HD.Station.Security.Data
+@using System.Net
+@using HD.Station.Planning.Models
+
+@inject IViewLocalizer Localizer
+@inject ICurrentUserAccessor<Users> CurrentUserAccessor
+@inject IResourceAuthorizationService AuthorizationService
+@inject ITheme Theme
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+

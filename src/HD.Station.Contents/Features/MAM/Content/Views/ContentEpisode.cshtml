@@ -1,0 +1,252 @@
+﻿@{
+	Layout = null;
+	//Model
+	var ContentId = ViewData["ContentId"];
+	var ContentName = ViewData["ContentName"];
+}
+@model ContentEpisodeViewModel;
+<style>
+	.vcard-label-ce {
+		/*text-align: right;*/
+		flex: 2 0;
+		/*margin-right: 25px;*/
+		font-weight: bold;
+		margin-top: 5px;
+	}
+
+	.vcard-data-ce {
+		text-align: left;
+		position: relative;
+		flex:3;
+	}
+
+	.vcard-prop-ce {
+		display: flex;
+		flex-direction: row;
+		padding-top: 5px;
+		margin-bottom: 20px;
+		margin-left: 10px;
+		flex-basis: 40%;
+	}
+
+	.Info-ce {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+</style>
+<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+	<div class="modal-content">
+		<div class="modal-header" style="">
+			<h4 class="modal-title" style="display:inline"><strong>@Localizer["Content Episode"] - </strong></h4>
+			<h4 class="modal-title" style="display:inline">@ContentName</h4>
+			<button type="button" style="display:inline" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		</div>
+		<div class="modal-body" style="height:450px;overflow-y:auto">
+			<div class="container-fluid p-a-0">
+				<div class="" style="">
+					<form id="ContentEpisodeForm" method="post" enctype="multipart/form-data">
+						<div class="Info-ce">
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["ContentSeriesId"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="ContentSeriesId" />
+									<span asp-validation-for="ContentSeriesId" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["EpisodeNumber"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="number" step="1" min="0" asp-for="EpisodeNumber" />
+									<span asp-validation-for="EpisodeNumber" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["RunsCount"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="number" readonly step="1" asp-for="RunsCount" />
+									<span asp-validation-for="RunsCount" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["TitleEN"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="TitleEN" />
+									<span asp-validation-for="TitleEN" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["TitleVI"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="TitleVI" />
+									<span asp-validation-for="TitleVI" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["SubtitleEN"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="SubtitleEN" />
+									<span asp-validation-for="SubtitleEN" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["SubtitleVI"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="SubtitleVI" />
+									<span asp-validation-for="SubtitleVI" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["SummaryEN"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="SummaryEN" />
+									<span asp-validation-for="SummaryEN" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["SummaryVI"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="SummaryVI" />
+									<span asp-validation-for="SummaryVI" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["ShortSummaryEN"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="ShortSummaryEN" />
+									<span asp-validation-for="ShortSummaryEN" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["ShortSummaryVI"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="ShortSummaryVI" />
+									<span asp-validation-for="ShortSummaryVI" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["Director"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="Director" />
+									<span asp-validation-for="Director" class="text-warning"></span>
+								</div>
+							</div>
+							<div class="vcard-prop-ce">
+								<div class="vcard-label-ce">
+									<div>
+										@Localizer["Cast"] :
+									</div>
+								</div>
+								<div class="vcard-data-ce fn">
+									<input class="form-control" type="text" asp-for="Cast" />
+									<span asp-validation-for="Cast" class="text-warning"></span>
+								</div>
+							</div>
+							<input asp-for="Id" style="display:none" value="@ViewData["ContentId"]" />
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button id="ContentEpisodeSubmit" onclick='$("#ContentEpisodeForm").submit();' class="btn btn-primary btn-action-save">
+				<span class="icon icon-action-save"></span>
+				@Localizer["Save"]
+			</button>
+			<button id="btnCloseContentEpisode" style="" type="button" class="btn btn-default" data-dismiss="modal"><span class="icon icon-cancel"></span>@Localizer["Close"]</button>
+		</div>
+	</div>
+</div>
+<style>
+	.k-grid .k-edit-cell {
+		padding: 7px;
+	}
+</style>
+<script type="text/javascript">
+	requirejs(["jquery", "kendo.all.min", 'kendo.aspnetmvc.min'], function ($) {
+		$(document).ready(function () {
+			$("#ContentEpisodeForm").submit(function (event) {
+				$.validator.unobtrusive.parse(this);
+				$("#ContentEpisodeForm").validate();
+				if ($("#ContentEpisodeForm").valid()) {
+					// ajax call
+				if ('@Model.Id' == '') {
+					alert('@Localizer["ContentId invalid"]');
+					return false;
+				}
+				console.log("Update ContentEpisode: " + '@Model.Id');
+				$.ajax({
+					async: false,
+					url: '@Html.Raw(Url.Action("UpdateContentEpisode", "Content"))',
+					type: this.method,
+					data: $(this).serialize(),
+					dataType: "json",
+					success: function (result) {
+						console.log("Result return: " + result.Message + " & " + result.Succeeded);
+						if (result.Succeeded == false) {
+							alert(result.Message);
+						} else {
+							$("#btnCloseContentEpisode").click();
+						}
+					},
+					error: function (response) {
+						alert(response);
+					}
+					});
+				}
+				else {
+					// Failed show errors
+				}
+				return false;
+			});
+		});
+	});
+</script>

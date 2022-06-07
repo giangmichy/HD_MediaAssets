@@ -1,0 +1,135 @@
+﻿/*
+    Document   : preview
+    Created on : May 10, 2018, 03:40:00 PM
+    Author     : Chien Dang
+    Description:
+        Purpose of the stylesheet follows.
+*/
+
+.control-label {
+    text-align: right;
+}
+
+.advance-label {
+    font-weight: bold;
+}
+
+.modal-bold {
+    background-color: #e9e7e7;
+}
+
+.k-picker-wrap .k-input, #selFilter {
+    border-radius: 10px;
+}
+
+.k-picker-wrap .k-select {
+    border: none;
+}
+
+.k-picker-wrap.k-state-default {
+    background-color: #fff !important;
+}
+
+.k-icon {
+    color: #333;
+}
+
+@media only screen and (max-height: 900px) and (max-width: 1400px) {
+    .control-label {
+        font-size: 12px;
+    }
+
+    .btn {
+        font-size: 12px;
+        padding: 3px 10px;
+    }
+
+    .form-control {
+        font-size: 12px;
+        height: 25px !important;
+        padding: 3px 10px;
+    }
+
+    #filterText.form-control {
+        height: 26px !important;
+        margin-bottom: 4px;
+        margin-right: 4px;
+    }
+}
+
+@media only screen and (max-width: 992px) {
+    #upload-btn, #ingest-btn {
+        display: none;
+    }
+}
+
+@media only screen and (max-width: 768px) {
+    .modal-header {
+        height: 41px;
+    }
+
+    .modal {
+        padding: 0;
+    }
+
+    .modal-dialog {
+        margin: 0 !important;
+    }
+}
+
+@media only screen and (min-width: 992px) {
+    .grid-sm.k-grid table > thead > tr > th.checkbox-contained, .grid-sm.k-grid table > tbody > tr > td.checkbox-contained {
+        padding: 3px;
+    }
+
+    .grid-sm .k-filtercell input {
+        padding: 0;
+        height: 28px;
+    }
+}
+
+.k-context-menu li.k-state-disabled > span {
+    cursor: not-allowed;
+}
+
+a:hover {
+    cursor: pointer
+}
+
+.custom-control input:disabled ~ .custom-control-indicator {
+    background-color: #7d7f86;
+}
+
+
+#filterForm .flex-1 {
+    flex: 1 auto;
+    padding: 0 2px;
+    min-width: 150px;
+}
+
+#filterForm .flex-2 {
+    flex: 2 auto;
+    padding: 0 2px;
+    min-width: 200px;
+}
+
+#filterForm .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+#filterForm .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    left: calc(100% - 60px);
+}
+
+#filterForm .k-widget.date-placeholder, #filterForm .k-widget.datetime-placeholder {
+    width: calc(100% - 45px) !important;
+}
+
+#filterForm .date {
+    max-width: 150px;
+}
+
+#filterForm .select {
+    max-width: 200px;
+}
+
+#filterForm .k-multiselect-wrap {
+    display: flex;
+}

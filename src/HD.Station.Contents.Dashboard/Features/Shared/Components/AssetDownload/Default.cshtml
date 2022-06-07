@@ -1,0 +1,50 @@
+﻿@using HD.Station.Contents.Dashboard.ViewComponents.Models;
+@using Kendo.Mvc.UI
+@using Newtonsoft.Json;
+@model AssetDownnloadReportModel;
+<div class="">
+    <div class="row text-center">
+        <div class="col-sm-4 text-center">
+            <div class="col-sm-12" style="box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset; ">
+                <i class="icon icon-folder text-warning" style="font-size:60px;margin-top:8%"></i>
+                <div style="margin-top:4px">
+                    <h4> @Model.DownloadedQuantityOfChannelByDay <i class="icon icon-download text-success"></i>  @Model.UploadedQuantityOfChannelByDay <i class="icon icon-upload text-info"></i></h4>
+                    <h6 class="text-muted"> @Localizer["All chanel today"]</h6>
+                </div>
+                <div style="margin-top:4px">
+                    <h4> @Model.DownloadedQuantityOfChannelByWeek <i class="icon icon-download text-success"></i>  @Model.UploadedQuantityOfChannelByWeek <i class="icon icon-upload text-info"></i></h4>
+                    <h6 class="text-muted"> @Localizer["All chanel this week"]</h6>
+                </div>
+
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="col-sm-12" style="box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset; ">
+                <h3 class=" text-muted text-uppercase">@Localizer["Today"]</h3> <br>
+                <small>@Localizer["Downloaded"]</small>
+                <h3 class="text-success">@Model.DownloadedQuantityByWeek</h3>
+                <small>@Localizer["Uploaded"]</small>
+                <h3 class="text-info"> @Model.UploadedQuantityOfChannelByDay</h3>
+            </div>
+            </div>
+        <div class="col-sm-4">
+            <div class="col-sm-12" style="box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset; ">
+                <h3 class=" text-muted text-uppercase">@Localizer["This week"]</h3> <br>
+                <small>@Localizer["Downloaded"]</small>
+                <h3 class="text-success">@Model.DownloadedQuantityByDay</h3>
+                <small>@Localizer["Uploaded"]</small>
+                <h3 class="text-info"> @Model.UploadedQuantityByWeek</h3>
+
+            </div>
+            </div>
+
+        </div>
+  
+</div>
+@*<div class="text-center" style="margin-top:10px"><small class="text-muted"><i>@Localizer["Asset statistics chart"] <a href="@Url.Action("Story","PreProduction")">@Localizer["View detail"]</a></i></small></div>*@
+
+<style>
+
+</style>
+
+

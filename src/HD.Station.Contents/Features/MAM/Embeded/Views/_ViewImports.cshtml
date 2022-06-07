@@ -1,0 +1,19 @@
+﻿@using HD.Station.Contents
+@using HD.Station.Contents.Data
+@using HD.Station.Contents.Features.MAM.Shared
+@using Kendo.Mvc.UI
+@using Microsoft.AspNetCore.Mvc.Localization
+@using HD.Station.Contents.Features.MAM.Contents.Models
+@using HD.Station.Contents.ViewServices
+@using Microsoft.Extensions.Options
+@using HD.Station.Jobs
+@using System.Reflection
+@using System.Diagnostics
+@using HD.Station.Contents.Models
+@using HD.Workflow
+
+@inject IViewLocalizer Localizer
+@inject IOptions<ContentOptions> _options
+
+@addTagHelper "*, Kendo.Mvc"
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

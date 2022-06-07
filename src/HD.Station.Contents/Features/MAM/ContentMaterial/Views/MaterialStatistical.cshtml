@@ -1,0 +1,863 @@
+﻿@using HD.Station.Security.Data;
+@using HD.Station.Common.States;
+@{
+    var layout = (string)ViewBag.Layout ?? "_Layout";
+    var user = ViewBag.User;
+    var programmes = ViewBag.Programmes != null ? (List<Programme>)ViewBag.Programmes : new List<Programme>();
+
+    var materialStatus = ViewBag.MaterialStatus != null ? (List<MaterialStatusViewModel>)ViewBag.MaterialStatus : new List<MaterialStatusViewModel>();
+    var materialStatusFilter = ViewBag.MaterialStatusFilter != null ? (List<MaterialStatusViewModel>)ViewBag.MaterialStatusFilter : new List<MaterialStatusViewModel>();
+    var materialForContent = ViewBag.MaterialForContent ?? false;
+    var contentMaterialAction = ViewBag.ContentMaterialAction != null ? (List<MaterialStatusViewModel>)ViewBag.ContentMaterialAction : new List<MaterialStatusViewModel>();
+    ViewData["Title"] = "Material Statistical";
+}
+@if (layout.Equals("_Layout"))
+{
+    Layout = layout;
+    <section class="h-100">
+        <div class="col-lg-3 h-100">
+            <div class="panel panel-default h-100" style="padding: 0px 20px;display: flex;flex-direction: column;">
+                <div class="hr-divider ">
+                    <h3 class="hr-divider-content hr-divider-heading">
+                        @Localizer["Users"]
+                    </h3>
+                </div>
+                <select class="form-control col-lg-12 form-sm" style="margin-bottom:10px" id="slGroup">
+                </select>
+                <div class="input-group input-group-md">
+                    <input id="iptFilterUser" type="text" class="form-control form-sm" placeholder="@Localizer["Search by user name ..."]" />
+                    <span class="input-group-btn">
+                        <button id="btnClearFilterUser" class="btn btn-sm btn-info-outline"><span class="icon icon-erase"></span></button>
+                    </span>
+                </div>
+                @{
+                    if (user != null)
+                    {
+                        var userM = (ContentUserInfoPart)user;
+                        <div class="userItem" name="userItem" data-username="@userM.UserName" data-id="@userM.Id">
+                            @userM.UserName
+                        </div>
+                    }
+                }
+                <div id="users-container" class="" style="overflow:scroll;flex-grow:1">
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-9 h-100" style="display:flex;flex-direction: column;">
+            <div style="display:flex">
+                <div class="panel panel-default col-lg-6" style="padding:10px">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            <h4 for="slProgramme" class="col-lg-6" style="margin:5px 0px;padding:0px">@Localizer["Programme"] : </h4>
+                            <select id="slProgramme" class="form-control form-sm col-lg-6" style="margin-bottom:10px;">
+                                <option value="">@Localizer["Select programme ..."]</option>
+                                @foreach (var item in programmes as IEnumerable<Programme>)
+                                {
+                                    <option value="@item.Id">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-inline col-lg-12" style="margin-bottom:10px">
+                        <div class="form-group col-lg-6 p-l-0 p-r-0">
+                            <label class="p-l-0 p-r-0">@Localizer["From"] : </label>
+                            <input id="iptStartDate" class="form-control form-sm" type="date" />
+                        </div>
+                        <div class="form-group col-lg-6 p-l-0 p-r-0">
+                            <label class="p-l-0 p-r-0">@Localizer["To"] :</label>
+                            <input id="iptEndDate" class="form-control form-sm" type="date" />
+                        </div>
+                    </div>
+                    <div class="form-group col-lg-12" style="margin-bottom:10px">
+                        <label class="p-l-0 p-r-0 col-lg-6" style="padding-top:5px">@Localizer["Filter"] : </label>
+                        <select id="slContentFilterProfile" class="form-control form-sm col-lg-6">
+                            @{
+                                var contentFilterProfile = EnumUtil.GetValues(typeof(ContentFilterProfile));
+                                foreach (var option in contentFilterProfile.ToList().ToValueOptions())
+                                {
+                                    <option value="@option.Value">@Localizer[option.Text]</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="input-group input-group-md">
+                            <input type="text" id="iptFilterText" class="form-control form-sm input-md" placeholder="@Localizer["Search ..."]" />
+                            <span class="input-group-btn">
+                                <button id="btnclearAllFilter" class="btn btn-sm btn-info-outline"><span class="icon icon-erase"></span>@Localizer["Clear all filter"]</button>
+                                <button id="btnSubmitAllFilter" class="btn btn-sm btn-success-outline"><span class="icon icon-search"></span>@Localizer["Search"]</button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div id="statistical-Material" class="panel panel-default col-lg-6" style="padding:10px">
+                    @foreach (var item in materialStatusFilter)
+                    {
+                        <div name="materialStatusItem-@item.Name" class="col-lg-6 form-inline text-@item.Contextual" style="padding:5px">
+                            <div class="checkbox custom-control custom-checkbox">
+                                <label>
+                                    <input name="filterMaterialStatus" type="radio" class="form-control" value="@item.Name">
+                                    <span class="custom-control-indicator"></span>
+                                    <span style="margin-left:20px;">
+                                        @Localizer[item.Description]
+                                    </span>
+                                </label>
+                            </div>
+                            @*<span class="badge" name="countItem">0</span>*@
+                            <label class="label label-default" style="font-size:13px" name="countItem">0</label>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div id="gridContent" class="" style="flex-grow:1">
+
+            </div>
+        </div>
+    </section>
+    <style>
+        .userItem {
+            height: 35px;
+            line-height: 35px;
+            cursor: pointer;
+            border-bottom: 1px solid #434857;
+            border-radius: 3px;
+            padding: 0px 10px;
+        }
+
+            .userItem:hover {
+                background: #434857;
+            }
+    </style>
+}
+else
+{
+    Layout = null;
+}
+<span id="notification"></span>
+<div class="modal fade" id="requestConfirmModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Confirm"]?</h4>
+            </div>
+            <div class="modal-body">
+                <span name="materialDes"></span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+                <button id="requestConfirmBtn" type="button" class="btn btn-success" data-dismiss="modal">@Localizer["OK"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<ul id="contentGridContextMenu" class="hidden list-group" style="width: 160px">
+    @if (materialForContent && contentMaterialAction.Count > 0)
+    {
+        foreach (var item in contentMaterialAction)
+        {
+            <li data-action="@item.Name" data-value="" data-mode="single" class="list-group-item p-a-0 list-group-item-primary">
+                <span class="k-link text-@item.Contextual icon icon-up-circled p-l-0 p-r-0">@Localizer[(string.IsNullOrEmpty(item.Description)) ? item.Name : item.Description]</span>
+            </li>
+        }
+    }
+</ul>
+<script type="text/x-kendo-template" id="materialStatusTemplate">
+    #if(Name != undefined && Name!=null && Name.length>0){#
+    <span class="text-#:Contextual#">
+        #: (Description!=undefined && Description!=null&&Description.length>0)?Description:Name #
+    </span>
+    #}#
+</script>
+<script type="text/x-kendo-template" id="userTemplate">
+    <div class="userItem" name="userItem" data-username="#:data.UserName#" data-id="#:data.Id#">#:data.UserName#</div>
+</script>
+<script>
+    var materialStatus = @Html.Raw(Json.Serialize(materialStatus));
+    var materialStatusDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a=>a.Name,a=>Localizer[string.IsNullOrEmpty(a.Description)?a.Name:a.Description].Value)));
+    var materialStatusContextualDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a=>a.Name,a=>a.Contextual)));
+    var manageContentFileUrl = '@Url.Action("Index","Assets",new { Area = "MediaAssets", ContentId = "$ContentId" })';
+    var contentMaterialAction = @Json.Serialize(contentMaterialAction);
+    function TranslateMaterialStatusDescription(status) {
+        console.log(materialStatusDict);
+        if (materialStatus != null && materialStatus.length > 0) {
+            return materialStatusDict[status];
+        }
+        return "";
+    }
+    function GetMaterialStatusContextual(status) {
+        if (materialStatus != null && materialStatus.length > 0) {
+            return materialStatusContextualDict[status];
+        }
+        return "";
+    }
+    function GetInfoMaterialStatus(state) {
+        if (materialStatus != null && materialStatus.length > 0) {
+            var item = materialStatus.find(a => a.Name === state);
+            if (item) {
+                item.Description = TranslateMaterialStatusDescription(state);
+                item.Contextual = GetMaterialStatusContextual(state);
+                return item;
+            }
+        }
+        return null;
+    }
+    function RenderMaterialStatus(state) {
+        if (state.length === 0) {
+            return "";
+        }
+        var item = GetInfoMaterialStatus(state);
+        if (item != null) {
+            var template = kendo.template($("#materialStatusTemplate").html());
+            var elementObj = template(item);
+            return elementObj;
+        }
+        return state || "";
+    }
+
+    //Search fulltext
+
+    require(["jquery", "markjs/dist/mark", "kendo.all.min"], function ($, Mark) {
+        var notification = $("#notification").kendoNotification().data("kendoNotification");
+        ///Common
+        var contentIdSelected = "";
+        var userSelected = [];
+        var materialSelected = "";
+        var iptStartDate = $("#iptStartDate");
+        var iptEndDate = $("#iptEndDate");
+        var slProgramme = $("#slProgramme");
+        var slContentFilterProfile = $("#slContentFilterProfile");
+        var iptFilterText = $("#iptFilterText");
+        var btnclearAllFilter = $("#btnclearAllFilter");
+        var btnSubmitAllFilter = $("#btnSubmitAllFilter");
+
+        var getAllFilter = function () {
+            return {
+                filterText: iptFilterText.val(),
+                programmeId: slProgramme.val(),
+                startDate: iptStartDate.val(),
+                endDate: iptEndDate.val(),
+                filterProfile: slContentFilterProfile.val(),
+                userNames: JSON.stringify(userSelected.map(a => a.UserName)),
+                filterMaterialStatus: materialSelected
+            }
+        }
+        function clearAllFilter() {
+            SetDefaultUserFiltersValue();
+            SetDefaultContentFiltersValue();
+        }
+
+        iptFilterText.keypress(function (e) {
+            var keyCode = e.keyCode ? e.keyCode : e.which;
+            if (keyCode == 13 || keyCode == 10) {
+                RefreshDataContent();
+            }
+        });
+
+        slProgramme.change(function () {
+            RefreshDataContent();
+        });
+        slContentFilterProfile.change(function () {
+            var itemVal = $(this).val();
+            if (itemVal !== materialSelected) {
+                materialSelected = "";
+                $("[name=filterMaterialStatus]").removeAttr("checked");
+            }
+            RefreshDataContent();
+        });
+        $("[name=filterMaterialStatus]").change(function () {
+            var itemVal = $(this).val();
+            var contentFilterProfilte = slContentFilterProfile.val();
+            materialSelected = itemVal;
+            if (itemVal === contentFilterProfilte) {
+                materialSelected = "";
+            }
+            RefreshDataContent();
+        });
+        $("[name=filterMaterialStatus]").click(function () {
+            var itemVal = $(this).val();
+            if (itemVal === materialSelected) {
+                $("[name=filterMaterialStatus]").removeAttr("checked");
+                materialSelected = "";
+                RefreshDataContent();
+            }
+        });
+
+        btnSubmitAllFilter.click(function () {
+            RefreshDataContent();
+        });
+        btnclearAllFilter.click(function () {
+            clearAllFilter();
+            RefreshDataUser();
+            RefreshDataContent();
+        });
+
+        var markElement = "#gridContent";
+        var filterText = $("#iptFilterText");
+        markjs = function () {
+            var instance = new Mark(markElement);
+            var searhTextVal = filterText.val();
+            if (searhTextVal != undefined && searhTextVal != null && searhTextVal.trim().length > 0) {
+                instance.mark(searhTextVal.trim().replace(/[\"]+/gi, ""), {
+                    separateWordSearch: false,
+                    element: "span",
+                    className: "text-primary bg-warning",
+                    accuracy: "complementary",
+                    ignoreJoiners: true,
+                    ignorePunctuation: ":;.,-–—‒_(){}[]!'\"+=".split(""),
+                    exclude: [".ignore-mark", ".k-grid-header" ,".k-grid-header a"]
+                });
+                if (searhTextVal.trim().indexOf('"') < 0) {
+                    instance.mark(searhTextVal.trim().replace(/[\"]+/gi, ""), {
+                        separateWordSearch: true,
+                        element: "span",
+                        className: "text-primary bg-warning",
+                        accuracy: "exactly",
+                        ignorePunctuation: ":;.,-–—‒_(){}[]!'\"+=".split(""),
+                        exclude: [".ignore-mark", ".k-grid-header" ,".k-grid-header a"]
+                    });
+                }
+            }
+        }
+        unmarkjs = function () {
+            var instance = new Mark(markElement);
+            instance.unmark();
+        }
+
+
+        ///User
+        var userSkipNextTime = 0;
+        var groupId = "";
+        var userCurr = @Html.Raw(Json.Serialize(user as ContentUserInfoPart));
+        if (userCurr != null && userCurr.Id != undefined) {
+            userSelected.push(userCurr);
+            console.log(userSelected);
+        }
+        var btnClearFilterUser = $("#btnClearFilterUser");
+        var slGroup = $("#slGroup");
+        var iptFilterUser = $("#iptFilterUser");
+        var userContainerElement = $("#users-container");
+        var userItemElement = $("[name=userItem]");
+        var userLastPage = [];
+        SetDefaultUserFiltersValue();
+        RefreshDataUser();
+        function SetDefaultUserFiltersValue() {
+            slGroup.val("");
+            try {
+                slGroup.data('kendoDropDownList').value("");
+            } catch (e) {
+                console.log(e);
+            }
+            groupId = "";
+            SetDefaultUsersPaging();
+            iptFilterUser.val("");
+            userContainerElement.find(".userItem").remove();
+            DefaultUserSelected();
+        }
+        function DefaultUserSelected() {
+            userSelected.length = 0;
+            userSelected.push(userCurr);
+            $("[data-id=" + userCurr.Id + "]").addClass("k-state-selected");
+        }
+        function SetDefaultUsersPaging() {
+            userLastPage.length = 0;
+            userSkipNextTime = 0;
+        }
+        function UserItem(id, userName) {
+            this.Id = id;
+            this.UserName = userName;
+        }
+        userItemElement.click(function (e) {
+            var userName = $(this).data('username');
+            var userId = $(this).data('id');
+            console.log(userName);
+            var userIndex = userSelected.findIndex(i => i.UserName === userName);
+            console.log(userIndex);
+            if (e.ctrlKey) {
+                if (userIndex > -1) {
+                    //remove all - only selected
+                    $(".userItem[data-id=" + userId + "]").removeClass("k-state-selected");
+                    userSelected = userSelected.filter(function (el) { return el.UserName != userName; });
+                } else {
+                    //push arr
+                    userSelected.push(new UserItem(userId, userName));
+                    $(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                }
+                RefreshDataContent();
+            } else {
+                if (userSelected.length === 1 && userSelected[0].Id == userId) {
+                    $(".userItem").removeClass("k-state-selected");
+                    $(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                    RefreshDataContent();
+                } else {
+                    userSelected.length = 0;
+                    userSelected.push(new UserItem(userId, userName));
+                    $(".userItem").removeClass("k-state-selected");
+                    $(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                    RefreshDataContent();
+                }
+            }
+        });
+        function RenderUser(response) {
+            var users = response.Data.Users;
+            var showMore = response.Data.ShowMore;
+            if (users.length > 0) {
+                for (var i = 0; i < users.length; i++) {
+                    if (users[i] != null) {
+                        var template = kendo.template($("#userTemplate").html());
+                        var elementObj = template(users[i]);
+                        var showMoreBtn = $("#btnShowMoreUserContainer");
+                        if (showMoreBtn.length > 0) {
+                            $(elementObj).insertBefore(showMoreBtn);
+                        } else {
+                            userContainerElement.append(elementObj);
+                        }
+                    }
+                }
+            }
+            var userItemElementIn = userContainerElement.find("[name=userItem]");
+
+            userItemElementIn.unbind('click');
+            userItemElementIn.bind('click',function (e) {
+                    var userName = $(this).data('username');
+                    var userId = $(this).data('id');
+                    console.log(userName);
+                    var userIndex = userSelected.findIndex(i => i.UserName === userName);
+                    console.log(userIndex);
+                    if (e.ctrlKey) {
+                        if (userIndex > -1) {
+                            //remove all - only selected
+                            userContainerElement.find(".userItem[data-id=" + userId + "]").removeClass("k-state-selected");
+                            userSelected = userSelected.filter(function (el) { return el.UserName != userName; });
+                        } else {
+                            //push arr
+                            userSelected.push(new UserItem(userId, userName));
+                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                        }
+                        RefreshDataContent();
+                    } else {
+                        if (userSelected.length === 1 && userSelected[0].Id == userId) {
+                            userContainerElement.find(".userItem").removeClass("k-state-selected");
+                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                        } else {
+                            if (userSelected.length === 1 && userSelected[0].Id === userCurr.Id) {
+                                $(".userItem").removeClass("k-state-selected");
+                            }
+                            userSelected.length = 0;
+                            userSelected.push(new UserItem(userId, userName));
+                            userContainerElement.find(".userItem").removeClass("k-state-selected");
+                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                            RefreshDataContent();
+                        }
+                    }
+                });
+                if (!showMore) {
+                    $("#btnShowMoreUserContainer").remove();
+                } else {
+                    if ($("#btnShowMoreUser").length == 0) {
+                        userContainerElement.append("<div id='btnShowMoreUserContainer' class='text-center'><button class='btn btn-sm btn-default' id='btnShowMoreUser'>@Localizer["Show more"]</button></div>");
+                        $("#btnShowMoreUser").click(function () {
+                            RefreshDataUser();
+                        });
+                    }
+                }
+                userLastPage = response.Data.Users;
+        }
+        function RefreshDataUser(filterUser) {
+            $.ajax({
+                url: `@Url.Action("GetUsersForMaterialStatistical")`,
+                type: "GET",
+                dataType: "json",
+                traditional: true,
+                data: {
+                    groupId: groupId,
+                    filterUser: filterUser,
+                    userSelected: userSelected.map(a => a.UserName),
+                    skip: userSkipNextTime,
+                },
+                async: false,
+                success: function (data) {
+                    if (data.Succeeded) {
+                        userSkipNextTime = data.Data.SkipNextTime;
+                        RenderUser(data);
+                    } else {
+                        if (notification != null) {
+                            notification.show(data.Message, "error");
+                        }
+                        console.log(data);
+                    }
+                },
+                error: function (data) {
+                    if (notification != null) {
+                        notification.show(data, "error");
+                    }
+                    console.log(data);
+                }
+            });
+        }
+
+        iptFilterUser.keypress(function (e) {
+            var keyCode = e.keyCode ? e.keyCode : e.which;
+            if (keyCode == 13 || keyCode == 10) {
+                var userFilter = $(this).val();
+                if (userSelected.length > 0) {
+                    userContainerElement.find(".userItem").not(".k-state-selected").remove();
+                }
+                else {
+                    userContainerElement.empty();
+                    console.log("empty user");
+                }
+                SetDefaultUsersPaging();
+                RefreshDataUser(userFilter);
+            }
+        });
+        slGroup.change(function () {
+            groupId = $(this).val();
+            if (userSelected.length > 0) {
+                userContainerElement.find(".userItem").not(".k-state-selected").remove();
+            }
+            else {
+                userContainerElement.empty();
+                console.log("empty user");
+            }
+            SetDefaultUsersPaging();
+            RefreshDataUser();
+        });
+
+        btnClearFilterUser.click(function () {
+            slGroup.val("");
+            try {
+                slGroup.data('kendoDropDownList').value("");
+            } catch (e) {
+                console.log(e);
+            }
+            groupId = "";
+            SetDefaultUsersPaging();
+            iptFilterUser.val("");
+            if (userSelected.length <= 0) {
+                userContainerElement.empty();
+            } else {
+                userContainerElement.find(".userItem").not(".k-state-selected").remove();
+            }
+            RefreshDataUser();
+        });
+
+        require(["jquery", "js/kendo/kendoDropDownTree"], function ($, KendoDropDownTree) {
+            var groupDataSource = new kendo.data.TreeListDataSource({
+            type: "json",
+            serverFiltering: true,
+            transport: {
+                read: {
+                    url: '@Url.Action("GetGroupsForMaterialStatistical")',
+                },
+                parameterMap: function (data, type) {
+                    var text = data && data.filter && data.filter.filters
+                        && data.filter.filters[0] ? data.filter.filters[0].value : "";
+                    return {
+                        filterText: text
+                    };
+                }
+            },
+            schema: {
+                model: {
+                    id: "Id",
+                    parentId: "ParentId",
+                    fields: {
+                        ParentId: { field: "ParentId", nullable: true },
+                        Name: { field: "Name" },
+                    },
+                    expanded: true
+                }
+            },
+            requestStart: function (e) {
+            },
+            requestEnd: function (e) {
+            }
+            });
+            var groupDropdownTree = new KendoDropDownTree(slGroup, {
+                dataSource: groupDataSource,
+                dataTextField: "Name",
+                dataValueField: "Id",
+                optionLabel: "@Localizer["Select group ..."]",
+                columns: [
+                    { field: "Name", expandable: true, title: "Name" },
+                    { field: "ParentId", title: "ParentId", hidden: true }
+                ],
+                dropdownOptions: {
+                    height: 250
+                },
+                treeOptions: {
+                    height: 187
+                },
+            });
+        });
+
+        ///Content
+        var gridContent = $("#gridContent").kendoGrid({
+            dataSource: {
+                type: "aspnetmvc-ajax",
+                transport: {
+                    read: "@Url.Action("GetContentForMaterialStatistical")",
+                    type: "GET",
+                    dataType: "json",
+                    traditional: true,
+                },
+                parameterMap: function (options) {
+                    return $.param(options);
+                },
+                requestEnd: function (e) {
+                    var response = e.response;
+                    $("#statistical-Material").find("[name=countItem]").text(0);
+                    if (response.StatsNumber != undefined && response.StatsNumber != null) {
+                        for (var i in response.StatsNumber) {
+                            $("[name=materialStatusItem-" + i + "]").find("[name=countItem]").text(response.StatsNumber[i]);
+                        }
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "Id",
+                        fields: {
+                            Id: { type: "string" },
+                            Code: { type: "string" },
+                            Name: { type: "string" },
+                            Archived: { type:"boolean"},
+                            ProgrammeId: { type: "string" },
+                            ProgrammeName: { type: "string" },
+                            CreatedDate: { type: "date" },
+                            CreatedUser: { type: "string" },
+                            MaterialStatus: { type: "string" },
+                            MaterialStatusLastModified: { type : "date" },
+                            MaterialStatusModifiedUser: { type : "string" },
+                        }
+                    },
+                    data: "Contents.Result.Data",
+                    total: "Contents.Result.Total",
+                },
+                pageSize: 20,
+                serverPaging: true,
+                serverFiltering: true,
+                serverSorting: true
+            },
+            height: "100",
+            filterable: true,
+            sortable: true,
+            selectable: true,
+            columnMenu: true,
+            resizable: true,
+            pageable: {
+                refresh: true,
+                pageSizes: [20,50,100],
+                buttonCount: 5,
+                messages: {
+                    display: "{0} - {1} " + '@Localizer["of"]' + " {2} " + '@Localizer["items"]', //{0} is the index of the first record on the page, {1} - index of the last record on the page, {2} is the total amount of records
+                    page: '@Localizer["Page"]',
+                    of: '@Localizer["of"] {0}', //{0} is total amount of pages
+                    itemsPerPage: '@Localizer["items per page"]',
+                    first: '@Localizer["Go to the first page"]',
+                    previous: '@Localizer["Go to the previous page"]',
+                    next: '@Localizer["Go to the next page"]',
+                    last: '@Localizer["Go to the last page"]',
+                    refresh: '@Localizer["Refresh"]',
+                    empty: '@Localizer["No items to display"]'
+                }
+            },
+            noRecords: true,
+            messages: {
+                noRecords: '@Localizer["There is no data on current page"]'
+            },
+            columns: [
+            {
+                field: "Name",
+                title: "Name",
+                width: 500
+            },
+            {
+                field: "CreatedDate",
+                title: "@Localizer["Created Date"]",
+                format: "{0:dd-MM-yyyy HH:mm:ss}",
+                sortable:true
+            },
+            {
+                field: "ProgrammeName",
+                title: "@Localizer["Programme Name"]",
+            },
+            {
+                field: "CreatedUser",
+                title: "@Localizer["Created User"]",
+                },
+            {
+                field: "Archived", title: "@Localizer["Archived"]",
+                template: '#= Archived ? \'<div class="label label-success"><span class="icon icon-check"></span></div>\' :\'\' #',
+                width: 120, minScreenWidth: 992, minResizableWidth: 60,
+                headerAttributes: {
+                    style: "text-align: center"
+                },
+                attributes: {
+                    style: "text-align: center"
+                },
+                sortable: true
+            },
+            {
+                field: "MaterialStatus",
+                title: "@Localizer["Material Status"]",
+                template: `#= RenderMaterialStatus(MaterialStatus) #`,
+            },
+            {
+                field: "MaterialStatusModifiedUser",
+                title: "@Localizer["Material Status Modified User"]",
+                hidden: true
+            },
+            {
+                field: "MaterialStatusLastModified",
+                title: "@Localizer["Material Status Last Modified"]",
+                format: "{0:dd-MM-yyyy HH:mm:ss}",
+                hidden: true,
+                sortable:true
+            },
+            {
+                title: "@Localizer["Action"]",
+                attributes: {
+					"class": "action-col",
+				},
+                template: "<div class='btn-group'>" +
+                    "<a href=" + manageContentFileUrl.replace("$ContentId", "#=data.Id#")+" name='btn-ViewContent' data-id='#=data.Id#' class='btn btn-sm btn-primary-outline' title='@Localizer["Manage Files"]'><span class='icon icon-list'></span>@Localizer["Manage Files"]</button>" +
+					"</div>",
+				width: 150
+            }
+            ],
+            dataBound: function () {
+                gridContentBound();
+                markjs();
+            }
+        });
+        function gridContentBound(e) {
+            InitEventActionContent();
+        }
+
+        var menu = $("#contentGridContextMenu").kendoContextMenu({
+            target: "#gridContent",
+            filter: "tbody > tr",
+            animation: {
+                open: { effects: "fadeIn" },
+                duration: 200
+            },
+            select: function (e) {
+
+                var action = $(e.item).data("action");
+                var grid = $("#gridContent").data("kendoGrid");
+                var data = grid.dataSource.view();
+
+                var contextTarget = data[$(e.target).index()];
+                console.log(contextTarget);
+                if (contentMaterialAction.some(a => a.Name === action)) {
+                    requestformaterialConfirm(contextTarget.Id, action);
+                }
+            },
+            open: function (e) {
+                var ctrl = e.event.ctrlKey;
+                var grid = $("#gridContent").data("kendoGrid");
+
+                if (ctrl) {
+                    $(e.target).addClass("k-state-selected");
+                    $(".selectable [type=checkbox]", e.target).prop('checked', true);
+                } else {
+                    if (!$(e.target).hasClass("k-state-selected")) {
+                        $("tr", grid.content).removeClass("k-state-selected");
+                        $(".selectable [type=checkbox]", grid.content).prop('checked', false);
+                        grid.select(".k-state-selected");
+                    }
+                    $(e.target).addClass("k-state-selected");
+                    $(".selectable [type=checkbox]", e.target).prop('checked', true);
+                }
+
+                var selected = grid.select();
+                var selectedIds = [];
+                try {
+                    for (var i = 0; i < selected.length; i++) {
+                        var dataItem = grid.dataItem(selected[i]);
+                        selectedIds.push(dataItem.Id);
+                    }
+                } catch (e) {
+                    console.log(e);
+                }
+                selectedIds = jQuery.unique(selectedIds);
+                if (selectedIds.length > 1) {
+                    $("#contentGridContextMenu [data-mode='single']").addClass("k-state-disabled");
+                } else {
+                    $("#contentGridContextMenu [data-mode='single']").removeClass("k-state-disabled");
+                }
+            }
+        });
+        function InitEventActionContent() {
+            $("#contentGridContextMenu").removeClass("hidden");
+        // set request
+        }
+
+        function requestformaterialConfirm(id,state) {
+            $("#requestConfirmModal").modal("show");
+            $("#requestConfirmModal").find("[name=materialDes]").text(TranslateMaterialStatusDescription(state));
+            $("#requestConfirmBtn").attr("data-id", id);
+             $("#requestConfirmBtn").attr("data-state",state);
+        }
+        $("#requestConfirmBtn").click(function () {
+            var id = $(this).attr("data-id");
+            var state = $(this).attr("data-state");
+              requestMaterial(id, state);
+            })
+        // set request
+        function requestMaterial(itemId, state) {
+            $.ajax({
+                type: 'POST',
+                url: `@Url.Action("RequestForMaterial","ContentMaterial")`,
+                data: {
+                    id: itemId,
+                    state:state
+            },
+            success: function (response) {
+                console.log("response from request:");
+                console.log(response);
+                    if (response.Succeeded) {
+                        var data = response.data;
+
+                        notification.success("@Localizer["Success"]");
+                        var grid = $(".k-grid").data('kendoGrid');
+                        if (grid) {
+                            grid.dataSource.read();
+                        }
+                        @*if (data.length != itemIds.length) {
+                            notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
+                        } else {
+                            notification.success("@Localizer["Success"]");
+                        }*@
+
+                    } else {
+                        notification.error("@Localizer["Failed"] " + response.Message);
+                    }
+                },
+                error: function (data) {
+                    notification.error("@Localizer["Can't perform this action!"] " + data.Message);
+                }
+            });
+        }
+
+        var RefreshDataContent = function () {
+            gridContent.data("kendoGrid").dataSource.transport.options.read.data = getAllFilter;
+            gridContent.data("kendoGrid").dataSource.read();
+            gridContent.data("kendoGrid").refresh();
+        }
+        SetDefaultContentFiltersValue();
+        function SetDefaultContentFiltersValue() {
+            var today = new Date().toISOString().split('T')[0];
+            iptEndDate.val(today);
+            var sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            iptStartDate.val(sevenDaysAgo.toISOString().split('T')[0]);
+            iptFilterText.val(null);
+            slProgramme.val("");
+            slContentFilterProfile.val("@ContentFilterProfile.None");
+            $("[name=filterMaterialStatus]").removeAttr("checked");
+            materialSelected = "";
+        }
+    });
+</script>

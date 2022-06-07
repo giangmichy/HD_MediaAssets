@@ -1,0 +1,275 @@
+﻿/*
+    Document   : subtitle
+    Created on : Mar 7, 2017, 6:27:12 PM
+    Author     : DucTran
+    Edited on  : June 11, 2018
+    By         : Chien Dang
+    Description:
+        Purpose of the stylesheet follows.
+*/
+
+#subtitle{
+  width: 640px;
+  height: 75px;
+  color:white;
+  border-style:solid;border-width:0px;
+  text-align:center;
+  background:transparent;
+  font-size: 25px;
+}
+#videoSpeedSelect {
+    width: 80px;
+    float: left;
+    margin-right: 5px;
+}
+#timeTrim input {
+    width: 87px;
+    background: transparent;
+    height: 30px;
+    padding: 3px 5px;
+    float: left;
+}
+
+#leftArea{
+  float: left;
+  margin: 0 20px 0 5px;
+}
+#rightArea{
+  border: 1px solid #00ff00;
+  width: 620px;
+  height: 650px;
+  float: right;
+}
+.hidden{
+  display: none !important;
+}
+.subTitleTime{
+  float: left; margin-top: 5px;
+  height: 20px;
+
+}
+
+.controls-right{
+  margin-top: -20px;
+}
+.controls-right .button{
+  width: 80px;
+  margin:0 0 4px 0;
+}
+#subtitlePreview{  
+  color: white;
+  border-style: solid;
+  border-width: 0px;
+  text-align: center;
+  background: transparent;
+  font-size: 24px;
+  font-family: serif;
+  line-height: 100%; 
+  position: absolute;
+  resize: none;
+  width: 635px;
+  text-shadow: 1px 1px 12px black;
+}
+#subtitlePreview p{
+  line-height: normal;
+  margin: 0;
+}
+#subtitlePreview p strong{
+  font-weight: bold;
+}
+#subItemText{  
+  width: 515px;
+  max-width: 600px;
+  height: 40px;
+  max-height: 80px;
+  margin: 4px  5px 0;
+  font-family: serif;
+  font-size: 14px;
+  resize: none;
+  background: #152748;
+  border-radius: 3px;
+}
+
+
+#jqContextMenu ul{
+  width: 150px !important;
+  background: black !important;
+  border-radius: 4px;
+}
+/*#jqContextMenu ul,*/
+#jqContextMenu ul li{
+  border: none !important;
+}
+#jqContextMenu ul li:hover{
+  border: white dotted 1px !important;
+}
+#jqContextMenu ul li span{
+  color: white;
+}
+
+/*
+    control button
+*/
+.play_pause{
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: contain;
+  width: 60px;
+  height: 60px;
+}
+.player_btn{
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: contain;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.mam_btn{
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: contain;
+  width: 100px;
+  height: 35px;
+  color: white;
+  font-size: 12px;
+  padding-left: 16px;
+}
+
+#hdClip{
+  position: absolute; width: 350px; height: 30px;margin: 10px 0 0 20px;z-index: 5; background: transparent;
+}
+#hdClip a:hover{
+  color: ghostwhite !important;
+}
+.hdsubtitle .v-line{
+  width: 3px;
+  height: 100%;
+  top: 0;
+  position: absolute;
+  z-index: 999;
+  background: #fcefa1;
+}
+.hdsubtitle .h-line{
+  width: 100%;
+  height: 3px;
+  left:0;
+  position: absolute;
+  z-index: 999;
+  background: #fcefa1;
+}
+
+/*
+    Safety frame
+*/
+.h-safety-frame, .v-safety-frame{
+  position: absolute;
+}
+.h-safety-t{
+  border-top: 1px #00ff00 solid;
+}
+.h-safety-b{
+  border-bottom: 1px #00ff00 solid;
+}
+.v-safety-l{
+  border-left: 1px #00ff00 solid;
+}
+.v-safety-r{
+  border-right: 1px #00ff00 solid;
+}
+
+.message-overlay{
+  position: absolute;
+  top: 60%;
+  width: 100%;
+  text-align: center;
+  background: #444;
+  background: rgba(0,0,0,.4);
+  color: #aaa;
+}
+.sub-item-preview{text-align: center;}
+.blackOpacity40{background: rgba(0,0,0,0.4) !important;}
+#status{
+  width: 120px;
+  font-size: 11px;
+}
+.btn-circle {
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 12px;
+  line-height: 1.428571429;
+  border-radius: 15px;
+  background-color: transparent;
+}
+.btn-circle.btn-lg {
+  width: 50px;
+  height: 50px;
+  padding: 10px 16px;
+  font-size: 18px;
+  line-height: 1.33;
+  border-radius: 25px;
+  background-color: transparent;
+}
+.btn-circle.btn-xl {
+  width: 70px;
+  height: 70px;
+  padding: 10px 16px;
+  font-size: 24px;
+  line-height: 1.33;
+  border-radius: 35px;
+  background-color: transparent;
+}
+.btn-default-outline {
+    color: #284ca9;
+    background-color: transparent;
+}
+.label {
+    display: inline;
+    padding: .2em .6em .3em;
+    font-size: 85%;
+    color: #f5f5f5;
+    vertical-align: baseline;
+    border-radius: .25em;
+}
+.k-window {
+    padding-top: 32px;
+    min-width: 90px;
+    min-height: 50px;
+    top: 10%;
+    left: 10%;
+    z-index: 10003;
+    height: 794px;
+    display: inline-block;
+    position: absolute;
+    border-style: solid;
+    border-width: 1px;
+    width: 1595px;
+}
+.navbar-form-control {
+    position: unset;
+    margin: 0 55px;    
+    border: 1.4px white solid;
+    background: #252830;
+    color:white;
+    border-radius: 3px;
+    width: 60px;                                              
+}
+#typeReview {
+    position: absolute;
+    margin-top: 0px;
+    margin-left: 0px !important;
+    border: 1.4px white solid;
+    background: #252830;
+    color:white;
+    border-radius: 3px;
+    width: 80px;   
+}
+.panel-footer {
+    background-color:#252830;
+}

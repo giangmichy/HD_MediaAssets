@@ -1,0 +1,103 @@
+﻿/*
+    Document   : preview
+    Created on : May 10, 2018, 03:40:00 PM
+    Author     : Chien Dang
+    Description:
+        Purpose of the stylesheet follows.
+*/
+
+#player0 {
+    width: 100%;
+    text-align: center;
+    background: transparent;
+}
+
+#player_loading {
+    position: absolute;
+    left: calc(50% - 40px);
+    top: 40%;
+    height: 50px;
+    width: 80px;
+    background: rgba(30, 30, 30, 0.7);
+    border-radius: 5px;
+}
+    #player_loading span {
+        margin-right: 4px;
+        width: 7px;
+        background-color: #eee;
+    }
+
+@media only screen and (min-width: 768px) {
+    .container-flex > .flex-2 > .panel:only-child {
+    overflow: unset !important;
+    }   
+}
+
+@media only screen and (max-width: 1024px) and (min-width: 768px) {    
+
+    /*.btn {
+        padding: 0;
+    }*/
+
+    /*#status {
+        height: 9px;
+    }*/
+}
+
+@media only screen and (max-width: 1368px) and (min-width: 1025px) {
+
+    /*.btn {
+        padding: 5px;
+    }    
+    #status {
+        height: 10px;
+    }*/
+}
+
+#subtitlePreview {
+    margin-top: -115px;
+}
+
+#status {
+    margin-top: -15px;
+    height: 15px;
+}
+
+.vu_meter {
+    height: 228px;
+    width: 60px;
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    opacity: .6;
+}
+
+    .vu_meter .meter-channel {
+        width: calc(50% - 2px);
+        height: 100%;
+        margin: 0 1px 0 1px;
+    }
+
+.media-infor-content .media-infor {
+    float: left;
+    margin-left: 7px;
+}
+
+.mejs-container {
+    position: relative;
+    font-family: Helvetica, Arial;
+    background: #1a1c22;
+}
+
+#txtComment {
+    width: 100%;
+}
+
+.commentBox {
+    margin: 0 0 0 20px;
+}
+
+#timeTrim {
+    height: 40px;
+    margin-bottom: 5px;
+}

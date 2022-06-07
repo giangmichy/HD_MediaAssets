@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+ 
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="HD.Workflow.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group" Version="$(STATION_REF_VERSION)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+    <Folder Include="wwwroot\js\" />
+  </ItemGroup>
+
+  <ItemGroup Label="HD Package References">
+    <PackageReference Include="HD.AspNetCore.DataProtection.DistributedCache" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.AspNetCore.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.SqlLocalization" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Audit.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Dashboard.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Dashboard.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.HumanResource" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.HumanResource.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Jobs.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.MediaAssets.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.MediaAssets.Service" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Authentication" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Authorization.Permissions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Identity.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Management" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Generic" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Mediainfojs" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Upload" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.KendoDiagramContextFactory" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.Invoker" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.WebComponents.Management" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Extensions.Audit.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Extensions.WebPush" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebPush.PushService" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebPush.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Common.States" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Common.States.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Metadata.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Metadata.SqlServer" Version="$(STATION_REF_VERSION)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\HD.Station.Contents.Api\HD.Station.Contents.Api.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents.Authorization\HD.Station.Contents.Authorization.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents.Dashboard\HD.Station.Contents.Dashboard.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents.Manager\HD.Station.Contents.Manager.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents.Notification\HD.Station.Contents.Notification.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents.SqlServer\HD.Station.Contents.SqlServer.csproj" />
+    <ProjectReference Include="..\src\HD.Station.Contents\HD.Station.Contents.csproj" />
+    <ProjectReference Include="..\src\HD.Workflow.Extensions.Upload\HD.Workflow.Extensions.Upload.csproj" />
+  </ItemGroup>
+
+</Project>

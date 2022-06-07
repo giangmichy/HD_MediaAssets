@@ -1,0 +1,35 @@
+﻿@using HD.Station.Contents.Dashboard.ViewComponents.Models
+@model GeneralReportModel
+<div class="general-report-dashboard">
+    <div class="bg-info" style="padding:30px;background-color:#17a2b8;position:relative">
+        <h3 class="text-uppercase">@Localizer["Total"]:<strong style="padding-right:1px;padding-left:1px;"> @Model.ContentTotal</strong></h3>
+        <h5 class="text-uppercase">@Localizer["Content created today"]: <strong style="padding-right:1px;padding-left:1px;">@Model.ContentCreatedToday</strong> </h5>
+        <h5 class="text-uppercase">@Localizer["Content created this year"]: <strong style="padding-right:1px;padding-left:1px;">@Model.ContentCreatedThisYear</strong></h5>
+
+
+        <i class="icon icon-chart-line" style="position:absolute; right:10px;bottom:10px;opacity:0.4;font-size:3em;"></i>
+    </div>
+    <h6 class="text-muted">@Localizer["Recently created content"]:</h6>
+    <ul class="list-group" style=" height:50vh;overflow:scroll;">
+
+        @foreach (var item in Model.ContentsRecent)
+        {
+            <li class="list-group-item">
+                <h4><a class="btn-link" href="/PreProduction/Story/@item.Id/Detail">@item.Name</a></h4>
+                <span>@item.Programme</span> - <span>@String.Format("{0:dd/MM/yyyy}", item.CreatedDate)</span> -<i class="icon icon-user"></i> <i> @item.CreatedUser</i>
+
+            </li>
+        }
+    </ul>
+</div>
+
+<script>
+    require(["jquery", "lib/chartjs/Chart.bundle.min.js"], function ($) {
+        var container = $('.general-report-dashboard');
+        var grid_container = container.parent().parent();
+        grid_container.on('resize', function () {
+            console.log("resize");
+        });
+    })
+</script>
+

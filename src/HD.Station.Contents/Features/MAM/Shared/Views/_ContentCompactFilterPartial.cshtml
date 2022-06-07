@@ -1,0 +1,34 @@
+﻿@inject HD.Station.Metadata.V2.IMetadataProvider _metadataProvider
+@{
+    var model = (ViewBag.Filter as HD.Station.Contents.Models.AdvanceFilterModel) ?? new HD.Station.Contents.Models.AdvanceFilterModel();
+    var mode = HD.Station.ComponentModel.FormMode.Edit;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+}
+
+<form id="filterForm" class="form-horizontal form-sm" style="display: flex; max-width: 1000px;">
+
+    @{
+        var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync("MAM.CompactFilter", model, culture, mode);
+        await Html.RenderPartialAsync("_ContentCompactFilterFieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
+            { "Mode", mode} });
+
+    }
+    <div >
+        <button type="submit" style="display: none"></button>
+        <button id="btn-advanced-search" type="button" title="" class="btn btn-sm btn-primary-outline icon-search">@Localizer["Advance"]</button>
+        <button id="btn-clear-advanced-search" type="button" title="" class="btn btn-sm btn-warning-outline" style="display:none">
+            <span class="icon icon-cancel"></span>
+            @Localizer["Clear advanced search"]
+        </button>
+    </div>
+</form>
+<script>
+    require(["jquery", "kendo.all.min"], function ($) {
+        $("#filterForm select[multiple]").each(function () {
+            let label = $(this).data("label");
+            $(this).kendoMultiSelect({
+                placeholder: "@Localizer["All"] " + label
+            });
+        })
+    })
+</script>

@@ -1,0 +1,72 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using HD.Station.MediaAssets;
+using HD.Workflow.Data;
+
+namespace HD.Station.Contents
+{
+    public class ContentOptions
+    {
+        public JobTemplates JobTemplates { get; set; }
+        public Guid[] RTBIds { get; set; } = new Guid[] { };
+
+        public AssetTypes AssetTypes { get; set; } = new AssetTypes();
+
+        public WorkflowOptions Workflow { get; set; } = new WorkflowOptions();
+
+        public Guid MetadataId { get; set; }
+        public bool UseFulltext { get; set; }
+
+        public UIOptions ContentUIOptions { get; set; } = new UIOptions();
+
+        public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
+
+        public string DefaultMaterialStatus { get; set; } = "Request";
+        public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
+    }
+
+    public class UIOptions
+    {
+        public bool UseUploadDropDownButton { get; set; }
+        public ViewMode AssetDefaultViewMode { get; set; }
+        public bool ContentLogModalView { get; set; } = false;
+        public IDictionary<string,ContentColumnModel> ContentColumns { get; set; }
+    }
+    
+    public class JobTemplates {
+        public Guid[] ContentDeleteTemplateIds { get; set; }
+        public Guid[] ContentContextMenuTemplateIds { get; set; }
+    }
+
+    public class AssetTypes : MediaAssets.AssetTypes
+    {
+        public Guid Docs { get; set; }
+    }
+
+    public class WorkflowOptions
+    {
+        public Guid[] NewsCensorProviders { get; set; } = new Guid[] { };
+        public Guid[] MediaCensorProviders { get; set; } = new Guid[] { };
+        public Guid[] UploadProviders { get; set; } = new Guid[] { };
+        public Activity[] UploadActivities { get; set; } = new Activity[] { };
+        public string MediaCensorProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
+        public string UploadProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
+    }
+
+    public class SecurityOptions
+    {
+        public bool BypassContentWithoutOUId { get; set; } = true;
+        public bool AllowDuplicateProgrammeName { get; set; } = false;
+        public bool AllowDuplicateProgrammeCode { get; set; } = false;
+        public string CheckDuplicateContentName { get; set; }
+        public bool CheckDuplicateWithRemovedContent { get; set; } = true;
+    }
+
+    public class ContentCreateOptions
+    {
+        public bool KeepCode { get; set; }
+        public bool KeepCreateDate { get; set; }
+        public bool RequestMaterial { get; set; }
+    }
+}

@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup Label="Build Configuration">
+    <LIBRARY_TARGET_FRAMEWORKS>netstandard2.0;netstandard2.1</LIBRARY_TARGET_FRAMEWORKS>
+    <APP_TARGET_FRAMEWORKS>net6.0</APP_TARGET_FRAMEWORKS>
+
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Build">
+    <RootBuildPath>$([System.Environment]::GetEnvironmentVariable("RamdiskBuildPath"))</RootBuildPath>
+    <RootBuildPath Condition="'$(RootBuildPath)' != ''">$(RootBuildPath)/$(SolutionName)</RootBuildPath>
+    <RootBuildPath Condition="'$(RootBuildPath)' == ''">$(SolutionDir)/dist</RootBuildPath>
+    <RootBuildPath Condition="'$(BUILD_BINARIESDIRECTORY)' != ''">$(BUILD_BINARIESDIRECTORY)</RootBuildPath>
+
+    <BaseIntermediateOutputPath>$(RootBuildPath)/obj/$(MSBuildProjectName)</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Label="Build System">
+    <PackageReference Include="HD.Build" Version="4.6.0-ci.*" />
+  </ItemGroup>
+</Project>

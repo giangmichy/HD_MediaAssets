@@ -1,0 +1,212 @@
+@model HD.Workflow.Data.WorkflowDiagram
+
+@{
+    ViewData["Title"] = Localizer["Workflow"];
+    ViewData["SubTitle"] = Localizer[Model.Name];
+}
+<div class="panel panel-flex panel-default">
+    <div class="panel-heading">
+        <div class="dashhead">
+            <div class="dashhead-titles">
+                <div class="dashhead-title">
+                    <h3>@Localizer["Attach Programme"]</h3>
+                </div>
+            </div>
+            <div class="dashhead-toolbar btn-toolbar">
+                <button icon-name="action-save" class="btn btn-sm btn-success-outline" id="btnSave"> @Localizer["Save"]</button>
+                <a asp-action="Index" asp-route-id="" icon-name="action-back" class="btn btn-sm btn-primary-outline m-sm-l">
+                    @Localizer["Back"]
+                </a>
+            </div>
+        </div>
+        <div class="flextable table-actions">
+            <div class="flextable-item flextable-primary">
+                <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+                    <span class="icon icon-search"></span>
+                    <input type="search" id="filterText" data-bind="value: filterText,
+						   event: {keyup: onFilterTextKeyUp,blur: onFilterTextBlur}" list="items" class="form-control input-block" placeholder="@Localizer["Search..."]">
+                </div>
+                <div class="btn-toolbar-item input-with-icon">
+                    <button id="clearFilter" data-bind="click: onClearFilterClick" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
+                </div>
+            </div>
+            <div class="flextable-item">
+                <div class="checkbox custom-control custom-checkbox">
+                    <label>
+                        <input id="filterDisabled" type="checkbox" class="form-control">
+                        <span class="custom-control-indicator"></span>
+                        @Localizer["Include Disabled"]
+                    </label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="panel-body">
+        <div id="grid"></div>
+    </div>
+</div>
+
+<script>
+    requirejs(["module/search", "kendo.all.min"], function (search) {
+        var oldPageSize = 0;
+        var lstProgrammeIds;
+        var _allProgrammeIds=[];
+        function onChange(e) {
+            console.log(this.selectedKeyNames());
+            lstProgrammeIds = this.selectedKeyNames();
+        };
+
+        function onClick(e) {
+            var grid = $("#grid").data("kendoGrid");
+
+            oldPageSize = grid.dataSource.pageSize();
+            grid.dataSource.pageSize(grid.dataSource.data().length);
+
+            if (grid.dataSource.data().length === grid.select().length) {
+                grid.clearSelection();
+            } else {
+                grid.select("tr");
+            };
+
+            grid.dataSource.pageSize(oldPageSize);
+        };
+
+        $(document).ready(function () {
+            $("#grid").kendoGrid({
+                dataSource: {
+                    pageSize: 10,
+                    transport: {
+                        read: {
+                            url: "MAM/Programme/GetAll",
+                            dataType: "JSON",
+                            type: "GET",
+                        }
+                    },
+                    schema: {
+                        model: {
+                            id: "Id"
+                        },
+                        data: "Data",
+                        total: "Total"
+                    }
+                },
+                pageable: true,
+                scrollable: false,
+                persistSelection: true,
+                sortable: true,
+                change: onChange,
+                serverGrouping: true,
+                serverPaging: true,
+                serverSorting: true,
+                serverFiltering: true,
+                dataBound: onDataBound,
+                type: "aspnetmvc-ajax",
+                columns: [{
+                    selectable: true,
+                    width: "50px"
+                },
+                { field: "Name", title: "@Localizer["Name"]" },
+                { field: "Code", title: "@Localizer["Code"]" },
+                { field: "Description", title: "@Localizer["Description"]" }
+                ],
+                filter: function (filterText) {
+                    var grid = $("#grid").data("kendoGrid");
+                    var dataSource = grid.dataSource;
+                    dataSource.filter({
+                        logic: "or",
+                        filters: [
+                            { field: "Name", operator: "contains", value: filterText },
+                            { field: "Code", operator: "contains", value: filterText },
+                            { field: "Description", operator: "contains", value: filterText }
+                        ]
+                    });
+                }
+            });
+            $("#filterDisabled").on("change", function () {
+
+                var grid = $("#grid").data("kendoGrid");
+                grid.dataSource.transport.options.read.data = { includeDisabled: $(this).is(':checked') };
+                $("#grid").data("kendoGrid").dataSource.read();
+                $("#grid").data("kendoGrid").refresh();
+
+            });
+            var configs= {
+            };
+            search.init(configs);
+
+            var grid = $("#grid").data("kendoGrid");
+
+            grid.thead.on("click", ".k-checkbox", onClick);
+
+            $("#btnSave").click(function () {
+                SaveWorkflowProgrammes();
+            });
+            function SaveWorkflowProgrammes() {
+                var grid = $("#grid").data("kendoGrid");
+
+                var datas = grid.dataSource.data();
+                for (var i = 0; i < datas.length; i++) {                
+                    _allProgrammeIds.push(datas[i].Id);                    
+                }
+                console.log(datas);
+                var vm = {
+                    WorkflowId: '@Model.Id',
+                    ProgrammeIds: lstProgrammeIds,
+                    AllProgrammeIds: _allProgrammeIds
+                };
+                $.ajax({
+                    type: "POST",
+                    url: "mam/programme/AttachProgramme",
+                    data: { workflowProgrammesViewModel: vm },
+                    async: true,
+                    success: function (data) {
+                        if (data.Succeeded == true) {
+                            alert('@Localizer["Successed"]');
+                        } else {
+                            alert('@Localizer["Fail"]');
+                        }
+                        console.log(data);
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
+            function onDataBound(arg) {
+                $.ajax({
+                type: "GET",
+                url: "mam/programme/GetAttachedProgramme",
+                data: { workflowId: '@Model.Id' },
+                async: true,
+                success: function (data) {
+                    //console.log(data);
+                    var grid = $("#grid").data("kendoGrid");
+
+                    var models = grid.dataSource.data();
+                    //console.log(models);
+
+                    $.each(data, function (k, item) {
+                        $.each(models, function (i, e) {
+                            if (e.Id === item.ProgrammeId) {
+                                var model = models[i];
+                                var lastRowUid = model.uid;
+
+                                //find the target row element:
+                                var row = grid.table.find("[data-uid=" + lastRowUid + "]");
+
+                                grid.select(row);
+                            }
+                        });
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+            }
+
+        });
+    });
+</script>
+
