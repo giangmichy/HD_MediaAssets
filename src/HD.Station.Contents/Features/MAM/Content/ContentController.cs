@@ -266,8 +266,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
 
-                var contents = await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
-                    contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
+                  contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Where(c => !c.ContentTypeId.HasValue);
 
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
 

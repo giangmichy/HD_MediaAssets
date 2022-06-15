@@ -15,6 +15,7 @@ namespace HD.Station.Contents.Data {
         [Required]
         public string Name { get; set; }
         public string Description { get; set; }
+        public string Note { get; set; }
         public bool Disabled { get; set; }
         public byte[] Revision { get; set; }
         [IgnoreDataMember]

@@ -31,6 +31,15 @@
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
         </div>
+         <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="Note">@Localizer["Note"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input asp-for="Note" class="form-control" type="text"/>
+                <span asp-validation-for="Note" class="text-danger"></span>
+            </div>
+        </div>
         @if (!Model.HasChild) {
             <div class="form-group">
                 <div class="col-md-4 control-label">

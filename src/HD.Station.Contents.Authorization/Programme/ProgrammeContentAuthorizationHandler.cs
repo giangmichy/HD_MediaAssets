@@ -47,6 +47,8 @@ namespace HD.Station.Security
 
             var ids = new List<Guid>();
             var any = true;
+            var ownerCheck = false;
+            var user = claimsPrincipal.GetName();
             foreach (var operation in requirements.OfType<OperationAuthorizationRequirement>())
             {
                 any = false;
@@ -55,6 +57,7 @@ namespace HD.Station.Security
                     || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(ContentOperations.List))
                 {
                     ids.AddRange(claimsPrincipal.FindAll(c => c.Type.StartsWith(ClaimPrefix)).GetGuidValues());
+                    ownerCheck = true;
                 }
                 else if (operation.IsEquals(ContentOperations.Create))
                 {
@@ -66,7 +69,7 @@ namespace HD.Station.Security
                     ids.AddRange(claimsPrincipal.FindAll(claimType).GetGuidValues());
                 }
             }
-            return queryable.Where(c => any || ids.Distinct().Contains(c.Id));
+            return queryable.Where(c => any || ids.Distinct().Contains(c.Id) || (ownerCheck && c.CreatedUser == user));
         }
 
         public override async Task<IQueryable<Programme>> QueryAuthorizeAsync(ClaimsPrincipal claimsPrincipal, ContentOperationAuthorizationRequirement operation, IQueryable<Programme> queryable)
