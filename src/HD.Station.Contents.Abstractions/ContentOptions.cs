@@ -24,6 +24,7 @@ namespace HD.Station.Contents
 
         public string DefaultMaterialStatus { get; set; } = "Request";
         public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
+        public bool AllowExportContentToExcel { get; set; }
     }
 
     public class UIOptions
@@ -32,6 +33,7 @@ namespace HD.Station.Contents
         public ViewMode AssetDefaultViewMode { get; set; }
         public bool ContentLogModalView { get; set; } = false;
         public IDictionary<string,ContentColumnModel> ContentColumns { get; set; }
+        public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
     }
     
     public class JobTemplates {
@@ -68,5 +70,35 @@ namespace HD.Station.Contents
         public bool KeepCode { get; set; }
         public bool KeepCreateDate { get; set; }
         public bool RequestMaterial { get; set; }
+    }
+
+    public class ContentExcelTemplate
+    {
+        public ContentExcelComponentModel ParentOrganization { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel Organization { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel TimeAndUser { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel Filter { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel Pagination { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel ReportName { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel TableData { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel TableHeader { get; set; } = new ContentExcelComponentModel();
+        public ContentExcelComponentModel Footer { get; set; } = new ContentExcelComponentModel();
+        public string FileName { get; set; }
+        public int[] PageSizes { get; set; }
+    }
+    public class ContentExcelComponentModel
+    {
+        public bool Show { get; set; }
+        public string Text { get; set; }
+        public int Height { get; set; } = 17;
+        public int FontSize { get; set; } = 14;
+        public string FontName { get; set; } = "Times New Roman";
+        public string Background { get; set; }
+        public string Color { get; set; }
+        public bool Bold { get; set; }
+        public bool Underline { get; set; }
+        public bool Italic { get; set; }
+        public string VerticalAlign { get; set; }
+        public string TextAlign { get; set; }
     }
 }

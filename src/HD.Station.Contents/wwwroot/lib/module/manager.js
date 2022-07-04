@@ -180,7 +180,7 @@
                     	selectFirstRow: true,
                     	groupable: false,
                     	dataItemId: "",
-                    	serverSorting: false,
+                        serverSorting: false,
                     }
                 },
                 init: function (configs) {
@@ -243,7 +243,7 @@
                         dataBound: _this.onGridBound,
                         change: _this.configs.function.onChange,
                         selectable: 'single',
-
+                        columnMenu: true,
                         pageable: {
                         	pageSize: 10,
                         	pageSizes: [10, 20, 50, 100, 1000, 10000],
@@ -411,7 +411,7 @@
                     },
                     settings: {
                     	selectFirstRow: true,
-                    	dataItemId: "",
+                        dataItemId: "",
                     },
                     sort: [],
                     function: {
@@ -480,7 +480,7 @@
                         dataBound: _this.onBound,
                         change: _this.configs.function.onChange,
                         selectable: 'single',
-
+                        columnMenu: true,
                         pageable: {
                             pageSize: 2
                         },

@@ -139,6 +139,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
             ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
             ViewBag.UseFullTextSearch = Options?.UseFulltext;
 
+            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
+            ViewBag.UserName = User.GetName();
             ViewBag.ChannelId = channelId;
 
             var channels = channelManager.GetAvailableChannelAsync();

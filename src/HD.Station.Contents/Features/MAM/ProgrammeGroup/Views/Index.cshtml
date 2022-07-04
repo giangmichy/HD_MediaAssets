@@ -69,7 +69,8 @@
                 controller: "ProgrammeGroup",
 				area: 'MAM',
     		},
-    		columns: [
+            columns: [
+                { field: "Id", title: "@Localizer["Id"]", width: 250, hidden: true },
                 { field: "Name", title: "@Localizer["Name"]", width: 200 },
                 {
                     field: "Description", title: "@Localizer["Description"]",
@@ -102,7 +103,7 @@
                 request["includeDisabled"] = $("#filterDisabled").is(":checked");
                 request["filterText"] = $("#filterText").val();
                 return request;
-            }    		
+            }
         });
         $("#filterDisabled").on("change", function () {
             $("#grid").data("kendoGrid").dataSource.read();

@@ -68,7 +68,8 @@
                 controller: "Subject",
 				area: 'MAM',
     		},
-    		columns: [
+            columns: [
+                { field: "Id", title: "@Localizer["Id"]", width: 250, hidden: true },
                 { field: "Name", title: "@Localizer["Name"]" },
                 { field: "Description", title: "@Localizer["Description"]" },
 				{
@@ -85,7 +86,7 @@
     		dataSource.filter({
     			logic: "or",
     			filters: [
-                    { field: "Name", operator: "contains", value: filterText },                    
+                    { field: "Name", operator: "contains", value: filterText },
     			{ field: "Description", operator: "contains", value: filterText }
     			]
     		});
