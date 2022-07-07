@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
     <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
@@ -11,9 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Features\Workflow\Shared\Templates\WorkflowEvent.cshtml" />
+    <!--<EmbeddedResource Include="Features\Workflow\Shared\Templates\WorkflowEvent.cshtml" />
     <EmbeddedResource Include="Features\Workflow\Shared\Templates\_ViewImports.cshtml" />
-    <EmbeddedResource Include="Features\Workflow\Shared\Templates\_ViewStart.cshtml" />
+    <EmbeddedResource Include="Features\Workflow\Shared\Templates\_ViewStart.cshtml" />-->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />

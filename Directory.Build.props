@@ -3,9 +3,20 @@
     <LIBRARY_TARGET_FRAMEWORKS>netstandard2.0;netstandard2.1</LIBRARY_TARGET_FRAMEWORKS>
     <APP_TARGET_FRAMEWORKS>net6.0</APP_TARGET_FRAMEWORKS>
 
+    <!-- Language Configuartion -->
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 
+  <PropertyGroup Label="Razor Class Library" Condition="">
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+  </PropertyGroup>
+
+  
   <PropertyGroup Label="Build">
     <RootBuildPath>$([System.Environment]::GetEnvironmentVariable("RamdiskBuildPath"))</RootBuildPath>
     <RootBuildPath Condition="'$(RootBuildPath)' != ''">$(RootBuildPath)/$(SolutionName)</RootBuildPath>
@@ -15,7 +26,12 @@
     <BaseIntermediateOutputPath>$(RootBuildPath)/obj/$(MSBuildProjectName)</BaseIntermediateOutputPath>
   </PropertyGroup>
 
+  <ItemGroup Label="Razor Class Library" Condition="$(UsingMicrosoftNETSdkRazor) == true">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup Label="Build System">
     <PackageReference Include="HD.Build" Version="4.6.0-ci.*" />
+    <PackageReference Include="Microsoft.SourceLink.AzureDevOpsServer.Git" Version="1.*" PrivateAssets="All" Condition="'$(TF_BUILD)' == 'true'"/>
   </ItemGroup>
 </Project>

@@ -1,11 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
   </PropertyGroup>
   
   <ItemGroup>
-    <EmbeddedResource Include="**\*.cshtml" />
-    <EmbeddedResource Include="wwwroot\**\*.*" />
+    <!--<EmbeddedResource Include="**\*.cshtml" />
+    <EmbeddedResource Include="wwwroot\**\*.*" />-->
   </ItemGroup>
 
   <ItemGroup>

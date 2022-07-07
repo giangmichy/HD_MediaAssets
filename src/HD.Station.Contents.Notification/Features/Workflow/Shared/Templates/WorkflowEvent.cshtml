@@ -1,20 +1,19 @@
-﻿
+﻿@using System.Globalization
 @using System.Diagnostics
 @using System.Reflection
 @using HD.Workflow.Extensions.Notification
 @using HD
 @model EmailTemplateModel
-@{ Layout = "";
+@{
+    Layout = "";
     if (!string.IsNullOrEmpty(Model.Culture))
     {
         try
         {
-            var culture = System.Globalization.CultureInfo.GetCultureInfo(Model.Culture);
-            Localizer = (IViewLocalizer)Localizer.WithCulture(culture);
+            CultureInfo.CurrentCulture = new CultureInfo(Model.Culture);
         }
         catch (Exception ex)
         {
-
         }
     }
     var assembly = Assembly.GetEntryAssembly();
