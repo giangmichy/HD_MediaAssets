@@ -23,7 +23,7 @@ namespace HD.Station.Contents.Data
         public string ModifiedUser { get; set; }
         public Guid ProgrammeId { get; set; }
         public Guid? OUId { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public MediaStatus Status { get; set; }
         public bool Archived { get; set; }
         public byte[] Revision { get; set; }

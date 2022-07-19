@@ -13,7 +13,7 @@ namespace HD.Station.Contents.Data
         }
         public Guid Id { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public bool Disabled { get; set; }
         public byte[] Revision { get; set; }
         [IgnoreDataMember]

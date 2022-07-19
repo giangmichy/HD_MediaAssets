@@ -23,11 +23,11 @@ namespace HD.Station.Contents.Data
         public string Name { get; set; }
         [Required]
         public long Duration { get; set; }
-        public string Description{ get; set; }
+        public string? Description{ get; set; }
         public bool Disabled { get; set; }
-        public string Color { get; set; }
+        public string? Color { get; set; }
         public byte[] Revision { get; set; }
-
+       
         [IgnoreDataMember]
         public virtual ICollection<Content> Content { get; set; }
         public virtual ICollection<ProgrammeChannel> ProgrammeChannels { get; set; }

@@ -23,20 +23,22 @@ namespace HD.Station.Contents.Data {
         public string Name { get; set; }
         public long Duration { get; set; }
         public Guid? ContentTypeId { get; set; }
-        public string CreatedUser { get; set; }
-        public string ModifiedUser { get; set; }
+        public string? CreatedUser { get; set; }
+        public string? ModifiedUser { get; set; }
         public Guid ProgrammeId { get; set; }
         public Guid? OUId { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public MediaStatus Status { get; set; }
         public bool Archived { get; set; }
         public byte[] Revision { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? BroadcastDate { get; set; }
         public DateTimeOffset? RemovedDate { get; set; }
-        public string RemovedUser { get; set; }
-        public virtual ContentType ContentType { get; set; }
+        public string? RemovedUser { get; set; }
+        public virtual ContentType? ContentType { get; set; }
         public virtual Programme Programme { get; set; }
+        public int SyncOnAir { get; set; }
+        public Guid? ParentId { get; set; }
 
         [ForeignKey(nameof(OUId))]
         public virtual Groups Group { get; set; }
@@ -55,7 +57,7 @@ namespace HD.Station.Contents.Data {
         public DateTimeOffset? LastRun { get; set; }
 
         [Column(nameof(Properties))]
-        public string SerializedProperties {
+        public string? SerializedProperties {
             get
             {
                 return Properties.ToString();

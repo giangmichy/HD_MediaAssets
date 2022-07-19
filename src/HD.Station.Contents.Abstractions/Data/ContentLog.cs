@@ -11,7 +11,7 @@ namespace HD.Station.Contents.Data
         public Guid Id { get; set; }
         public Guid ContentId { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public DateTimeOffset? CreatedDate { get; set; }
         public string User { get; set; }
     }
