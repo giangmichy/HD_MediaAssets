@@ -13,6 +13,6 @@ namespace HD.Station.Contents.Data
         public Guid WorkflowDiagramId { get; set; }
 
         public virtual Programme Programme { get; set; }
-        public virtual WorkflowDiagram WorkflowDiagram { get; set; }
+        public virtual WorkflowDiagram? WorkflowDiagram { get; set; }
     }
 }

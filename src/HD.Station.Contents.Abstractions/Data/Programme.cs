@@ -40,6 +40,6 @@ namespace HD.Station.Contents.Data
         public bool NowShowing { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
         [ForeignKey(nameof(ProgrammeGroupId))]
-        public virtual ProgrammeGroup ProgrammeGroup { get; set; }
+        public virtual ProgrammeGroup? ProgrammeGroup { get; set; }
     }
 }

@@ -36,16 +36,16 @@ namespace HD.Station.Contents.Data {
         public DateTimeOffset? RemovedDate { get; set; }
         public string? RemovedUser { get; set; }
         public virtual ContentType? ContentType { get; set; }
-        public virtual Programme Programme { get; set; }
+        public virtual Programme? Programme { get; set; }
         public int SyncOnAir { get; set; }
         public Guid? ParentId { get; set; }
 
         [ForeignKey(nameof(OUId))]
-        public virtual Groups Group { get; set; }
+        public virtual Groups? Group { get; set; }
 
-        public virtual ContentEpisode Episode { get; set; }
+        public virtual ContentEpisode? Episode { get; set; }
 
-        public virtual OTT OTT { get; set; }
+        public virtual OTT? OTT { get; set; }
 
         public bool IsLive { get; set; }
 
