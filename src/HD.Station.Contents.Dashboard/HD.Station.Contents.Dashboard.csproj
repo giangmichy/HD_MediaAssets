@@ -19,7 +19,6 @@
   <ItemGroup>
     <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Dashboard.Abstractions" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Security.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Common" Version="$(STATION_REF_VERSION)" />
   </ItemGroup>
   <ItemGroup>
