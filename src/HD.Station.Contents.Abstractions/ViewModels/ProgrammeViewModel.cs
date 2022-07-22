@@ -12,7 +12,7 @@ namespace HD.Station.Contents.Data {
         [Required]
         public string Name { get; set; }
         public long? Duration { get; set; }
-        public string DurationStr {
+        public string? DurationStr {
             get {
                 var tc = new TimeCode();
                 tc.FromMiliSecond(Duration ?? 0);
@@ -21,12 +21,12 @@ namespace HD.Station.Contents.Data {
             set { }
         }
         public string Description { get; set; }
-        public string Color { get; set; }
+        public string? Color { get; set; }
         public bool Disabled { get; set; }
 
-        public Guid[] WorkflowIds { get; set; }
-        public Guid[] ChannelIds { get; set; }
-        public Guid[] GenreIds { get; set; }
+        public Guid[]? WorkflowIds { get; set; }
+        public Guid[]? ChannelIds { get; set; }
+        public Guid[]? GenreIds { get; set; }
         public bool NowShowing { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
     }

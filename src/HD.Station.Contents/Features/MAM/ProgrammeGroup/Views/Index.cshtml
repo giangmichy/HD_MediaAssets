@@ -112,6 +112,9 @@
         $("#filterText").on("change", function () {
             $("#grid").data("kendoGrid").dataSource.read();
         });
+        $("#clearFilter").on("click", function () {
+            $("#grid").data("kendoGrid").dataSource.read();
+        });
 	});
 
 </script>

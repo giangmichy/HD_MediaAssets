@@ -16,9 +16,9 @@ namespace HD.Station.Contents.Data
         public string Name { get; set; }
         public string? Description { get; set; }
         public bool Disabled { get; set; }
-        public string CreatedUser { get; set; }
+        public string? CreatedUser { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModified { get; set; }
-        public string LastModifiedUser { get; set; }
+        public string? LastModifiedUser { get; set; }
     }
 }
