@@ -772,7 +772,7 @@ namespace HD.Station.Contents.Manager
         {
             try
             {
-                var contentRunlogExists = await _contentRunLogsStore.FindAsync(m => m.ContentId == contentRun.ContentId && m.DateTime.Date== contentRun.DateTime.Date && m.Issuer== contentRun.Issuer);
+                var contentRunlogExists = await _contentRunLogsStore.FindAsync(m => m.ContentId == contentRun.ContentId && m.DateTime == contentRun.DateTime && m.Issuer == contentRun.Issuer);
                 if (contentRunlogExists== null)
                 {
                     var rs = await _contentRunLogsStore.AddAsync(contentRun);
@@ -787,7 +787,9 @@ namespace HD.Station.Contents.Manager
                 }
                 else
                 {
-                    return OperationResult.Failed(null, "DateTime of ContentRunlog already exists");
+                    var sucessOp = new OperationResult { Data = contentRunlogExists, Message = "DateTime of ContentRunlog already exists" };
+                    sucessOp.OperationSucceeded();
+                    return sucessOp;
                 }
 
 

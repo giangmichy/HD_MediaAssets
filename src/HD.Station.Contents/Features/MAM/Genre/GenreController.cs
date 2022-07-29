@@ -226,7 +226,7 @@ namespace HD.Station.Contents.Features.MAM.Genres
                     Id = genre.Id,
                     Description = genre.Description,
                     Name = genre.Name,
-                    Note = genre.Description,
+                    Note = genre.Note,
                     Disabled = genre.Disabled,
                     ParentId = genre.ParentId,
                     HasChild = await dbContext.Genres.AnyAsync(g => g.ParentId == id),

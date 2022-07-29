@@ -351,6 +351,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
 
         [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
         public async Task<IActionResult> GetProgrammeAsync(Guid id)
         {
             try
@@ -369,7 +371,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
-        [HttpGet("[action]/{code:required}")]
+        [HttpGet]
         public async Task<IActionResult> FindProgrammeByCodeAsync(string code)
         {
             try
@@ -390,7 +392,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
-        [HttpGet("[action]/{id:guid}/{name:required}")]
+        [HttpGet]
         public async Task<IActionResult> ContentExistByProgrammeAndNameAsync(Guid id, string name)
         {
             try
@@ -431,9 +433,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     throw new Exception("Content not found");
                 }
-                if (content.LastRun.Value.DateTime == dateTime.DateTime)
+                var lastRunCount = content.LastRun.HasValue ? (DateTimeOffset?)content.LastRun.Value.DateTime : null;
+                if (lastRunCount == dateTime.DateTime)
                 {
-                    return Json(OperationResult.Failed(null, "Last run date of content already exists"));
+                    var sucessOp = new OperationResult { Data = content, Message = "Last run date of content already exists" };
+                    sucessOp.OperationSucceeded();
+                    return Json(sucessOp);
                 };
                 var state = await _contentsManager.AddRunLogAsync(new ContentRunLogs
                 {
@@ -454,7 +459,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
-        [HttpPost("[action]")]
+        [HttpPost]
         [AllowAnonymous]
         [AllowKnownService]
         public async Task<IActionResult> RunLogJsonAsync([FromBody] ContentRunLogs logs)
@@ -515,7 +520,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         //    return false;
         //}
 
-        [HttpPost("[action]/{id:guid}")]
+        [HttpPost]
         public IActionResult Test([FromRoute] Guid id, [FromForm] Content model)
         {
             return Json((id, model));

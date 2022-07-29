@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using HD.Station.Contents.Data;
 using Microsoft.Extensions.Localization;
+using HD.Station;
 
 namespace HD.Workflow.Core {
     //[Service(ServiceType = typeof(IActivityProvider))]
@@ -26,6 +27,7 @@ namespace HD.Workflow.Core {
         private IContentsManager _contentsManager;
         private IContentLogStore _contentLogStore;
         private IStringLocalizer _s;
+        private INotificationService _notificationService;
         public CensorshipProvider(IServiceProvider serviceProvider,
             /*ILogManager logManager,*/ IMemoryCache mc,
             ILogger<CensorshipProvider> logger,
@@ -33,8 +35,9 @@ namespace HD.Workflow.Core {
             IRequestStore requestStore,
             IApprovalStateStore approvalStore,
             IApprovalTypeStore approvalTypeStore,
-            IApprovalLevelStore approvalLevelStore
-            ,IContentsManager contentsManager
+             IApprovalLevelStore approvalLevelStore,
+            INotificationService notificationService
+            , IContentsManager contentsManager
             )
             : base(serviceProvider, /*logManager,*/ mc, stateStore) {
             _contentApprovalStore = stateStore;
@@ -46,6 +49,7 @@ namespace HD.Workflow.Core {
             _contentsManager = contentsManager;
             _contentLogStore = serviceProvider.GetService<IContentLogStore>();
             _s = serviceProvider.GetService<IStringLocalizer<CensorshipProvider>>();
+            _notificationService = notificationService;
         }
 
         public override TaskState[] States {
@@ -126,6 +130,7 @@ namespace HD.Workflow.Core {
             var setContentRating = !string.IsNullOrEmpty(contentRating);
             var configContentRating = activity.Parameters.ContainsKey("Rating");
             var configLockEditContent = activity.Parameters.ContainsKey("LockEditing");
+            var finalAcceptedMediaAsset = activity.Parameters.GetOption<bool>("FinalAcceptedMediaAsset");
 
             var checkLockEditContent = (lockeditContent && configLockEditContent);
             var checkSetRatingContent = (setContentRating && configContentRating && (new List<TaskState>() { TaskState.Failed, TaskState.Succeeded }.Contains(activity.State)));
@@ -278,6 +283,13 @@ namespace HD.Workflow.Core {
                 //    }
                 //    logs.Add(newLog);
                 //}
+            }
+
+            //check FinalAcceptedMediaAsset
+            if (finalAcceptedMediaAsset && activity.State == TaskState.Succeeded)
+            {
+                var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
+                var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved" });
             }
             (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();
             try
