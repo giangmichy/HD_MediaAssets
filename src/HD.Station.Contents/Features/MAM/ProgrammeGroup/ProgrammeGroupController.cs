@@ -10,25 +10,30 @@ using System.Linq;
 using Microsoft.Extensions.Localization;
 using HD.Station.Contents.Models;
 
-namespace HD.Station.Contents.Features.MAM.ProgrammeGroups {
+namespace HD.Station.Contents.Features.MAM.ProgrammeGroups
+{
     [Area("MAM")]
-    public class ProgrammeGroupController : MAMController {
+    public class ProgrammeGroupController : MAMController
+    {
         private IProgrammeGroupManager _manager;
         private readonly IStringLocalizer _localizer;
-        public ProgrammeGroupController(IProgrammeGroupManager manager, IStringLocalizer<ProgrammeGroupController> localizer) {
+        public ProgrammeGroupController(IProgrammeGroupManager manager, IStringLocalizer<ProgrammeGroupController> localizer)
+        {
 
             _manager = manager;
             _localizer = localizer;
         }
         [HttpGet]
-        public IActionResult Index() {
+        public IActionResult Index()
+        {
             return View();
         }
 
         [HttpGet]
         [Permission(nameof(Index))]
-        public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request, string filterText = null, bool includeDisabled = false) {
-            var data = (await _manager.QueryAsync(filterText,includeDisabled));
+        public async Task<IActionResult> GetAllAsync([DataSourceRequest] DataSourceRequest request, string filterText = null, bool includeDisabled = false)
+        {
+            var data = (await _manager.QueryAsync(filterText, includeDisabled));
 
             var dataSourceResult = await data.ToDataSourceResultAsync(request);
 
@@ -37,27 +42,39 @@ namespace HD.Station.Contents.Features.MAM.ProgrammeGroups {
 
         [HttpGet]
         [Permission(nameof(Operations.Create))]
-        public IActionResult Create() {
+        public IActionResult Create()
+        {
 
             return View();
         }
 
         [HttpPost]
         [Permission(nameof(Operations.Create))]
-        public async Task<IActionResult> CreateAsync(ProgrammeGroup viewModel) {
-            if (ModelState.IsValid) {
-
-                try {
+        public async Task<IActionResult> CreateAsync(ProgrammeGroup viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var existItem = (await _manager.QueryAsync()).Where(m => m.Name == viewModel.Name);
+                    if (existItem.Any())
+                    {
+                        //ModelState.AddModelError("ProgrammeGroup.Name", "ProgrammeGroup name already exists !");
+                        //return Json(ModelState);
+                        return Json(new JsonResponse("ERROR", "ProgrammeGroup name already exists !"));
+                    }
                     var result = await _manager.AddAsync(viewModel);
 
                     return JsonResponse(result.State, ActionType.Create, viewModel.Id);
                 }
-                catch (Exception ex) {
+                catch (Exception ex)
+                {
 
                     return Json(new JsonResponse("ERROR", ex.Message));
                 }
             }
-            else {
+            else
+            {
                 return Json(ModelState);
             }
         }
@@ -93,10 +110,13 @@ namespace HD.Station.Contents.Features.MAM.ProgrammeGroups {
         }
         [HttpGet]
         [Permission(nameof(Operations.Delete))]
-        public async Task<IActionResult> DeleteAsync(Guid id) {
-            try {
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            try
+            {
                 var model = (await _manager.GetByIdAsync(id)).EditItem;
-                var viewModel = new DeleteViewModel {
+                var viewModel = new DeleteViewModel
+                {
                     Id = model.Id,
                     Name = model.Name,
                     Description = model.Description
@@ -104,14 +124,17 @@ namespace HD.Station.Contents.Features.MAM.ProgrammeGroups {
 
                 return View(viewModel);
             }
-            catch (Exception) {
+            catch (Exception)
+            {
                 throw;
             }
         }
         [HttpPost]
         [Permission(nameof(Operations.Delete))]
-        public async Task<IActionResult> DeleteAsync(DeleteViewModel viewModel) {
-            try {
+        public async Task<IActionResult> DeleteAsync(DeleteViewModel viewModel)
+        {
+            try
+            {
                 //var hasChildProgramme = (await programmeManager.QueryAsync())
                 //    .Where(a => a.ProgrammeGroupId.HasValue && a.ProgrammeGroupId == viewModel.Id)
                 //    .ToList();
@@ -123,37 +146,46 @@ namespace HD.Station.Contents.Features.MAM.ProgrammeGroups {
 
                 return JsonResponse(result, ActionType.Delete);
             }
-            catch (Exception) {
+            catch (Exception)
+            {
                 throw;
             }
         }
 
         [HttpGet]
         [Permission(nameof(Operations.Update))]
-        public async Task<IActionResult> EditAsync(Guid id) {
-            try {
+        public async Task<IActionResult> EditAsync(Guid id)
+        {
+            try
+            {
                 var model = await _manager.GetByIdAsync(id);
 
                 return View(model.EditItem);
             }
-            catch (Exception) {
+            catch (Exception)
+            {
 
                 throw;
             }
         }
         [HttpPost]
         [Permission(nameof(Operations.Update))]
-        public async Task<IActionResult> EditAsync(ProgrammeGroup viewModel) {
-            if (ModelState.IsValid) {
-                try {                    
+        public async Task<IActionResult> EditAsync(ProgrammeGroup viewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
                     var result = await _manager.UpdateAsync(viewModel);
                     return JsonResponse(result, ActionType.Edit, viewModel.Id);
                 }
-                catch (Exception) {
+                catch (Exception)
+                {
                     throw;
                 }
             }
-            else {
+            else
+            {
                 return JsonResponse(StatusType.ERROR, ModelState);
             }
         }
