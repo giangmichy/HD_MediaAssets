@@ -33,6 +33,16 @@
         </div>
         <div class="form-group">
             <div class="col-md-4 control-label">
+                <label asp-for="Duration">@Localizer["Duration"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input id="iptDurationString" asp-for="DurationStr" class="form-control" type="text" title="@Localizer["Duration Invalid"]" />
+                <input id="iptDuration" asp-for="Duration" class="form-control hidden" type="number" />
+                <span asp-validation-for="Duration" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
                 <label asp-for="Description">@Localizer["Parent"]:</label>
             </div>
             <div class="col-md-8">
@@ -68,13 +78,47 @@
 
 
 <script>
-    require(['module/manager'], function (manager) {
+    require(['module/manager', 'kendo.all.min'], function (manager) {
         manager.common.submitForm.init({
             formId: 'create-form',
+        });
+        $("#submit").on('click', function (e) {
+            console.log("Submit form");
+            var value = $("#iptDurationString").val();
+            if (!((/^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/).test(value))) {
+                alert('@Localizer["Duration invalid (Max:23:59:59)"]');
+                $("#iptDurationString").focus();
+                e.preventDefault();
+                return;
+            }
+        });
+        function onChange() {
+            var value = this.value();
+            console.log("Change :: " + value);
+            if (value == "" || value == null) {
+                $("#iptDurationString").val("00:00:00");
+                $("#iptDuration").val(null);
+                return;
+            }
+            value = value.replace(/_/g, '0');
+            $("#iptDurationString").val(value);
+            console.log(value);
+
+            if ((/^(?:[01]\d|2[0-3]):(?:[0-5]\d):(?:[0-5]\d)$/).test(value)) {
+                console.log("Set: " + convertStringToMs(value));
+                $("#iptDuration").val(convertStringToMs(value));
+            }
+        }
+
+        $("#iptDurationString").kendoMaskedTextBox({
+            mask: "00:00:00",
+            value: "00:00:00",
+            change: onChange
         });
     });
 
 </script>
+
 
 
 

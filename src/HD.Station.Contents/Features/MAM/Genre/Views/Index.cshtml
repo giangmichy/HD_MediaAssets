@@ -63,9 +63,13 @@
         <button data-id="#: Id #" class="btn btn-danger-outline btn-sm delete @isDisableClass"> <span class="icon icon-action-delete"></span> @Localizer["Delete"]</button>
     </div>
 </script>
-
+<script id="timecode-template" type="text/x-kendo-template">
+    #if(timecode >=0){#
+    #=convertMsToTime(timecode)#
+    #}#
+</script>
 <script>
-    require(["jquery", 'content/genre', 'kendo.all.min'], function ($, module) {
+    require(["jquery", 'content/genre', 'kendo.all.min', 'asset/timecode'], function ($, module) {
     	module.init({
     		url: {
                 controller: "Genre",
@@ -76,6 +80,13 @@
                 { field: "Name", title: "@Localizer["Name"]" },
                 { field: "Description", title: "@Localizer["Description"]" },
                 { field: "Note", title: "@Localizer["Note"]" },
+                {
+                    field: "Duration", title: "@Localizer["Duration"]",
+                    template: function (dataItem) {
+                        return kendo.template($("#timecode-template").html())({ timecode: (dataItem.Duration) });
+                    },
+                    width: 100
+                },
                 {
                     field: "ParentName", title: "@Localizer["Parent"]",
                 },

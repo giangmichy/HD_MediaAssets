@@ -42,6 +42,7 @@ namespace HD.Station.Contents.Features.MAM.Genres
                     g.Id,
                     g.Name,
                     g.Description,
+                    g.Duration,
                     g.Disabled,
                     g.ParentId,
                     ParentName = g.Parent != null ? g.Parent.Name : ""
@@ -151,7 +152,8 @@ namespace HD.Station.Contents.Features.MAM.Genres
                                 Description = viewModel.Description,
                                 Note = viewModel.Note,
                                 ParentId = viewModel.ParentId,
-                                Disabled = viewModel.Disabled
+                                Disabled = viewModel.Disabled,
+                                Duration = viewModel.Duration
                             };
                             await _manager.AddAsync(genreNew);
                         }
@@ -229,6 +231,7 @@ namespace HD.Station.Contents.Features.MAM.Genres
                     Note = genre.Note,
                     Disabled = genre.Disabled,
                     ParentId = genre.ParentId,
+                    Duration = genre.Duration,
                     HasChild = await dbContext.Genres.AnyAsync(g => g.ParentId == id),
                     ParentOptions = await dbContext.Genres.Where(g => !g.ParentId.HasValue && g.Id != id)
                         .Select(g => new SelectListItem
