@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using HD.Station.ComponentModel;
+using HD.Station.Contents.Data;
+using HD.Station.Metadata.V2;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
+
+namespace HD.Station.Contents.Metadata
+{
+    public class ContainerFieldProvider : FieldProvider<Content>
+    {
+        private readonly IContentsManager _contentsManager;
+        private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
+        private ContentOptions Options => _contentOptionsSnapshot.Value;
+
+        public ContainerFieldProvider(IContentsManager contentsManager, IOptionsSnapshot<ContentOptions> contentOptionsSnapshot)
+        {
+            _contentsManager = contentsManager;
+            _contentOptionsSnapshot = contentOptionsSnapshot;
+        }
+
+        public override string ReferencedFieldName => "Content.ParentId";
+
+        public override bool HasCustomValue => false;
+
+        public override bool HasValueOptions => true;
+
+        public override Task<StringValues> GetValueAsync(ClaimsPrincipal user, Content model, string culture)
+            => throw new NotImplementedException();
+
+        public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, Content model, string culture, FormMode mode)
+        {
+            var operation = mode == FormMode.Create ? ContentOperations.Create
+                : mode == FormMode.Edit ? ContentOperations.Update
+                : ContentOperations.Read;
+
+            var cTIds = (await _contentsManager.QueryAsync()).Where(m=>m.ContentTypeId== Options.ContentTypes.DicValue["MAM.ContentContainer"].Id).OrderBy(a => a.Name);
+            IEnumerable<ValueOption> wfSelectItems = null;
+            if (cTIds.Any())
+            {
+                wfSelectItems = cTIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
+            }
+            return wfSelectItems;
+        }
+
+        public override Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode)
+            => throw new NotImplementedException();
+
+    }
+}

@@ -438,6 +438,10 @@
         @Html.Kendo().DeferredScriptsFor("inpCreatedDate", false);
         @Html.Kendo().DeferredScriptsFor("inpBroadcastDate", false);
 
+        //get content type
+        var contentTypeId = '@ViewBag.ContentTypeId';
+        var programmeGroupId = '@ViewBag.ProgrammeGroupId';
+
         $("#contentGridContextMenu").removeClass("hidden");
         var menu = $("#contentGridContextMenu").kendoContextMenu({
             target: "#asset-grid",
@@ -1511,6 +1515,8 @@
                 filter.ProgrammeIds = programmeIds;
                 filter.GroupIds = groupIds;
                 filter.ChannelId = channelId;
+                filter.ContentTypeId = contentTypeId;
+                filter.ProgrammeGroupId = programmeGroupId;
 
                 let formData = new FormData(document.getElementById("advanceFilterForm"));
                 for (let entry of formData.entries()) {
@@ -1579,7 +1585,8 @@
             },
             routeArgs: {
                 isEmbeded: @Html.Raw(Json.Serialize(ViewBag.IsEmbeded)),
-                showDetail: @Html.Raw(Json.Serialize(ViewBag.ShowDetail))
+                showDetail: @Html.Raw(Json.Serialize(ViewBag.ShowDetail)),
+                contentTypeId:@Html.Raw(Json.Serialize(ViewBag.ContentTypeId))
             }
         });
         if (@Json.Serialize(allowExportContentToExcel)) {

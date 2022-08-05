@@ -164,7 +164,8 @@
                 });
         },
         create: function () {
-            $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Create?lastContentId=" + contentDetail.configs.contentId, function () {
+
+            $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Create?lastContentId=" + contentDetail.configs.contentId + "&contentTypeId=" + contentDetail.configs.contentTypeId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
         },

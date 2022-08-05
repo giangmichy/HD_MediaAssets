@@ -37,7 +37,6 @@ namespace HD.Station.Contents.Data {
         public string? RemovedUser { get; set; }
         public virtual ContentType? ContentType { get; set; }
         public virtual Programme? Programme { get; set; }
-        public int SyncOnAir { get; set; }
         public Guid? ParentId { get; set; }
 
         [ForeignKey(nameof(OUId))]

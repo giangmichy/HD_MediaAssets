@@ -4,6 +4,7 @@ using System.Text;
 using HD.Station.MediaAssets;
 using HD.Workflow.Data;
 
+
 namespace HD.Station.Contents
 {
     public class ContentOptions
@@ -12,6 +13,7 @@ namespace HD.Station.Contents
         public Guid[] RTBIds { get; set; } = new Guid[] { };
 
         public AssetTypes AssetTypes { get; set; } = new AssetTypes();
+        public ContentTypes ContentTypes { get; set; } = new ContentTypes();
 
         public WorkflowOptions Workflow { get; set; } = new WorkflowOptions();
 
@@ -45,7 +47,15 @@ namespace HD.Station.Contents
     {
         public Guid Docs { get; set; }
     }
-
+    public class ContentTypes
+    {
+        public IDictionary<string, ContentTypeValueOption> DicValue { get; set; }
+    }
+    public class ContentTypeValueOption
+    {
+        public Guid? Id { get; set; }
+        public string? Name { get; set; }
+    }
     public class WorkflowOptions
     {
         public Guid[] NewsCensorProviders { get; set; } = new Guid[] { };

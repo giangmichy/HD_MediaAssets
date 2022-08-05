@@ -37,10 +37,13 @@ namespace Microsoft.Extensions.DependencyInjection
 
             builder.Services.AddScoped<IFieldProvider<Content>, WorkflowFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, ProgrammeFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<Content>, ProgrammeGroupFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, SubjectsFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, GenresFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, DurationFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, MaterialStatusFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<Content>, ContentTypeFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<Content>, ContainerFieldProvider>();
             #endregion
 
             return builder;

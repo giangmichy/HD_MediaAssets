@@ -137,7 +137,8 @@
                 if (item) {
                     document.loadDetails = grid.options.settings.loadDetails || false;
                     grid.select("tr[data-uid='" + item.uid + "']");
-                    LoadContentDetails(grid.options.settings.dataItemId);
+                    console.log("Check 0");
+                    LoadContentDetails(grid.options.settings.dataItemId,null);
                 }
             }
             else
@@ -175,10 +176,10 @@
             }
             if (document.loadDetails && selectedData.length == 1) {
                 var selected = selectedData[0];
-                LoadContentDetails(selected.id);
+                LoadContentDetails(selected.id, selected.ContentTypeId);
             } else if (document.loadDetails) {
-                if (new RegExp('[/]{0,1}MAM/Content/Index/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'i').test(document.URL.toLowerCase())) {
-                    LoadContentDetails(null);
+                if (new RegExp('[/]{0,1}MAM/Content/Index/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', 'i').test(document.URL.toLowerCase())) {                    
+                    LoadContentDetails(null,null);
                 }
             }
             document.loadDetails = true;
@@ -264,7 +265,10 @@
         }
     };
 
-    function LoadContentDetails(id) {
+    function LoadContentDetails(id, contentTypeId) {
+
+        console.log("ContentType id");
+        console.log(contentTypeId);
         $("#channelFilter").removeAttr("disabled");
         var url = "MAM/Content/" + (id ? "Index/" + id : "Index");
 
@@ -273,7 +277,7 @@
                 $("#detail-partial").show();
                 $("#asset-grid").data("kendoGrid").resize();
             }
-            $("#detail-partial").load("MAM/Content/" + "Detail/" + id, function () {
+            $("#detail-partial").load("MAM/Content/" + "Detail/" + id + "?ContentTypeId=" + contentTypeId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                 if (window.mobileCheck()) {
                     $('#rootDiv').parent().animate({ scrollTop: 0 }, 200);

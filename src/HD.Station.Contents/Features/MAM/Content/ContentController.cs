@@ -131,8 +131,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpGet]
         public async Task<IActionResult> IndexAsync([FromServices] IChannelManager channelManager,
             [FromServices] IContentStore store,
-            Guid? id = null, Guid? channelId = default(Guid?), bool showDetail = true, bool isEmbeded = false)
+            Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
         {
+          
             ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
             ViewBag.IsEmbeded = isEmbeded;
             ViewBag.ShowDetail = showDetail || !isEmbeded;
@@ -143,9 +144,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
             ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
             ViewBag.UserName = User.GetName();
             ViewBag.ChannelId = channelId;
+            ViewBag.ContentTypeId = contentTypeId;
+            ViewBag.ProgrammeGroupId = programmeGroupId;
+
 
             var channels = channelManager.GetAvailableChannelAsync();
             ViewBag.Channels = channels;
+
 
 
             if (Options?.ContentUIOptions?.ContentColumns != null)
@@ -204,7 +209,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 var viewModel = new ContentDetailViewModel()
                 {
-                    Id = id.Value
+                    Id = id.Value,
+                    ContentTypeId=contentTypeId
+                   
                 };
                 if (id != Guid.Empty)
                 {
@@ -212,13 +219,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null
-                        && (editAuthorization).Succeeded;
+                        && (editAuthorization).Succeeded; 
 
                     ViewBag.AllowReadContent = content != null
                            && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
 
                     ViewBag.IsEditableMessage = editAuthorization.ToString();
-
                     viewModel.Content = content;
                 }
                 else
@@ -252,7 +258,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 ViewBag.IsEditable = false;
             }
 
-            return View(null);
+            return View(new ContentDetailViewModel()
+            {
+               
+                ContentTypeId = contentTypeId
+
+            });
         }
 
 
@@ -270,9 +281,19 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
 
                 var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
-                  contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Where(c => !c.ContentTypeId.HasValue);
+                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+
 
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
+
+                if (model.ProgrammeGroupId.HasValue)
+                {
+                    var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
+                    .Where(p => !p.Disabled)
+                    .Where(p => !model.ChannelId.HasValue || p.ProgrammeChannels.Any(pc => pc.ChannelId == model.ChannelId.Value));
+                    var programmeIds = programmes.Select(a => a.Id);
+                    contents = contents.Where(m => programmeIds.Contains(m.ProgrammeId));
+                }
 
                 var vm = from c in contents
                              //join ce in episodes on c.Id equals ce.Id into temp
@@ -363,32 +384,36 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> GetAllSubjectsAsync() => Json((await _subjectManager.GetAllAsync()).OrderBy(s => s.Name).ToArray());
 
         [HttpGet]
-        public IActionResult Create(Guid lastContentId, string layout = null)
+        public IActionResult Create(Guid lastContentId,Guid? contentTypeId, string layout = null)
         {
             ViewData["Message"] = $"{Request.PathBase}";
             ViewData["layout"] = layout;
+          
             var vM = new ContentVM()
             {
                 LastContentId = lastContentId,
+                ContentTypeId= contentTypeId
             };
             return View(vM);
         }
 
         [HttpGet]
         [Permission("Index")]
-        public async Task<IActionResult> DetailAsync(Guid id, [FromServices] IContentStore store)
+        public async Task<IActionResult> DetailAsync(Guid id, Guid? contentTypeId, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
+           
             var viewModel = new ContentDetailViewModel()
             {
-                Id = id
+                Id = id,
+                ContentTypeId= contentTypeId
             };
             try
             {
                 if (id != Guid.Empty)
                 {
                     var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
-
+  
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
                     );
                     ViewBag.IsEditable = content != null
@@ -859,6 +884,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var start = DateTime.Now;
                 var formData = HttpContext.Request.Form;
                 var contentCode = formData["Code"].FirstOrDefault();
+                
                 if (contentCode == null)
                 {
                     throw new Exception("Code is empty!");
@@ -870,7 +896,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 try
                 {
-                    var item = await metadataProvider.SaveAsync<Content, Guid>(CONTENT_METADATA, model, formData, ComponentModel.FormMode.Create);
+                    var metadataName = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
+                    var item = await metadataProvider.SaveAsync<Content, Guid>(metadataName, model, formData, ComponentModel.FormMode.Create);
 
                     return Json(new UpdateContentJsonResult()
                     {
@@ -994,6 +1021,40 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     }
                 }
                 return wfSelectItems;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IEnumerable<SelectListItem>> GetAuthorizedProgrammeByGroupAsync(Guid programmeGroupId, Guid? channelId)
+        {
+            try
+            {
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false && a.ProgrammeGroupId==programmeGroupId);
+                if (channelId.HasValue)
+                {
+                    query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+                }
+
+                
+               
+                var prSelectItems = new List<SelectListItem>();
+                if (query.Count() > 0)
+                {
+                    foreach (var temp in query)
+                    {
+                        prSelectItems.Add(new SelectListItem
+                        {
+                            Value = temp.Id.ToString(),
+                            Text = temp.Name
+                        });
+                    }
+                }
+                return prSelectItems;
             }
             catch (Exception)
             {
@@ -1983,5 +2044,136 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(OperationResult.Failed(ex, ex.Message));
             }
         }
+
+
+        #region metadata for vod
+        [HttpGet]
+        [Permission(nameof(Operations.Read))]
+        public async Task<IActionResult> Index123Async([FromServices] IChannelManager channelManager,
+            [FromServices] IContentStore store,
+            Guid? id = null, Guid? channelId = default(Guid?), bool showDetail = true, bool isEmbeded = false)
+        {
+            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
+            ViewBag.IsEmbeded = isEmbeded;
+            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
+            ViewBag.UseFullTextSearch = Options?.UseFulltext;
+
+            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
+            ViewBag.UserName = User.GetName();
+            ViewBag.ChannelId = channelId;
+
+            var channels = channelManager.GetAvailableChannelAsync();
+            ViewBag.Channels = channels;
+
+
+            if (Options?.ContentUIOptions?.ContentColumns != null)
+            {
+                var contentColumns = new List<ContentColumnModel>();
+                foreach (var item in Options.ContentUIOptions.ContentColumns)
+                {
+                    if (item.Value != null)
+                    {
+                        contentColumns.Add(new ContentColumnModel()
+                        {
+                            FieldName = item.Value.FieldName ?? item.Key,
+                            Locked = item.Value.Locked,
+                            Width = item.Value.Width,
+                            Formatter = item.Value.Formatter,
+                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
+                            ContentField = item.Value.ContentField,
+                            Hidden = item.Value.Hidden,
+                            Order = item.Value.Order
+                        });
+                    }
+                }
+                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
+            }
+            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
+            ViewBag.StateProviderExistBol = false;
+            if (_stateProvider != null)
+            {
+                ViewBag.StateProviderExistBol = true;
+                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
+                if (materialStatus != null && materialStatus.Count() > 0)
+                {
+                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    ViewBag.MaterialStatus = materialStatusModel;
+                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
+                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
+                    if (materialStatusFilterOption?.Any() ?? false)
+                    {
+                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                    }
+                }
+            }
+            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+
+            var templates = new List<JobTemplate>();
+            var queueJobAuthorization = _resourceAuthorization == null ||
+                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
+            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
+            {
+                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+            }
+            ViewBag.JobTemplates = templates;
+            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
+            if (id.HasValue)
+            {
+                var viewModel = new ContentDetailViewModel()
+                {
+                    Id = id.Value
+                };
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+
+                return View(viewModel);
+            }
+            else
+            {
+                ViewBag.IsEditable = false;
+            }
+
+            return View(null);
+        }
+        #endregion
     }
 }

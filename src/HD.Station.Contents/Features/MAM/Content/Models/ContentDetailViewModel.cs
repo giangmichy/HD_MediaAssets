@@ -13,5 +13,8 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public IEnumerable<UploadType> IngestTypes { get; set; } = new List<UploadType>();
         public bool Uploadable  => UploadTypes?.Any() ?? false;
         public bool Ingestable => IngestTypes?.Any() ?? false;
+        public Guid? ContentTypeId { get; set; }
+       
+      
     }
 }

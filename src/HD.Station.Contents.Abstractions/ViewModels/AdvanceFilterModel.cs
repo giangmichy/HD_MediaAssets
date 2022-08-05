@@ -23,6 +23,8 @@ namespace HD.Station.Contents.Models
         public Guid[] GenreIds { get; set; }
         public Guid[] GroupIds { get; set; }
         public Guid? ChannelId { get; set; }
+        public Guid? ContentTypeId { get; set; }
+        public Guid? ProgrammeGroupId { get; set; }
 
         public ContentEpisode ContentEpisode { get; set; }
         public OTT OTT { get; set; }
