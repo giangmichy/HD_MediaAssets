@@ -39,6 +39,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
         private IWorkflowDiagramStore _diagramStore;
         private IProgrammeStore _programmeStore;
 
+        private IProgrammeGroupStore _programmeGroupStore;
+
         private IContentEpisodeManager _contentEpisodeManager;
         private IOTTManager _oTTManager;
 
@@ -61,7 +63,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
             IProgrammeStore programmeManager,
             IContentEpisodeManager contentEpisodeManager,
             IOTTManager oTTManager,
-            IContentApprovalStore approvalStore,
+            IProgrammeGroupStore programmeGroupStore,
+        IContentApprovalStore approvalStore,
             IOptionsSnapshot<ContentOptions> options,
             ISecurityGroupStore<Groups, Users, Roles> groupStore,
             IResourceAuthorizationService resourceAuthorization
@@ -84,6 +87,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _approvalStore = approvalStore;
             _options = options.Value;
             _groupStore = groupStore;
+            _programmeGroupStore = programmeGroupStore;
 
         }
         [HttpPost]
@@ -732,5 +736,24 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
             }
         }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetProgrammeGroupByIdAsync(Guid id)
+        {
+            try
+            {
+                var data = await _programmeGroupStore.ReadByIdAsync(id);
+
+                return Json(new OperationResult { Data = data }.OperationSucceeded());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
+
+
     }
 }

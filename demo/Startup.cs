@@ -47,16 +47,21 @@ namespace HD.Station.Startup
     }
 
     [Feature(Required = true,
-        Dependencies = new string[] {
+           Dependencies = new string[] {
             "HD_SqlLocalization",
-            "Contents_Mvc", "Contents_SqlServer",
+            "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
             "Contents_Dashboard","Contents_Notification", "Contents_Authorization",
             "Dashboard_SqlServer", "Dashboard_Mvc",
             "HumanResource_SqlServer",
             "Workflow_Invoker", "Workflow_DiagramContextFactory",
             "WebComponents_Upload_AssetStorage",
-            "Metadata_SqlServer"
-    })]
+            "Metadata_SqlServer",
+            "Security_SqlServer",
+            "Security",
+            "Security_Management","Security_SqlServer","Security","Security_Authorization","Security_Authorization_Permissions",
+        "Security_Extensions_Group_Zone","Security_Extensions_Group_SqlServer","Security_Authentication","Security_Extensions_Group_Mvc",
+        "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group"
+       })]
     public class StartupDemo : ModuleStartup
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)

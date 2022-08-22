@@ -20,12 +20,18 @@
     <PackageReference Include="HD.Station.Jobs.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.MediaAssets.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.MediaAssets.Service" Version="$(STATION_REF_VERSION)" />
+
     <PackageReference Include="HD.Station.Security.Authentication" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Authorization" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Security.Authorization.Permissions" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Security.Extensions.Group.Mvc" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Security.Extensions.Group.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Security.Identity.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Identity.Store" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Security.Management" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group.Mvc" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Extensions.Group.SqlServer" Version="$(STATION_REF_VERSION)" />
+
     <PackageReference Include="HD.Station.WebComponents.Generic" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Mediainfojs" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Upload" Version="$(STATION_REF_VERSION)" />
@@ -44,6 +50,10 @@
     <PackageReference Include="HD.Station.Common.States.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Metadata.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Metadata.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Core.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.ContentStatistics" Version="$(STATION_REF_VERSION)" />
+    
   </ItemGroup>
 
   <ItemGroup>
