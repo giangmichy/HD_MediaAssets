@@ -33,6 +33,99 @@
         });
         $("#contentEditForm").removeData("unobtrusiveValidation").removeData("validator");
         $.validator.unobtrusive.parse("#contentEditForm");
+
+         //Set value default for container 
+        $('select[name="ParentId"]')
+        .prepend($("<option></option>")
+        .attr("value", "")
+        .text('@Localizer["Select Container"]'));
+
+        $('select[name="ParentId"]').prop("selectedIndex", 0);
+                //auto select programme and program when select container
+        $('select[name="ParentId"]').change(function() {
+        $.ajax({
+                type: "Get",
+                url: "MAM/Content/GetContentById",
+                data: { Id: this.value },
+                async: true,
+                success: function(data) {
+                    console.log(data);                 
+                    if (data == "" || data == null) {
+                      
+                        return;
+                    }
+                    console.log("ProgrammeId" + data.ProgrammeId);
+                    var propertiesObject = JSON.parse(data.SerializedProperties);
+                    for (var attr in propertiesObject) {
+
+                        console.log(attr);
+                        if (attr == "ProgrammeGroupId") {
+
+                            $('select[name="ProgrammeGroupId"]').val(propertiesObject.ProgrammeGroupId);
+                            $('select[name="ProgrammeId"]').removeAttr("disabled");
+                            console.log(data.ProgrammeId)
+                           if($("#ProgrammeId option[value='"+data.ProgrammeId+"']").length > 0){
+                                $('select[name="ProgrammeId"]').val(data.ProgrammeId);
+                           }else{
+                                $('select[name="ProgrammeId"]').val(data.ProgrammeId.toUpperCase());
+                           }
+                        }
+                        else{
+
+                            console.log($('#'+attr).attr("auto-data"));
+                            if($('#'+attr).attr("auto-data")=="true")
+                            {
+                               $('#'+attr).val(propertiesObject[attr]);
+                               
+                            }
+                             
+                        }
+                                                                                        
+                    }
+
+
+
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        });
+        handleContainerType();
+        function handleContainerType(){
+
+            $('#ContentTypeId').css('pointer-events','none');
+                $('select[name="ProgrammeGroupId"]').change(function() {
+                    $('select[name="ProgrammeId"]').removeAttr('disabled');
+                    $.ajax({
+                        type: "POST",
+                        url: "MAM/Content/GetAuthorizedProgrammeByGroup",
+                        data: { programmeGroupId: this.value },
+                        async: true,
+                        success: function(data) {
+                            console.log(data);
+                            $('select[name="ProgrammeId"]').empty();
+                             $('select[name="ProgrammeId"]')
+                                    .append($("<option disabled></option>")
+                                        .attr("value","")
+                                        .text('@Localizer["Select programme"]'));
+                            $.each(data, function(i, e) {
+                                $('select[name="ProgrammeId"]')
+                                    .append($("<option></option>")
+                                        .attr("value", e.Value)
+                                        .text(e.Text));
+                            });
+                        },
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                        }
+                    });
+                })
+
+            
+        }
+
+
     })
 
     require(['content/detail'], function (assetDetailModule) {

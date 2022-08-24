@@ -402,11 +402,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> DetailAsync(Guid id, Guid? contentTypeId, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
-           
+
+            var (state, contentType) = (await _contentManager.ReadByIdAsync(id));
+
             var viewModel = new ContentDetailViewModel()
             {
                 Id = id,
-                ContentTypeId= contentTypeId
+                ContentTypeId = (contentType != null) ? contentType.ContentTypeId : contentTypeId
             };
             try
             {
@@ -947,7 +949,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 try
                 {
-                    var content = await metadataProvider.SaveAsync<Content, Guid>(CONTENT_METADATA, model, Request.Form, ComponentModel.FormMode.Edit);
+                    var metadataName = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
+                    var content = await metadataProvider.SaveAsync<Content, Guid>(metadataName, model, Request.Form, ComponentModel.FormMode.Edit);
                     return Json(new UpdateContentJsonResult()
                     {
                         Id = content.Id,
@@ -2048,131 +2051,24 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         #region metadata for vod
         [HttpGet]
-        [Permission(nameof(Operations.Read))]
-        public async Task<IActionResult> Index123Async([FromServices] IChannelManager channelManager,
-            [FromServices] IContentStore store,
-            Guid? id = null, Guid? channelId = default(Guid?), bool showDetail = true, bool isEmbeded = false)
+        [Permission("Index")]
+        public async Task<IActionResult> GetContentByIdAsync(Guid id)
         {
-            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
-            ViewBag.IsEmbeded = isEmbeded;
-            ViewBag.ShowDetail = showDetail || !isEmbeded;
-            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
-            ViewBag.UseFullTextSearch = Options?.UseFulltext;
-
-            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
-            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
-            ViewBag.UserName = User.GetName();
-            ViewBag.ChannelId = channelId;
-
-            var channels = channelManager.GetAvailableChannelAsync();
-            ViewBag.Channels = channels;
-
-
-            if (Options?.ContentUIOptions?.ContentColumns != null)
+            var (state,content) = await _contentManager.GetByIdAsync(id);
+            //var content3 = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+            if (state.Succeeded)
             {
-                var contentColumns = new List<ContentColumnModel>();
-                foreach (var item in Options.ContentUIOptions.ContentColumns)
+                var contentModel = new ContentDetailViewModel
                 {
-                    if (item.Value != null)
-                    {
-                        contentColumns.Add(new ContentColumnModel()
-                        {
-                            FieldName = item.Value.FieldName ?? item.Key,
-                            Locked = item.Value.Locked,
-                            Width = item.Value.Width,
-                            Formatter = item.Value.Formatter,
-                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
-                            ContentField = item.Value.ContentField,
-                            Hidden = item.Value.Hidden,
-                            Order = item.Value.Order
-                        });
-                    }
-                }
-                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
-            }
-            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
-            ViewBag.StateProviderExistBol = false;
-            if (_stateProvider != null)
-            {
-                ViewBag.StateProviderExistBol = true;
-                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
-                if (materialStatus != null && materialStatus.Count() > 0)
-                {
-                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
-                    ViewBag.MaterialStatus = materialStatusModel;
-                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
-                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
-                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
-                    if (materialStatusFilterOption?.Any() ?? false)
-                    {
-                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
-                    }
-                }
-            }
-            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+                    SerializedProperties = content.SerializedProperties,
+                    Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
+                    ProgrammeId=content.ProgrammeId,
+                    
 
-            var templates = new List<JobTemplate>();
-            var queueJobAuthorization = _resourceAuthorization == null ||
-                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
-            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
-            {
-                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
-            }
-            ViewBag.JobTemplates = templates;
-            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
-            if (id.HasValue)
-            {
-                var viewModel = new ContentDetailViewModel()
-                {
-                    Id = id.Value
                 };
-                if (id != Guid.Empty)
-                {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
-
-                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
-                    ViewBag.IsEditable = content != null
-                        && (editAuthorization).Succeeded;
-
-                    ViewBag.AllowReadContent = content != null
-                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
-
-                    ViewBag.IsEditableMessage = editAuthorization.ToString();
-
-                    viewModel.Content = content;
-                }
-                else
-                {
-                    ViewBag.IsEditable = false;
-                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
-                }
-                try
-                {
-                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
-                }
-                catch (Exception ex)
-                {
-                    viewModel.UploadTypes = new List<UploadType>();
-                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
-                }
-                try
-                {
-                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
-                }
-                catch (Exception ex)
-                {
-                    viewModel.IngestTypes = new List<UploadType>();
-                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
-                }
-
-                return View(viewModel);
+                return Json(contentModel);
             }
-            else
-            {
-                ViewBag.IsEditable = false;
-            }
-
-            return View(null);
+            return BadRequest();
         }
         #endregion
     }

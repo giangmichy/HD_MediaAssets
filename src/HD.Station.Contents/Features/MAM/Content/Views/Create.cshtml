@@ -130,6 +130,14 @@
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
         });
+      
+        //Set value default for container 
+        $('select[name="ParentId"]')
+        .prepend($("<option></option>")
+        .attr("value", "")
+        .text('@Localizer["Select Container"]'));
+
+         $('select[name="ParentId"]').prop("selectedIndex", 0);
 
         $('select[name="ProgrammeId"]').change(function() {
             $.ajax({
@@ -194,12 +202,65 @@
                 }
             });
         });
+        //auto select programme and program when select container
+        $('select[name="ParentId"]').change(function() {
+        $.ajax({
+                type: "Get",
+                url: "MAM/Content/GetContentById",
+                data: { Id: this.value },
+                async: true,
+                success: function(data) {
+                    console.log(data);                 
+                    if (data == "" || data == null) {
+                      
+                        return;
+                    }
+                    console.log("ProgrammeId" + data.ProgrammeId);
+                    var propertiesObject = JSON.parse(data.SerializedProperties);
+                    for (var attr in propertiesObject) {
+
+                        console.log(attr);
+                        if (attr == "ProgrammeGroupId") {
+
+                            $('select[name="ProgrammeGroupId"]').val(propertiesObject.ProgrammeGroupId);
+                            $('select[name="ProgrammeId"]').removeAttr("disabled");
+                            console.log(data.ProgrammeId)
+                           if($("#ProgrammeId option[value='"+data.ProgrammeId+"']").length > 0){
+                                $('select[name="ProgrammeId"]').val(data.ProgrammeId);
+                           }else{
+                                $('select[name="ProgrammeId"]').val(data.ProgrammeId.toUpperCase());
+                           }
+                            
+                            
+                        }
+                        else{
+
+                            console.log($('#'+attr).attr("auto-data"));
+                            if($('#'+attr).attr("auto-data")=="true")
+                            {
+                               $('#'+attr).val(propertiesObject[attr]);
+                               
+                            }
+                             
+                        }
+                                                                                        
+                    }
+
+
+
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        });
         //Programme group id
         handleContainerType();
         function handleContainerType(){
+
             $('#ContentTypeId').css('pointer-events','none');
                 $('select[name="ProgrammeGroupId"]').change(function() {
-                     $('select[name="ProgrammeId"]').removeAttr('disabled');
+                    $('select[name="ProgrammeId"]').removeAttr('disabled');
                     $.ajax({
                         type: "POST",
                         url: "MAM/Content/GetAuthorizedProgrammeByGroup",
@@ -209,7 +270,7 @@
                             console.log(data);
                             $('select[name="ProgrammeId"]').empty();
                              $('select[name="ProgrammeId"]')
-                                    .append($("<option></option>")
+                                    .append($("<option disabled></option>")
                                         .attr("value","")
                                         .text('@Localizer["Select programme"]'));
                             $.each(data, function(i, e) {
@@ -225,11 +286,9 @@
                     });
                 })
 
-                $('select[name="ProgrammeId"]').empty();
+            $('select[name="ProgrammeId"]').empty();
             
         }
-
-
         $('input[name="Duration"]').kendoMaskedTextBox({
             mask: "00:00:00",
             change: function() {
@@ -285,9 +344,8 @@
 
                 //CheckContentNameExist(function (exists) {
 
-                let value = $('input[name="Duration"]').val();
+            let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
-
             let val = Timecode.parse(timeCode);
             if (val.invalid) {
                 alert(`@Localizer["Duration invalid (Max:23:59:59)"] ${val.invalid}`);
@@ -309,3 +367,4 @@
 
 
 
+             

@@ -102,11 +102,11 @@
                                 grid.dataSource.read();
                             }
                         }, 300);
-                        $("#detail-partial").load("MAM/Content/Detail", function () {
+                        $("#detail-partial").load("MAM/Content/Detail?ContentTypeId="+'@Model?.Content?.ContentTypeId', function () {
                             $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                         });
                         var stateObj = { id: "" };
-                        history.pushState(stateObj, "Content Management", "MAM/Content/Index");
+                        history.pushState(stateObj, "Content Management", "MAM/Content/Index?ContentTypeId="+'@Model?.Content?.ContentTypeId');
                     }
                     else {
                         alert(response.message);
