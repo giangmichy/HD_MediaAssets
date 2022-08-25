@@ -60,15 +60,19 @@
 
                         console.log(attr);
                         if (attr == "ProgrammeGroupId") {
-
+                            if ($('select[name="ProgrammeGroupId"]').attr("auto-data") && $('select[name="ProgrammeId"]').attr("auto-data")) {
                             $('select[name="ProgrammeGroupId"]').val(propertiesObject.ProgrammeGroupId);
                             $('select[name="ProgrammeId"]').removeAttr("disabled");
                             console.log(data.ProgrammeId)
-                           if($("#ProgrammeId option[value='"+data.ProgrammeId+"']").length > 0){
+                            if ($("#ProgrammeId option[value='" + data.ProgrammeId + "']").length > 0) {
+                                console.log("Found data");
                                 $('select[name="ProgrammeId"]').val(data.ProgrammeId);
-                           }else{
+                            } else {
                                 $('select[name="ProgrammeId"]').val(data.ProgrammeId.toUpperCase());
-                           }
+                            }
+                            $("#Workflow").prop('disabled', false);
+                            GetDataWhenProgrammeChange(data.ProgrammeId);
+                            }
                         }
                         else{
 
@@ -106,7 +110,7 @@
                             console.log(data);
                             $('select[name="ProgrammeId"]').empty();
                              $('select[name="ProgrammeId"]')
-                                    .append($("<option disabled></option>")
+                                    .append($("<option></option>")
                                         .attr("value","")
                                         .text('@Localizer["Select programme"]'));
                             $.each(data, function(i, e) {
@@ -123,6 +127,69 @@
                 })
 
             
+        }
+         function GetDataWhenProgrammeChange(programmeId) {
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetEditWorkflowListItem",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    $('select[name="Workflow"]').empty();
+                    $.each(data, function(i, e) {
+                        $('select[name="Workflow"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GenerateCode",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    $('input[name="Code"]').empty();
+                    $('input[name="Code"]').val(data);
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+
+
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetProgramme",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    duration = data.Duration;
+                    var value = convertMsToTimeDot(duration);
+                    if (value == "" || value == null) {
+                        $('input[name="Duration"]').val("00:00:00");
+                        return;
+                    }
+                    value = value.replace(/_/g, '0');
+                    $('input[name="Duration"]').val(value);
+                    $('input[name="Duration"]').kendoMaskedTextBox({
+                        mask: "00:00:00"
+                    })
+                    //console.log("Duration Programme: " + duration);
+                    //console.log("Duration Programme TimeCode: " + $('input[name="Duration"]').val());
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
         }
 
 

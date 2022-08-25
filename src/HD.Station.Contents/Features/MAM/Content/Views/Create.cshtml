@@ -16,7 +16,7 @@
 
 <form id="contentCreateForm" asp-action="CreateMetadata" class="form-horizontal form-sm">
     @{
-        var metadataName= _contentOptionsSnapshot.Value.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
+        var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
         var model = new Content() { BroadcastDate = DateTimeOffset.Now.AddDays(1) };
         var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync(metadataName, model, culture, mode);
         await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
@@ -130,89 +130,29 @@
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
         });
-      
-        //Set value default for container 
-        $('select[name="ParentId"]')
-        .prepend($("<option></option>")
-        .attr("value", "")
-        .text('@Localizer["Select Container"]'));
 
-         $('select[name="ParentId"]').prop("selectedIndex", 0);
+        //Set value default for container
+        $('select[name="ParentId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select Container"]'));
+
+        $('select[name="ParentId"]').prop("selectedIndex", 0);
 
         $('select[name="ProgrammeId"]').change(function() {
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/GetEditWorkflowListItem",
-                data: { programmeId: this.value },
-                async: true,
-                success: function(data) {
-                    console.log(data);
-                    $('select[name="Workflow"]').empty();
-                    $.each(data, function(i, e) {
-                        $('select[name="Workflow"]')
-                            .append($("<option></option>")
-                                .attr("value", e.Value)
-                                .text(e.Text));
-                    });
-                },
-                error: function(XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/GenerateCode",
-                data: { programmeId: this.value },
-                async: true,
-                success: function(data) {
-                    console.log(data);
-                    $('input[name="Code"]').empty();
-                    $('input[name="Code"]').val(data);
-                },
-                error: function(XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-
-
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/GetProgramme",
-                data: { programmeId: this.value },
-                async: true,
-                success: function(data) {
-                    console.log(data);
-                    duration = data.Duration;
-                    var value = convertMsToTimeDot(duration);
-                    if (value == "" || value == null) {
-                        $('input[name="Duration"]').val("00:00:00");
-                        return;
-                    }
-                    value = value.replace(/_/g, '0');
-                    $('input[name="Duration"]').val(value);
-                    $('input[name="Duration"]').kendoMaskedTextBox({
-                        mask: "00:00:00"
-                    })
-                    //console.log("Duration Programme: " + duration);
-                    //console.log("Duration Programme TimeCode: " + $('input[name="Duration"]').val());
-                },
-                error: function(XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
+            GetDataWhenProgrammeChange(this.value);
         });
         //auto select programme and program when select container
         $('select[name="ParentId"]').change(function() {
-        $.ajax({
+            $.ajax({
                 type: "Get",
                 url: "MAM/Content/GetContentById",
                 data: { Id: this.value },
                 async: true,
                 success: function(data) {
-                    console.log(data);                 
+                    console.log(data);
                     if (data == "" || data == null) {
-                      
+
                         return;
                     }
                     console.log("ProgrammeId" + data.ProgrammeId);
@@ -221,29 +161,30 @@
 
                         console.log(attr);
                         if (attr == "ProgrammeGroupId") {
-
+                            if ($('select[name="ProgrammeGroupId"]').attr("auto-data") && $('select[name="ProgrammeId"]').attr("auto-data")) {
                             $('select[name="ProgrammeGroupId"]').val(propertiesObject.ProgrammeGroupId);
                             $('select[name="ProgrammeId"]').removeAttr("disabled");
                             console.log(data.ProgrammeId)
-                           if($("#ProgrammeId option[value='"+data.ProgrammeId+"']").length > 0){
+                            if ($("#ProgrammeId option[value='" + data.ProgrammeId + "']").length > 0) {
+                                console.log("Found data");
                                 $('select[name="ProgrammeId"]').val(data.ProgrammeId);
-                           }else{
+                            } else {
                                 $('select[name="ProgrammeId"]').val(data.ProgrammeId.toUpperCase());
-                           }
-                            
-                            
-                        }
-                        else{
-
-                            console.log($('#'+attr).attr("auto-data"));
-                            if($('#'+attr).attr("auto-data")=="true")
-                            {
-                               $('#'+attr).val(propertiesObject[attr]);
-                               
                             }
-                             
+
+                            GetDataWhenProgrammeChange(data.ProgrammeId);
+                            }
                         }
-                                                                                        
+                        else {
+
+                            console.log($('#' + attr).attr("auto-data"));
+                            if ($('#' + attr).attr("auto-data") == "true") {
+                                $('#' + attr).val(propertiesObject[attr]);
+
+                            }
+
+                        }
+
                     }
 
 
@@ -256,38 +197,38 @@
         });
         //Programme group id
         handleContainerType();
-        function handleContainerType(){
+        function handleContainerType() {
 
-            $('#ContentTypeId').css('pointer-events','none');
-                $('select[name="ProgrammeGroupId"]').change(function() {
-                    $('select[name="ProgrammeId"]').removeAttr('disabled');
-                    $.ajax({
-                        type: "POST",
-                        url: "MAM/Content/GetAuthorizedProgrammeByGroup",
-                        data: { programmeGroupId: this.value },
-                        async: true,
-                        success: function(data) {
-                            console.log(data);
-                            $('select[name="ProgrammeId"]').empty();
-                             $('select[name="ProgrammeId"]')
-                                    .append($("<option disabled></option>")
-                                        .attr("value","")
-                                        .text('@Localizer["Select programme"]'));
-                            $.each(data, function(i, e) {
-                                $('select[name="ProgrammeId"]')
-                                    .append($("<option></option>")
-                                        .attr("value", e.Value)
-                                        .text(e.Text));
-                            });
-                        },
-                        error: function(XMLHttpRequest, textStatus, errorThrown) {
-                            alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                        }
-                    });
-                })
+            $('#ContentTypeId').css('pointer-events', 'none');
+            $('select[name="ProgrammeGroupId"]').change(function() {
+                $('select[name="ProgrammeId"]').removeAttr('disabled');
+                $.ajax({
+                    type: "POST",
+                    url: "MAM/Content/GetAuthorizedProgrammeByGroup",
+                    data: { programmeGroupId: this.value },
+                    async: true,
+                    success: function(data) {
+                        console.log(data);
+                        $('select[name="ProgrammeId"]').empty();
+                        $('select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", "")
+                                .text('@Localizer["Select programme"]'));
+                        $.each(data, function(i, e) {
+                            $('select[name="ProgrammeId"]')
+                                .append($("<option></option>")
+                                    .attr("value", e.Value)
+                                    .text(e.Text));
+                        });
+                    },
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            })
 
             $('select[name="ProgrammeId"]').empty();
-            
+
         }
         $('input[name="Duration"]').kendoMaskedTextBox({
             mask: "00:00:00",
@@ -330,6 +271,71 @@
             }
         }
 
+
+        function GetDataWhenProgrammeChange(programmeId) {
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetEditWorkflowListItem",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    $('select[name="Workflow"]').empty();
+                    $.each(data, function(i, e) {
+                        $('select[name="Workflow"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GenerateCode",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    $('input[name="Code"]').empty();
+                    $('input[name="Code"]').val(data);
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+
+
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetProgramme",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    duration = data.Duration;
+                    var value = convertMsToTimeDot(duration);
+                    if (value == "" || value == null) {
+                        $('input[name="Duration"]').val("00:00:00");
+                        return;
+                    }
+                    value = value.replace(/_/g, '0');
+                    $('input[name="Duration"]').val(value);
+                    $('input[name="Duration"]').kendoMaskedTextBox({
+                        mask: "00:00:00"
+                    })
+                    //console.log("Duration Programme: " + duration);
+                    //console.log("Duration Programme TimeCode: " + $('input[name="Duration"]').val());
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        }
+
         $("#submit-btn").on('click', function(e) {
             // Eo co tac dung gi ca
     @*var checkContentNameExist = CheckContentNameExist();
@@ -344,7 +350,7 @@
 
                 //CheckContentNameExist(function (exists) {
 
-            let value = $('input[name="Duration"]').val();
+                let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
             let val = Timecode.parse(timeCode);
             if (val.invalid) {
@@ -367,4 +373,3 @@
 
 
 
-             

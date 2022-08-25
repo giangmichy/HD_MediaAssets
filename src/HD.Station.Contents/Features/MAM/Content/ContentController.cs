@@ -2058,15 +2058,20 @@ namespace HD.Station.Contents.Features.MAM.Contents
             //var content3 = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
             if (state.Succeeded)
             {
-                var contentModel = new ContentDetailViewModel
+                if(content != null)
                 {
-                    SerializedProperties = content.SerializedProperties,
-                    Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
-                    ProgrammeId=content.ProgrammeId,
-                    
+                    var contentModel = new ContentDetailViewModel
+                    {
+                        SerializedProperties = content.SerializedProperties,
+                        Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
+                        ProgrammeId = content.ProgrammeId,
 
-                };
-                return Json(contentModel);
+
+                    };
+                    return Json(contentModel);
+                }
+
+                return Json(new ContentDetailViewModel() { });
             }
             return BadRequest();
         }
