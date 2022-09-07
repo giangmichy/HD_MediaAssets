@@ -2075,6 +2075,15 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             return BadRequest();
         }
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> GetContentByParentIdAsync(Guid id)
+        {
+            var content = (await _contentManager.QueryAsync()).Where(m => m.ParentId == id).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+
+
+            return Json(content);
+        }
         #endregion
     }
 }

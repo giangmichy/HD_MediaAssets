@@ -146,46 +146,22 @@
         $('select[name="ParentId"]').change(function() {
             $.ajax({
                 type: "Get",
-                url: "MAM/Content/GetContentById",
+                url: "MAM/Content/GetContentByParentId",
                 data: { Id: this.value },
                 async: true,
                 success: function(data) {
                     console.log(data);
-                    if (data == "" || data == null) {
-
-                        return;
-                    }
-                    console.log("ProgrammeId" + data.ProgrammeId);
-                    var propertiesObject = JSON.parse(data.SerializedProperties);
-                    for (var attr in propertiesObject) {
-
-                        console.log(attr);
-                        if (attr == "ProgrammeGroupId") {
-                            if ($('select[name="ProgrammeGroupId"]').attr("auto-data") && $('select[name="ProgrammeId"]').attr("auto-data")) {
-                            $('select[name="ProgrammeGroupId"]').val(propertiesObject.ProgrammeGroupId);
-                            $('select[name="ProgrammeId"]').removeAttr("disabled");
-                            console.log(data.ProgrammeId)
-                            if ($("#ProgrammeId option[value='" + data.ProgrammeId + "']").length > 0) {
-                                console.log("Found data");
-                                $('select[name="ProgrammeId"]').val(data.ProgrammeId);
-                            } else {
-                                $('select[name="ProgrammeId"]').val(data.ProgrammeId.toUpperCase());
-                            }
-
-                            GetDataWhenProgrammeChange(data.ProgrammeId);
-                            }
-                        }
-                        else {
-
-                            console.log($('#' + attr).attr("auto-data"));
-                            if ($('#' + attr).attr("auto-data") == "true") {
-                                $('#' + attr).val(propertiesObject[attr]);
-
-                            }
-
-                        }
-
-                    }
+                        $('select[name="CollectionId"]').empty();
+                        $('select[name="CollectionId"]')
+                            .append($("<option></option>")
+                                .attr("value", "")
+                                .text('@Localizer["Select collection"]'));
+                        $.each(data, function(i, e) {
+                            $('select[name="CollectionId"]')
+                                .append($("<option></option>")
+                                    .attr("value", e.Value)
+                                    .text(e.Text));
+                        });
 
 
 
@@ -368,6 +344,23 @@
         //
         $("#contentCreateForm select[multiple]").kendoMultiSelect();
     });
+
+
+
+    require(["jquery"], function($) {
+        $("fieldset[name='Episode']").hide();
+        $(".vod").hide();
+        $("input[name='VOD']").change(function() {
+            if (this.checked) {
+                $("fieldset[name='Episode']").show();
+                $(".vod").show();
+            }
+            else {
+                  $("fieldset[name='Episode']").hide();
+                  $(".vod").hide();
+            }
+        });
+    })
 
 </script>
 
