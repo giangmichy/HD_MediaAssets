@@ -35,7 +35,7 @@
 <form id="contentDetailForm" asp-action="UpdateMetadata" class="form-horizontal form-sm">
 
     @{
-       var metadataName= _contentOptionsSnapshot.Value.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
+       var metadataName= _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
         var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync(metadataName, Model.Content ?? new Content(), culture, mode);
         await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
                 { "Mode", mode} });
