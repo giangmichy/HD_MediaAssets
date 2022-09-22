@@ -18,12 +18,12 @@ namespace HD.Station.Contents.Data {
         public string? Note { get; set; }
         public long Duration { get; set; }
         public bool Disabled { get; set; }
-        public byte[] Revision { get; set; }
+        public byte[]? Revision { get; set; }
         [IgnoreDataMember]
-        public virtual ICollection<ProgrammeGenre> ProgrammeGenres { get; set; }
+        public virtual ICollection<ProgrammeGenre>? ProgrammeGenres { get; set; }
 
         public Guid? ParentId { get; set; }
         [ForeignKey(nameof(ParentId))]
-        public Genre Parent { get; set; }
+        public Genre? Parent { get; set; }
     }
 }

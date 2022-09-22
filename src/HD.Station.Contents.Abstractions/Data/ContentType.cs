@@ -15,6 +15,6 @@ namespace HD.Station.Contents.Data
         public string Name { get; set; }
         [Required]
         public string Description { get; set; }
-        public virtual ICollection<Content> Contents { get; set; }
+        public virtual ICollection<Content>? Contents { get; set; }
     }
 }

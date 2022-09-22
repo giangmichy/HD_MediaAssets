@@ -22,8 +22,10 @@ namespace HD.Station.Contents.Features.MAM.Channels {
 
         [HttpGet]
         [Permission(nameof(Index))]
-        public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request) {
-            var assetTypes = await _manager.GetAllAsync();            
+        public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request,string? filterText = null, bool includeDisabled = false) {
+            var assetTypes = (await _manager.GetAllAsync())
+                .Where(a => string.IsNullOrEmpty(filterText) || a.Name.Contains(filterText) || a.Description.Contains(filterText))
+                .Where(a => includeDisabled || !a.Disabled);
             var dataSourceResult = await assetTypes.ToDataSourceResultAsync(request);
 
             return Json(dataSourceResult);

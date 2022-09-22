@@ -9,7 +9,7 @@ namespace HD.Station.Contents.Models
 {
     public class AdvanceFilterModel : Entity, IIdentifiable<Guid>
     {
-        public string SearchText { get; set; } // from AssetFilter
+        public string? SearchText { get; set; } // from AssetFilter
         public bool WholeWord { get; set; } // from AssetFilter
         public bool Prefix { get; set; } // from AssetFilter
         public DateTimeOffset? CreatedDate { get; set; }
@@ -18,10 +18,10 @@ namespace HD.Station.Contents.Models
         public DateTimeOffset? EndDate { get; set; }
         public DateTimeOffset? StartBroadcastDate { get; set; }
         public DateTimeOffset? EndBroadcastDate { get; set; }
-        public Guid[] SubjectIds { get; set; }
-        public Guid[] ProgrammeIds { get; set; }
-        public Guid[] GenreIds { get; set; }
-        public Guid[] GroupIds { get; set; }
+        public Guid[]? SubjectIds { get; set; }
+        public Guid[]? ProgrammeIds { get; set; }
+        public Guid[]? GenreIds { get; set; }
+        public Guid[]? GroupIds { get; set; }
         public Guid? ChannelId { get; set; }
         public Guid? ContentTypeId { get; set; }
         public Guid? ProgrammeGroupId { get; set; }

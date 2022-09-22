@@ -26,13 +26,13 @@ namespace HD.Station.Contents.Data
         public string? Description{ get; set; }
         public bool Disabled { get; set; }
         public string? Color { get; set; }
-        public byte[] Revision { get; set; }
+        public byte[]? Revision { get; set; }
        
         [IgnoreDataMember]
-        public virtual ICollection<Content> Content { get; set; }
-        public virtual ICollection<ProgrammeChannel> ProgrammeChannels { get; set; }
-        public virtual ICollection<ProgrammeGenre> ProgrammeGenres { get; set; }
-        public virtual ICollection<ProgrammeWorkflow> ProgrammeWorkflows { get; set; }
+        public virtual ICollection<Content>? Content { get; set; }
+        public virtual ICollection<ProgrammeChannel>? ProgrammeChannels { get; set; }
+        public virtual ICollection<ProgrammeGenre>? ProgrammeGenres { get; set; }
+        public virtual ICollection<ProgrammeWorkflow>? ProgrammeWorkflows { get; set; }
         public string CreatedUser { get ; set ; }
         public string ModifiedUser { get ; set ; }
         public DateTimeOffset? CreatedDate { get ; set ; }
