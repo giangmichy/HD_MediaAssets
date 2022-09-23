@@ -73,6 +73,14 @@
                 { field: "Name", title: "@Localizer["Name"]" },
                 { field: "Code", title: "@Localizer["Code"]" },
                 { field: "Description", title: "@Localizer["Description"]" },
+                {
+                    field: "Disabled", title: "@Localizer["Disabled"]",
+                    template: "<input type='checkbox' #= Disabled ? 'checked=checked' : '' # disabled='disabled' />",
+                    attributes: {
+                        "class": "k-header text-center",
+                    },
+                    width: 60
+                },
 				{
 					field: "",
 					title: "@Localizer["Edit"]",
@@ -92,8 +100,17 @@
     			{ field: "Description", operator: "contains", value: filterText }
     			]
     		});
-    	}
-    	});
+    	    },
+            data: function (request) {
+                    request["includeDisabled"] = $("#filterDisabled").is(":checked");
+                    request["filterText"] = $("#filterText").val();
+                    return request;
+                }
+    	    });
+
+            $("#filterDisabled").on("change", function () {
+            $("#grid").data("kendoGrid").dataSource.read();
+        });
 	});
 
 </script>
