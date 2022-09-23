@@ -41,7 +41,16 @@ namespace HD.Station.Contents.Features.MAM.Channels {
         [Permission(nameof(Create))]
         public async Task<IActionResult> CreateAsync(Channel viewModel) {
             if (ModelState.IsValid) {
-
+                var existName = (await _manager.GetAllAsync()).Any(a => a.Name.Equals(viewModel.Name));
+                if (existName)
+                {
+                    return JsonResponse(OperationResult.Failed(new Exception("Name already exists")), ActionType.Create, viewModel.Id);
+                }
+                var existCode = (await _manager.GetAllAsync()).Any(a => a.Code.Equals(viewModel.Code));
+                if (existCode)
+                {
+                    return JsonResponse(OperationResult.Failed(new Exception("Code already exists")), ActionType.Create, viewModel.Id);
+                }
                 try {
                     var result = await _manager.CreateAsync(viewModel);
 
@@ -105,6 +114,16 @@ namespace HD.Station.Contents.Features.MAM.Channels {
         [Permission(nameof(Create))]
         public async Task<IActionResult> EditAsync(Channel viewModel) {
             if (ModelState.IsValid) {
+                var existName = (await _manager.GetAllAsync()).Any(a => !a.Id.Equals(viewModel.Id) && a.Name.Equals(viewModel.Name));
+                if (existName)
+                {
+                    return JsonResponse(OperationResult.Failed(new Exception("Name already exists")), ActionType.Edit, viewModel.Id);
+                }
+                var existCode = (await _manager.GetAllAsync()).Any(a => !a.Id.Equals(viewModel.Id) && a.Code.Equals(viewModel.Code));
+                if (existCode)
+                {
+                    return JsonResponse(OperationResult.Failed(new Exception("Code already exists")), ActionType.Edit, viewModel.Id);
+                }
                 try {                    
                     var result = await _manager.UpdateAsync(viewModel);
                     return JsonResponse(result, ActionType.Edit, viewModel.Id);

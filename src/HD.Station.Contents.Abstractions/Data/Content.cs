@@ -48,9 +48,9 @@ namespace HD.Station.Contents.Data {
 
         public bool IsLive { get; set; }
 
-        public virtual ICollection<ContentSubject> ContentSubjects { get; set; }
+        public virtual ICollection<ContentSubject>? ContentSubjects { get; set; }
 
-        public virtual ICollection<ContentGenre> ContentGenres { get; set; }
+        public virtual ICollection<ContentGenre>? ContentGenres { get; set; }
 
         public int RunCount { get; set; }
         public DateTimeOffset? LastRun { get; set; }

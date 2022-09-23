@@ -86,7 +86,7 @@ namespace HD.Station.Contents.Features.MAM.Programmes
             var programmeIdsC = programmeIds.Length;
             if (programmeIdsC > 0)
             {
-                programmes = programmes.OrderBy(a => (programmeIds.IndexOf(a.Id) == -1) ? (programmeIdsC + 1) : 0);
+                programmes = programmes.ToList().OrderBy(a => (programmeIds.IndexOf(a.Id) == -1) ? (programmeIdsC + 1) : 0).AsQueryable();
             }
             var rs = programmes.ToDataSourceResult(request);
             var data = rs.Data.OfType<Programme>();
