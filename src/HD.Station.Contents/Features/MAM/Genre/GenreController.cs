@@ -42,6 +42,7 @@ namespace HD.Station.Contents.Features.MAM.Genres
                     g.Id,
                     g.Name,
                     g.Description,
+                    g.Note,
                     g.Duration,
                     g.Disabled,
                     g.ParentId,
