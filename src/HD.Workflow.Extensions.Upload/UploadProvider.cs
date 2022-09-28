@@ -1,17 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using HD.Data;
+using HD.Station.ComponentModel;
+using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Data;
+using HD.Station.WebComponents.Upload;
+using HD.Workflow.Models;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
-using System.Threading.Tasks;
-using System.Linq;
-using HD.Station.WebComponents.Upload;
-using HD.Station.ComponentModel;
-using HD.Workflow.Models;
-using HD.Data;
-using HD.Station.MediaAssets.Data;
-using HD.Station.MediaAssets;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace HD.Workflow.Extensions
 {
@@ -20,8 +16,8 @@ namespace HD.Workflow.Extensions
         protected IStore<AssetType, Guid> AssetTypeStore { get; set; }
         protected IStore<StorageLocation, Guid> StorageLocationStore { get; set; }
         protected IStore<AssetFilterProfile, Guid> AssetFilterProfileStore { get; set; }
-		protected IServiceProvider ServiceProvider { get; set; }
-		
+        protected IServiceProvider ServiceProvider { get; set; }
+
         public UploadProvider(
             IStore<AssetType, Guid> assetTypeStore,
             IStore<StorageLocation, Guid> storageStore,
@@ -33,7 +29,7 @@ namespace HD.Workflow.Extensions
             AssetTypeStore = assetTypeStore;
             StorageLocationStore = storageStore;
             AssetFilterProfileStore = filterStore;
-			ServiceProvider = serviceProvider;
+            ServiceProvider = serviceProvider;
         }
 
         public override List<ParamInfoModel> HardDefinedParameters()
@@ -68,7 +64,7 @@ namespace HD.Workflow.Extensions
                 FormInputType = FormInputType.Select,
                 ValueOptions = new ValueOptions()
                 {
-                    IncludeDataset=true,
+                    IncludeDataset = true,
                     Dataset = (AssetTypeValueOptionsAsync().GetAwaiter().GetResult())
                 }
             });
@@ -115,16 +111,16 @@ namespace HD.Workflow.Extensions
                 }
             });
 
-			Parameters.Add(new ParamInfoModel()
-			{
-				Name = UploadParamterName.ALLOW_TRANSCODE_REQUEST,
-				Prompt = "Allow confirmation for request transcode invalid file",
-				DefaultValue = null,
-				SettableOnWorkflow = true,
-				FormInputType = FormInputType.Checkbox
-			});
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = UploadParamterName.ALLOW_TRANSCODE_REQUEST,
+                Prompt = "Allow confirmation for request transcode invalid file",
+                DefaultValue = null,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox
+            });
 
-			Parameters.Add(new ParamInfoModel()
+            Parameters.Add(new ParamInfoModel()
             {
                 Name = UploadParamterName.ALLOW_OVERWRITE,
                 Prompt = "Allow overwrite completed upload",
@@ -133,45 +129,69 @@ namespace HD.Workflow.Extensions
                 FormInputType = FormInputType.Checkbox
             });
 
-			Parameters.Add(new ParamInfoModel()
-			{
-				Name = "ReplaceAsset",
-				Prompt = "Replace other assets of same type by remove them",
-				DefaultValue = false,
-				SettableOnWorkflow = true,
-				FormInputType = FormInputType.Checkbox
-			});
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = "ReplaceAsset",
+                Prompt = "Replace other assets of same type by remove them",
+                DefaultValue = false,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox
+            });
 
-			Parameters.Add(new ParamInfoModel { 
-				Name = "CheckFilenameSameContent",
-				Prompt = "Check filename same content",
-				SettableOnWorkflow = true,
-				FormInputType = FormInputType.Select,
-				ValueOptions = new ValueOptions
-				{
-					IncludeDataset = true,
-					Dataset =  new List<ValueOption>
-					{
-						new ValueOption
-						{
-							Text = "Code",
-							Value = "ContentCode"
-						},
-						new ValueOption
-						{
-							Text = "Name",
-							Value = "ContentName"
-						},
-						new ValueOption
-						{
-							Text = "Code - Name",
-							Value = "Program"
-						},
-					}
-				}
-			});
+            Parameters.Add(new ParamInfoModel
+            {
+                Name = "CheckFilenameSameContent",
+                Prompt = "Check filename same content",
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Select,
+                ValueOptions = new ValueOptions
+                {
+                    IncludeDataset = true,
+                    Dataset = new List<ValueOption>
+                    {
+                        new ValueOption
+                        {
+                            Text = "Code",
+                            Value = "ContentCode"
+                        },
+                        new ValueOption
+                        {
+                            Text = "Name",
+                            Value = "ContentName"
+                        },
+                        new ValueOption
+                        {
+                            Text = "Code - Name",
+                            Value = "Program"
+                        },
+                    }
+                }
+            });
 
-			var baseParameters = base.HardDefinedParameters()??new List<ParamInfoModel>();
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = "CreateOwnerAsset",
+                Prompt = "Create owner asset",
+                DefaultValue = false,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox
+            });
+
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = "OwnerAssetTypeId",
+                Prompt = "Owner asset type",
+                DefaultValue = null,
+                SettableOnWorkflow = false,
+                FormInputType = FormInputType.Select,
+                ValueOptions = new ValueOptions()
+                {
+                    IncludeDataset = true,
+                    Dataset = (AssetTypeValueOptionsAsync().GetAwaiter().GetResult())
+                }
+            });
+
+            var baseParameters = base.HardDefinedParameters() ?? new List<ParamInfoModel>();
             return baseParameters.Merge(Parameters);
         }
         async Task<List<ValueOption>> AssetTypeValueOptionsAsync()
@@ -180,8 +200,8 @@ namespace HD.Workflow.Extensions
         }
         async Task<List<ValueOption>> AssetTypeValueOptionsFactoryAsync(ICacheEntry arg)
         {
-            return (await AssetTypeStore.FindAllAsync(a=> true))
-                .Select(at => new ValueOption() { Text=at.Name, Value=at.Id.ToString()})
+            return (await AssetTypeStore.FindAllAsync(a => true))
+                .Select(at => new ValueOption() { Text = at.Name, Value = at.Id.ToString() })
                 .ToList();
         }
 
@@ -191,7 +211,7 @@ namespace HD.Workflow.Extensions
         }
         async Task<List<ValueOption>> StorageLocationValueOptionsFactoryAsync(ICacheEntry arg)
         {
-            return (await StorageLocationStore.FindAllAsync(a=>true))
+            return (await StorageLocationStore.FindAllAsync(a => true))
                 .Select(at => new ValueOption() { Text = at.Name, Value = at.Id.ToString() })
                 .ToList();
         }
@@ -202,7 +222,7 @@ namespace HD.Workflow.Extensions
         }
         async Task<List<ValueOption>> MIProfileValueOptionsFactoryAsync(ICacheEntry arg)
         {
-            return (await AssetFilterProfileStore.FindAllAsync(a=>true))
+            return (await AssetFilterProfileStore.FindAllAsync(a => true))
                 .Select(at => new ValueOption() { Text = at.Name, Value = at.Id.ToString() })
                 .ToList();
         }
@@ -217,39 +237,82 @@ namespace HD.Workflow.Extensions
         }
 
 
-		public async override Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
-		{
-			var logger = ServiceProvider.GetService<ILogger<UploadProvider>>();
-			try
-			{
-				var assetId = activity.Parameters.GetOption<Guid>("$AssetId");
-				var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
-				var assetTypeId = activity.Parameters.GetOption<Guid>(UploadParamterName.ASSET_TYPE);
-				var store = ServiceProvider.GetService<IAssetStore>();
-				var replace = activity.Parameters.GetOption<bool>("ReplaceAsset");
-				if (replace && assetId!=Guid.Empty && assetTypeId!=Guid.Empty && store!=null && externalId !=Guid.Empty)
-				{
-					var others = (await store.FindAllAsync(a => a.ContentId == externalId && a.AssetTypeId == assetTypeId && a.Status!=MediaStatus.Removed && a.Id != assetId))
-						.Select(a => { a.Status = MediaStatus.Removed; return a; });
-					var(state, count) = await store.UpdateRangeAsync(others);
-					if (state.Succeeded)
-					{
-						logger?.LogInformation($"Replaced {count} assets");
-					}
-					else
-					{
-						logger?.LogError($"Error when replace assets {state.ToString()}");
-					}
-				}
-				else
-				{
-					logger?.LogInformation($"Do not replace assets. replace: {replace}, assetId: {assetId}, assetTypeId: {assetTypeId}, store: {store!=null}");
-				}
-			}
-			catch (Exception ex) {
-				logger?.LogError($"Error when replace assets {ex.Message}", ex);
-			}
-			await base.UpdateActivityStateAsync(workflowId, activity);
-		}
-	}
+        public async override Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
+        {
+            var logger = ServiceProvider.GetService<ILogger<UploadProvider>>();
+            try
+            {
+                var assetId = activity.Parameters.GetOption<Guid>("$AssetId");
+                var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
+                var assetTypeId = activity.Parameters.GetOption<Guid>(UploadParamterName.ASSET_TYPE);
+                var store = ServiceProvider.GetService<IAssetStore>();
+                var replace = activity.Parameters.GetOption<bool>("ReplaceAsset");
+                if (replace && assetId != Guid.Empty && assetTypeId != Guid.Empty && store != null && externalId != Guid.Empty)
+                {
+                    var others = (await store.FindAllAsync(a => a.ContentId == externalId && a.AssetTypeId == assetTypeId && a.Status != MediaStatus.Removed && a.Id != assetId))
+                        .Select(a => { a.Status = MediaStatus.Removed; return a; });
+                    var (state, count) = await store.UpdateRangeAsync(others);
+                    if (state.Succeeded)
+                    {
+                        logger?.LogInformation($"Replaced {count} assets");
+                    }
+                    else
+                    {
+                        logger?.LogError($"Error when replace assets {state.ToString()}");
+                    }
+                }
+                else
+                {
+                    logger?.LogInformation($"Do not replace assets. replace: {replace}, assetId: {assetId}, assetTypeId: {assetTypeId}, store: {store != null}");
+                }
+
+                var assetOptions = ServiceProvider.GetRequiredService<IOptionsSnapshot<AssetOptions>>();
+                var createOwnerAsset = activity.Parameters.GetOption<bool>("CreateOwnerAsset");
+                var ownerAssetTypeId = activity.Parameters.GetOption<Guid>("OwnerAssetTypeId");
+                if (createOwnerAsset && ownerAssetTypeId != Guid.Empty && store != null)
+                {
+                    var asset = await store.ReadByIdAsync(assetId);
+                    if (asset == null)
+                    {
+                        logger?.LogError("Asset {asetId} could not be found.", assetId);
+                    }
+                    else
+                    {
+                        var ownerAsset = new Asset
+                        {
+                            ContentId = asset.ContentId,
+                            AssetTypeId = ownerAssetTypeId,
+                            FileName = asset.FileName,
+                            Name = asset.Name,
+                            FileType = FileType.Video,
+                            Status = MediaStatus.Offline
+                        };
+                        var (state, added) = await store.AddAsync(ownerAsset);
+                        if (state.Succeeded && added != null)
+                        {
+                            var refState = await store.SetReferenceAssetsAsync(added, new Asset[] { asset });
+                            if (!refState.Succeeded)
+                            {
+                                logger?.LogError("Can not set reference to owner asset. {Reason}", refState.ToString());
+                            }
+                        }
+                        else
+                        {
+                            logger?.LogError("Can not add owner asset. {Reason}", state.ToString());
+                        }
+                    }
+                }
+                else if (createOwnerAsset)
+                {
+                    logger?.LogError("OwnerAssetTypeId was not configured or asset store was not registered.");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError($"Error when replace assets {ex.Message}", ex);
+            }
+            await base.UpdateActivityStateAsync(workflowId, activity);
+        }
+    }
 }
