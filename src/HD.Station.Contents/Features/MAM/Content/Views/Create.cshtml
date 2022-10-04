@@ -329,15 +329,19 @@
                 let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
             let val = Timecode.parse(timeCode);
-            if (val.invalid) {
-                alert(`@Localizer["Duration invalid (Max:23:59:59)"] ${val.invalid}`);
-                $('input[name="Duration"]').focus();
-                e.preventDefault();
-                return;
-            }
-            else {
-                $(`input[name="Duration"]`).val(val.totalMiliseconds());
-            }
+            if (typeof val !== 'undefined') {
+                if (val.invalid) {
+                    alert(`@Localizer["Duration invalid (Max:23:59:59)"] ${val.invalid}`);
+                    $('input[name="Duration"]').focus();
+                    e.preventDefault();
+                    return;
+                }
+                else {
+                    $(`input[name="Duration"]`).val(val.totalMiliseconds());
+                }
+            } 
+            
+
             $("#contentCreateForm").submit();
 
         });
