@@ -235,7 +235,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                     && taskStates.Contains(ca.State)
                     && (anyUser || ca.CreatedUser == user))
                     .Select(ca => ca.ContentId);
-                predicate = predicate.Or(c => approvals.Contains(c.Id) && (anyPId || pIds.Contains(c.ProgrammeId)) && (anyGId || gIds.Contains(c.OUId.Value)));
+                predicate = predicate.Or(c => approvals.Contains(c.Id) && (anyPId || pIds.Contains(c.ProgrammeId)) && (anyGId || !c.OUId.HasValue || gIds.Contains(c.OUId.Value)));
             }
 
             query = query.Where(predicate);

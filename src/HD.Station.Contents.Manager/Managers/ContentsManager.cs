@@ -18,10 +18,12 @@ using HD.Station.Security.Data;
 using HD.Workflow;
 using HD.Workflow.Data;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 
 namespace HD.Station.Contents.Manager
 {
@@ -51,6 +53,8 @@ namespace HD.Station.Contents.Manager
 
         public ClaimsPrincipal User => _currentUserAccessor.ClaimsPrincipal;
 
+        private IDistributedCache _distributedCache;
+
         public ContentsManager(ICurrentUserAccessor<Users> currentUserAccessor,
             IContentActiveAssetStore contentActiveAssetStore,
             IMediaAssetService mediaAssetService,
@@ -65,6 +69,7 @@ namespace HD.Station.Contents.Manager
             IHistoryDownloadStore historyDownloadStore
             , ILogger<ContentsManager> logger
             , IUserStore userStore
+            , IDistributedCache distributedCache
             ) : base(serviceProvider, contentRepository)
         {
             _currentUserAccessor = currentUserAccessor;
@@ -85,6 +90,7 @@ namespace HD.Station.Contents.Manager
             NotificationService = serviceProvider.GetService<INotificationService>();
             _logger = logger;
             _userStore = userStore;
+            _distributedCache = distributedCache;
         }
 
         public async Task<IQueryable<Content>> GetContentsOfUsAsync()
@@ -941,6 +947,29 @@ namespace HD.Station.Contents.Manager
             {
                 throw;
             }
+        }
+
+        public async Task<bool> IsApproverAsync(Guid[] providersId)
+        {
+            var isApprove = await _distributedCache.GetStringAsync(User.GetName() + "_Approver");
+            if (string.IsNullOrEmpty(isApprove))
+            {
+                var result = (IsApproverFactory(providersId));
+                await _distributedCache.SetStringAsync(User.GetName() + "_Approver", JsonConvert.SerializeObject(result), new DistributedCacheEntryOptions()
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30)
+                });
+                return result;
+            }
+            return JsonConvert.DeserializeObject<bool>(isApprove);
+        }
+
+        bool IsApproverFactory(Guid[] providersId)
+        {
+            var activities = GetActivitiesIdFromProviders(providersId);
+            var progs = this.GetActivityProgrammes(activities);
+            return progs.Any();
+
         }
 
 

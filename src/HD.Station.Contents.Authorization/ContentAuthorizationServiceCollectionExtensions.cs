@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using HD.Station.Contents.Authorization;
 using HD.Station.Security;
+using HD.Station.Security.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 
@@ -48,6 +49,8 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IResourceClaimsManager, GroupClaimsManager>();// for user assigment
             builder.Services.AddScoped<GroupClaimsManager>();
             builder.Services.AddScoped<IResourceAssignment, GroupGroupsAssignment>();
+
+            builder.Services.AddScoped<IContentFilterMAMProvider<Users>, ContentFilterProvider>();
             return builder;
         }
 

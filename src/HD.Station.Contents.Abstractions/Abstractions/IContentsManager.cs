@@ -67,7 +67,8 @@ namespace HD.Station.Contents {
         Task<IQueryable<Content>> GetContentsByUserAsync(string startDate, string endDate,Guid ?programId);
         Task<IQueryable<Content>> GetContentsOfCurrentUserForComponentAsync(string user);
         Task<OperationResult> PreCreateCheckAsync(Content content); 
-        Task<OperationResult> RestoreMultipleByStatusAsync(Guid[] ids); 
+        Task<OperationResult> RestoreMultipleByStatusAsync(Guid[] ids);
+        Task<bool> IsApproverAsync(Guid[] providersId);
     }
 
     public static class ContentManager

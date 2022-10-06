@@ -147,6 +147,27 @@ namespace HD.Station.Contents.Features.MAM.Contents
             ViewBag.ContentTypeId = contentTypeId;
             ViewBag.ProgrammeGroupId = programmeGroupId;
 
+            var contentfilterMAM = User.FindFirst(c => c.Type == CoreClaimTypes.ContentFilterMAMClaimType);
+
+            var defaultFilter = ContentFilterProfile.None.IntValue();
+            if (contentfilterMAM != null)
+            {
+                var valurContentFilterMAM = contentfilterMAM?.Value;
+                defaultFilter = string.IsNullOrEmpty(valurContentFilterMAM) ? 0 : int.Parse(valurContentFilterMAM);
+            }
+            else
+            {
+                var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                if (checkAuthorizerApprover)
+                {
+                    defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                }
+            }
+
+            ViewBag.Filter = new AdvanceFilterModel()
+            {
+                FilterProfile = (ContentFilterProfile)defaultFilter
+            };
 
             var channels = channelManager.GetAvailableChannelAsync();
             ViewBag.Channels = channels;
