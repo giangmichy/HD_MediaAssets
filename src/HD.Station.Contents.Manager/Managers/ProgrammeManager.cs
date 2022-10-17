@@ -5,6 +5,7 @@ using HD.Station.Contents.Data;
 using System.Linq;
 using HD.Station.Contents.Stores;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.Extensions.Logging;
 
 namespace HD.Station.Contents.Manager
 {
@@ -14,17 +15,20 @@ namespace HD.Station.Contents.Manager
         private IProgramChannelStore _programChannelStore;
         private IProgrammeGenreStore _programmeGenreStore;
         private IContentStore _contentStore;
+        private ILogger _logger;
         public ProgrammeManager(IServiceProvider serviceProvider,
             IProgrammeStore contentRepository,
             IProgramChannelStore programChannelStore,
             IProgrammeGenreStore programmeGenreStore,
-            IContentStore contentStore
+            IContentStore contentStore,
+            ILogger<ProgrammeManager> logger
             ) : base(serviceProvider, contentRepository)
         {
             _programmeStore = contentRepository;
             _programChannelStore = programChannelStore;
             _programmeGenreStore = programmeGenreStore;
             _contentStore = contentStore;
+            _logger = logger;
         }
 
         public async Task<IQueryable<Programme>> GetAllAsync()
@@ -70,6 +74,7 @@ namespace HD.Station.Contents.Manager
             var query = QueryByGroup(groupId).Where(p => !p.Disabled);
             if (ResourceAuthorization != null)
             {
+                _logger.LogInformation("[ProgrammeManager] query authorization {0} {1}", UserAccessor.ClaimsPrincipal.Identity.Name, string.Join(",", requirements.Select(r => r.Name)));
                 query = await ResourceAuthorization.AuthorizeAsync(UserAccessor.ClaimsPrincipal, query, requirements);
             }
             return query;

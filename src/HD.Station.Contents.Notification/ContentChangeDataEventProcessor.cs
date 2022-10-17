@@ -91,6 +91,10 @@ namespace HD.Station.Notification.Extensions.Audit
                                 }
                             }
                         }
+                        else
+                        {
+                            _logger.LogDebug("[ContentChangeDataEventProcessor][{0}] Content title not change. {1}", content.Code, JsonConvert.SerializeObject(audit.CurrentValues));
+                        }
                     }
                 }
                 else

@@ -21,6 +21,7 @@ using HD.Workflow;
 using HD.Workflow.Data;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -160,15 +161,66 @@ namespace HD.Station.Contents.SqlServer.Stores
             try
             {
                 var props = entity.Properties;
-                var entry = DbContext.Entry(entity);
-                entry.State = EntityState.Modified;
+
+                var attachedObj = DbContext.Set<Content>().Local.SingleOrDefault(o => o.Id == entity.Id);
+                if (attachedObj != null)
+                {
+                    DbContext.Entry(attachedObj).State = EntityState.Detached;
+                }
+                var entry = DbContext.Entry(await DbContext.Set<Content>().FirstOrDefaultAsync(c => c.Id == entity.Id));
+
+                entry.CurrentValues.SetValues(entity);
+
                 entry.Property(c => c.Code).IsModified = false;
+                entry.Property(c => c.CreatedDate).IsModified = false;
+                entry.Property(c => c.CreatedUser).IsModified = false;
+                entry.Property(c => c.OUId).IsModified = false;
                 entry.Property(c => c.SerializedProperties).IsModified = false;
-                await DbContext.SaveChangesAsync(CancellationToken);
+                entry.Reference(c => c.Episode).IsModified = false;
+
+                EntityEntry<ContentEpisode> episodeEntry = null;
+
+                if (entity.Episode != null)
+                {
+                    var episode = await DbContext.Set<ContentEpisode>().FirstOrDefaultAsync(c => c.Id == entity.Id);
+                    episodeEntry = episode != null ? DbContext.Entry(episode) : null;
+                    if (episodeEntry != null)
+                    {
+                        episodeEntry.CurrentValues.SetValues(entity.Episode);
+                        episodeEntry.Property(c => c.RunsCount).IsModified = false;
+                    }
+
+                }
+
+                //if (!entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue))
+                //{
+                //    entry.State = EntityState.Unchanged;
+                //}
+                //if (!episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
+                //{
+                //    episodeEntry.State = EntityState.Unchanged;
+                //}
+
+                if (entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue)
+                    || (episodeEntry != null && episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
+                    )
+                {
+                    if (_logger.IsEnabled(LogLevel.Debug))
+                    {
+                        _logger.LogDebug("[ContentStore][Update] Data changed MediaAssets.Content {Id} {Date} {Data}", entity.Id, DateTimeOffset.Now,
+                           string.Join(", ", entry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => p.Metadata.Name)));
+                        if (episodeEntry != null)
+                        {
+                            _logger.LogDebug("[ContentStore][Update] Data changed MediaAssets.ContentEpisode {Id} {Date} {Data}", entity.Id, DateTimeOffset.Now,
+                               string.Join(", ", episodeEntry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => p.Metadata.Name)));
+                        }
+                    }
+                    await DbContext.SaveChangesAsync(CancellationToken);
+                }
+
                 if (entity.ChangedProperties.Any())
                 {
                     await UpdatePropertiesAsync(entity.Id, entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()));
-
                 }
                 return OperationResult.Success;
             }
@@ -177,6 +229,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 return OperationResult.Failed(ex);
             }
         }
+
         public async Task<OperationResult> UpdateIncludeCodeAsync(Content content)
         {
             try

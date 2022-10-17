@@ -42,7 +42,7 @@ namespace HD.Station.Security
 
         public override async Task<IQueryable<Programme>> HandleQueryableAuthorizeAsync(ClaimsPrincipal claimsPrincipal, IQueryable<Programme> queryable, IEnumerable<IAuthorizationRequirement> requirements)
         {
-            _logger.LogDebug("[QueryAuthorize][Programme] User {2} IsGod: {0}; IsAdmin: {1}", claimsPrincipal.IsGod(), claimsPrincipal.IsAdministrator(), claimsPrincipal.GetName());
+            _logger.LogDebug("[QueryAuthorize][Programme] User {0} IsGod: {1}; IsAdmin: {2}", claimsPrincipal.GetName(), claimsPrincipal.IsGod(), claimsPrincipal.IsAdministrator());
             if (claimsPrincipal.IsGod() || claimsPrincipal.IsAdministrator()) { return queryable; }
 
             var ids = new List<Guid>();
@@ -58,17 +58,21 @@ namespace HD.Station.Security
                 {
                     ids.AddRange(claimsPrincipal.FindAll(c => c.Type.StartsWith(ClaimPrefix)).GetGuidValues());
                     ownerCheck = true;
+                    _logger.LogDebug("[QueryAuthorize][Programme] User {0} {1} and OwnerCheck Operation: {2}", claimsPrincipal.GetName(), ClaimPrefix, operation.Name);
                 }
                 else if (operation.IsEquals(ContentOperations.Create))
                 {
                     ids.AddRange(claimsPrincipal.FindAll(ClaimPrefix).GetGuidValues());
+                    _logger.LogDebug("[QueryAuthorize][Programme] User {0} {1} Operation: {2}", claimsPrincipal.GetName(), ClaimPrefix, operation.Name);
                 }
                 else
                 {
                     var claimType = await this.GetClaimTypeAsync(operation); // hd:station:resource:programme#@operation
                     ids.AddRange(claimsPrincipal.FindAll(claimType).GetGuidValues());
+                    _logger.LogDebug("[QueryAuthorize][Programme] User {0} {1} Operation: {2}", claimsPrincipal.GetName(), claimType, operation.Name);
                 }
             }
+            _logger.LogDebug("[QueryAuthorize][Programme] User {0} distincted programme count: {1}", claimsPrincipal.GetName(), ids.Distinct().Count());
             return queryable.Where(c => any || ids.Distinct().Contains(c.Id) || (ownerCheck && c.CreatedUser == user));
         }
 
