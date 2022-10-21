@@ -372,7 +372,7 @@ else
         }
         return data.Description;
     }
-    require(["jquery", 'kendo.grid.min', 'kendo.aspnetmvc.min',"luxon/luxon"], function ($) {
+    require(["jquery", 'kendo.grid.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
         // put deferred grid javascript inside require
         @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
         InitEventGrid();
