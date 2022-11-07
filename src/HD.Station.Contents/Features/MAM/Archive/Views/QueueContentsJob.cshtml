@@ -1,0 +1,113 @@
+﻿@model ContentArchiveJobsViewModel
+@{
+    Layout = null;
+}
+@inject Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentSelector selector
+@functions{
+    private bool ViewComponentExists(string name)
+    {
+        return selector.SelectComponent(name) != null;
+    }
+}
+
+@{
+    if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-danger" role="alert">@Localizer[Model.Message]</div>
+    }
+}
+
+@Localizer["Queue new job with template"] <label> @Model.TemplateName</label>
+
+<form id="newJobFormContent" asp-action="QueueContentsJob">
+    <input class="hidden" type="hidden" name="Parameters" value="@Model.Parameters" />
+    <input class="hidden" type="hidden" name="TemplateId" value="@Model.TemplateId" />
+    <input class="hidden" type="hidden" name="Name" value="@Model.Name" />
+    <input class="hidden" type="hidden" name="StartDate" value="@Model.StartDate" />
+    <input class="hidden" type="hidden" name="EndDate" value="@Model.EndDate" />
+    <input class="hidden" type="hidden" name="FilterProfile" value="@Model.FilterProfile" />
+
+    @if(Model.ProgrammeIds != null && Model.ProgrammeIds.Count() > 0)
+    {
+        var index = 0;
+        foreach (var item in Model.ProgrammeIds)
+        {
+            <input class="hidden" type="hidden" name="ProgrammeIds[@index]" value="@item" />
+            index++;
+        }
+        
+    }
+    @*<div class="form-group row" style="max-height: 250px; overflow: auto">
+        @{
+            if (Model.Contents != null)
+            {
+                foreach (var content in Model.Contents)
+                {
+
+
+                    <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
+                        <label>
+                        <input name="ids[]" checked value="@content.Id" type="checkbox">
+                        <span class="custom-control-indicator" style="top: -1px;"></span>
+                        @content.Code - @content.Name
+                    </label>
+                </div>
+            }
+            }
+        }
+    </div>*@
+    <div class="hr-divider m-sm-b">
+        <h3 class="hr-divider-content hr-divider-heading">
+            @Localizer["Job Details"]
+        </h3>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3"> <label>@Localizer["Name"]</label></div>
+        <div class="col-md-8">
+            <input class="form-control" readonly name="Name" value="@(Model.Name??"")" />
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3"> <label>@Localizer["Description"]</label></div>
+        <div class="col-md-8">
+            <textarea class="form-control" name="Description" value="[@Localizer["Manual"]]">@(Model.Description??"")</textarea>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3"> <label>@Localizer["Priority"]</label></div>
+        <div class="col-md-8">
+            @{
+                var priority = Model.Priority;
+
+                var options = EnumUtil.GetValues<Priority>()
+                            .Select(e => new SelectListItem { Text = e.DisplayValue(), Value = e.StringValue(), Selected = priority.IntValue() == e.IntValue() });}
+            <select class="form-control" name="Priority" asp-items="@options"></select>
+        </div>
+    </div>
+    
+</form>
+
+@try
+{
+    if (ViewComponentExists("QueueJobParameters"))
+    {
+        <div class="hr-divider m-sm-b">
+            <h3 class="hr-divider-content hr-divider-heading">
+                @Localizer["Job Parameters"]
+            </h3>
+        </div>
+        <form id="parametersForm">
+
+            @await Component.InvokeAsync("QueueJobParameters", new { templateId = Model.TemplateId })
+
+        </form>
+    }
+    else
+    {
+        <info data-error="QueueJobParameters not found"></info>
+    }
+}
+catch (Exception ex)
+{
+    <info data-error="@ex.Message"></info>
+}

@@ -48,6 +48,7 @@ namespace HD.Station.Startup
 
     [Feature(Required = true,
            Dependencies = new string[] {
+               "DataProtection_DistributedCache",
             "HD_SqlLocalization",
             "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
             "Contents_Dashboard","Contents_Notification", "Contents_Authorization",
@@ -60,13 +61,20 @@ namespace HD.Station.Startup
             "Security",
             "Security_Management","Security_SqlServer","Security","Security_Authorization","Security_Authorization_Permissions",
         "Security_Extensions_Group_Zone","Security_Extensions_Group_SqlServer","Security_Authentication","Security_Extensions_Group_Mvc",
-        "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group"
+        "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group",
+        "Archive", "Archive_SqlServer",
+        "Jobs_SqlServer"
        })]
     public class StartupDemo : ModuleStartup
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
-
+            services.AddResponseCaching();
+        }
+        public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
+        {
+            app.UseCors();
+            app.UseResponseCaching();
         }
     }
 }

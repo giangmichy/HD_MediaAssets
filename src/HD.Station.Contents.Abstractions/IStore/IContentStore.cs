@@ -80,6 +80,10 @@ namespace HD.Station.Contents.Stores
         Task<OperationResult> UpdateIncludeCodeAsync(Content content);
         Task<IQueryable<Content>> GetContentsOfCurrentUserForComponentAsync(string user);
         Task<OperationResult> RestoreMultipleByStatusAsync(Guid[] ids);
+        Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveLocationPackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds);
+        Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveTapePackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds);
+        Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveLocationPackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate);
+        Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveTapePackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate);
     }
 
     public static class ContentStoreExtensions

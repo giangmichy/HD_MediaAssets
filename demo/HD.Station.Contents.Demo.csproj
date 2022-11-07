@@ -17,6 +17,7 @@
     <PackageReference Include="HD.Station.Dashboard.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.HumanResource" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.HumanResource.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Jobs.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Jobs.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.MediaAssets.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.MediaAssets.Service" Version="$(STATION_REF_VERSION)" />
@@ -53,6 +54,10 @@
     <PackageReference Include="HD.Station.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Core.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.ContentStatistics" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Archive" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Archive.Infrastructure" Version="$(STATION_REF_VERSION)" />
+
+    
     
   </ItemGroup>
 

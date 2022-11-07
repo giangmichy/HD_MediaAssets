@@ -41,11 +41,14 @@ namespace HD.Station.Contents
     public class JobTemplates {
         public Guid[] ContentDeleteTemplateIds { get; set; }
         public Guid[] ContentContextMenuTemplateIds { get; set; }
+        public Guid[] ContentArchiveTemplateIds { get; set; }
+        public Guid[] ProgrammeArchiveTemplateIds { get; set; }
     }
 
     public class AssetTypes : MediaAssets.AssetTypes
     {
         public Guid Docs { get; set; }
+        public Guid[] ContentArchives { get; set; } 
     }
     public class ContentTypes
     {
