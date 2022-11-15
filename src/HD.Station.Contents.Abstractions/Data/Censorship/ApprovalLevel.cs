@@ -12,7 +12,7 @@ namespace HD.Station.Contents.Censorship
         [Key]
         public Guid Id { get; set; }
         public string Name { get; set; }
-        public string MessageTemplate { get; set; }
-        public string RoleName { get; set; }
+        public string? MessageTemplate { get; set; }
+        public string? RoleName { get; set; }
     }
 }

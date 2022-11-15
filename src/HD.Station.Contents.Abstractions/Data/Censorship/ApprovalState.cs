@@ -22,9 +22,9 @@ namespace HD.Station.Contents.Censorship
         public virtual ApprovalLevel ApprovalLevel { get; set; }
 
         public ApprovalStatus State { get; set; }
-        public string Approver { get; set; }
+        public string? Approver { get; set; }
         public DateTimeOffset ApprovalDate { get; set; }
-        public string Reason { get; set; }
+        public string? Reason { get; set; }
         public DateTimeOffset RequestedDate { get; set; }
 
         public Guid? ContentId { get; set; }

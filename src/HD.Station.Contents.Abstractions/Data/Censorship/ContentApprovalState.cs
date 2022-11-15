@@ -14,11 +14,11 @@ namespace HD.Station.Contents.Censorship
 
         public Guid ContentApprovalId { get; set; }
 
-        public string CreatedUser { get; set; }
+        public string? CreatedUser { get; set; }
 
         public string Name { get; set; }
 
-        public string Note { get; set; }
+        public string? Note { get; set; }
 
         public DateTimeOffset CreatedDate { get; set; }
         public TaskState State { get; set; }

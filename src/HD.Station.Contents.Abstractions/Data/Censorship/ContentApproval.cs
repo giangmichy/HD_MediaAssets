@@ -21,11 +21,11 @@ namespace HD.Station.Contents.Censorship
         //[ForeignKey(nameof(WorkflowId))]
         //public virtual Workflow.Data.Workflow Workflow { get; set; }
 
-        public string CreatedUser { get; set; }
+        public string? CreatedUser { get; set; }
 
-        public string StateName { get; set; }
+        public string? StateName { get; set; }
 
-        public string Note { get; set; }
+        public string? Note { get; set; }
 
         public DateTimeOffset CreatedDate { get; set; }
         public TaskState State { get; set; }

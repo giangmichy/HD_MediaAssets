@@ -12,7 +12,7 @@ namespace HD.Station.Contents.Censorship
     {
         [Key]
         public Guid Id { get; set; }
-        public string Content { get; set; }
+        public string? Content { get; set; }
         public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset EndDate { get; set; }
         public RequestState State { get; set; }
@@ -24,8 +24,8 @@ namespace HD.Station.Contents.Censorship
         public Guid ApprovalTypeId { get; set; }
         [ForeignKey(nameof(ApprovalTypeId))]
         public ApprovalType ApprovalType { get; set; }
-        public string Data { get; set; }
-        public string RequestUser { get; set; }
+        public string? Data { get; set; }
+        public string? RequestUser { get; set; }
         public Guid? AssetId { get; set; }
     }
 }
