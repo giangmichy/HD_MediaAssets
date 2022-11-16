@@ -3,6 +3,7 @@ using HD.Station.MediaAssets.Data;
 using HD.Workflow;
 using HD.Workflow.Core;
 using HD.Workflow.Extensions.Upload;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
@@ -101,8 +102,10 @@ namespace HD.Station.WebComponents.Upload
             }
 
             var lstStorageLocationAccess = await StorageLocationAccessStore
-                .FindAllAsync(s => s.StorageLocationId == uploadType.StorageLocationId
+                .Query().AsNoTracking().Include(s => s.StorageLocationAccessZone)
+                .Where(s => s.StorageLocationId == uploadType.StorageLocationId
                 || (uploadType.LstBackupStorageLocationId != null && uploadType.LstBackupStorageLocationId.Contains(s.StorageLocationId)))
+                .ToListAsync()
                ;
             var lstUploadLocationAccess = new List<UploadLocationEndpoint>();
             foreach (var s in lstStorageLocationAccess)
@@ -125,7 +128,8 @@ namespace HD.Station.WebComponents.Upload
                     Secure = s.Secure,
                     Protocol = p,
                     LocationId = s.StorageLocationId,
-                    LocationName = s.StorageLocation?.Name
+                    LocationName = s.StorageLocation?.Name,
+                    Zones = s.StorageLocationAccessZone?.Select(z => z.Id)?.ToArray()
                 });
             }
             return lstUploadLocationAccess;
@@ -158,7 +162,8 @@ namespace HD.Station.WebComponents.Upload
                         var options = new Dictionary<string, object> {
                             { "User", uploadingAsset.UploadedUser } ,
                             { "$TranscodeRequest", uploadingAsset.TranscodeRequest},
-                            { "[$TranscodeRequest]", uploadingAsset.TranscodeRequest}
+                            { "[$TranscodeRequest]", uploadingAsset.TranscodeRequest},
+                            { "$UploadedEndpointId", uploadingAsset.LstLocationAccess?.FirstOrDefault()?.Id ?? Guid.Empty }
                         };
                         if (!string.IsNullOrEmpty(asset.MediaAsset?.ContainerFormat))
                         {

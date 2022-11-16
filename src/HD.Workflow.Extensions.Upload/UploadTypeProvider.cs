@@ -1,17 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Linq;
-using Microsoft.Extensions.Options;
-using HD.Workflow.Core;
+﻿using HD.Station.MediaAssets;
+using HD.Station.Security;
 using HD.Workflow;
+using HD.Workflow.Core;
 using HD.Workflow.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using HD.Station.Security;
-using System.Linq.Expressions;
-using HD.Station.MediaAssets;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 
 namespace HD.Station.WebComponents.Upload
@@ -21,9 +16,9 @@ namespace HD.Station.WebComponents.Upload
         IWorkflowService WorkflowService;
         IWorkflowStore WorkflowStore { get; set; }
         IAssetFilterProfileStore AssetFilterStore { get; set; }
-        WorkflowProviderOptions _wfOptions => _workflowUploadOptionsMonitor.CurrentValue;
+        private WorkflowProviderOptions _wfOptions => _workflowUploadOptionsMonitor.CurrentValue;
         IOptionsMonitor<WorkflowProviderOptions> _workflowUploadOptionsMonitor;
-        UploadOptions _options => _uploadOptionsMonitor.CurrentValue;
+        private UploadOptions _options => _uploadOptionsMonitor.CurrentValue;
         IOptionsMonitor<UploadOptions> _uploadOptionsMonitor;
         IResourceAuthorizationService _authorization;
         IHttpContextAccessor _httpAccessor;
@@ -61,7 +56,7 @@ namespace HD.Station.WebComponents.Upload
         bool AllowOverwrite(WorkflowActivityInstance activity)
         {
             return (activity.State == TaskState.Succeeded
-                && (activity.Parameters?.GetOption<bool>(UploadParamterName.ALLOW_OVERWRITE)??false))
+                && (activity.Parameters?.GetOption<bool>(UploadParamterName.ALLOW_OVERWRITE) ?? false))
                 || (activity.State == TaskState.Processing && activity.CreatedAt != null
                 && (DateTimeOffset.Now - (DateTimeOffset)activity.CreatedAt).TotalSeconds > _options.ExpiryTime);
         }
@@ -91,7 +86,7 @@ namespace HD.Station.WebComponents.Upload
                     DisplayName = a.ActivityDescription,
                     Id = a.ActivityId,
                     AssetTypeId = GetAssetTypeId(a),
-                    MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE)??Guid.Empty,
+                    MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
                     FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
                     FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
                     StorageLocationId = GetStorageLocationId(a),
@@ -107,7 +102,7 @@ namespace HD.Station.WebComponents.Upload
 
         Guid GetAssetTypeId(WorkflowActivityInstance activity)
         {
-            return activity.Parameters?.GetOption<Guid>(UploadParamterName.ASSET_TYPE)??Guid.Empty;
+            return activity.Parameters?.GetOption<Guid>(UploadParamterName.ASSET_TYPE) ?? Guid.Empty;
         }
 
 
@@ -123,7 +118,7 @@ namespace HD.Station.WebComponents.Upload
 
         Guid GetStorageLocationId(WorkflowActivityInstance acivity)
         {
-            return acivity.Parameters?.GetOption<Guid>(UploadParamterName.STORAGE_LOCATION_ID)??Guid.Empty;
+            return acivity.Parameters?.GetOption<Guid>(UploadParamterName.STORAGE_LOCATION_ID) ?? Guid.Empty;
         }
 
         List<Guid> GetBackupStorageLocationIds(WorkflowActivityInstance acivity)
@@ -142,7 +137,7 @@ namespace HD.Station.WebComponents.Upload
             var activities = await WorkflowService.LstActivityInstanceAsync(workflow, _wfOptions.IngestActivityProviders.ToList(), null);
             _logger.LogDebug($"[GetIngestTypes] providers: {JsonConvert.SerializeObject(_wfOptions.IngestActivityProviders)}. Activities: {JsonConvert.SerializeObject(activities)}");
             var rs = new List<UploadType>();
-            var notUpload = new Dictionary<string,string>();
+            var notUpload = new Dictionary<string, string>();
             foreach (var a in activities.OrderBy(ac => ac.ActivityName))
             {
                 var overwrite = AllowOverwrite(a);
@@ -163,14 +158,14 @@ namespace HD.Station.WebComponents.Upload
                 if (a.State == a.GetStartupState() || overwrite || a.State == TaskState.Failed)
                 {
                     var name = a.Parameters?.GetOption<string>("_ActivityKey") ?? a.ActivityName;
-                    
+
                     rs.Add(new UploadType()
                     {
                         Name = name,
                         DisplayName = a.ActivityDescription,
                         Id = a.ActivityId,
                         AssetTypeId = GetAssetTypeId(a),
-                        MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE)??Guid.Empty,
+                        MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
                         FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
                         FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
                         StorageLocationId = GetStorageLocationId(a),
@@ -203,7 +198,7 @@ namespace HD.Station.WebComponents.Upload
                     DisplayName = a.ActivityDescription,
                     Id = a.ActivityId,
                     AssetTypeId = GetAssetTypeId(a),
-                    MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE)??Guid.Empty,
+                    MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
                     FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
                     FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
                     StorageLocationId = GetStorageLocationId(a),
@@ -233,7 +228,7 @@ namespace HD.Station.WebComponents.Upload
                             DisplayName = a.ActivityDescription,
                             Id = a.ActivityId,
                             AssetTypeId = GetAssetTypeId(a),
-                            MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE)??Guid.Empty,
+                            MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
                             FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
                             FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
                             StorageLocationId = GetStorageLocationId(a),
@@ -303,7 +298,7 @@ namespace HD.Station.WebComponents.Upload
                             DisplayName = a.ActivityDescription,
                             Id = a.ActivityId,
                             AssetTypeId = GetAssetTypeId(a),
-                            MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE)??Guid.Empty,
+                            MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
                             FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
                             FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
                             StorageLocationId = GetStorageLocationId(a),
