@@ -129,7 +129,7 @@ namespace HD.Station.WebComponents.Upload
                     Protocol = p,
                     LocationId = s.StorageLocationId,
                     LocationName = s.StorageLocation?.Name,
-                    Zones = s.StorageLocationAccessZone?.Select(z => z.Id)?.ToArray()
+                    Zones = s.StorageLocationAccessZone?.Select(z => z.AccessZoneId)?.ToArray()
                 });
             }
             return lstUploadLocationAccess;
