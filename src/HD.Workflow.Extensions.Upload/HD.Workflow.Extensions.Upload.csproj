@@ -8,6 +8,7 @@
     <PackageReference Include="HD.Workflow.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Upload.MediaAssets" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
   </ItemGroup>
 
   <ItemGroup>

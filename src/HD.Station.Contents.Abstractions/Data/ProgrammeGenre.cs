@@ -14,6 +14,6 @@ namespace HD.Station.Contents.Data
 
         [IgnoreDataMember]
         public virtual Programme Programme { get; set; }
-        public virtual Genre Genre { get; set; }
+        public virtual Genre? Genre { get; set; }
     }
 }

@@ -33,8 +33,8 @@ namespace HD.Station.Contents.Data
         public virtual ICollection<ProgrammeChannel>? ProgrammeChannels { get; set; }
         public virtual ICollection<ProgrammeGenre>? ProgrammeGenres { get; set; }
         public virtual ICollection<ProgrammeWorkflow>? ProgrammeWorkflows { get; set; }
-        public string CreatedUser { get ; set ; }
-        public string ModifiedUser { get ; set ; }
+        public string? CreatedUser { get ; set ; }
+        public string? ModifiedUser { get ; set ; }
         public DateTimeOffset? CreatedDate { get ; set ; }
         public DateTimeOffset? ModifiedDate { get ; set ; }
         public bool NowShowing { get; set; }

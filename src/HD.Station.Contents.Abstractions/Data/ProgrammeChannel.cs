@@ -12,7 +12,7 @@ namespace HD.Station.Contents.Data
         public Guid ProgrammeId { get; set; }
         public Guid ChannelId { get; set; }
 
-        public virtual Channel Channel { get; set; }
+        public virtual Channel? Channel { get; set; }
         [IgnoreDataMember]
         public virtual Programme Programme { get; set; }
     }
