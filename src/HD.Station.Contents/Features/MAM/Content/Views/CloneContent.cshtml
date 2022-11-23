@@ -1,0 +1,228 @@
+﻿@{
+    Layout = null;
+}
+@model Content
+
+
+<div class="">
+    <h4> @Localizer["Orgin title"]:<strong>@Model.Name</strong> </h4>
+    @{
+        var index = Model.Name.LastIndexOf("_");
+        if (index < 0)
+        {
+                        <input color="red" id="originTitle" class="form-control" value="@Model.Name" type="text" />
+        }
+        else
+        {
+                        <input color="red" id="originTitle" class="form-control" value=" @Model.Name.Substring(0, index)" type="text" />
+
+
+        }
+
+    }
+
+    <h5>@Localizer["Orgin code"]: @Model.Code</h5>
+    <h1 id="loadding" style="display: none;position: absolute;top: 50%;left: 50%; margin: -25px 0 0 -25px;z-index:100">
+        <button class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            @Localizer["Creating"]...
+        </button>
+    </h1>
+    <div class="col-12">
+        <form class="form-inline" id="cloneNumberForm">
+            <div class="form-group">
+                <label for="From">@Localizer["Form"]</label>
+                <input type="number" class="form-control input-sm" id="fromValue" min="1">
+            </div>
+            <div class="form-group">
+                <label for="To">@Localizer["To"]:</label>
+                <input type="number" class="form-control input-sm" id="toValue" min="1">
+            </div>
+            <button id="previewCloneContent" class="btn btn-info btn-sm"><i class="icon icon-retweet"></i> @Localizer["Preview"]</button>
+            <button id="cloneContentButton" disabled class="btn btn-primary btn-sm"><i class="icon icon-export"></i>@Localizer["Clone"]</button>
+
+        </form>
+
+    </div>
+</div>
+<div id="gridCloneContent" style="margin-top:10px"></div>
+
+<script>
+    $("#cloneContentButton").prop('disabled', true);
+    var ajax_sendding = false;
+    var cloneContents = [];
+    var gridData = [];
+    class Content {
+        constructor(ID, Name, Espisode, Validate, Message) {
+            this.ID = ID;
+            this.Name = Name;
+            this.Espisode = Espisode,
+                this.Validate = Validate,
+                this.Message = Message
+        }
+
+    }
+
+
+    function initArray(from, to) {
+        cloneContents = [];
+        var id = 0;
+        let defineCode = "@Model.Code";
+        console.log("from" + from + "to: " + to);
+
+        var originTile = $("#originTitle").val();
+
+        for (var esp = parseInt(from); esp <= parseInt(to); esp++) {
+            id++;
+            console.log("index");
+            var cloneTitle = originTile + "_" + "Tập " + esp;
+            var item = new Content(id, cloneTitle, esp, 0, "");
+            cloneContents.push(item)
+        }
+        console.log("from func");
+        console.log(cloneContents);
+
+
+    }
+
+
+    $('#cloneNumberForm').on('submit', function(event) {
+        event.preventDefault();
+    });
+
+
+    $("#previewCloneContent").click(function() {
+        let from = $("#fromValue").val();
+        let to = $("#toValue").val();
+
+        let distance = to - from;
+
+        if (distance < 0) { alert('@Localizer["Input invalid !"]') }
+        else {
+            if (distance > 100) {
+                $("#toValue").val(parseInt(from) + 100);
+                alert('@Localizer["Limit 100"]')
+            } else {
+                $("#cloneContentButton").removeAttr('disabled');;
+                initArray(from, to);
+                console.log(cloneContents);
+                var grid = $("#gridCloneContent").data("kendoGrid");
+                grid.setDataSource(cloneContents);
+                grid.refresh();
+            }
+        }
+
+
+    })
+
+
+    $("#cloneContentButton").click(function() {
+
+
+        ajax_sendding = true;
+        $('#loadding').show();
+
+        var grid = $("#gridCloneContent").data("kendoGrid");
+
+        var data = grid.dataSource.data();
+
+        console.log("Kendo grid");
+        gridData = data.filter(m => m.Name);
+        var formData = $("#contentDetailForm").serializeArray();
+
+        var workflow = $("#Workflow").val();
+        formData.push({ name: "Workflow", value: workflow })
+        console.log(formData);
+        console.log(gridData);
+
+        $.when(sendData(gridData, formData)).done(function(resp1) {
+
+            console.log(resp1);
+        });
+
+
+
+    })
+
+
+    function sendData(gridData, formData) {
+        return $.ajax({
+            type: "POST",
+            url: "MAM/Content/CloneContent",
+            data: { data: JSON.stringify(gridData), formdata: JSON.stringify(formData), contentId: '@Model.Id' },
+            success: function(data) {
+                console.log(data);
+                var grid = $("#gridCloneContent").data("kendoGrid");
+                grid.setDataSource(data);
+                grid.refresh();
+
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+            },
+            timeout: 3000 * 100000 // sets timeout to 3 seconds
+        }).always(function() {
+            ajax_sendding = false;
+            $('#loadding').hide();
+        });;
+    }
+
+
+    $(document).ready(function() {
+        $("#gridCloneContent").kendoGrid({
+            dataSource: {
+                data: cloneContents,
+                schema: {
+                    model: {
+                        fields: {
+                            ID: { type: "number" },
+                            Name: { type: "string" },
+                            Espisode: { type: "number" },
+                            Validate: { type: "boolean" },
+                            Message: { type: "string" },
+                        }
+                    }
+
+                },
+                sort: { field: "Espisode", dir: "desc" },
+                pageSize: 20
+            },
+            navigatable: true,
+            scrollable: true,
+            sortable: true,
+            filterable: true,
+            pageable: {
+                pageSizes: [20, 30, 50, 100],
+                buttonCount: 5
+            },
+            height: 450,
+            columns: [
+                { field: "ID", title: "ID", width: 10, editable: false },
+                { field: "Name", title: '@Localizer["Name"]', width: 120 },
+                { field: "Espisode", title: '@Localizer["Espisode"]', width: 20, editable: false },
+                { field: "Validate", title:'@Localizer["Status"]', width: 40, template: "<p> #if(Validate==0){#<span style='text-transform: uppercase'>Empty</span>#}else if(Validate==1){# <span style='color:green;text-transform: uppercase;'>Succeeded</span>#}else{# <span style='color:red;text-transform: uppercase;'>Failed</span>#}#" },
+                { field: "Message", width: 120, template: "<strong><i>#: Message # </i></strong>", editable: false },
+                //{ command: { text: '@Localizer["Remove"]', click: removeRow }, title: " ", width: "180px" }
+            ],
+            editable: true
+        });
+
+
+    });
+    //function removeRow(e) {
+    //    e.preventDefault();
+
+    //    var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+    //    console.log(dataItem);
+    //    var grid = $("#gridCloneContent").data("kendoGrid");
+    //    grid.removeRow(dataItem);
+    //    grid.refresh();
+    //}
+</script>
+
+
+<style>
+    #gridCloneContent .k-grid-Remove{
+        background-color: #dfbfbf !important;
+    }
+</style>

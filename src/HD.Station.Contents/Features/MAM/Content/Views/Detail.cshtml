@@ -51,6 +51,7 @@
     justify-content: center;">
                 <button id="create-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
                 <button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
+                 <button id="clone-btn" @disableRead  type="button" @disableEdit   title="" class="btn btn-primary-outline"><span class="icon icon-docs"></span> @Localizer["Clone"] </button>
                 <button id="delete-btn" @disableRead type="button" @disableEdit data-id="@Model.Id" class="btn btn-danger-outline"><span class="icon icon-action-delete"></span> @Localizer["Delete"] </button>
                 @if (useUploadDropdownButton)
                 {

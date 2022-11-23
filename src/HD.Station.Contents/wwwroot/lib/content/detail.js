@@ -20,6 +20,7 @@
             $("#delete-btn").off().on('click', contentDetail.delete);
             $("#create-btn").off().on('click', contentDetail.create);
             $("#edit-btn").off().on('click', contentDetail.edit);
+            $("#clone-btn").off().on('click', contentDetail.clone);
             $("#viewWorkflow-btn").off().on('click', contentDetail.viewWorkflow);
             $("#viewdoc-btn").off().on('click', contentDetail.viewDocs);
             $("#binasset-btn").off().on('click', contentDetail.manageFiles);
@@ -168,6 +169,14 @@
             $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Create?lastContentId=" + contentDetail.configs.contentId + "&contentTypeId=" + contentDetail.configs.contentTypeId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
+        },
+        clone: function () {
+            var _this = contentDetail;
+            $().html("");
+            $("#contentCloneModal").load("MAM/Content/CloneContent?contentId=" + _this.configs.contentId);
+            var height = window.innerHeight;
+            $("#contentCloneModal").height(height - 200);
+            $("#cloneContentWindow").modal("show");
         },
         edit: function () {
             $("#channelFilter").attr("disabled", "");
