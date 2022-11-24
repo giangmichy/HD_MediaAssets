@@ -14,6 +14,6 @@ namespace HD.Station.Contents.Data
 
         public virtual Channel? Channel { get; set; }
         [IgnoreDataMember]
-        public virtual Programme Programme { get; set; }
+        public virtual Programme? Programme { get; set; }
     }
 }

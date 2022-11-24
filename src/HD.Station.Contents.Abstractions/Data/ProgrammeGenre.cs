@@ -13,7 +13,7 @@ namespace HD.Station.Contents.Data
         public Guid GenreId { get; set; }
 
         [IgnoreDataMember]
-        public virtual Programme Programme { get; set; }
+        public virtual Programme? Programme { get; set; }
         public virtual Genre? Genre { get; set; }
     }
 }

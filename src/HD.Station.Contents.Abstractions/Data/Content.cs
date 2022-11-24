@@ -30,7 +30,7 @@ namespace HD.Station.Contents.Data {
         public string? Description { get; set; }
         public MediaStatus Status { get; set; }
         public bool Archived { get; set; }
-        public byte[] Revision { get; set; }
+        public byte[]? Revision { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? BroadcastDate { get; set; }
         public DateTimeOffset? RemovedDate { get; set; }
