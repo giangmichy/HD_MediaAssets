@@ -24,6 +24,8 @@ namespace HD.Station.Contents
 
         public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
 
+        public ContentClone ContentClone { get; set; } = new ContentClone();
+
         public string DefaultMaterialStatus { get; set; } = "Request";
         public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
         public bool AllowExportContentToExcel { get; set; }
@@ -37,7 +39,14 @@ namespace HD.Station.Contents
         public IDictionary<string,ContentColumnModel> ContentColumns { get; set; }
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
     }
-    
+
+    public class ContentClone
+    {
+        public string Prefix { get; set; }
+        public Guid[] AssetTypeIds { get; set; }
+    }
+
+
     public class JobTemplates {
         public Guid[] ContentDeleteTemplateIds { get; set; }
         public Guid[] ContentContextMenuTemplateIds { get; set; }
