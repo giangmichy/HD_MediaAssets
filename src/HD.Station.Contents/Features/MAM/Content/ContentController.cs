@@ -2116,6 +2116,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         #endregion
 
         #region create series
+        [Permission(nameof(Create))]
         public async Task<IActionResult> CloneContentAsync(Guid contentId)
         {
             var content = new Content();
@@ -2139,6 +2140,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             return View(content);
         }
+        [Permission(nameof(Create))]
         [HttpPost]
         public async Task<IActionResult> CloneContentAsync(string data, string formData, Guid contentId, [FromServices] IMetadataProvider metadataProvider, [FromServices] AssetManager assetManager, [FromServices] IAssetLocatorStore assetLocatorStore)
         {
@@ -2237,7 +2239,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                                         OriginFileName=assetModel.OriginFileName,
                                                         MimeType= assetModel.MimeType,
                                                         ReferenceAssetId = (assetModel.ReferenceAssetId != null) ? assetModel.ReferenceAssetId : assetModel.Id,
-                                                        ReferenceType = ReferenceType.ProductLink,
+                                                        ReferenceType = ReferenceType.ProductLink
+                                                        
 
 
                                                     };
