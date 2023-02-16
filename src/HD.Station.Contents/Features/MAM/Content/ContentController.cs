@@ -430,6 +430,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
             var (state, contentType) = (await _contentManager.ReadByIdAsync(id));
 
+            var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
+            if (espisode != null)
+            {
+                contentType.Episode = espisode;
+
+            }
+
             var viewModel = new ContentDetailViewModel()
             {
                 Id = id,
@@ -2113,6 +2120,24 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
             return Json(content);
         }
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> GetContentByProgrammeAsync(Guid programmeId)
+        {
+            var contentTypeId = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
+            if(contentTypeId != null)
+            {
+                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId== contentTypeId).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                return Json(content);
+            }
+
+            return NoContent();
+
+
+
+        }
+
+
         #endregion
 
         #region create series
@@ -2185,8 +2210,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             OUId = result.OUId,
                             Description = result.Description,
                             ContentSubjects = result.ContentSubjects,
-                            Episode =(result.Episode!= null) ? result.Episode : new ContentEpisode(),
-                            OTT= (result.OTT != null) ? result.OTT : new OTT(),
+                            Episode = (result.Episode != null) ? result.Episode : new ContentEpisode(),
+                            OTT = (result.OTT != null) ? result.OTT : new OTT(),
                             SerializedProperties = result.SerializedProperties
 
 
@@ -2218,7 +2243,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                         {
                                             var (stateAsset, assetModel) = await assetManager.GetActivatedAsset(result.Id, typeId, null);
 
-                                           
+
 
                                             ICollection<AssetLocator> assetLocators = new List<AssetLocator>();
                                             if (stateAsset.Succeeded)
@@ -2236,11 +2261,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                                         UploadedDate = assetModel.UploadedDate,
                                                         FileName = assetModel.FileName,
                                                         Status = assetModel.Status,
-                                                        OriginFileName=assetModel.OriginFileName,
-                                                        MimeType= assetModel.MimeType,
+                                                        OriginFileName = assetModel.OriginFileName,
+                                                        MimeType = assetModel.MimeType,
                                                         ReferenceAssetId = (assetModel.ReferenceAssetId != null) ? assetModel.ReferenceAssetId : assetModel.Id,
                                                         ReferenceType = ReferenceType.ProductLink
-                                                        
+
 
 
                                                     };
@@ -2268,9 +2293,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                                                         Path = assetClone.FileName
                                                                     };
                                                                     var (stateLocator, addLocator) = await assetLocatorStore.AddAsync(assetLocator);
-                                                                    if (stateLocator.Succeeded && addLocator!= null)
+                                                                    if (stateLocator.Succeeded && addLocator != null)
                                                                     {
-                                                                        message += "---updated ("+ addLocator.StorageLocationId + ") Locator success";
+                                                                        message += "---updated (" + addLocator.StorageLocationId + ") Locator success";
                                                                     }
 
                                                                 }
@@ -2281,7 +2306,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                                             var resultAsset = await _assetStore.GetByIdAsync(assetClone.Id);
 
                                                             var activeAsset = await _assetStore.ActiveAssetAsync(resultAsset);
-                                                           // var (stateAsset2, assetModel2) = await assetManager.GetActivatedAsset(itemClone.Id, typeId, null);
+                                                            // var (stateAsset2, assetModel2) = await assetManager.GetActivatedAsset(itemClone.Id, typeId, null);
 
                                                             message += "succeed:" + assetClone.Name;
                                                         }
@@ -2320,7 +2345,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 {
                                     Name = item.Name,
                                     Validate = StatusClone.Error,
-                                    Message = message+ " "+ex.Message
+                                    Message = message + " " + ex.Message
 
                                 };
                                 listRerort.Add(report);
