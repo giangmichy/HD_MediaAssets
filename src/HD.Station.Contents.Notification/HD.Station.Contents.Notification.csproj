@@ -19,6 +19,7 @@
     <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="HD.Station.Notification_V2" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification.Extensions.Audit" Version="$(STATION_REF_VERSION)" />
   </ItemGroup>
