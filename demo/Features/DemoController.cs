@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using HD.AspNetCore.Authorization;
+﻿using HD.AspNetCore.Authorization;
+using HD.Station.Contents.Data;
+using HD.Station.Contents.Stores;
 using HD.Station.Metadata.V2;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace HD.Station.Contents.Demo.Features
 {
@@ -12,7 +11,8 @@ namespace HD.Station.Contents.Demo.Features
     [AllowAuthenticated]
     public class DemoController : Controller
     {
-        public DemoController() {
+        public DemoController()
+        {
         }
 
         public async Task<IActionResult> IndexAsync([FromServices] IMetadataProvider metadataProvider)
@@ -32,6 +32,14 @@ namespace HD.Station.Contents.Demo.Features
         {
             var data = HttpContext.Request.Form;
             return Ok();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> QueryAsync([FromServices] IContentStore contentStore, [FromServices] ContentsDbContext dbContext)
+        {
+            var query = await contentStore.FilterPropertyAsync(dbContext.Contents, "HasContentPayment", true.ToString());
+            var count = await query.CountAsync();
+            return Json(count);
         }
     }
 }

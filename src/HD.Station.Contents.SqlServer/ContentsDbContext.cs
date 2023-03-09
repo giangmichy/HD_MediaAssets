@@ -1,5 +1,4 @@
-﻿using System;
-using HD.Data;
+﻿using HD.Data;
 using HD.Station.Contents.Censorship;
 using HD.Station.Contents.SqlServer;
 using HD.Station.HumanResource;
@@ -15,7 +14,7 @@ namespace HD.Station.Contents.Data
     {
         IOptionsSnapshot<StoreOptions> _optionsSnapshot;
         IOptions<HumanResourceOptions> _hrOptions;
-        public string AssetSchema => _optionsSnapshot.Value?.Schema??"MediaAssets";
+        public string AssetSchema => _optionsSnapshot.Value?.Schema ?? "MediaAssets";
         public string GroupSchema => _hrOptions.Value.GroupSchema;
         public ContentsDbContext(IServiceProvider serviceProvider, IOptionsSnapshot<StoreOptions> snapshot, DbContextOptions<ContentsDbContext> options, IOptions<HumanResourceOptions> hrOptions) : base(serviceProvider, options)
         {
@@ -554,6 +553,7 @@ namespace HD.Station.Contents.Data
                 .HasSchema("MediaAssets")
                 ;
         }
+
 
     }
 }
