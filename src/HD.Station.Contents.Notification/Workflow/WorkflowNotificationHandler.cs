@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+﻿using System.Text.RegularExpressions;
 using HD.Station;
 using HD.Station.Notification;
 using HD.Workflow.Core;
@@ -22,7 +19,7 @@ namespace HD.Workflow.Extensions.Notification
             INoticeEventManager eventManager,
             INotificationQueue<Notice> queue,
             ILogger<WorkflowNotificationHandler> logger
-            )
+            ) : base(logger)
         {
             _noticeManager = noticeManager;
             _eventManager = eventManager;
@@ -130,7 +127,7 @@ namespace HD.Workflow.Extensions.Notification
                 {
                     var paramName = match.Groups["param"].ToString();
 
-                    if (map.Value!=null && map.Value.ToString().StartsWith("$") && source.ContainsKey(map.Value.ToString()))
+                    if (map.Value != null && map.Value.ToString().StartsWith("$") && source.ContainsKey(map.Value.ToString()))
                     {
                         parameters[paramName] = source.GetValueOrDefault(map.Value.ToString());
                     }

@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using HD.Station.Contents;
+﻿using HD.Station.Contents;
 using HD.Station.Contents.Data;
-using HD.Station.Contents.Models;
 using HD.Station.Contents.Stores;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -26,7 +21,7 @@ namespace HD.Station.Notification.Extensions.Audit
             INotificationQueue<Notice> queue,
             IContentStore contentStore,
             ILogger<ContentMaterialStatusNoticeHandler> logger
-            )
+            ) : base(logger)
         {
             _noticeManager = noticeManager;
             _eventManager = eventManager;

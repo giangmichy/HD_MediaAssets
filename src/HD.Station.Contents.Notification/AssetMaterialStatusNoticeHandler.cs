@@ -1,11 +1,7 @@
-﻿using System;
-using System.Threading.Tasks;
-using HD.Station.Contents.Models;
+﻿using HD.Station.Contents.Models;
 using HD.Station.Contents.Stores;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
-using HD.Station.Security;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
@@ -26,7 +22,7 @@ namespace HD.Station.Notification.Extensions.Audit
             INotificationQueue<Notice> queue,
             IContentStore contentStore,
             ILogger<AssetMaterialStatusNoticeHandler> logger
-            )
+            ) : base(logger)
         {
             _noticeManager = noticeManager;
             _eventManager = eventManager;
