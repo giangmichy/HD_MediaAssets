@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using HD.Station.Contents.Data;
 using HD.Station.WebComponents.Upload;
 
 namespace HD.Station.Contents.Features.MAM.Contents.Models
@@ -18,6 +19,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public Guid? ProgrammeId { get; set; }
         public string? SerializedProperties { get; set; }
         public List<Guid>? Subjects { get; set; }
+  
 
 
     }

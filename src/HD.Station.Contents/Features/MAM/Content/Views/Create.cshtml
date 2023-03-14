@@ -151,17 +151,17 @@
                 async: true,
                 success: function(data) {
                     console.log(data);
-                        $('select[name="CollectionId"]').empty();
+                    $('select[name="CollectionId"]').empty();
+                    $('select[name="CollectionId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select collection"]'));
+                    $.each(data, function(i, e) {
                         $('select[name="CollectionId"]')
                             .append($("<option></option>")
-                                .attr("value", "")
-                                .text('@Localizer["Select collection"]'));
-                        $.each(data, function(i, e) {
-                            $('select[name="CollectionId"]')
-                                .append($("<option></option>")
-                                    .attr("value", e.Value)
-                                    .text(e.Text));
-                        });
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
 
 
 
@@ -171,6 +171,37 @@
                 }
             });
         });
+        //fill data when change CollectionId
+        $('select[name="CollectionId"]').change(function() {
+            $.ajax({
+                type: "Get",
+                url: "MAM/Content/GetContentById",
+                data: { Id: this.value },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    if (data == "" || data == null) {
+
+                        return;
+                    }
+                    console.log("ProgrammeId" + data.ProgrammeId);
+                    var propertiesObject = JSON.parse(data.SerializedProperties);
+                    //get value from properties of content
+                    HandlePropertiesObjec(propertiesObject, "content");
+                    //get value from properties of content episode
+                    if (data.Episode != null) {
+                        console.log("Get Episode");
+                        var propertiesEpisode = JSON.parse(data.Episode.SerializedProperties);
+                        HandlePropertiesObjec(propertiesEpisode, "episode");
+                    }
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        });
+
+
         //Programme group id
         handleContainerType();
         function handleContainerType() {
@@ -310,11 +341,38 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
+
+            $.ajax({
+                type: "Get",
+                url: "MAM/Content/GetContentByProgramme",
+                data: { programmeId: programmeId },
+                async: true,
+                success: function(data) {
+                    console.log(data);
+                    $('select[name="ParentId"]').empty();
+                    $('select[name="ParentId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select container"]'));
+                    $.each(data, function(i, e) {
+                        $('select[name="ParentId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+
+
+
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
         }
 
         $("#submit-btn").on('click', function(e) {
             // Eo co tac dung gi ca
-    @*var checkContentNameExist = CheckContentNameExist();
+                 @*var checkContentNameExist = CheckContentNameExist();
                 console.log("check name exist " + checkContentNameExist);
                 if (!checkContentNameExist) {
                 alert("@Localizer["Name already exists"]");
@@ -337,19 +395,35 @@
                     return;
                 }
                 else {
-                    $(`input[name="Duration"]`).val(val.totalMiliseconds());
+                    $(`input[name="Duration"]`).val(val.totalMiliseconds()); 
                 }
-            } 
-            
+            }
+
 
             $("#contentCreateForm").submit();
 
         });
         //
         $("#contentCreateForm select[multiple]").kendoMultiSelect();
+        //Fill field when select collection
+        function HandlePropertiesObjec(data, mode) {
+            let _preAttr = mode == "episode" ? "Episode_" : "";
+            for (var attr in data) {
+                console.log(attr + ":" + data[attr]);
+                if (data[attr] != null) {
+                    let nameAttr = _preAttr + attr;
+                    console.log(nameAttr + ":" + data[attr]);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               11``
+                    if ($('#' + nameAttr).length) {
+                        console.log($('#' + nameAttr));
+                        if ($('#' + nameAttr).attr("auto-data") == "true")
+                        {
+                            $('#' + nameAttr).val(data[attr]);
+                        }                        
+                    }
+                }
+            }
+        }
     });
-
-
 
     require(["jquery"], function($) {
         $("fieldset[name='Episode']").hide();
@@ -360,8 +434,8 @@
                 $(".vod").show();
             }
             else {
-                  $("fieldset[name='Episode']").hide();
-                  $(".vod").hide();
+                $("fieldset[name='Episode']").hide();
+                $(".vod").hide();
             }
         });
     })

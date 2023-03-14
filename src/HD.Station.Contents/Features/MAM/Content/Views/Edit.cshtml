@@ -34,11 +34,6 @@
         $("#contentEditForm").removeData("unobtrusiveValidation").removeData("validator");
         $.validator.unobtrusive.parse("#contentEditForm");
 
-        //Set value default for container
-        $('select[name="ParentId"]')
-            .prepend($("<option></option>")
-                .attr("value", "")
-                .text('@Localizer["Select Container"]'));
 
         $('select[name="ParentId"]').prop("selectedIndex", 0);
         //auto select programme and program when select container
@@ -378,7 +373,7 @@
         });
 
 
-        $("fieldset[name='Episode']").hide();
+       $("fieldset[name='Episode']").hide();
         $(".vod").hide();
         $("input[name='VOD']").change(function() {
             if (this.checked) {

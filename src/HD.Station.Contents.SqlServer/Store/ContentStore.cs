@@ -77,7 +77,7 @@ namespace HD.Station.Contents.SqlServer.Stores
 
         public async override Task<Content> GetByIdAsync(Guid id)
         {
-            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).FirstOrDefaultAsync();
+            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).Include(a=>a.Episode).FirstOrDefaultAsync();
 
         }
         public override IQueryable<Content> Query()

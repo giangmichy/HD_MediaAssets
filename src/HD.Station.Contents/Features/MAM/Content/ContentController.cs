@@ -428,14 +428,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             ViewData["Message"] = $"{Request.PathBase}";
 
-            var (state, contentType) = (await _contentManager.ReadByIdAsync(id));
+            var (state, contentType) = (await _contentManager.GetByIdAsync(id));
 
-            var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
-            if (espisode != null)
-            {
-                contentType.Episode = espisode;
+            //if (contentType != null)
+            //{
+            //    var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
+            //    if (espisode != null)
+            //    {
+            //        contentType.Episode = espisode;
 
-            }
+            //    }
+            //}
 
             var viewModel = new ContentDetailViewModel()
             {
@@ -2096,11 +2099,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 if (content != null)
                 {
-                    var contentModel = new ContentDetailViewModel
+
+                    var contentModel = new
                     {
                         SerializedProperties = content.SerializedProperties,
                         Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
                         ProgrammeId = content.ProgrammeId,
+                        Episode = content.Episode != null ? new
+                        {
+                            Id = content.Episode.Id,
+                            SerializedProperties = content.Episode.SerializedProperties
+                        } : null
 
 
                     };
@@ -2111,6 +2120,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             return BadRequest();
         }
+
         [HttpGet]
         [Permission("Index")]
         public async Task<IActionResult> GetContentByParentIdAsync(Guid id)
@@ -2125,9 +2135,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> GetContentByProgrammeAsync(Guid programmeId)
         {
             var contentTypeId = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
-            if(contentTypeId != null)
+            if (contentTypeId != null)
             {
-                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId== contentTypeId).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                 return Json(content);
             }
 

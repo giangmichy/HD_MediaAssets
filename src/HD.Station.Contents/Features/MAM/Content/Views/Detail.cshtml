@@ -149,6 +149,33 @@
         });
 
         $(document).ready(function () {
+            //hide VOD
+            $("#VOD").removeAttr('disabled');
+            $("fieldset[name='Episode']").hide();
+            $(".vod").hide();
+
+           if($("input[name='VOD']").attr("checked")=== "checked"){
+                    $("fieldset[name='Episode']").show();
+                    $(".vod").show();
+           }
+            $("input[name='VOD']").change(function() {
+                if (this.checked) {
+                    $("fieldset[name='Episode']").show();
+                    $(".vod").show();
+                }
+                else {
+                    $("fieldset[name='Episode']").hide();
+                    $(".vod").hide();
+                }
+            });
+
+
+
+
+
+
+
+
             if (!$("#contentDetailForm [name=Workflow]").val()) {
                 @*$("#preview-btn").attr("disabled", true);
                 $("#preview-btn").attr("title", "@Localizer["This content has invalid workflow attached!"]");*@
