@@ -1,48 +1,184 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using HD.AspNetCore.Mvc;
+using HD.Station.Security.Services;
+using MediatR;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authentication;
+using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace HD.Station.Startup
 {
-    public class Startup
+    [Feature(Required = true)]
+    public class Startup : ModuleStartup
     {
-        public Startup(IConfiguration configuration)
+        public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
-            Configuration = (IConfigurationRoot)configuration;
-        }
-        // This method gets called by the runtime. Use this method to add services to the container.
-        // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
-        public void ConfigureServices(IServiceCollection services)
-        {
-            if (Configuration["AppName"] == null || Configuration["AppName"].ToString() == "")
-            {
-                throw new System.Exception("Config AppName first");
-            }
+            services.AddOptions<ForwardedHeadersOptions>()
+                .Configure(options =>
+                {
+                    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-            services.AddHdMvc(Configuration)
-                ;
+                    // Only loopback proxies are allowed by default. Clear that restriction because forwarders are
+                    // being enabled by explicit configuration.
+                    options.KnownNetworks.Clear();
+                    options.KnownProxies.Clear();
+                    options.KnownProxies.Add(System.Net.IPAddress.Parse("127.0.0.1"));
+                })
+                .Bind(configuration.GetSection("ForwardedHeadersOptions"))
+                .Configure(options =>
+                {
+                    var knownProxies = configuration.GetSection("ForwardedHeadersOptions:KnownProxies").Get<string[]>();
+
+                    foreach (var address in knownProxies ?? Array.Empty<string>())
+                    {
+                        options.KnownProxies.Add(System.Net.IPAddress.Parse(address));
+                    }
+                });
+
+            JwtSecurityTokenHandler.DefaultMapInboundClaims = false;
+
+            var appName = configuration["AppName"] ?? configuration["App:Name"] ?? Assembly.GetAssembly(typeof(Startup))?.FullName?.Replace(".", "-") ?? "HDStation";
+
+
+            services.AddAuthentication(options =>
+            {
+                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                options.DefaultForbidScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            })
+                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+                {
+                    options.Cookie.Name = appName;
+                })
+                .AddOpenIdConnect(options =>
+                {
+                    options.Authority = configuration.GetSection("OpenIdConnect:Authority").Get<string>();
+                    //	"https://iisnet6-identity.hdstation.net";
+
+                    options.ClientId = configuration.GetSection("OpenIdConnect:ClientId").Get<string>();
+                    options.ClientSecret = configuration.GetSection("OpenIdConnect:ClientSecret").Get<string>();
+
+                    options.ResponseType = "code";
+
+                    options.Scope.Clear();
+                    options.Scope.Add("openid");
+                    options.Scope.Add("profile");
+
+                    options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+
+                    options.SaveTokens = true;
+                    options.GetClaimsFromUserInfoEndpoint = true;
+
+                    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                    {
+                        NameClaimType = "name",
+                        RoleClaimType = "role"
+                    };
+
+                    options.Events = new OpenIdConnectEvents
+                    {
+                        OnRedirectToIdentityProviderForSignOut = OnRedirectToIdentityProviderForSignOutAsync,
+                        OnAccessDenied = context =>
+                        {
+                            context.Response.Redirect("/Account/Auth/AccessDenied");
+                            return context.Response.CompleteAsync();
+                        },
+                        OnRemoteFailure = context =>
+                        {
+                            context.Response.Redirect("/Account/Auth/AccessDenied");
+                            return context.Response.CompleteAsync();
+                        }
+                    };
+
+                    options.AccessDeniedPath = "/Account/Auth/AccessDenied";
+                });
+
+            services.ConfigureExternalCookie(options =>
+            {
+                options.AccessDeniedPath = "/Account/Auth/AccessDenied";
+            });
+
+            #region HD.Station.Security.Authentication services
+            var themeServiceDescriptor = new ServiceDescriptor(typeof(IThemeManager), typeof(IdentityThemeManager), ServiceLifetime.Scoped);
+            services.Replace(themeServiceDescriptor);
+
+            services.AddScoped<ThemeClaimsManager>();
+
+            services.Configure<SecurityStampValidatorOptions>(config =>
+            {
+                config.ValidationInterval = TimeSpan.FromSeconds(100);
+            });
+
+            services.TryAdd(new ServiceDescriptor(typeof(IMenuFactory), typeof(DefaultMenuFactory), ServiceLifetime.Scoped));
+
+            #endregion
+
             services.AddKendo();
+
+            services.AddResponseCaching();
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AllowSynchronousIO = true;
+            });
+
+            services.AddMediatR(typeof(Startup));
+
+            AddDistributedCache(services, configuration, appName);
+            services.AddDataProtection().PersistKeysToDistributedCache();
+
+            services.AddSession(s =>
+            {
+                s.Cookie.HttpOnly = true;
+                s.Cookie.IsEssential = true;
+                s.Cookie.Name = appName;
+                configuration.GetSection("SessionOptions").Bind(s);
+            });
+        }
+        private async Task OnRedirectToIdentityProviderForSignOutAsync(RedirectContext context)
+        {
+            context.ProtocolMessage.IdTokenHint = await context.HttpContext.GetTokenAsync(OpenIdConnectDefaults.AuthenticationScheme, "id_token");
         }
 
-        public IConfigurationRoot Configuration;
-
-
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
         {
-            if (env.IsDevelopment())
+            app.UseCors();
+            app.UseAuthentication();
+            app.UseAuthorization();
+            app.UseSession();
+            app.UseResponseCaching();
+
+            routes.MapGet("/id_token", async (context) =>
             {
-                app.UseDeveloperExceptionPage();
+                await context.Response.WriteAsync((await context.GetTokenAsync(OpenIdConnectDefaults.AuthenticationScheme, "id_token")) ?? "xxx");
+            });
+        }
+
+        private void AddDistributedCache(IServiceCollection services, IConfigurationRoot configuration, string appName)
+        {
+            var options = configuration.GetSection("DistributedCache").Get<DistributedCacheOption>();
+
+            if (options.Provider == DistributedCacheProvider.Redis)
+            {
+                services.AddStackExchangeRedisCache(opts =>
+                {
+                    opts.Configuration = configuration.GetConnectionString("Redis");
+                    opts.InstanceName = $"{appName}-";
+                });
             }
-
-            app.UseStaticFiles();
-            app.UseStatusCodePagesWithReExecute("/error/{0}");
-
-            app.UseHdModules(env);
-
-            //app.PrintRoutesAndEndpoints();
+            else
+            {
+                services.AddDistributedCache(configuration);
+            }
         }
     }
 
