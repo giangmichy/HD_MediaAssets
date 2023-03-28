@@ -1,5 +1,7 @@
 ﻿using HD.Data;
 using HD.Station.ComponentModel;
+using HD.Station.Contents.Data;
+using HD.Station.Contents.Stores;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.WebComponents.Upload;
@@ -17,6 +19,7 @@ namespace HD.Workflow.Extensions
         protected IStore<StorageLocation, Guid> StorageLocationStore { get; set; }
         protected IStore<AssetFilterProfile, Guid> AssetFilterProfileStore { get; set; }
         protected IServiceProvider ServiceProvider { get; set; }
+
 
         public UploadProvider(
             IStore<AssetType, Guid> assetTypeStore,
@@ -191,6 +194,23 @@ namespace HD.Workflow.Extensions
                 }
             });
 
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = "IsLockForRawIngest",
+                Prompt = "Is Lock For Raw Ingest",
+                DefaultValue = false,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox,
+            });
+            Parameters.Add(new ParamInfoModel()
+            {
+                Name = "IsLockForBooking",
+                Prompt = "Is Lock For Booking",
+                DefaultValue = false,
+                SettableOnWorkflow = true,
+                FormInputType = FormInputType.Checkbox,
+            });
+
             var baseParameters = base.HardDefinedParameters() ?? new List<ParamInfoModel>();
             return baseParameters.Merge(Parameters);
         }
@@ -246,7 +266,12 @@ namespace HD.Workflow.Extensions
                 var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
                 var assetTypeId = activity.Parameters.GetOption<Guid>(UploadParamterName.ASSET_TYPE);
                 var store = ServiceProvider.GetService<IAssetStore>();
+                var contenStore = ServiceProvider.GetService<IContentStore>();
                 var replace = activity.Parameters.GetOption<bool>("ReplaceAsset");
+                var isLockForRawIngest = activity.Parameters.GetOption<bool>("IsLockForRawIngest");
+                var isLockForBooking = activity.Parameters.GetOption<bool>("IsLockForBooking");
+
+
                 if (replace && assetId != Guid.Empty && assetTypeId != Guid.Empty && store != null && externalId != Guid.Empty)
                 {
                     var others = (await store.FindAllAsync(a => a.ContentId == externalId && a.AssetTypeId == assetTypeId && a.Status != MediaStatus.Removed && a.Id != assetId))
@@ -295,16 +320,55 @@ namespace HD.Workflow.Extensions
                             {
                                 logger?.LogError("Can not set reference to owner asset. {Reason}", refState.ToString());
                             }
+
                         }
                         else
                         {
                             logger?.LogError("Can not add owner asset. {Reason}", state.ToString());
                         }
+
+
+
+
+
                     }
                 }
                 else if (createOwnerAsset)
                 {
                     logger?.LogError("OwnerAssetTypeId was not configured or asset store was not registered.");
+                }
+
+                //add properties for lock
+
+                if ((isLockForBooking || isLockForRawIngest) && contenStore != null && store != null)
+                {
+                    var asset = await store.ReadByIdAsync(assetId);
+                    if (asset == null)
+                    {
+                        logger?.LogError("Asset {assetId} could not be found.", assetId);
+                    }
+                    else
+                    {
+                        var content = await contenStore.GetByIdAsync(asset.ContentId.Value);
+                        if (content != null)
+                        {  
+                            content.IsLockedForBooking = isLockForBooking && activity.State == TaskState.Succeeded;
+                            content.IsLockedForRawIngest = isLockForRawIngest && activity.State == TaskState.Succeeded;
+                            var updateContent = await contenStore.UpdateAsync(content);
+                            if (updateContent.Succeeded)
+                            {
+                                logger?.LogInformation("Add lock for succeeded", updateContent.ToString());
+                            }
+
+
+                        }
+                        else
+                        {
+                            logger?.LogError("Can not find content to set lock");
+                        }
+                    }
+
+
                 }
 
             }
@@ -313,6 +377,7 @@ namespace HD.Workflow.Extensions
                 logger?.LogError($"Error when replace assets {ex.Message}", ex);
             }
             await base.UpdateActivityStateAsync(workflowId, activity);
+
         }
     }
 }

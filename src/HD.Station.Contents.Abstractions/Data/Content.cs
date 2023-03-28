@@ -75,5 +75,9 @@ namespace HD.Station.Contents.Data {
         public bool IsLockedForEditing { get => GetProperty<bool>(); set => SetProperty(value); }
         [NotMapped]
         public string? Rating { get => GetProperty<string>(); set => SetProperty(value); }
+        [NotMapped]
+        public bool IsLockedForRawIngest { get => GetProperty<bool>(); set => SetProperty(value); }
+        [NotMapped]
+        public bool IsLockedForBooking { get => GetProperty<bool>(); set => SetProperty(value); }
     }
 }
