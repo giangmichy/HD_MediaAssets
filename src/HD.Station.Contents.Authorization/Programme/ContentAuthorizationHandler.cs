@@ -82,7 +82,7 @@ namespace HD.Station.Security
                     || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(PermissionRequirement.Allow)
                     || operation.IsEquals(ContentOperations.Archiving)
                     || operation.Name.ToLower().Contains("upload")
-                    || operation.Name.ToLower().Contains("ingest")
+                    || (operation.Name.ToLower().Contains("ingest") && !content.IsLockedForRawIngest)
                     || operation.Name.ToLower().Contains("export")
                     ))
                     {
@@ -109,7 +109,7 @@ namespace HD.Station.Security
                 {
                     var claimValue = content.ProgrammeId.ToString().ToLower();
                     var ok = claimsPrincipal.HasClaim(c => c.Type.StartsWith(ClaimPrefix, StringComparison.OrdinalIgnoreCase)
-                    && c.Type != ClaimPrefix && c.Type!= ContentOperations.List.GetClaimType(ClaimPrefix) && c.Value.ToLower() == claimValue
+                    && c.Type != ClaimPrefix && c.Type != ContentOperations.List.GetClaimType(ClaimPrefix) && c.Value.ToLower() == claimValue
                     );
                     _logger.LogDebug($"[Content][Authorize][Prog][{content.Code}] {operation.GetType().Name}.{operation.Name} allow: {ok}");
                     return ok;
@@ -127,11 +127,12 @@ namespace HD.Station.Security
                             !isApproved
                             && hasDeleteClaim
                         );
-                    if(isApproved && !hasAdminDeleteClaim)
+                    if (isApproved && !hasAdminDeleteClaim)
                     {
                         Message = _s["Content was approved and need programme Administrator permission to delete."];
                         _logger.LogDebug($"[Content][Authorize][Prog][{content.Code}] {operation.GetType().Name}.{operation.Name} {Message}");
-                    }else if (isApproved)
+                    }
+                    else if (isApproved)
                     {
                         _logger.LogDebug($"[Content][Authorize][Prog][{content.Code}] {operation.GetType().Name}.{operation.Name} Has AdminDelete claim");
                     }
