@@ -33,7 +33,7 @@ namespace HD.Station.Contents.Metadata
         {
             if (model != null)
             {
-                var subjects = await _store.Query().Where(cs => cs.ContentId == model.Id).ToListAsync();
+                var subjects = await _store.Query().Where(cs => cs.ContentId == model.Id && !cs.Subject.Disabled).ToListAsync();
                 return new StringValues(subjects.Select(s => s.SubjectId.ToString().ToUpper()).ToArray());
             }
             return default;

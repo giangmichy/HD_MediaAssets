@@ -12,7 +12,6 @@ namespace HD.Station.Contents.Data {
         public Guid SubjectId { get; set; }
 
         [IgnoreDataMember]
-        public virtual Content Content { get; set; }
         public virtual Subject Subject { get; set; }
     }
 }

@@ -15,11 +15,11 @@ namespace HD.Station.Contents.SqlServer.Stores {
         }
 
         public async override Task<ContentSubject> GetByIdAsync(Guid id) {
-            return await Query().Include(a=>a.Content).Include(a=>a.Subject).Where(a => a.Id == id).FirstOrDefaultAsync();
+            return await Query().Include(a=>a.Subject).Where(a => a.Id == id).FirstOrDefaultAsync();
 
         }
         public override IQueryable<ContentSubject> Query() {
-            return base.Query().Include(a => a.Content).Include(a => a.Subject);
+            return base.Query().Include(a => a.Subject);
         }
 
         public async Task SetContentSubjectsAsync(Guid contentId, params Guid[] guids)
