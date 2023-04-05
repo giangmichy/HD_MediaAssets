@@ -150,6 +150,15 @@
         </div>
         <div class="form-group">
             <div class="col-md-4 control-label">
+                <label asp-for="NowShowingName">@Localizer["Now Showing Name"]:</label>
+            </div>
+            <div class="col-md-8">
+                <input asp-for="NowShowingName" class="form-control" type="text" autofocus />
+                <span asp-validation-for="NowShowingName" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
                 <label asp-for="Disabled">@Localizer["Disabled"]:</label>
             </div>
             <div class="col-md-8">

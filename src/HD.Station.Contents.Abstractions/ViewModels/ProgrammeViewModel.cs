@@ -21,6 +21,7 @@ namespace HD.Station.Contents.Data {
             set { }
         }
         public string? Description { get; set; }
+        
         public string? Color { get; set; }
         public bool Disabled { get; set; }
 
@@ -28,6 +29,7 @@ namespace HD.Station.Contents.Data {
         public Guid[]? ChannelIds { get; set; }
         public Guid[]? GenreIds { get; set; }
         public bool NowShowing { get; set; }
+        public string? NowShowingName { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
     }
 }

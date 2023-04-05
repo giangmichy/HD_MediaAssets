@@ -110,7 +110,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                 NowShowing = p.NowShowing,
                 ProgrammeGroupId = p.ProgrammeGroupId,
                 ProgrammeGroup = p.ProgrammeGroup,
-                ProgrammeGenres = p.ProgrammeGenres
+                ProgrammeGenres = p.ProgrammeGenres,
+                NowShowingName = p.NowShowingName
             });
 
             return Json(rs);
@@ -161,7 +162,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         Color = viewModel.Color,
                         Disabled = viewModel.Disabled,
                         NowShowing = viewModel.NowShowing,
-                        ProgrammeGroupId = viewModel.ProgrammeGroupId
+                        ProgrammeGroupId = viewModel.ProgrammeGroupId,
+                        NowShowingName = viewModel.NowShowingName,
                     });
                     result = State;
                     if (State == OperationResult.Success)
@@ -294,7 +296,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                     ChannelIds = pcs,
                     NowShowing = Value.NowShowing,
                     ProgrammeGroupId =Value.ProgrammeGroupId,
-                    GenreIds = Value.ProgrammeGenres?.Select(a=>a.GenreId)?.ToArray()
+                    GenreIds = Value.ProgrammeGenres?.Select(a=>a.GenreId)?.ToArray(),
+                    NowShowingName = Value.NowShowingName
                 });
             }
             catch (Exception)
@@ -340,7 +343,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         Color = viewModel.Color,
                         Disabled = viewModel.Disabled,
                         NowShowing = viewModel.NowShowing,
-                        ProgrammeGroupId = viewModel.ProgrammeGroupId
+                        ProgrammeGroupId = viewModel.ProgrammeGroupId,
+                        NowShowingName = viewModel.NowShowingName
                     });
                     if (result != OperationResult.Success)
                     {

@@ -203,14 +203,14 @@ namespace HD.Station.Startup
        })]
     public class StartupDemo : ModuleStartup
     {
-        public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
-        {
-            services.AddResponseCaching();
-        }
-        public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
-        {
-            app.UseCors();
-            app.UseResponseCaching();
-        }
+        //public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
+        //{
+        //    services.AddResponseCaching();
+        //}
+        //public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
+        //{
+        //    app.UseCors();
+        //    app.UseResponseCaching();
+        //}
     }
 }
