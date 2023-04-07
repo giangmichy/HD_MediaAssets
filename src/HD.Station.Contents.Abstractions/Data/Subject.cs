@@ -9,14 +9,14 @@ namespace HD.Station.Contents.Data
     public partial class Subject
     {       
         public Subject() {
-            ContentSubjects = new HashSet<ContentSubject>();
+           // ContentSubjects = new HashSet<ContentSubject>();
         }
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string? Description { get; set; }
         public bool Disabled { get; set; }
         public byte[]? Revision { get; set; }
-        [IgnoreDataMember]
-        public virtual ICollection<ContentSubject>? ContentSubjects { get; set; }
+        //[IgnoreDataMember]
+        //public virtual ICollection<ContentSubject>? ContentSubjects { get; set; }
     }
 }

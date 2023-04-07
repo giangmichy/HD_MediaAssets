@@ -245,11 +245,11 @@ namespace HD.Station.Contents.Data
                 //    .OnDelete(DeleteBehavior.Cascade)
                 //    .HasConstraintName("FK_ContentSubject_Content");
 
-                entity.HasOne(d => d.Subject)
-                    .WithMany(p => p.ContentSubjects)
-                    .HasForeignKey(d => d.SubjectId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("FK_ContentSubject_Subject");
+                //entity.HasOne(d => d.Subject)
+                //    .WithMany(p => p.ContentSubjects)
+                //    .HasForeignKey(d => d.SubjectId)
+                //    .OnDelete(DeleteBehavior.Restrict)
+                //    .HasConstraintName("FK_ContentSubject_Subject");
             });
 
             //modelBuilder.Entity<ContentTargetAudienceEntity>(entity => {
