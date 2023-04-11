@@ -10,6 +10,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 
 namespace HD.Workflow.Extensions
 {
@@ -259,7 +260,9 @@ namespace HD.Workflow.Extensions
 
         public async override Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
         {
+           
             var logger = ServiceProvider.GetService<ILogger<UploadProvider>>();
+            logger?.LogDebug($"[Content] [UpdateActivityStateAsync] {JsonConvert.SerializeObject(activity)}");
             try
             {
                 var assetId = activity.Parameters.GetOption<Guid>("$AssetId");

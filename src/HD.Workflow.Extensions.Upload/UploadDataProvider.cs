@@ -1,4 +1,5 @@
-﻿using HD.Station.MediaAssets;
+﻿using System.Collections.Generic;
+using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Workflow;
 using HD.Workflow.Core;
@@ -255,7 +256,20 @@ namespace HD.Station.WebComponents.Upload
                         catch (Exception) { }
                     }
 
+                    if (asset.Options != null && asset.Options.Any())
+                    {
+                        foreach(var option in asset.Options)
+                        {
+                            options[option.Key] = option.Value;
+                        }
+                    }
+                    Logger.LogDebug($"[Upload][ImportInternalAsync] asset : {asset.FileName}");
+                    Logger.LogDebug($"[Upload][ImportInternalAsync] options : {JsonConvert.SerializeObject(options)}");
+                    var skipAddJob = options.ContainsKey("SkipAddJob") && bool.Parse(options["SkipAddJob"].ToString());
+                    if (!skipAddJob)
+                    {
                     await UpdateWorkflowAsync(asset.ExternalId, uploadTypeId, TaskState.Succeeded, value.Id, asset.FileName, options);
+                    }
                     return (new OperationResult { Message = $"Asset imported. Workflow update succeeded" }.OperationSucceeded(), value);
                 }
                 catch (Exception ex)
@@ -312,7 +326,13 @@ namespace HD.Station.WebComponents.Upload
                         }
                         catch (Exception) { }
                     }
-
+                    if (asset.Options != null && asset.Options.Any())
+                    {
+                        foreach (var option in asset.Options)
+                        {
+                            options[option.Key] = option.Value;
+                        }
+                    }
                     await UpdateWorkflowAsync(asset.ExternalId, uploadTypeId, TaskState.Succeeded, value.Id, asset.FileName, options);
                     return (new OperationResult { Message = $"Asset imported. Workflow update succeeded" }.OperationSucceeded(), value);
                 }
