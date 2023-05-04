@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -277,9 +278,68 @@ namespace HD.Station.Contents.Authorization
 
         }
 
-        public Task<ResourceClaimsResult> GetResourcesAsync(Groups target, ResourceClaimsRequest request) {
-            throw new NotImplementedException();
+        public async Task<ResourceClaimsResult> GetResourcesAsync(Groups target, ResourceClaimsRequest request) {
+
+            if (target == null)
+            {
+                throw new ArgumentNullException(nameof(target));
+            }
+            var operation = request.Operation ?? PermissionRequirement.Allow;
+            var currentUser = await CurrentUserAccessor.GetCurrentUserAsync();
+            var currentUserGroupsAssignment = (await GetAssignedResourcesAsync(currentUser, PermissionRequirement.Assignment,
+                 CurrentUserAccessor.ClaimsPrincipal.IsInRole("god"), true)).ToList();
+            var all = currentUserGroupsAssignment;
+            var currentUserGroupsAssignmentId = currentUserGroupsAssignment
+               .Select(c => c.Id)
+                .ToList();
+
+            var targetUserGroups = await GetAssignedResourcesAsync(target, operation);
+            var targetUserGroupsId = targetUserGroups
+                .Select(g => g.Id)
+                .Where(i => i != Guid.Empty).ToList();
+            if (!string.IsNullOrWhiteSpace(request.FilterText))
+            {
+                var filterText = request.FilterText;
+                currentUserGroupsAssignment = currentUserGroupsAssignment.Where(u =>
+                 u.Name.Contains(filterText) || (!string.IsNullOrEmpty(u.Description) && u.Description.Contains(filterText))).ToList();
+            }
+            if (request.FilterAllowed)
+            {
+                currentUserGroupsAssignment = currentUserGroupsAssignment.Where(g => targetUserGroupsId.Contains(g.Id)).ToList();
+            }
+            
+            if(!string.IsNullOrWhiteSpace(request.FilterText) || request.FilterAllowed)
+            {
+                var parentIds = new List<Guid>();
+                var currents = currentUserGroupsAssignment;
+                while(currents.Any(a => a.ParentId.HasValue)) {
+                    var ids = currents.Where(a => a.ParentId.HasValue).Select(a => a.ParentId.Value);
+                    parentIds.AddRange(ids);
+                    currents = all.Where(a => ids.Contains(a.Id)).ToList();
+                }
+                var parents = all.Where(a => parentIds.Contains(a.Id)).Where(a => !currentUserGroupsAssignment.Select(a => a.Id).Contains(a.Id));
+                currentUserGroupsAssignment.AddRange(parents);
+            }
+
+            var managedGroupsId = new List<Guid>();
+
+            var root = new ResourceClaimViewModel()
+            {
+                Expanded = true
+            };
+            AppendTree(root,
+                currentUserGroupsAssignment
+                .Concat(targetUserGroups.Where(g => !currentUserGroupsAssignmentId.Contains(g.Id)))
+                .ToList(),
+                targetUserGroupsId,  target , currentUserGroupsAssignmentId);
+
+            return new ResourceClaimsResult
+            {
+                Data = root.Childs,
+                Request = request
+            };
         }
+      
 
         public Task<IEnumerable<Groups>> GetTargetsByClaimAsync(Claim claim, Groups type) {
             throw new NotImplementedException();
