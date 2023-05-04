@@ -42,7 +42,7 @@ namespace HD.Station.Contents.Metadata
         public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, Content model, string culture, FormMode mode)
         {
             await Task.CompletedTask;
-            return _subjectStore.Query().Select(s => new ValueOption { Value = s.Id.ToString().ToUpper(), Text = s.Name }).ToList();
+            return _subjectStore.Query().Where(m=>!m.Disabled).Select(s => new ValueOption { Value = s.Id.ToString().ToUpper(), Text = s.Name }).ToList();
         }
 
         public override async Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode)
