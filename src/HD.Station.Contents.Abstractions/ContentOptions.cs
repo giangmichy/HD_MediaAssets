@@ -43,6 +43,7 @@ namespace HD.Station.Contents
 
     public class ContentClone
     {
+        public bool Enabled { get; set; }
         public string Prefix { get; set; }
         public Guid[] AssetTypeIds { get; set; }
     }
