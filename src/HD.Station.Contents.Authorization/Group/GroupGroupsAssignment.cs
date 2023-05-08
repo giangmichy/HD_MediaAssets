@@ -22,7 +22,7 @@ namespace HD.Station.Contents.Authorization
         public override string Name => "Groups";
 
         public override string Description => "Specify the groups of group";
-        public override string PartialView => "_PagableResourcesAssignmentPartial";
+        public override string PartialView => "_ResourcesAssignmentPartialV2";
         public override object ViewOptions => new
         {
             filterAllowed = true,
