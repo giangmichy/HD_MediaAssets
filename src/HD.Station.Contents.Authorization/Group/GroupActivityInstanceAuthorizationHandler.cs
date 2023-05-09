@@ -68,16 +68,29 @@ namespace HD.Station.Contents.Authorization
                 var claimType = await this.GetClaimTypeAsync(activityOperation); // hd:station:resource:programme#@activityKey
 
                 var content = await contentStore.ReadByIdAsync(resource.ExternalId);
-                if (string.Equals(content.CreatedUser?.ToLower(), claimsPrincipal.GetName(), StringComparison.OrdinalIgnoreCase)
-                    && (
-                        activityOperation.Name.ToLower().Contains("upload")
-                        || activityOperation.Name.ToLower().Contains("ingest")
-                        || activityOperation.Name.ToLower().Contains("export")
-                    ))
+                if (!content.IsLockedForRawIngest)
                 {
-                    _logger.LogDebug("[GroupActivityAuthorize][{0}][{1}] Is Author", resource.ActivityKey, operation.Name);
-                    // Is Author
-                    return true;
+                    if (string.Equals(content.CreatedUser?.ToLower(), claimsPrincipal.GetName(), StringComparison.OrdinalIgnoreCase)
+                        && (
+                            activityOperation.Name.ToLower().Contains("upload")
+                            || activityOperation.Name.ToLower().Contains("ingest")
+                            || activityOperation.Name.ToLower().Contains("export")
+                        ))
+                    {
+                        _logger.LogDebug("[GroupActivityAuthorize][{0}][{1}] Is Author", resource.ActivityKey, operation.Name);
+                        // Is Author
+                        return true;
+                    }
+                }
+                else
+                {
+                    if (activityOperation.Name.ToLower().Contains("ingest"))
+                    {
+                        claimType = await this.GetClaimTypeAsync(new OperationAuthorizationRequirement
+                        {
+                            Name = "AdminIngest"
+                        });
+                    }
                 }
                 var orgUnits = new List<Guid>();
                 if (content.OUId.HasValue)

@@ -56,6 +56,11 @@ namespace HD.Station.Contents.Authorization
                     Name = "Download",
                     Label = "Download"
                 },
+                new OperationViewModel
+                {
+                    Name = "AdminIngest",
+                    Label = "Admin Ingest"
+                },
                 //new OperationViewModel
                 //{
                 //    Name = "AdminUpdate",
@@ -205,6 +210,11 @@ namespace HD.Station.Contents.Authorization
                 {
                     Name = "Download",
                     Label = "Download"
+                },
+                new OperationViewModel
+                {
+                    Name = "AdminIngest",
+                    Label = "Admin Ingest"
                 },
             };
 
