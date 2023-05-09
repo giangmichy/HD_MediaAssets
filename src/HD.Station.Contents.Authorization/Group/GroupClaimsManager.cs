@@ -331,7 +331,7 @@ namespace HD.Station.Contents.Authorization
                 currentUserGroupsAssignment
                 .Concat(targetUserGroups.Where(g => !currentUserGroupsAssignmentId.Contains(g.Id)))
                 .ToList(),
-                targetUserGroupsId,  target , currentUserGroupsAssignmentId);
+                targetUserGroupsId, operation.IsEquals(PermissionRequirement.Allow) || operation.IsEquals(PermissionRequirement.Assignment) ? target : null, currentUserGroupsAssignmentId);
 
             return new ResourceClaimsResult
             {
