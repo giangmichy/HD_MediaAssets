@@ -6,7 +6,7 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
 {
     public class GeneralProgrammeModel
     {
-        public string Programme { get; set; }
+        public string? Programme { get; set; }
         public int ContentsNumber { get; set; }
     }
 }

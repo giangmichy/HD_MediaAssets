@@ -6,8 +6,8 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
 {
     public class ContentStatesReport
     {
-       public ObjectState Obj1 { get; set; }
-        public ObjectState Obj2 { get; set; }
+       public ObjectState? Obj1 { get; set; }
+        public ObjectState? Obj2 { get; set; }
 
     }
     public class ObjectState
@@ -45,10 +45,10 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
     }
     public class ContentReport
     {
-        public string Name { get; set; }
-        public string CreatedUser { get; set; }
-        public string ModifiedUser { get; set; }
+        public string? Name { get; set; }
+        public string? CreatedUser { get; set; }
+        public string? ModifiedUser { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
-        public string State { get; set; }
+        public string? State { get; set; }
     }
 }

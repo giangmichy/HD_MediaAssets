@@ -14,6 +14,6 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
     public class GroupByYearContentModel
     {
         public int Count { get; set; }
-        public string Year { get; set; }
+        public string? Year { get; set; }
     } 
 }

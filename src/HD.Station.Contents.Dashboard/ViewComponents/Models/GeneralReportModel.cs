@@ -14,9 +14,9 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
     public class GeneralReportContent
     {
         public Guid Id { get; set; }
-        public string Name { get; set; }
-        public string CreatedUser { get; set; }
+        public string? Name { get; set; }
+        public string? CreatedUser { get; set; }
         public DateTime CreatedDate { get; set; }
-        public string Programme { get; set; }
+        public string? Programme { get; set; }
     }
 }
