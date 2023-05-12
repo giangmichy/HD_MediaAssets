@@ -34,10 +34,22 @@ namespace HD.Station.Contents.Metadata
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
             var wfIds = (await _programmeManager.GetAuthorizedProgrammesAsync(operation)).OrderBy(a => a.Name);
-            IEnumerable<ValueOption> wfSelectItems = null;
+
+
+
+            var wfSelectItems = new List<ValueOption>();
+
+            if (!wfIds.Any(p => p.Id == model.ProgrammeId) && mode == FormMode.Edit)
+            {
+             
+                    var value = new ValueOption { Value = model.ProgrammeId.ToString(), Text = model.Programme.Name };
+                    wfSelectItems.Add(value);              
+
+            }
+
             if (wfIds.Any())
             {
-                wfSelectItems = wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
+                wfSelectItems.AddRange(wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }));
             }
             return wfSelectItems;
         }

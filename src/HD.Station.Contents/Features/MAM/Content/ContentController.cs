@@ -509,7 +509,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> EditAsync(Guid id, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
-            var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+            var content = await store.GetByIdAsync(id);
 
             if (content == null)
             {
