@@ -30,6 +30,7 @@ namespace HD.Station.Contents
         public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
         public bool AllowExportContentToExcel { get; set; }
         public bool MetadataProfileSupport { get; set; }
+        public bool EnabledDefaultFilterByCensorshipPermission { get; set; }
     }
 
     public class UIOptions

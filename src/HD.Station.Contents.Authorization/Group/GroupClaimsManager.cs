@@ -311,7 +311,7 @@ namespace HD.Station.Contents.Authorization
             {
                 var filterText = request.FilterText;
                 currentUserGroupsAssignment = currentUserGroupsAssignment.Where(u =>
-                 u.Name.Contains(filterText) || (!string.IsNullOrEmpty(u.Description) && u.Description.Contains(filterText))).ToList();
+                 u.Name.Contains(filterText, StringComparison.OrdinalIgnoreCase) || (!string.IsNullOrEmpty(u.Description) && u.Description.Contains(filterText, StringComparison.OrdinalIgnoreCase))).ToList();
             }
             if (request.FilterAllowed)
             {

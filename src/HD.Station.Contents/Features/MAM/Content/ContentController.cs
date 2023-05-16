@@ -158,10 +158,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             else
             {
-                var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
-                if (checkAuthorizerApprover)
+                if (Options.EnabledDefaultFilterByCensorshipPermission)
                 {
-                    defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                    var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                    if (checkAuthorizerApprover)
+                    {
+                        defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                    }
                 }
             }
 
