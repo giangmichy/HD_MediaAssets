@@ -936,7 +936,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 try
                 {
-                    var metadataName = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
+                    var metadataName = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
 
 
                     _logger.LogWarning("model" + JsonConvert.SerializeObject(model));
@@ -991,7 +991,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 try
                 {
-                    var metadataName = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
+                    var metadataName = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
                     var content = await metadataProvider.SaveAsync<Content, Guid>(metadataName, model, Request.Form, ComponentModel.FormMode.Edit);
                     return Json(new UpdateContentJsonResult()
                     {
@@ -2137,7 +2137,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("Index")]
         public async Task<IActionResult> GetContentByProgrammeAsync(Guid programmeId)
         {
-            var contentTypeId = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
+            var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
             if (contentTypeId != null)
             {
                 var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
@@ -2238,7 +2238,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                             try
                             {
-                                var metadataName = Options.ContentTypes.DicValue.FirstOrDefault(x => x.Value.Id == result.ContentTypeId).Key ?? "MAM.Content";
+                                var metadataName = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == result.ContentTypeId).Key ?? "MAM.Content";
                                 _logger.LogWarning("item" + JsonConvert.SerializeObject(item));
                                 _logger.LogWarning("formCol" + JsonConvert.SerializeObject(formCol));
                                 var itemClone = await metadataProvider.SaveAsync<Content, Guid>(metadataName, item, formCol, ComponentModel.FormMode.Create);

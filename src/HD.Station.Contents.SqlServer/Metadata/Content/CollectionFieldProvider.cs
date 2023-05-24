@@ -38,7 +38,9 @@ namespace HD.Station.Contents.Metadata
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
 
-            var cTIds = (await _contentsManager.QueryAsync()).Where(m=>m.ContentTypeId== Options.ContentTypes.DicValue["MAM.ContentCollection"].Id).OrderBy(a => a.Name);
+            var contentTypeId = Options.ContentTypes.DicValue != null && Options.ContentTypes.DicValue.ContainsKey("MAM.ContentCollection") ? Options.ContentTypes.DicValue["MAM.ContentCollection"].Id : null;
+
+            var cTIds = (await _contentsManager.QueryAsync()).Where(m=>m.ContentTypeId== contentTypeId).OrderBy(a => a.Name);
             IEnumerable<ValueOption> wfSelectItems = null;
             if (cTIds.Any())
             {
