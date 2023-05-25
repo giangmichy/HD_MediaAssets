@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using HD.Station.Common.States;
 using HD.Station.Contents.Data;
@@ -28,6 +29,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
@@ -307,7 +309,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
 
                 var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
-                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
 
 
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
@@ -350,6 +352,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              RemovedUser = c.RemovedUser,
                              RemovedDate = c.RemovedDate,
                              ContentEpisode = c.Episode,
+                             OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties
                          };
 
@@ -389,6 +392,15 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             c.PackageSize = asset?.PackageSize ?? 0;
                             c.HasActiveAsset = asset != null;
                             c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
+                            if (c.OTT != null)
+                            {
+                                foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
+                                {
+                                    c.Properties.Add(item.Key, item.Value);
+
+                                }
+                            }
+                               
                             return c;
                         });
 
@@ -407,7 +419,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(new DataSourceResult() { Data = null, Total = 0, Errors = ex.Message });
             }
         }
-
+        
         [Permission("Index")]
         public async Task<IActionResult> GetAllSubjectsAsync() => Json((await _subjectManager.GetAllAsync()).OrderBy(s => s.Name).ToArray());
 

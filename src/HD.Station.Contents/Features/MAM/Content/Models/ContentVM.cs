@@ -51,6 +51,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public virtual Groups Group { get; set; }
         public string? GroupName { get => Group?.Name ?? ""; }
         public ContentEpisode? ContentEpisode { get; set; }
+        public OTT? OTT { get; set; }
         public bool IsLive { get; set; }
 
         public virtual IEnumerable<Subject> Subjects { get; set; }

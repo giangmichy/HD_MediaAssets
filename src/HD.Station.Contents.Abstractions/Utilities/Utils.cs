@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -26,6 +27,27 @@ namespace HD.Station.Contents {
             catch {
                 return "";
             }
+        }
+    }
+    public static class ObjectUtil
+    {
+        public static Dictionary<string, string> ObjectToDictionary(object obj, string name)
+        {
+            Dictionary<string, string> ret = new Dictionary<string, string>();
+            foreach (PropertyInfo prop in obj.GetType().GetProperties())
+            {
+                string propName = prop.Name;
+                var val = obj.GetType().GetProperty(propName).GetValue(obj, null);
+                if (val != null)
+                {
+                    ret.Add(name + propName, val.ToString());
+                }
+                else
+                {
+                    ret.Add(name + propName, null);
+                }
+            }
+            return ret;
         }
     }
 }
