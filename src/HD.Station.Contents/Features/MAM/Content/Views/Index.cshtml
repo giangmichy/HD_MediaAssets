@@ -309,6 +309,17 @@
         <span class="icon icon-#:Icon#"></span>
     </div>
 </script>
+<script type="text/x-kendo-template" id="contentExtendInfoTemplate">
+    <div style="line-height:34px;" class="alert-#:ClassColor#" title="#:Title#">
+        <span class="icon icon-#:Icon#"></span>
+    </div>
+</script>
+<script id="checkboxTemplate" type="text/x-kendo-template">
+    <label disabled class="custom-control custom-checkbox" style="display:inline">
+        <input disabled type="checkbox" #= data == 'True' || data == '1' ? checked="checked" : "" # class="custom-control-input-dis mobile-Display">
+        <span disabled class="custom-control-indicator" style="position:relative;left:15px;cursor:pointer"></span>
+    </label>
+</script>
 <script>
 
     window.mobileCheck = function() {
@@ -392,6 +403,17 @@
         var value = properties[key];
         if (value != undefined && value != null) {
             return value;
+        } else {
+            return "";
+        }
+    }
+    function RenderCheckBox(data, key) {
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null) {
+            var template = kendo.template($("#checkboxTemplate").html());
+                var elementObj = template(value);
+                return elementObj;
         } else {
             return "";
         }
