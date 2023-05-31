@@ -315,10 +315,15 @@
     </div>
 </script>
 <script id="checkboxTemplate" type="text/x-kendo-template">
-    <label disabled class="custom-control custom-checkbox" style="display:inline">
-        <input disabled type="checkbox" #= data == 'True' || data == '1' ? checked="checked" : "" # class="custom-control-input-dis mobile-Display">
-        <span disabled class="custom-control-indicator" style="position:relative;left:15px;cursor:pointer"></span>
-    </label>
+    #if(data == 'True' || data == 'true' || data == '1'){#
+    <div style="line-height:34px;" class="alert-success">
+        <span class="icon icon-check"></span>
+    </div>
+   
+    #}else{#
+    
+    #}#
+    
 </script>
 <script>
 
