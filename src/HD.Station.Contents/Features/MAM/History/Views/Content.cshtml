@@ -162,7 +162,7 @@
                         .Visible(false)
                         .Modal(true)
                         .Draggable(true)
-                        .Width(700)
+                        .Deferred()
                         )
 
                     <div id="gridLogContent-CompareView"  class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
@@ -285,7 +285,7 @@ else
             .Visible(false)
             .Modal(true)
             .Draggable(true)
-            .Width(700).Deferred()
+            .Deferred()
             )
         <div id="gridLogContent-CompareView" class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
             <div class="flex-0">
@@ -299,7 +299,11 @@ else
 }
 <script type="text/x-kendo-template" id="template">
     <div id="details-container">
-        <p>#= Description #</p>
+        #try{ #
+            <pre>#: JSON.stringify(JSON.parse(Description), null, '\t') #</pre>
+        # } catch(e) {#
+        <pre>#: JSON.stringify(Description, null, '\t') #</pre>
+        #}#
     </div>
 </script>
 <script id="ContentHistoryAuditDescription" type="text/x-kendo-template">
@@ -398,7 +402,7 @@ else
         }
         return data.Description;
     }
-    require(["jquery", 'kendo.grid.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
+    require(["jquery", 'kendo.grid.min','kendo.all.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
         // put deferred grid javascript inside require
         @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
     @Html.Kendo().DeferredScriptsFor("Details", false);
@@ -548,6 +552,12 @@ else
             var wnd = $("#Details").data("kendoWindow");
 
             wnd.content(detailsTemplate(dataItem));
+            //console.log(JSON.parse($("#details-container").text()));
+            //var tv = $("#details-container").kendoTreeView({
+            //    expanded: true,
+            //    dataSource: JSON.parse($("#details-container").text())
+            //}).data("kendoTreeView");
+
             wnd.center().open();
         }
 
