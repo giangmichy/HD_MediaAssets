@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using HD;
 using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
@@ -18,6 +20,7 @@ using HD.Station.Security.Data;
 using HD.Workflow;
 using HD.Workflow.Data;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -116,7 +119,7 @@ namespace HD.Station.Contents.Manager
         public async Task<OperationResult> PreCreateCheckAsync(Content content)
         {
             var _checkOption = _options?.SecurityOptions?.CheckDuplicateContentName;
-            var _checkRemoved = _options?.SecurityOptions?.CheckDuplicateWithRemovedContent??true;
+            var _checkRemoved = _options?.SecurityOptions?.CheckDuplicateWithRemovedContent ?? true;
             var removedStatus = new MediaStatus[] { MediaStatus.Purged, MediaStatus.Removed };
             if (!string.IsNullOrEmpty(_checkOption))
             {
@@ -235,13 +238,32 @@ namespace HD.Station.Contents.Manager
             }
             var props = content.Properties;
             var properties = content.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>());
+
+            //var origins = new Dictionary<string, object?>();
+            Dictionary<string, object?> currents = new Dictionary<string, object?>();
+            var originContent = await _contentStore.Query().Where(a => a.Id == content.Id).AsNoTracking().FirstOrDefaultAsync();
+            if (originContent != null)
+            {
+                var nameofInEntity = typeof(Entity).GetProperties().Select(a => a.Name).ToList();
+                foreach (PropertyInfo prop in content.GetType().GetProperties().Where(a => !nameofInEntity.Contains(a.Name)))
+                {
+                    string propName = prop.Name;
+                    var val = content.GetType().GetProperty(propName).GetValue(content, null);
+                    var originVal = originContent.GetType().GetProperty(propName).GetValue(originContent, null);
+                    if (val?.ToString() != originVal?.ToString())
+                    {
+                        currents[propName] = val;
+                    }
+                }
+            }
+
             var state = await _contentStore.UpdateAsync(content);
 
             if (state.Succeeded)
             {
-                if (content.ChangedProperties.Any())
+                if (content.ChangedProperties.Any() || currents.Any())
                 {
-                    await NotificationService.NoticeAsync(content, new ContentChangeEvent() { Name = "PropertiesModified", ContentId = content.Id, ChangedProperties = properties });
+                    await NotificationService.NoticeAsync(content, new ContentChangeEvent() { Name = "PropertiesModified", ContentId = content.Id, ChangedProperties = properties, ChangedFields = currents });
                 }
             }
             return state;
@@ -525,7 +547,7 @@ namespace HD.Station.Contents.Manager
                 case ContentFilterProfile.HasFiles:
                     var assetTypes = new List<Guid>();
 
-                    if (assetTypeIds!= null && assetTypeIds.Any())
+                    if (assetTypeIds != null && assetTypeIds.Any())
                     {
                         assetTypes.AddRange(assetTypeIds);
                     }
@@ -779,7 +801,7 @@ namespace HD.Station.Contents.Manager
             try
             {
                 var contentRunlogExists = await _contentRunLogsStore.FindAsync(m => m.ContentId == contentRun.ContentId && m.DateTime == contentRun.DateTime && m.Issuer == contentRun.Issuer);
-                if (contentRunlogExists== null)
+                if (contentRunlogExists == null)
                 {
                     var rs = await _contentRunLogsStore.AddAsync(contentRun);
                     if (rs.State.Succeeded)

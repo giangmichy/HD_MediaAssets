@@ -93,6 +93,13 @@ namespace HD.Station.Contents.Features.MAM.History
             return View();
         }
 
+        //[HttpGet]
+        //[Permission(nameof(Operations.Read))]
+        //public async Task<IActionResult> TestAsync()
+        //{
+        //    return View(new ContentLogViewModel() { });
+        //}
+
         [HttpPost]
         [Permission(nameof(Operations.Read))]
         public async Task<IActionResult> ReadAsync([DataSourceRequest]DataSourceRequest request, Guid id,[FromForm]string filterText,ContentHistoryType contentHistoryType)

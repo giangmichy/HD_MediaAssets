@@ -155,7 +155,35 @@ namespace HD.Station.Contents.SqlServer.Stores
                 return await cnn.QueryFirstOrDefaultAsync<string>($"select MediaAssets.{fn}(@programmeId, @organizationalUnitId)", new { programmeId, organizationalUnitId = organizationalUnitId ?? Guid.Empty });
             }
         }
+        public async override Task<(OperationResult State, Content Value)> AddAsync(Content entity)
+        {
+            try
+            {
+                var value = await DbContext.AddAsync(entity);
+                await DbContext.SaveChangesAsync(CancellationToken);
+                //add log
 
+                var description = string.Join(", ", value.Properties.Where(p => p.CurrentValue != null).Select(p => $"\"{p.Metadata.Name}\": \"{p.CurrentValue}\""));
+                var contentLog = new ContentLog
+                {
+                    ContentId = value.Entity.Id,
+                    Name = "Inserted",
+                    Description = "{" + description + "}",
+                    CreatedDate = DateTimeOffset.Now,
+                    User = entity.CreatedUser
+                };
+                await DbContext.AddAsync(contentLog);
+                await DbContext.SaveChangesAsync(CancellationToken);
+                return (OperationResult.Success, value.Entity);
+
+            }
+            catch(Exception ex)
+            {
+                return (OperationResult.Failed(ex), null);
+            }
+        } 
+
+        
         public async override Task<OperationResult> UpdateAsync(Content entity)
         {
             try
@@ -178,7 +206,30 @@ namespace HD.Station.Contents.SqlServer.Stores
                 entry.Property(c => c.SerializedProperties).IsModified = false;
                 entry.Reference(c => c.Episode).IsModified = false;
 
-                EntityEntry<ContentEpisode> episodeEntry = null;
+                var origins = new Dictionary<string, object?>();
+                var currents = new Dictionary<string, object?>();
+                var description = "";
+
+                description = string.Join(", ", entry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => $"\"{p.Metadata.Name}\": \"{p.OriginalValue} -> {p.CurrentValue}\""));
+                //foreach (var property in entry.Properties)
+                //{
+                //    switch (entry.State)
+                //    {
+                //        case EntityState.Added:
+                //            description += $"{property.Metadata.Name}: null -> {property.CurrentValue};";
+                //            break;
+                //        case EntityState.Deleted:
+                //            description += $"{property.Metadata.Name}: {property.OriginalValue} -> null;";
+                //            break;
+                //        case EntityState.Modified:
+                //            description += $"{property.Metadata.Name}: {property.OriginalValue} -> {property.CurrentValue};";
+                //            break;
+                //        default: break;
+
+                //    }
+                //}
+
+                EntityEntry <ContentEpisode> episodeEntry = null;
 
                 if (entity.Episode != null)
                 {
@@ -188,6 +239,11 @@ namespace HD.Station.Contents.SqlServer.Stores
                     {
                         episodeEntry.CurrentValues.SetValues(entity.Episode);
                         episodeEntry.Property(c => c.RunsCount).IsModified = false;
+                        if (episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
+                        {
+                            var descriptionEpisode = string.Join(", ", episodeEntry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => $"\"{p.Metadata.Name}\": \"{p.OriginalValue} -> {p.CurrentValue}\""));
+                            description += (", \"Episode\": { " + descriptionEpisode + " }");
+                        }
                     }
 
                 }
@@ -220,8 +276,20 @@ namespace HD.Station.Contents.SqlServer.Stores
 
                 if (entity.ChangedProperties.Any())
                 {
+                    var descriptionProperties = string.Join("; ", entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()).Select(p => $"{p.Key}: {p.Value}"));
+                    description += ("; SerializedProperties: { " + descriptionProperties + " }");
                     await UpdatePropertiesAsync(entity.Id, entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()));
                 }
+                var contentLog = new ContentLog
+                {
+                    ContentId= entity.Id,
+                    Name = "Modified",
+                    Description = "{" + description + "}",
+                    CreatedDate = DateTimeOffset.Now,
+                    User = entity.ModifiedUser
+                };
+                await DbContext.AddAsync(contentLog);
+                await DbContext.SaveChangesAsync(CancellationToken);
                 return OperationResult.Success;
             }
             catch (Exception ex)

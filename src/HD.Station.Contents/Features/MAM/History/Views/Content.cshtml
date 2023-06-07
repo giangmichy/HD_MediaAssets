@@ -99,34 +99,37 @@
                     </div>
                 </div>
                 <div id="gridLogContent-Container" class="grid-container">
-                    @(Html.Kendo()
-            .Grid(mockList)
-            .Name("gridLogContent")
-            .Columns(columns =>
-            {
-                foreach (var property in properties)
+                    @(
+                    Html.Kendo()
+                .Grid(mockList)
+                .Name("gridLogContent")
+                .Columns(columns =>
                 {
-                    if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                    foreach (var property in properties)
                     {
-                        var attr = property.GetCustomAttribute<GridDisplayAttribute>();
-                        var name = attr.Name ?? property.Name;
-                        var bound = columns.Bound(name)
-                                           .Sortable(attr.Sortable)
-                                           .Filterable(attr.Filterable)
-                                           .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
-                                           .Width(attr.Width)
-                                           .Groupable(attr.Groupable);
-                        if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                        if (property.HasCustomAttribute<GridDisplayAttribute>(false))
                         {
-                            bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
-                        }
-                        else if (name.Equals(nameof(HistoryContentModel.Description)))
-                        {
-                            bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
+                            var attr = property.GetCustomAttribute<GridDisplayAttribute>();
+                            var name = attr.Name ?? property.Name;
+                            var bound = columns.Bound(name)
+                                               .Sortable(attr.Sortable)
+                                               .Filterable(attr.Filterable)
+                                               .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
+                                               .Width(attr.Width)
+                                               .Groupable(attr.Groupable);
+                            if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                            {
+                                bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                            }
+                            else if (name.Equals(nameof(HistoryContentModel.Description)))
+                            {
+                                bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
+                            }
                         }
                     }
-                }
-            })
+
+                    columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);
+                })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
             .NoRecords(x => x.Template(Localizer["No records found"].Value))
             .HtmlAttributes(new { @class = "k-grid-dynamic h-100" })
@@ -154,6 +157,14 @@
             )
             .Deferred()
             )
+                    @(Html.Kendo().Window().Name("Details")
+                        .Title("Details")
+                        .Visible(false)
+                        .Modal(true)
+                        .Draggable(true)
+                        .Width(700)
+                        )
+
                     <div id="gridLogContent-CompareView"  class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
                         <div class="flex-0">
                             <span id="compareStatus" style="margin-top: 5px;"></span>
@@ -238,6 +249,8 @@ else
                         }
                     }
                 }
+                columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);
+
             })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
             .NoRecords(x => x.Template(Localizer["No records found"].Value))
@@ -266,6 +279,14 @@ else
             )
             .Deferred()
             )
+
+        @(Html.Kendo().Window().Name("Details")
+            .Title("Details")
+            .Visible(false)
+            .Modal(true)
+            .Draggable(true)
+            .Width(700).Deferred()
+            )
         <div id="gridLogContent-CompareView" class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
             <div class="flex-0">
                 <span id="compareStatus" style="margin-top: 5px;"></span>
@@ -276,6 +297,11 @@ else
         </div>
     </div>
 }
+<script type="text/x-kendo-template" id="template">
+    <div id="details-container">
+        <p>#= Description #</p>
+    </div>
+</script>
 <script id="ContentHistoryAuditDescription" type="text/x-kendo-template">
     @*Audit*@
     @*<span onclick="ViewDetailAuditDescription(#=data.Audit.Id#)">#=Description#</span>*@
@@ -375,6 +401,7 @@ else
     require(["jquery", 'kendo.grid.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
         // put deferred grid javascript inside require
         @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
+    @Html.Kendo().DeferredScriptsFor("Details", false);
         InitEventGrid();
         function InitEventGrid() {
             var getData = function () {
@@ -513,5 +540,16 @@ else
             }
             return rs;
         };
+        var detailsTemplate = kendo.template($("#template").html());
+        function showDetails(e) {
+            e.preventDefault();
+
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            var wnd = $("#Details").data("kendoWindow");
+
+            wnd.content(detailsTemplate(dataItem));
+            wnd.center().open();
+        }
+
     });
 </script>
