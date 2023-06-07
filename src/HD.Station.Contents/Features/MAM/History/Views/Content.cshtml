@@ -127,8 +127,19 @@
                             }
                         }
                     }
+                      var details = string.Format("<button class='btn btn-sm btn-info-outline showDetail' onclick='showDetails(this)' title='{0}'><span class='icon icon-action-detail'></span>{0}</button>",
+               Localizer["Details"].Value);
 
-                    columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);
+             
+                var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
+                //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
+
+                columns
+                .Template(btnTemplate)
+                .HtmlAttributes(new { @class = "action-col" })
+                .Width(150)
+                .Title(" ");
+                    @*columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);*@
                 })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
             .NoRecords(x => x.Template(Localizer["No records found"].Value))
@@ -249,7 +260,18 @@ else
                         }
                     }
                 }
-                columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);
+                var details = string.Format("<button class='btn btn-sm btn-info-outline showDetail' onclick='showDetails(this)' title='{0}'><span class='icon icon-action-detail'></span>{0}</button>",
+               Localizer["Details"].Value);
+
+             
+                var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
+                //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
+
+                columns
+                .Template(btnTemplate)
+                .HtmlAttributes(new { @class = "action-col" })
+                .Width(150)
+                .Title(" ");
 
             })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
@@ -544,22 +566,30 @@ else
             }
             return rs;
         };
-        var detailsTemplate = kendo.template($("#template").html());
-        function showDetails(e) {
-            e.preventDefault();
+        //var detailsTemplate = kendo.template($("#template").html());
 
-            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
-            var wnd = $("#Details").data("kendoWindow");
+        //function showDetails(e) {
+        //    e.preventDefault();
+        //    var dataItem = $("#gridLogContent").data("kendoGrid").dataItem($(e.currentTarget).closest("tr"));
+        //    var wnd = $("#Details").data("kendoWindow");
 
-            wnd.content(detailsTemplate(dataItem));
-            //console.log(JSON.parse($("#details-container").text()));
-            //var tv = $("#details-container").kendoTreeView({
-            //    expanded: true,
-            //    dataSource: JSON.parse($("#details-container").text())
-            //}).data("kendoTreeView");
+        //    wnd.content(detailsTemplate(dataItem));
+           
+        //    wnd.center().open();
+        //}
 
-            wnd.center().open();
-        }
+        
 
     });
+
+    function showDetails(e) {
+        //e.preventDefault();
+        var detailsTemplate = kendo.template($("#template").html());
+        var dataItem = $("#gridLogContent").data("kendoGrid").dataItem($(e).closest("tr"));
+        var wnd = $("#Details").data("kendoWindow");
+
+        wnd.content(detailsTemplate(dataItem));
+
+        wnd.center().open();
+    }
 </script>
