@@ -27,6 +27,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using HD.Station.Security.Data;
+using System.Security.Claims;
+using HD.Station.Audit.Stores;
+using HD.Station.Audit;
 
 namespace HD.Station.Contents.SqlServer.Stores
 {
@@ -36,12 +40,14 @@ namespace HD.Station.Contents.SqlServer.Stores
         private ContentsDbContext _contentsDbContext;
         private IMemoryCache _cache;
         private ILogger _logger;
+        private IAuditStore _auditStore;
         public ContentOptions Options { get; set; }
         StoreOptions _storeOptions;
 
         public ContentStore(ContentsDbContext context, IServiceProvider serviceProvider, IMemoryCache cache, ILogger<ContentStore> logger
             , IOptionsSnapshot<ContentOptions> options
-            , IOptions<StoreOptions> storeOptions
+            , IOptions<StoreOptions> storeOptions,
+            IAuditStore auditStore
             ) : base(context, serviceProvider)
         {
             _contentsDbContext = context;
@@ -49,6 +55,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             _logger = logger;
             Options = options.Value;
             _storeOptions = storeOptions.Value;
+            _auditStore = auditStore;
         }
 
         public Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate)
@@ -160,20 +167,41 @@ namespace HD.Station.Contents.SqlServer.Stores
             try
             {
                 var value = await DbContext.AddAsync(entity);
-                await DbContext.SaveChangesAsync(CancellationToken);
+
+                
+
+                await DbContext.SaveChangesAsync();
                 //add log
 
-                var description = string.Join(", ", value.Properties.Where(p => p.CurrentValue != null).Select(p => $"\"{p.Metadata.Name}\": \"{p.CurrentValue}\""));
-                var contentLog = new ContentLog
+                var audit =
+                new Audit.Audit
                 {
-                    ContentId = value.Entity.Id,
-                    Name = "Inserted",
-                    Description = "{" + description + "}",
-                    CreatedDate = DateTimeOffset.Now,
-                    User = entity.CreatedUser
+                    CurrentValues = JsonConvert.SerializeObject(value.Properties.Where(p => (p.CurrentValue != null))
+                    .ToDictionary(a => a.Metadata.Name, a => a.CurrentValue)),
+                    OriginalValues = "{}",
+                    Database = DbContext.Database.GetDbConnection().Database,
+                    App = "HD.Station",
+                    Schema = _storeOptions.Schema,
+                    Table = nameof(Content),
+                    KeyValues = JsonConvert.SerializeObject(new Dictionary<string, object>() { { nameof(Content.Id), value.Entity.Id } }),
+                    User = HttpContext?.User?.GetName(),
+                    State = "Inserted",
+                    DateTime = DateTimeOffset.Now
                 };
-                await DbContext.AddAsync(contentLog);
-                await DbContext.SaveChangesAsync(CancellationToken);
+
+                var stateAudit = await _auditStore.AddAsync(audit);
+
+                //var description = string.Join(", ", value.Properties.Where(p => p.CurrentValue != null).Select(p => $"\"{p.Metadata.Name}\": \"{p.CurrentValue}\""));
+                //var contentLog = new ContentLog
+                //{
+                //    ContentId = value.Entity.Id,
+                //    Name = "Inserted",
+                //    Description = "{" + description + "}",
+                //    CreatedDate = DateTimeOffset.Now,
+                //    User = entity.CreatedUser
+                //};
+                //await DbContext.AddAsync(contentLog);
+                //await DbContext.SaveChangesAsync(CancellationToken);
                 return (OperationResult.Success, value.Entity);
 
             }
@@ -256,7 +284,24 @@ namespace HD.Station.Contents.SqlServer.Stores
                 //{
                 //    episodeEntry.State = EntityState.Unchanged;
                 //}
+                var audit =
+                   new Audit.Audit
+                   {
+                       CurrentValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
+                       .ToDictionary(a => a.Metadata.Name, a => a.CurrentValue)),
+                       OriginalValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
+                       .ToDictionary(a => a.Metadata.Name, a => a.OriginalValue)),
+                       Database = DbContext.Database.GetDbConnection().Database,
+                       Schema = _storeOptions.Schema,
+                       App = "HD.Station",
+                       Table = nameof(Content),
+                       KeyValues = JsonConvert.SerializeObject(new Dictionary<string, object>() { { nameof(Content.Id), entity.Id } }),
+                       User = HttpContext?.User?.GetName(),
+                       State = EntityState.Modified.DisplayValue(),
+                       DateTime = DateTimeOffset.Now
+                   };
 
+                var stateAudit = await _auditStore.AddAsync(audit);
                 if (entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue)
                     || (episodeEntry != null && episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
                     )
@@ -273,23 +318,30 @@ namespace HD.Station.Contents.SqlServer.Stores
                     }
                     await DbContext.SaveChangesAsync(CancellationToken);
                 }
-
+               
                 if (entity.ChangedProperties.Any())
                 {
                     var descriptionProperties = string.Join("; ", entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()).Select(p => $"{p.Key}: {p.Value}"));
                     description += ("; SerializedProperties: { " + descriptionProperties + " }");
                     await UpdatePropertiesAsync(entity.Id, entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()));
                 }
-                var contentLog = new ContentLog
-                {
-                    ContentId= entity.Id,
-                    Name = "Modified",
-                    Description = "{" + description + "}",
-                    CreatedDate = DateTimeOffset.Now,
-                    User = entity.ModifiedUser
-                };
-                await DbContext.AddAsync(contentLog);
+
+
+                //var contentLog = new ContentLog
+                //{
+                //    ContentId= entity.Id,
+                //    Name = "Modified",
+                //    Description = "{" + description + "}",
+                //    CreatedDate = DateTimeOffset.Now,
+                //    User = entity.ModifiedUser
+                //};
+
+                
+                //await DbContext.AddAsync(contentLog);
                 await DbContext.SaveChangesAsync(CancellationToken);
+
+                
+
                 return OperationResult.Success;
             }
             catch (Exception ex)

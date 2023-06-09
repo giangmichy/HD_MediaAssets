@@ -134,11 +134,11 @@
                 var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
                 //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
 
-                columns
+               @* columns
                 .Template(btnTemplate)
                 .HtmlAttributes(new { @class = "action-col" })
                 .Width(150)
-                .Title(" ");
+                .Title(" ");*@
                     @*columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);*@
                 })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
@@ -267,11 +267,11 @@ else
                 var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
                 //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
 
-                columns
+               @* columns
                 .Template(btnTemplate)
                 .HtmlAttributes(new { @class = "action-col" })
                 .Width(150)
-                .Title(" ");
+                .Title(" ");*@
 
             })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
