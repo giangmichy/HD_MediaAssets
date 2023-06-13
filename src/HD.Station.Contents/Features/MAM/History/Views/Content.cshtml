@@ -168,13 +168,7 @@
             )
             .Deferred()
             )
-                    @(Html.Kendo().Window().Name("Details")
-                        .Title("Details")
-                        .Visible(false)
-                        .Modal(true)
-                        .Draggable(true)
-                        .Deferred()
-                        )
+                  
 
                     <div id="gridLogContent-CompareView"  class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
                         <div class="flex-0">
@@ -302,13 +296,6 @@ else
             .Deferred()
             )
 
-        @(Html.Kendo().Window().Name("Details")
-            .Title("Details")
-            .Visible(false)
-            .Modal(true)
-            .Draggable(true)
-            .Deferred()
-            )
         <div id="gridLogContent-CompareView" class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
             <div class="flex-0">
                 <span id="compareStatus" style="margin-top: 5px;"></span>
@@ -427,7 +414,6 @@ else
     require(["jquery", 'kendo.grid.min','kendo.all.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
         // put deferred grid javascript inside require
         @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
-    @Html.Kendo().DeferredScriptsFor("Details", false);
         InitEventGrid();
         function InitEventGrid() {
             var getData = function () {
@@ -582,14 +568,14 @@ else
 
     });
 
-    function showDetails(e) {
-        //e.preventDefault();
-        var detailsTemplate = kendo.template($("#template").html());
-        var dataItem = $("#gridLogContent").data("kendoGrid").dataItem($(e).closest("tr"));
-        var wnd = $("#Details").data("kendoWindow");
+    //function showDetails(e) {
+    //    //e.preventDefault();
+    //    var detailsTemplate = kendo.template($("#template").html());
+    //    var dataItem = $("#gridLogContent").data("kendoGrid").dataItem($(e).closest("tr"));
+    //    var wnd = $("#Details").data("kendoWindow");
 
-        wnd.content(detailsTemplate(dataItem));
+    //    wnd.content(detailsTemplate(dataItem));
 
-        wnd.center().open();
-    }
+    //    wnd.center().open();
+    //}
 </script>
