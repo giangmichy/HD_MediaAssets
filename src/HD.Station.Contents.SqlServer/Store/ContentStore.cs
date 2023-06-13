@@ -288,9 +288,9 @@ namespace HD.Station.Contents.SqlServer.Stores
                    new Audit.Audit
                    {
                        CurrentValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.CurrentValue)),
+                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.CurrentValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()),Formatting.Indented))),
                        OriginalValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.OriginalValue)),
+                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ?  a.OriginalValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => JsonConvert.DeserializeObject<JObject>(a.OriginalValue.ToString())[p]), Formatting.Indented))),
                        Database = DbContext.Database.GetDbConnection().Database,
                        Schema = _storeOptions.Schema,
                        App = "HD.Station",
@@ -316,7 +316,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                                string.Join(", ", episodeEntry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => p.Metadata.Name)));
                         }
                     }
-                    await DbContext.SaveChangesAsync(CancellationToken);
+                    await DbContext.SaveChangesAsync();
                 }
                
                 if (entity.ChangedProperties.Any())
@@ -338,7 +338,7 @@ namespace HD.Station.Contents.SqlServer.Stores
 
                 
                 //await DbContext.AddAsync(contentLog);
-                await DbContext.SaveChangesAsync(CancellationToken);
+                await DbContext.SaveChangesAsync();
 
                 
 
