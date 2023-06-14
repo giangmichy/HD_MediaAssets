@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -279,10 +280,17 @@ namespace HD.Station.Contents.Manager
             {
                 return state;
             }
+           
             content.Status = MediaStatus.Removed;
             content.RemovedDate = DateTimeOffset.Now;
             content.RemovedUser = _currentUserAccessor.ClaimsPrincipal.GetName();
             var result = await _contentStore.UpdateAsync(content);
+            if (result.Succeeded)
+            {
+                var changedFields = new Dictionary<string, object?>();
+                changedFields.Add(nameof(Content.Status), MediaStatus.Removed.StringValue());
+                await NotificationService.NoticeAsync(content, new ContentChangeEvent() { Name = "Removed", ContentId = content.Id, ChangedFields = changedFields, ChangedProperties = new Dictionary<string, object?>() });
+            }
             return result;
         }
 
@@ -721,7 +729,7 @@ namespace HD.Station.Contents.Manager
             }
         }
 
-        public Task<OperationResult> DeleteRangeAsync(IEnumerable<Content> data)
+        public async Task<OperationResult> DeleteRangeAsync(IEnumerable<Content> data)
         {
             foreach (var item in data)
             {
@@ -729,7 +737,17 @@ namespace HD.Station.Contents.Manager
                 item.RemovedDate = DateTimeOffset.Now;
                 item.RemovedUser = UserAccessor.ClaimsPrincipal.GetName();
             }
-            return UpdateRangeAsync(data);
+            var state = await UpdateRangeAsync(data);
+            if (state.Succeeded)
+            {
+                foreach (var item in data)
+                {
+                    var changedFields = new Dictionary<string, object?>();
+                    changedFields.Add(nameof(Content.Status), MediaStatus.Removed.StringValue());
+                    await NotificationService.NoticeAsync(item, new ContentChangeEvent() { Name = "Removed", ContentId = item.Id, ChangedFields = changedFields , ChangedProperties = new Dictionary<string, object?>()});
+                }
+            }
+            return state;
         }
 
         public async Task<OperationResult> SetOrganizationalUnitAsync(Guid id, Guid orgUnitId)
