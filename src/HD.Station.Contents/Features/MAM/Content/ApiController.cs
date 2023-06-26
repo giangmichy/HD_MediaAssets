@@ -218,7 +218,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              ModifiedUser = c.ModifiedUser,
                              CreatedDate = c.CreatedDate,
                              BroadcastDate = c.BroadcastDate,
-                             ContentEpisode= (e!=null) ? new ContentEpisodeViewModel
+                             ContentEpisode = (e != null) ? new ContentEpisodeViewModel
                              {
                                  Id = e.Id,
                                  ContentSeriesId = e.ContentSeriesId,
@@ -505,6 +505,35 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
             }
         }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> UpdatePropertiesAsync([FromBody] Guid id, [FromBody] IDictionary<string, object> options)
+        {
+
+            if (id == Guid.Empty)
+            {
+                return Json(OperationResult.Failed(null, "Arg Id required and cannot be empty"));
+            }
+
+            try
+            {
+                var content = await _contentStore.ReadByIdAsync(id);
+                if (content == null)
+                {
+                    throw new Exception("Content not found");
+                }
+               
+                var state = await _contentStore.UpdatePropertiesAsync(id,options);
+
+                return Json(state.ToJsonSafetyResult());
+            }
+            catch (Exception ex)
+            {
+                return Json(OperationResult.Failed(ex).ToJsonSafetyResult());
+            }
+        }
         //private async Task<bool> IsKnownServiceAsync()
         //{
         //    var serviceId = HttpContext.Request.Headers.ContainsKey("X-ServiceId") ? HttpContext.Request.Headers["X-ServiceId"].ToString() : null;
@@ -559,16 +588,16 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             ContentEpisode = new ContentEpisodeViewModel
                             {
                                 Id = contentEpisodeR.Id,
-                                ContentSeriesId =contentEpisodeR.ContentSeriesId,
-                                EpisodeNumber =contentEpisodeR.EpisodeNumber,
-                                RunsCount =contentEpisodeR.RunsCount,
-                                TitleEN =contentEpisodeR.TitleEN,
+                                ContentSeriesId = contentEpisodeR.ContentSeriesId,
+                                EpisodeNumber = contentEpisodeR.EpisodeNumber,
+                                RunsCount = contentEpisodeR.RunsCount,
+                                TitleEN = contentEpisodeR.TitleEN,
                                 TitleVI = contentEpisodeR.TitleVI,
                                 SubtitleEN = contentEpisodeR.SubtitleEN,
-                                SubtitleVI =contentEpisodeR.SubtitleVI,
-                                SummaryEN =contentEpisodeR.SummaryEN,
-                                SummaryVI =contentEpisodeR.SummaryVI,
-                                ShortSummaryEN =contentEpisodeR.ShortSummaryEN,
+                                SubtitleVI = contentEpisodeR.SubtitleVI,
+                                SummaryEN = contentEpisodeR.SummaryEN,
+                                SummaryVI = contentEpisodeR.SummaryVI,
+                                ShortSummaryEN = contentEpisodeR.ShortSummaryEN,
                                 ShortSummaryVI = contentEpisodeR.ShortSummaryVI,
                                 Director = contentEpisodeR.Director,
                                 Cast = contentEpisodeR.Cast
