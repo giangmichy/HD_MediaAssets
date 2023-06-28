@@ -40,7 +40,7 @@
 
         if (_contentOptionsSnapshot.Value.MetadataProfileSupport)
         {
-            <a target="_blank" style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault()})'><i class="icon icon-layout"></i></a>
+            <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault()})'><i class="icon icon-layout"></i></a>
 
         }
 
@@ -59,13 +59,13 @@
     justify-content: center;">
             <button id="create-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
             <button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
-   
-            @if(_contentOptionsSnapshot.Value.ContentClone.Enabled)
+
+            @if (_contentOptionsSnapshot.Value.ContentClone.Enabled)
             {
                 <button id="clone-btn" @disableRead type="button" @disableEdit title="" class="btn btn-primary-outline"><span class="icon icon-docs"></span> @Localizer["Clone"] </button>
             }
 
-            
+
             <button id="delete-btn" @disableRead type="button" @disableEdit data-id="@Model.Id" class="btn btn-danger-outline"><span class="icon icon-action-delete"></span> @Localizer["Delete"] </button>
             @if (useUploadDropdownButton)
             {
@@ -80,12 +80,12 @@
                         else
                         {
                             <a @disableRead href="#" class="btn btn-primary-outline"
-                       data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
+                               data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
                                 <span class="icon icon-action-upload"></span>
                                 @(defaultUpload.DisplayName)
                             </a>
                             <button @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
-                            class="btn btn-primary-outline" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
+                                    class="btn btn-primary-outline" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
                                 <span class="caret"></span>
                                 <span class="sr-only">@Localizer["Upload options"]</span>
                             </button>
@@ -150,7 +150,7 @@
 </div>
 
 <script>
-    require(['content/detail'], function(assetDetailModule) {
+    require(['content/detail'], function (assetDetailModule) {
         assetDetailModule.init({
             contentId: "@Model.Id",
             previewWindowName: "@Localizer["Preview and Approve"]",
@@ -161,29 +161,29 @@
             contentTypeId: "@Model.ContentTypeId"
         });
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             //hide VOD
-            $("#VOD").removeAttr('disabled');
-            $("fieldset[name='Episode']").hide();
-            $(".vod").hide();
+            var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
+            if (metadataName === "MAM.Content") {
+                $("#VOD").removeAttr('disabled');
+                $("fieldset[name='Episode']").hide();
+                $(".vod").hide();
 
-            if ($("input[name='VOD']").attr("checked") === "checked") {
-                $("fieldset[name='Episode']").show();
-                $(".vod").show();
-            }
-            $("input[name='VOD']").change(function() {
-                if (this.checked) {
+                if ($("input[name='VOD']").attr("checked") === "checked") {
                     $("fieldset[name='Episode']").show();
                     $(".vod").show();
                 }
-                else {
-                    $("fieldset[name='Episode']").hide();
-                    $(".vod").hide();
-                }
-            });
-
-
-
+                $("input[name='VOD']").change(function () {
+                    if (this.checked) {
+                        $("fieldset[name='Episode']").show();
+                        $(".vod").show();
+                    }
+                    else {
+                        $("fieldset[name='Episode']").hide();
+                        $(".vod").hide();
+                    }
+                });
+            }
 
 
 
@@ -209,7 +209,7 @@
             }
 
 
-            $("#btnOpenMetadata").on('click', function(e) {
+            $("#btnOpenMetadata").on('click', function (e) {
                 if ($(this).data("id") === '@Guid.Empty') {
                     alert('@Localizer["Select a content first"]');
                     return;
@@ -221,7 +221,7 @@
                 console.log("Load Metadata " + idOTT);
                 $("#MetadataModal")
                     .load(`@Url.Action("OTTExtension", new { id = Model.Id })`
-                        , function() {
+                        , function () {
                             $.validator.unobtrusive.parse("#MetadataConfig")
                         }
                     );
@@ -267,7 +267,7 @@
                 $("#contentEpisodeModal").modal("show");
                 console.log("Episode done");
                 }*@
-            });
+                });
         //$("#contentDetailForm select[multiple]").kendoMultiSelect();
         //$('input[name="Duration"]').kendoMaskedTextBox({
         //               mask: "00:00:00"

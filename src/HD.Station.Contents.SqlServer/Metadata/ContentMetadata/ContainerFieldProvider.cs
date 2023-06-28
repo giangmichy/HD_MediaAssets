@@ -9,9 +9,9 @@ using HD.Station.Metadata.V2;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 
-namespace HD.Station.Contents.Metadata
+namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
 {
-    public class ContainerFieldProvider : FieldProvider<Content>
+    public class ContainerFieldProvider : FieldProvider<ContentEpisode>
     {
         private readonly IContentsManager _contentsManager;
         private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
@@ -23,22 +23,31 @@ namespace HD.Station.Contents.Metadata
             _contentOptionsSnapshot = contentOptionsSnapshot;
         }
 
-        public override string ReferencedFieldName => "Content.ParentId";
+        public override string ReferencedFieldName => "ContentEpisode.ContainerId";
 
         public override bool HasCustomValue => false;
 
         public override bool HasValueOptions => true;
 
-        public override Task<StringValues> GetValueAsync(ClaimsPrincipal user, Content model, string culture)
+        public override Task<StringValues> GetValueAsync(ClaimsPrincipal user, ContentEpisode model, string culture)
             => throw new NotImplementedException();
 
-        public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, Content model, string culture, FormMode mode)
+        public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, ContentEpisode model, string culture, FormMode mode)
         {
+            var programmeId = Guid.Empty;
+            if (model != null)
+            {
+                var (state,content)= await _contentsManager.GetByIdAsync(model.Id);
+                if (state.Succeeded)
+                {
+                    programmeId = content.ProgrammeId;
+                }               
+            }
             var operation = mode == FormMode.Create ? ContentOperations.Create
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
             var contentTypeId = Options.ContentTypes.DicValue != null && Options.ContentTypes.DicValue.ContainsKey("MAM.ContentContainer") ? Options.ContentTypes.DicValue["MAM.ContentContainer"].Id : null;
-            var cTIds = (await _contentsManager.QueryAsync()).Where(m=>m.ContentTypeId== contentTypeId).OrderBy(a => a.Name);
+            var cTIds = (await _contentsManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && (mode != FormMode.Create && m.ProgrammeId== programmeId)).OrderBy(a => a.Name);
             IEnumerable<ValueOption> wfSelectItems = null;
             if (cTIds.Any())
             {
@@ -47,7 +56,7 @@ namespace HD.Station.Contents.Metadata
             return wfSelectItems;
         }
 
-        public override Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode)
+        public override Task SetValueAsync(ClaimsPrincipal user, ContentEpisode model, StringValues value, string culture, FormMode mode)
             => throw new NotImplementedException();
 
     }

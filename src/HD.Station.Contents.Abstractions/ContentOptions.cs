@@ -21,6 +21,7 @@ namespace HD.Station.Contents
         public bool UseFulltext { get; set; }
 
         public UIOptions ContentUIOptions { get; set; } = new UIOptions();
+        public UIOptions ContentUIOptions_2 { get; set; } = new UIOptions();
 
         public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
 

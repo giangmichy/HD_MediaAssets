@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using HD.Station.Common.States;
 using HD.Station.Contents.Data;
@@ -400,7 +401,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                                 }
                             }
-                               
+
                             return c;
                         });
 
@@ -419,7 +420,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(new DataSourceResult() { Data = null, Total = 0, Errors = ex.Message });
             }
         }
-        
+
         [Permission("Index")]
         public async Task<IActionResult> GetAllSubjectsAsync() => Json((await _subjectManager.GetAllAsync()).OrderBy(s => s.Name).ToArray());
 
@@ -2117,12 +2118,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     var contentModel = new
                     {
+                        Name=content.Name,
                         SerializedProperties = content.SerializedProperties,
                         Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
                         ProgrammeId = content.ProgrammeId,
                         Episode = content.Episode != null ? new
                         {
                             Id = content.Episode.Id,
+                            YearProduction = content.Episode.YearProduction,
                             SerializedProperties = content.Episode.SerializedProperties
                         } : null
 
@@ -2162,6 +2165,28 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         }
 
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> GetCollectionsByContainerIdAsync(Guid id)
+        {
+
+
+            //&& m.Properties["ContainerId"]
+
+            var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable().Where(m => (m.Properties.ContainsKey("ContainerId") && (Guid)m.Properties["ContainerId"] == id)).Select(m => m.Id);
+            if (collectionIds.Any())
+            {
+                var collectionList = (await _contentManager.QueryAsync()).Where(m => collectionIds.Contains(m.Id)).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                return Json(collectionList);
+            }
+
+
+            return Json(new[] { new SelectListItem { } });
+
+
+
+
+        }
 
         #endregion
 
@@ -2413,6 +2438,171 @@ namespace HD.Station.Contents.Features.MAM.Contents
             Error
 
         }
+        #endregion
+        #region clone view for collection and container
+        [HttpGet]
+        public async Task<IActionResult> Index_2Async([FromServices] IChannelManager channelManager,
+        [FromServices] IContentStore store,
+        Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+        {
+            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
+            ViewBag.IsEmbeded = isEmbeded;
+            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
+            ViewBag.UseFullTextSearch = Options?.UseFulltext;
+
+            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
+            ViewBag.UserName = User.GetName();
+            ViewBag.ChannelId = channelId;
+            ViewBag.ContentTypeId = contentTypeId;
+            ViewBag.ProgrammeGroupId = programmeGroupId;
+
+            var contentfilterMAM = User.FindFirst(c => c.Type == CoreClaimTypes.ContentFilterMAMClaimType);
+
+            var defaultFilter = ContentFilterProfile.None.IntValue();
+            if (contentfilterMAM != null)
+            {
+                var valurContentFilterMAM = contentfilterMAM?.Value;
+                defaultFilter = string.IsNullOrEmpty(valurContentFilterMAM) ? 0 : int.Parse(valurContentFilterMAM);
+            }
+            else
+            {
+                if (Options.EnabledDefaultFilterByCensorshipPermission)
+                {
+                    var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                    if (checkAuthorizerApprover)
+                    {
+                        defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                    }
+                }
+            }
+
+            ViewBag.Filter = new AdvanceFilterModel()
+            {
+                FilterProfile = (ContentFilterProfile)defaultFilter
+            };
+
+            var channels = channelManager.GetAvailableChannelAsync();
+            ViewBag.Channels = channels;
+
+
+
+            if (Options?.ContentUIOptions_2?.ContentColumns != null)
+            {
+                var contentColumns = new List<ContentColumnModel>();
+                foreach (var item in Options.ContentUIOptions_2.ContentColumns)
+                {
+                    if (item.Value != null)
+                    {
+                        contentColumns.Add(new ContentColumnModel()
+                        {
+                            FieldName = item.Value.FieldName ?? item.Key,
+                            Locked = item.Value.Locked,
+                            Width = item.Value.Width,
+                            Formatter = item.Value.Formatter,
+                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
+                            ContentField = item.Value.ContentField,
+                            Hidden = item.Value.Hidden,
+                            Order = item.Value.Order
+                        });
+                    }
+                }
+                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
+            }
+            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
+            ViewBag.StateProviderExistBol = false;
+            if (_stateProvider != null)
+            {
+                ViewBag.StateProviderExistBol = true;
+                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
+                if (materialStatus != null && materialStatus.Count() > 0)
+                {
+                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    ViewBag.MaterialStatus = materialStatusModel;
+                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
+                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
+                    if (materialStatusFilterOption?.Any() ?? false)
+                    {
+                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                    }
+                }
+            }
+            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+
+            var templates = new List<JobTemplate>();
+            var queueJobAuthorization = _resourceAuthorization == null ||
+                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
+            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
+            {
+                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+            }
+            ViewBag.JobTemplates = templates;
+            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
+            if (id.HasValue)
+            {
+                var viewModel = new ContentDetailViewModel()
+                {
+                    Id = id.Value,
+                    ContentTypeId = contentTypeId
+
+                };
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+
+                return View(viewModel);
+            }
+            else
+            {
+                ViewBag.IsEditable = false;
+            }
+
+            return View(new ContentDetailViewModel()
+            {
+
+                ContentTypeId = contentTypeId
+
+            });
+
+        }
+
+
         #endregion
     }
 }

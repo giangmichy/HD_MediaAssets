@@ -35,6 +35,7 @@ namespace HD.Station.Contents.Metadata
                 : ContentOperations.Read;
             var wfIds = (await _programmeGroupManager.QueryAsync()).OrderBy(a => a.Name);
             IEnumerable<ValueOption> wfSelectItems = null;
+            
             if (wfIds.Any())
             {
                 wfSelectItems = wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();

@@ -38,6 +38,10 @@ namespace HD.Station.Contents.Data
         public string? ModifiedUser { get ; set ; }
         public DateTimeOffset? CreatedDate { get ; set ; }
         public DateTimeOffset? ModifiedDate { get ; set ; }
+
+        public DateTimeOffset? StartDateTime { get; set; }
+        public DateTimeOffset? EndDateTime { get; set; }
+
         public bool NowShowing { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
         [ForeignKey(nameof(ProgrammeGroupId))]

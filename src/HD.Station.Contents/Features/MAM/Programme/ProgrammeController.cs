@@ -14,6 +14,7 @@ using HD.Station.Contents.Models;
 using HD.Workflow.Data;
 using Microsoft.Extensions.Options;
 using System.Collections.Generic;
+using Kendo.Mvc.Infrastructure.Implementation;
 
 namespace HD.Station.Contents.Features.MAM.Programmes
 {
@@ -62,13 +63,13 @@ namespace HD.Station.Contents.Features.MAM.Programmes
 
         [HttpGet]
         [Permission(nameof(IndexAsync))]
-        public async Task<IActionResult> GetAllAsync([FromServices] IProgramChannelStore programChannel,[DataSourceRequest] DataSourceRequest request, bool includeDisabled = false, bool orderByWorkflowAttached = false, Guid? workflowId = null, Guid? channelId = null, string filterText = null, Guid? programmeGroupId = null)
+        public async Task<IActionResult> GetAllAsync([FromServices] IProgramChannelStore programChannel, [DataSourceRequest] DataSourceRequest request, bool includeDisabled = false, bool orderByWorkflowAttached = false, Guid? workflowId = null, Guid? channelId = null, string filterText = null, Guid? programmeGroupId = null)
         {
             var programmeIds = Array.Empty<Guid>();
             if (orderByWorkflowAttached && workflowId.HasValue)
             {
-                programmeIds = _programmeWorkflowStore.Query().Where(a => a.WorkflowDiagramId == workflowId).Select(a=>a.ProgrammeId).ToArray();
-            }            
+                programmeIds = _programmeWorkflowStore.Query().Where(a => a.WorkflowDiagramId == workflowId).Select(a => a.ProgrammeId).ToArray();
+            }
             var programmes = (await _manager.GetAllAsync())
 
                 .Where(a => string.IsNullOrEmpty(filterText) || a.Name.Contains(filterText) || a.Code.Contains(filterText) || a.Description.Contains(filterText))
@@ -82,7 +83,7 @@ namespace HD.Station.Contents.Features.MAM.Programmes
             {
                 programmes = programmes.Where(p => p.ProgrammeGroupId == programmeGroupId);
             }
-            programmes = programmes.OrderBy(a=>a.Name);
+            programmes = programmes.OrderBy(a => a.Name);
             var programmeIdsC = programmeIds.Length;
             if (programmeIdsC > 0)
             {
@@ -98,20 +99,22 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                 Code = p.Code,
                 Color = p.Color,
                 CreatedDate = p.CreatedDate,
-                CreatedUser= p.CreatedUser,
+                CreatedUser = p.CreatedUser,
                 Description = p.Description,
                 Disabled = p.Disabled,
                 Duration = p.Duration,
-                ModifiedDate= p.ModifiedDate,
-                ModifiedUser =p.ModifiedUser,
-                Id =p.Id,
+                ModifiedDate = p.ModifiedDate,
+                ModifiedUser = p.ModifiedUser,
+                Id = p.Id,
                 Name = p.Name,
-                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId==p.Id).Select(pc => pc.Channel.Code).ToArray()),
+                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => pc.Channel.Code).ToArray()),
                 NowShowing = p.NowShowing,
                 ProgrammeGroupId = p.ProgrammeGroupId,
                 ProgrammeGroup = p.ProgrammeGroup,
                 ProgrammeGenres = p.ProgrammeGenres,
-                NowShowingName = p.NowShowingName
+                NowShowingName = p.NowShowingName,
+                StartDateTime = p.StartDateTime,
+                EndDateTime = p.EndDateTime
             });
 
             return Json(rs);
@@ -164,6 +167,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         NowShowing = viewModel.NowShowing,
                         ProgrammeGroupId = viewModel.ProgrammeGroupId,
                         NowShowingName = viewModel.NowShowingName,
+                        StartDateTime = viewModel.StartDateTime,
+                        EndDateTime = viewModel.EndDateTime
                     });
                     result = State;
                     if (State == OperationResult.Success)
@@ -196,7 +201,9 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                                     ProgrammeId = Value.Id,
                                     ChannelId = id
                                 }));
-                            }catch(Exception ex) { 
+                            }
+                            catch (Exception ex)
+                            {
                                 return JsonResponse(OperationResult.Failed(ex).ToJsonSafetyResult(), ActionType.Create, viewModel.Id);
                             }
                         }
@@ -283,7 +290,7 @@ namespace HD.Station.Contents.Features.MAM.Programmes
             try
             {
                 var (State, Value) = await _manager.GetAsync(id);
-                var pcs =  _programChannelStore.Query().Where(pc => pc.ProgrammeId == id).Select(pc => pc.ChannelId).ToArray();
+                var pcs = _programChannelStore.Query().Where(pc => pc.ProgrammeId == id).Select(pc => pc.ChannelId).ToArray();
                 return View(new ProgrammeViewModel
                 {
                     Id = Value.Id,
@@ -295,9 +302,11 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                     Disabled = Value.Disabled,
                     ChannelIds = pcs,
                     NowShowing = Value.NowShowing,
-                    ProgrammeGroupId =Value.ProgrammeGroupId,
-                    GenreIds = Value.ProgrammeGenres?.Select(a=>a.GenreId)?.ToArray(),
-                    NowShowingName = Value.NowShowingName
+                    ProgrammeGroupId = Value.ProgrammeGroupId,
+                    GenreIds = Value.ProgrammeGenres?.Select(a => a.GenreId)?.ToArray(),
+                    NowShowingName = Value.NowShowingName,
+                    StartDateTime = Value.StartDateTime,
+                    EndDateTime = Value.EndDateTime
                 });
             }
             catch (Exception)
@@ -344,7 +353,9 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         Disabled = viewModel.Disabled,
                         NowShowing = viewModel.NowShowing,
                         ProgrammeGroupId = viewModel.ProgrammeGroupId,
-                        NowShowingName = viewModel.NowShowingName
+                        NowShowingName = viewModel.NowShowingName,
+                        StartDateTime = viewModel.StartDateTime,
+                        EndDateTime = viewModel.EndDateTime
                     });
                     if (result != OperationResult.Success)
                     {

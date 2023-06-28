@@ -31,5 +31,10 @@ namespace HD.Station.Contents.Data {
         public bool NowShowing { get; set; }
         public string? NowShowingName { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
+
+        public DateTimeOffset? StartDateTime { get; set; }
+        public DateTimeOffset? EndDateTime { get;set; }
+
+
     }
 }

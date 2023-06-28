@@ -20,5 +20,7 @@ namespace HD.Station.Contents.Data
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModified { get; set; }
         public string? LastModifiedUser { get; set; }
+        public DateTimeOffset? StartDateTime { get; set; }
+        public DateTimeOffset? EndDateTime { get; set; }
     }
 }

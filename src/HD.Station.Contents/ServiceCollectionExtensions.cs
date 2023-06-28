@@ -2,6 +2,7 @@
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Metadata;
 using HD.Station.Contents.Models;
+using HD.Station.Contents.SqlServer.Metadata.ContentMetadata;
 using HD.Station.Contents.ViewServices;
 using HD.Station.Metadata.V2;
 
@@ -43,8 +44,8 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IFieldProvider<Content>, DurationFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, MaterialStatusFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, ContentTypeFieldProvider>();
-            //builder.Services.AddScoped<IFieldProvider<Content>, ContainerFieldProvider>();
-            //builder.Services.AddScoped<IFieldProvider<Content>, CollectionFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<ContentEpisode>, ContainerFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<ContentEpisode>, CollectionFieldProvider>();
             #endregion
 
             return builder;
