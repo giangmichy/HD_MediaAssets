@@ -509,7 +509,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [AllowAnonymous]
         [AllowKnownService]
-        public async Task<IActionResult> UpdatePropertiesAsync([FromBody] Guid id, [FromBody] IDictionary<string, object> options)
+        public async Task<IActionResult> UpdatePropertiesAsync(Guid id,IDictionary<string, string> options)
         {
 
             if (id == Guid.Empty)
@@ -524,10 +524,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     throw new Exception("Content not found");
                 }
-               
-                var state = await _contentStore.UpdatePropertiesAsync(id,options);
+                if (options != null)
+                {
+                    var state = await _contentStore.UpdatePropertiesAsync(id, options.ToDictionary(kv => kv.Key, kv => (object)kv.Value));
 
-                return Json(state.ToJsonSafetyResult());
+
+                    return Json(state.ToJsonSafetyResult());
+                }
+                else
+                {
+                    return Json(OperationResult.Failed(null, "Arg Options required and cannot be empty"));
+                }
             }
             catch (Exception ex)
             {
