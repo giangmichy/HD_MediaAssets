@@ -1,18 +1,12 @@
-﻿using HD.Station.MediaAssets;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
-using System.Threading.Tasks;
-using HD.Station.Security.Data;
-using HD.Station.Contents;
+﻿using HD.Station.Contents;
 using HD.Station.HumanResource;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
-using System.Linq;
+using HD.Station.MediaAssets;
+using HD.Station.Security.Data;
 using HD.Workflow.Extensions.Upload;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace HD.Station.WebComponents.Upload
 {
@@ -30,9 +24,9 @@ namespace HD.Station.WebComponents.Upload
         {
             {Guid.Empty, "@AssetTypePath/@Programme/yyyy_MM/dd"},
         };
-		MimeTypeService _mimeTypeService;
-		ILogger _logger;
-		public UploadDirectoryGeneratorByAsset( BinManager binManager,
+        MimeTypeService _mimeTypeService;
+        ILogger _logger;
+        public UploadDirectoryGeneratorByAsset(BinManager binManager,
             MimeTypeService mimeTypeService,
             IContentsManager contentManager,
             AssetTypeManager assetTypeManager,
@@ -41,7 +35,7 @@ namespace HD.Station.WebComponents.Upload
             IOptionsSnapshot<AssetOptions> assetOptions,
             IServiceProvider serviceProvider)
         {
-			_mimeTypeService = mimeTypeService;
+            _mimeTypeService = mimeTypeService;
             _contentManager = contentManager;
             _binManager = binManager;
             _userManager = userManager;
@@ -53,7 +47,7 @@ namespace HD.Station.WebComponents.Upload
             {
                 _assetTypeDirectoryTemplates.Add(_assetOptions.Value.AssetTypes.Raw, "@AssetTypePath/@OrgUnit/@Programme/@Bin");
             }
-			_logger = serviceProvider.GetService<ILogger<UploadDirectoryGeneratorByAsset>>();
+            _logger = serviceProvider.GetService<ILogger<UploadDirectoryGeneratorByAsset>>();
         }
 
         public async Task<string> GetDirectoryAsync(UploadingAsset uploadAsset, int length = 200)
@@ -62,37 +56,52 @@ namespace HD.Station.WebComponents.Upload
             var originPath = dir;
             if (uploadAsset.AssetTypeId == _assetOptions.Value.AssetTypes.Raw || uploadAsset.AssetTypeId == _assetOptions.Value.AssetTypes.Proxy)
             {
-				var (isMatched, path) = P2Helper.IsMatchDir(uploadAsset.ClientFileName);
-				if (isMatched)
-				{
-					originPath = path.Trim('/') + "/";
-					_logger.LogDebug($"[RAW] P2 matched originPath {originPath} {uploadAsset.ClientFileName}");
-				}
-				else
-				{
-					(isMatched, path) = XdcamExHelper.IsMatchDir(uploadAsset.ClientFileName);
-					if (isMatched)
-					{
-						originPath = path.Trim('/') + "/";
-						_logger.LogDebug($"[RAW] XDCam matched originPath {originPath} {uploadAsset.ClientFileName}");
+                var (isMatched, path) = P2Helper.IsMatchDir(uploadAsset.ClientFileName);
+                if (isMatched)
+                {
+                    originPath = path.Trim('/') + "/";
+                    if (_logger.IsEnabled(LogLevel.Debug))
+                    {
+                        _logger.LogDebug($"[RAW] P2 matched originPath {originPath} {uploadAsset.ClientFileName}");
+                    }
+                }
+                else
+                {
+                    (isMatched, path) = XdcamExHelper.IsMatchDir(uploadAsset.ClientFileName);
+                    if (isMatched)
+                    {
+                        originPath = path.Trim('/') + "/";
+                        if (_logger.IsEnabled(LogLevel.Debug))
+                        {
+                            _logger.LogDebug($"[RAW] XDCam matched originPath {originPath} {uploadAsset.ClientFileName}");
+                        }
 
-					}
-					else
-					{
-						// categoring directory by file type
-						var fileType = uploadAsset.FileType?.ToUpper();
-						if (string.IsNullOrEmpty(fileType))
-						{
-							fileType = _mimeTypeService.GetDirectoryName(uploadAsset.ClientFileName);
-						}
-						if (!string.IsNullOrEmpty(fileType))
-						{
-							originPath = fileType.ToUpper().Trim('/') + "/"; ;
-							_logger.LogDebug($"[RAW] Default matched originPath {originPath} {uploadAsset.ClientFileName}");
+                    }
+                    else
+                    {
+                        // categoring directory by file type
+                        var fileType = uploadAsset.FileType?.ToUpper();
 
-						}
-					}
-				}
+                        if (_logger.IsEnabled(LogLevel.Debug))
+                        {
+                            _logger.LogDebug($"[RAW] fileType {fileType} {uploadAsset.ClientFileName}");
+                        }
+
+                        if (string.IsNullOrEmpty(fileType) || fileType == "UNKNOWN")
+                        {
+                            fileType = _mimeTypeService.GetDirectoryName(uploadAsset.ClientFileName);
+                        }
+                        if (!string.IsNullOrEmpty(fileType))
+                        {
+                            originPath = fileType.ToUpper().Trim('/') + "/"; ;
+                            if (_logger.IsEnabled(LogLevel.Debug))
+                            {
+                                _logger.LogDebug($"[RAW] Default matched originPath {originPath} {uploadAsset.ClientFileName}");
+                            }
+
+                        }
+                    }
+                }
             }
             var (assetTypeState, assetType) = await _assetTypeManager.GetByIdAsync(uploadAsset.AssetTypeId);
 
@@ -105,19 +114,20 @@ namespace HD.Station.WebComponents.Upload
                 var Programme = content?.Programme?.Code ?? "UnkownProgramme";
                 var Code = content?.Code;
 
-                var Date = DateTimeOffset.Now; 
+                var Date = DateTimeOffset.Now;
 
-                if (_nameOptions.DateBy == DateOption.BroadcastDate && content?.BroadcastDate!=null)
+                if (_nameOptions.DateBy == DateOption.BroadcastDate && content?.BroadcastDate != null)
                 {
-                    Date = (DateTimeOffset) content.BroadcastDate;
-                }else if(_nameOptions.DateBy == DateOption.CreatedDate && content?.CreatedDate!=null)
+                    Date = (DateTimeOffset)content.BroadcastDate;
+                }
+                else if (_nameOptions.DateBy == DateOption.CreatedDate && content?.CreatedDate != null)
                 {
                     Date = content.CreatedDate;
                 }
 
-                var templates = (_nameOptions.DirectoryTemplates?.Count ?? 0) > 0 ? _nameOptions.DirectoryTemplates : _assetTypeDirectoryTemplates; 
-                var template = templates.ContainsKey(assetTypeId) ? templates[assetTypeId] 
-                    : templates.ContainsKey(Guid.Empty) ? templates[Guid.Empty]:_assetTypeDirectoryTemplates[Guid.Empty];
+                var templates = (_nameOptions.DirectoryTemplates?.Count ?? 0) > 0 ? _nameOptions.DirectoryTemplates : _assetTypeDirectoryTemplates;
+                var template = templates.ContainsKey(assetTypeId) ? templates[assetTypeId]
+                    : templates.ContainsKey(Guid.Empty) ? templates[Guid.Empty] : _assetTypeDirectoryTemplates[Guid.Empty];
 
                 Dictionary<string, string> keyValues = new Dictionary<string, string>();
                 keyValues.Add("@OriginalPath", originPath);
@@ -139,8 +149,8 @@ namespace HD.Station.WebComponents.Upload
                 }
                 keyValues.Add("@OrgUnit", OrgUnit.ToValidFileName());
 
-				keyValues.Add("@Bin", "");
-				if (uploadAsset.BinId != Guid.Empty)
+                keyValues.Add("@Bin", "");
+                if (uploadAsset.BinId != Guid.Empty)
                 {
                     var (binState, bin) = await _binManager.GetFullPathAsync(uploadAsset.BinId);
                     if (binState.Succeeded && !string.IsNullOrEmpty(bin))
@@ -148,7 +158,7 @@ namespace HD.Station.WebComponents.Upload
                         keyValues["@Bin"] = bin;
                     }
                 }
-                
+
                 var trim = !template.StartsWith("/");
                 var rs = template.Format(Date, keyValues);
                 return trim ? rs.TrimStart('/') : rs;
