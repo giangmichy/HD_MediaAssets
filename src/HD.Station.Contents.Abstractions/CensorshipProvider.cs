@@ -1,22 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using HD.Station;
 using HD.Station.ComponentModel;
 using HD.Station.Contents;
 using HD.Station.Contents.Censorship;
+using HD.Station.Contents.Data;
 using HD.Station.Contents.Stores;
 using HD.Workflow.Models;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using HD.Station.Contents.Data;
 using Microsoft.Extensions.Localization;
-using HD.Station;
+using Microsoft.Extensions.Logging;
 
-namespace HD.Workflow.Core {
+namespace HD.Workflow.Core
+{
     //[Service(ServiceType = typeof(IActivityProvider))]
-    public class CensorshipProvider : ProviderBase {
+    public class CensorshipProvider : ProviderBase
+    {
         private ILogger _logger;
         private IRequestStore _requestStore;
         private IApprovalStateStore _approvalStore;
@@ -39,7 +37,8 @@ namespace HD.Workflow.Core {
             INotificationService notificationService
             , IContentsManager contentsManager
             )
-            : base(serviceProvider, /*logManager,*/ mc, stateStore) {
+            : base(serviceProvider, /*logManager,*/ mc, stateStore)
+        {
             _contentApprovalStore = stateStore;
             _requestStore = requestStore;
             _approvalStore = approvalStore;
@@ -52,14 +51,17 @@ namespace HD.Workflow.Core {
             _notificationService = notificationService;
         }
 
-        public override TaskState[] States {
-            get {
+        public override TaskState[] States
+        {
+            get
+            {
                 return _States;
             }
         }
 
 
-        public override List<ParamInfoModel> HardDefinedParameters() {
+        public override List<ParamInfoModel> HardDefinedParameters()
+        {
             var Parameters = new List<ParamInfoModel>
             {
                 new ParamInfoModel()
@@ -112,14 +114,17 @@ namespace HD.Workflow.Core {
             return baseParameters.Merge(Parameters);
         }
 
-        async Task<List<ValueOption>> GetApprovalLevelOptionsAsync() {
-            return (await _approvalLevelStore.FindAllAsync(l => true)).Select(l => new ValueOption {
+        async Task<List<ValueOption>> GetApprovalLevelOptionsAsync()
+        {
+            return (await _approvalLevelStore.FindAllAsync(l => true)).Select(l => new ValueOption
+            {
                 Text = l.Name,
                 Value = l.Id.ToString()
             }).ToList();
         }
 
-        public override async Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity) {
+        public override async Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
+        {
             var requestId = activity.Parameters.GetOption<Guid>("$RequestId");
             var levelId = activity.Parameters.GetOption<Guid>("LevelId");
             var externalId = activity.Parameters.GetOption<Guid>("$ExternalId");
@@ -196,19 +201,23 @@ namespace HD.Workflow.Core {
                 }
             }
 
-            if (requestId != Guid.Empty && levelId != Guid.Empty && (activity.State != TaskState.Empty)) {
+            if (requestId != Guid.Empty && levelId != Guid.Empty && (activity.State != TaskState.Empty))
+            {
                 // Approve request
-                try {
+                try
+                {
                     var request = await _requestStore.ReadByIdAsync(requestId);
-                    if (request != null && request.State == RequestState.Active) {
-                        await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState {
+                    if (request != null && request.State == RequestState.Active)
+                    {
+                        await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState
+                        {
                             RequestId = request.Id,
                             ApprovalLevelId = levelId,
                             State = GetApprovalStatus(activity.State),
                             Reason = activity.Note,
                             ContentId = externalId
                         });
-                        
+
                         logs.Add(new ContentLog
                         {
                             ContentId = externalId,
@@ -217,19 +226,24 @@ namespace HD.Workflow.Core {
                         });
                     }
                 }
-                catch (Exception ex) {
+                catch (Exception ex)
+                {
                     _logger.LogWarning($"[CensorshipProvider][Update Approval] error: {ex.Message}, requestId: {requestId}, levelId: {levelId}");
                 }
             }
             else if (requestId == Guid.Empty && levelId != Guid.Empty
-               && (activity.State == TaskState.Pending || activity.State == TaskState.Processing)) {
+               && (activity.State == TaskState.Pending || activity.State == TaskState.Processing))
+            {
 
                 // Create new approve request
                 var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
                 var approvalTypeId = activity.Parameters.GetValueOrDefault<Guid>("ApprovalTypeId");
-                if (approvalTypeId != Guid.Empty) {
-                    try {
-                        var (state, request) = await _requestStore.AddAsync(new Request {
+                if (approvalTypeId != Guid.Empty)
+                {
+                    try
+                    {
+                        var (state, request) = await _requestStore.AddAsync(new Request
+                        {
                             AssetId = assetId,
                             ApprovalTypeId = approvalTypeId,
                             ContentId = externalId,
@@ -237,11 +251,14 @@ namespace HD.Workflow.Core {
                             State = RequestState.New,
                             Status = ApprovalStatus.Pending
                         });
-                        if (state.Succeeded) {
+                        if (state.Succeeded)
+                        {
                             activity.Note += $"Created request {request.Id}";
                             var activeState = await _requestStore.ActiveRequestAsync(request.Id);
-                            if (activeState.Succeeded) {
-                                await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState {
+                            if (activeState.Succeeded)
+                            {
+                                await _approvalStore.ApproveRequestByLevelAsync(new ApprovalState
+                                {
                                     RequestId = request.Id,
                                     ApprovalLevelId = levelId,
                                     State = GetApprovalStatus(activity.State),
@@ -259,12 +276,14 @@ namespace HD.Workflow.Core {
                         }
 
                     }
-                    catch (Exception ex) {
+                    catch (Exception ex)
+                    {
 
                     }
                 }
             }
-            else {
+            else
+            {
                 _logger.LogWarning($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}");
                 //if (activity.State != TaskState.Empty)
                 //{
@@ -289,7 +308,8 @@ namespace HD.Workflow.Core {
             if (finalAcceptedMediaAsset && activity.State == TaskState.Succeeded)
             {
                 var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
-                var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved" });
+                var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
+                var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId });
             }
             (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();
             try
@@ -300,7 +320,8 @@ namespace HD.Workflow.Core {
 
         }
 
-        ApprovalStatus GetApprovalStatus(TaskState state) {
+        ApprovalStatus GetApprovalStatus(TaskState state)
+        {
             return state == TaskState.Succeeded ? ApprovalStatus.Accepted
                 : state == TaskState.Failed ? ApprovalStatus.Rejected
                 : state == TaskState.Pending || state == TaskState.Processing ? ApprovalStatus.Pending
