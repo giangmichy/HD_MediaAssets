@@ -145,6 +145,20 @@
                                     inputDisplay.val(display);
                                 })
                             }
+                            console.log("check");
+                            if ($('#' + nameAttr).attr("multiple") == "multiple") {
+                                console.log("isSelct");
+                                console.log(data[attr]);
+                                require(['kendo.multiselect.min'], function () {
+                                    var multiselect = $('#' + nameAttr).data("kendoMultiSelect");
+                                    console.log(multiselect);
+                                    let result = value;
+                                    console.log(result);
+                                    // set the value of the multiselect.
+                                    multiselect.value(result);
+
+                                })
+                            }
                         }
                     }
                 }
@@ -556,6 +570,33 @@
                 }
             });
         }
+
+        //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
+
+        $("input[name='IsFree']").change(function () {
+            if (this.checked) {
+
+                if ($('#Episode_ContentTypes').length) {
+
+                    require(['kendo.multiselect.min'], function () {
+                        var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
+                        multiselect.value("");
+                    })
+
+                    $("#Episode_ContentTypes").prop('disabled', true);
+
+
+                }
+
+
+            }
+            else {
+                $("#Episode_ContentTypes").prop('disabled', false);
+            }
+        });
+
+
+
 
 
     })

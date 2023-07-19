@@ -435,6 +435,7 @@
             $("#contentCreateForm").submit();
 
         });
+
         //
         //$("#contentCreateForm select[multiple]").kendoMultiSelect();
         //Fill field when select collection
@@ -442,6 +443,9 @@
             let _preAttr = mode == "episode" ? "Episode_" : "";
             for (var attr in data) {
                 console.log(attr + ":" + data[attr]);
+
+                let value = data[attr];
+
                 if (data[attr] != null) {
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
@@ -461,7 +465,7 @@
                                     let display = val
                                         .toLocaleString({ year: "numeric", month: "2-digit", day: "2-digit" })
                                         + ' ' + val.toLocaleString(luxon.DateTime.TIME_24_SIMPLE);
-                                    console.log(nameAttr + $('#' + nameAttr).val() +" " + val + "  " + display);
+                                    console.log(nameAttr + $('#' + nameAttr).val() + " " + val + "  " + display);
                                     inputDisplay.val(display);
 
 
@@ -480,14 +484,22 @@
 
 
                             }
+                            console.log("check");
+                            if ($('#' + nameAttr).attr("multiple") == "multiple") {
 
 
+                                console.log("isSelct");
+                                console.log(data[attr]);
+                                require(['kendo.multiselect.min'], function () {
+                                    var multiselect = $('#' + nameAttr).data("kendoMultiSelect");
+                                    console.log(multiselect);
+                                    let result = value;
+                                    console.log(result);
+                                    // set the value of the multiselect.
+                                    multiselect.value(result);
 
-
-
-
-
-
+                                })
+                            }
                         }
                     }
                 }
@@ -509,18 +521,34 @@
             });
         }
 
-        //Handle FreeContent
+        //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
 
         $("input[name='IsFree']").change(function () {
             if (this.checked) {
-                $("fieldset[name='Episode']").show();
-                $(".vod").show();
+
+                if ($('#Episode_ContentTypes').length) {
+
+                    require(['kendo.multiselect.min'], function () {
+                        var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
+                        multiselect.value("");
+                    })
+
+                    $("#Episode_ContentTypes").prop('disabled', true);
+
+
+                }
+
+
             }
             else {
-                $("fieldset[name='Episode']").hide();
-                $(".vod").hide();
+                $("#Episode_ContentTypes").prop('disabled', false);
             }
         });
+
+
+
+
+
 
     });
 
