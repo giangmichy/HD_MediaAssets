@@ -4,6 +4,7 @@ using HD.Station.Contents;
 using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Stores;
+using HD.Station.MediaAssets;
 using HD.Workflow.Models;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ namespace HD.Workflow.Core
         private IContentLogStore _contentLogStore;
         private IStringLocalizer _s;
         private INotificationService _notificationService;
+        private IMediaAssetService _mediaAssetService;
         public CensorshipProvider(IServiceProvider serviceProvider,
             /*ILogManager logManager,*/ IMemoryCache mc,
             ILogger<CensorshipProvider> logger,
@@ -36,6 +38,7 @@ namespace HD.Workflow.Core
              IApprovalLevelStore approvalLevelStore,
             INotificationService notificationService
             , IContentsManager contentsManager
+            , IMediaAssetService mediaAssetService
             )
             : base(serviceProvider, /*logManager,*/ mc, stateStore)
         {
@@ -49,6 +52,7 @@ namespace HD.Workflow.Core
             _contentLogStore = serviceProvider.GetService<IContentLogStore>();
             _s = serviceProvider.GetService<IStringLocalizer<CensorshipProvider>>();
             _notificationService = notificationService;
+            _mediaAssetService = mediaAssetService;
         }
 
         public override TaskState[] States
@@ -285,23 +289,7 @@ namespace HD.Workflow.Core
             else
             {
                 _logger.LogWarning($"[CensorshipProvider][Update Approval] requestId: {requestId}, levelId: {levelId}");
-                //if (activity.State != TaskState.Empty)
-                //{
-                //    var newLog = new ContentLog
-                //    {
-                //        ContentId = externalId,
-                //        Name = activity.ActivityName
-                //    };
-                //    if (activity.State == TaskState.Pending || activity.State == TaskState.Processing)
-                //    {
-                //        newLog.Description = "Content approve was requested";
-                //    }
-                //    else
-                //    {
-                //        newLog.Description = activity.State.DisplayValue();
-                //    }
-                //    logs.Add(newLog);
-                //}
+
             }
 
             //check FinalAcceptedMediaAsset
@@ -309,6 +297,28 @@ namespace HD.Workflow.Core
             {
                 var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
                 var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
+                if (assetId != Guid.Empty)
+                {
+                    var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
+                    if (assetTypeId != Guid.Empty)
+                    {
+                        var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
+                        var asset = assets.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
+                        if (asset != null)
+                        {
+                            _logger.LogDebug($"Found active asset for asset type {assetTypeId}");
+                            assetId = asset.Id;
+                        }
+                        else
+                        {
+                            _logger.LogDebug($"Not found active asset for asset type {assetTypeId}");
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogDebug($"Not found AssetTypeId in activity parameters");
+                    }
+                }
                 var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId });
             }
             (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();
