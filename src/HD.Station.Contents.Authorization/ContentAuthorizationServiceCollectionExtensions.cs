@@ -60,6 +60,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
             builder.Services.AddScoped<IAuthorizationHandler, ContentAuthorizationHandler>();
             builder.Services.AddScoped<IAuthorizationHandler, ProgrammeContentAuthorizationHandler>();
+            builder.Services.AddScoped<IAuthorizationHandler, ContentsGroupAuthorizationHandler>();
             builder.Services.AddScoped<ContentAuthorizationHandler>();
             builder.Services.AddScoped<IAuthorizationHandler, AssetProgrammeAuthorizationHandler>();
             return builder;

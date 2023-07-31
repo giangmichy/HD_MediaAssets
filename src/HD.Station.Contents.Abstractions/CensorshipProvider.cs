@@ -28,6 +28,7 @@ namespace HD.Workflow.Core
         private IStringLocalizer _s;
         private INotificationService _notificationService;
         private IMediaAssetService _mediaAssetService;
+        private IAssetStore _assetStore;
         public CensorshipProvider(IServiceProvider serviceProvider,
             /*ILogManager logManager,*/ IMemoryCache mc,
             ILogger<CensorshipProvider> logger,
@@ -36,7 +37,8 @@ namespace HD.Workflow.Core
             IApprovalStateStore approvalStore,
             IApprovalTypeStore approvalTypeStore,
              IApprovalLevelStore approvalLevelStore,
-            INotificationService notificationService
+            INotificationService notificationService,
+            IAssetStore assetStore
             , IContentsManager contentsManager
             , IMediaAssetService mediaAssetService
             )
@@ -53,6 +55,7 @@ namespace HD.Workflow.Core
             _s = serviceProvider.GetService<IStringLocalizer<CensorshipProvider>>();
             _notificationService = notificationService;
             _mediaAssetService = mediaAssetService;
+            _assetStore = assetStore;
         }
 
         public override TaskState[] States
@@ -295,31 +298,46 @@ namespace HD.Workflow.Core
             //check FinalAcceptedMediaAsset
             if (finalAcceptedMediaAsset && activity.State == TaskState.Succeeded)
             {
-                var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
-                var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
-                if (assetId != Guid.Empty)
+                if (activity.State == TaskState.Succeeded)
                 {
-                    var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
-                    if (assetTypeId != Guid.Empty)
+                    var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
+                    var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
+                    if (assetId != Guid.Empty)
                     {
-                        var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
-                        var asset = assets.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
-                        if (asset != null)
+                        var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
+                        if (assetTypeId != Guid.Empty)
                         {
-                            _logger.LogDebug($"Found active asset for asset type {assetTypeId}");
-                            assetId = asset.Id;
+                            var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
+                            var asset = assets.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
+                            if (asset != null)
+                            {
+                                _logger.LogDebug($"Found active asset for asset type {assetTypeId}");
+                                assetId = asset.Id;
+                            }
+                            else
+                            {
+                                _logger.LogDebug($"Not found active asset for asset type {assetTypeId}");
+                            }
                         }
                         else
                         {
-                            _logger.LogDebug($"Not found active asset for asset type {assetTypeId}");
+                            _logger.LogDebug($"Not found AssetTypeId in activity parameters");
                         }
+
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Approved);
                     }
-                    else
-                    {
-                        _logger.LogDebug($"Not found AssetTypeId in activity parameters");
-                    }
+                    var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId });
                 }
-                var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId });
+                else if(activity.State == TaskState.Failed)
+                {
+                    //update state asset
+                    var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
+                    if (assetId != Guid.Empty)
+                    {
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Rejected);
+                    }
+                        
+                }
             }
             (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();
             try
