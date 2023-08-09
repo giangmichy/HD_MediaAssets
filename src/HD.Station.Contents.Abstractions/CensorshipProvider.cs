@@ -5,11 +5,13 @@ using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Stores;
 using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Data;
 using HD.Workflow.Models;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 
 namespace HD.Workflow.Core
 {
@@ -296,7 +298,7 @@ namespace HD.Workflow.Core
             }
 
             //check FinalAcceptedMediaAsset
-            if (finalAcceptedMediaAsset && activity.State == TaskState.Succeeded)
+            if (finalAcceptedMediaAsset)
             {
                 if (activity.State == TaskState.Succeeded)
                 {
@@ -305,10 +307,15 @@ namespace HD.Workflow.Core
                     if (assetId != Guid.Empty)
                     {
                         var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
+                        var notic = new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId };
                         if (assetTypeId != Guid.Empty)
                         {
                             var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
-                            var asset = assets.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
+                            if (assets != null)
+                            {
+                                notic.AssetIds = assets.Where(a => a.AssetTypeId == assetTypeId).Select(a => a.Id).ToList();
+                            }
+                            var asset = assets?.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
                             if (asset != null)
                             {
                                 _logger.LogDebug($"Found active asset for asset type {assetTypeId}");
@@ -323,18 +330,27 @@ namespace HD.Workflow.Core
                         {
                             _logger.LogDebug($"Not found AssetTypeId in activity parameters");
                         }
-
-                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Approved);
+                        var notice = await _notificationService.NoticeAsync(content, notic);
+                        //var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Approved);
                     }
-                    var notice = await _notificationService.NoticeAsync(content, new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId });
+                    var assetIdsString = activity.Parameters.GetValueOrDefault<object>("AssetIds");
+                    var assetIds = JsonConvert.DeserializeObject<List<Guid>>(assetIdsString?.ToString() ?? "") ?? new List<Guid>();
+                    assetIds.Add(assetId);
+                    
+                    if (assetIds != null && assetIds.Count() > 0)
+                    {
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, MediaApprovalState.Approved);
+                    }
                 }
                 else if(activity.State == TaskState.Failed)
                 {
                     //update state asset
-                    var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
-                    if (assetId != Guid.Empty)
+                    var assetIdsString = activity.Parameters.GetValueOrDefault<object>("AssetIds");
+                    var assetIds = JsonConvert.DeserializeObject<List<Guid>>(assetIdsString?.ToString() ?? "");
+                    
+                    if (assetIds !=  null && assetIds.Count() > 0)
                     {
-                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Rejected);
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, MediaApprovalState.Rejected);
                     }
                         
                 }

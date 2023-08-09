@@ -1551,6 +1551,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [Permission("DeleteAsset")]
         public async Task<OperationResult> DeleteFileAsync(Guid assetId) => await _mediaAssetService.DeleteFileAsync(assetId);
+        [HttpPost]
+        [Permission("AcceptAsset")]
+        public async Task<OperationResult> UpdateStateAssetsAsync(List<Guid> assetIds, MediaApprovalState state)
+        {
+
+            return await _assetStore.UpdateRangeApprovalStateAsync(assetIds, state);
+        }
+
 
         #endregion Preview & Download
 
@@ -2118,7 +2126,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     var contentModel = new
                     {
-                        Name=content.Name,
+                        Name = content.Name,
                         SerializedProperties = content.SerializedProperties,
                         Subjects = content.ContentSubjects?.Select(m => m.SubjectId).ToList(),
                         ProgrammeId = content.ProgrammeId,

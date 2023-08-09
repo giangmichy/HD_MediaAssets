@@ -142,6 +142,12 @@
     <li class="text-primary" data-action="delete">
         @Localizer["Delete"]
     </li>
+    <li class="text-success" data-action="acceptAssets">
+        @Localizer["Accept"]
+    </li>
+    <li class="text-danger" data-action="rejectAssets">
+        @Localizer["Reject"]
+    </li>
 </ul>
 <div id="pdfViewModal" class="modal fade" role="dialog">
     <div class="modal-dialog" style="width:90%;height:90%;">
@@ -384,7 +390,7 @@
                 dataSource: assetDataSource,
                 autoBind: false,
                 template: kendo.template($("#assetTemplate").html()),
-                selectable: true
+                selectable: "multiple"
             }).data("kendoListView");
             InitAssetListEvent();
         }
@@ -472,15 +478,16 @@
                     $(this).toggleClass("k-state-selected");
                     _assetId = $(this).attr("id");
                     AccessMedia();
-                } else if (e.which === 3) {
-                    $("#listView .media-Asset").removeClass("k-state-selected");
-                    $(this).toggleClass("k-state-selected");
-                    var idSelectItem = $(this).attr("id");
-                    if (_assetId != idSelectItem) {
-                        _assetId = idSelectItem;
-                        AccessMedia();
-                    }
                 }
+                //else if (e.which === 3) {
+                //    $("#listView .media-Asset").removeClass("k-state-selected");
+                //    $(this).toggleClass("k-state-selected");
+                //    var idSelectItem = $(this).attr("id");
+                //    if (_assetId != idSelectItem) {
+                //        _assetId = idSelectItem;
+                //        AccessMedia();
+                //    }
+                //}
                 console.log("AssetId: "+_assetId + " & AssetTypeId: " + _assetTypeId);
             });
         }
@@ -516,12 +523,17 @@
                 scrollable: true,
                 sortable: true,
                 filterable: true,
+                selectable: "multiple",
                 mobile: "true",
                 pageable: {
                     input: true,
                     numeric: false
                 },
+                //dataBound: onDataBound,
+                persistSelection: true,
                 columns: [
+                    //{ selectable: true, width: "50px" },
+                    { field: "Id", width: 200, hidden: true },
                     { field: "Name", width: 200, minResizableWidth: 150, title: "@Localizer["Name"]" },
                     { field: "AssetTypeName", width: 80, minResizableWidth: 80, title: "@Localizer["Asset Type"]" },
                     { field: "PackageSize", width: 80, minResizableWidth: 80, title: "@Localizer["Size"]", template: '#= humanFileSize(PackageSize) #' },
@@ -534,9 +546,29 @@
                     },
                 ]
             }).data("kendoGrid");
+
             InitAssetGridEvent();
         }
+        var checkedIds = {};
 
+        function onDataBound(e) {
+            var grid = e.sender;
+            var rows = grid.tbody.find("[role='row']");
+
+            rows.unbind("click");
+            rows.on("click", onClick)
+
+        };
+
+        function onClick(e) {
+            if ($(e.target).hasClass("k-checkbox")) {
+                return;
+            }
+            var row = $(e.target).closest("tr");
+            var checkbox = $(row).find(".k-checkbox");
+
+            checkbox.click();
+        };
         function InitAssetGridEvent() {
             $("#gridLowresContextMenu").kendoContextMenu({
                 orientation: "vertical",
@@ -547,8 +579,10 @@
                     duration: 500
                 },
                 select: selectContextMenu
+                
             });
             $("#listView").on("mousedown", "tr[role='row']", function (e) {
+                if(!e.shiftKey && !e.ctrlKey){
                 if (e.which === 1) {
                     $("#listView tbody tr").removeClass("k-state-selected");
                     $(this).toggleClass("k-state-selected");
@@ -557,19 +591,24 @@
                     var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
                     _assetId = selectedRowData.Id;
                     AccessMedia();
-                } else if (e.which === 3) {
-                    $("#listView tbody tr").removeClass("k-state-selected");
-                    $(this).toggleClass("k-state-selected");
-                    var gridData = $("#listView").data('kendoGrid');
-
-                    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
-                    if (_assetId != selectedRowData.Id) {
-                        _assetId = selectedRowData.Id;
-                        AccessMedia();
-                    }
                 }
+                //else if (e.which === 3) {
+                //    $("#listView tbody tr").removeClass("k-state-selected");
+                //    $(this).toggleClass("k-state-selected");
+                //    var gridData = $("#listView").data('kendoGrid');
+
+                //    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+                //    if (_assetId != selectedRowData.Id) {
+                //        _assetId = selectedRowData.Id;
+                //        AccessMedia();
+                //    }
+                //}
+                
                 console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                }
             });
+
+           
         }
 
         function DestroyAssetGrid() {
@@ -785,6 +824,12 @@
                 case "copyUnc":
                     CopyUnc();
                     break;
+                case "acceptAssets":
+                    AcceptAssets();
+                    break;
+                case "rejectAssets":
+                    RejectAssets();
+                    break;
                 default:
                     break;
             }
@@ -940,6 +985,95 @@
             }
         }
 
+        function AcceptAssets() {
+            if (confirm("@Localizer["Are you sure to accept this items?"]")) {
+                var formData = new FormData;
+                var grid = $("#listView").data("kendoGrid");
+                var selectedRows = grid.select();
+                var arrAssetId = [];
+                selectedRows.each(function(index, row) {
+                  var selectedItem = grid.dataItem(row);
+                  arrAssetId.push(selectedItem.Id);
+                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                });
+
+                for (var i = 0; i < arrAssetId.length; i++) {
+                    formData.append('assetIds[]', arrAssetId[i]);
+                }
+                formData.append('state', '@MediaApprovalState.Approved');
+                $.ajax({
+                    type: "POST",
+                    url: "MAM/Content/UpdateStateAssets",
+                    data: formData,
+                    async: true,
+                    contentType: false,
+                    processData: false,
+                    cache: false,
+                    success: function (msg) {
+                        console.log(msg);
+                        if (msg.Succeeded) {
+                            if (typeof (notification.success) != "undefined") {
+                                notification.success("@Localizer["Assets Accepted!"]");
+                            } else {
+                                alert("@Localizer["Assets Accepted!"]");
+                            }
+                            Reset();
+                        } else {
+                            alert("@Localizer["Something went wrong! Please try again!"]");
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('@Localizer["Fail! Please try again!"]')
+                        console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
+        }
+        function RejectAssets() {
+            if (confirm("@Localizer["Are you sure to reject this items?"]")) {
+                var formData = new FormData;
+                var grid = $("#listView").data("kendoGrid");
+                var selectedRows = grid.select();
+                var arrAssetId = [];
+                selectedRows.each(function(index, row) {
+                  var selectedItem = grid.dataItem(row);
+                  arrAssetId.push(selectedItem.Id);
+                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                });
+
+                for (var i = 0; i < arrAssetId.length; i++) {
+                  formData.append('assetIds[]', arrAssetId[i]);
+                }
+                formData.append('state', '@MediaApprovalState.Rejected');
+                $.ajax({
+                    type: "POST",
+                    url: "MAM/Content/UpdateStateAssets",
+                    data: formData,
+                    async: true,
+                     contentType: false,
+                    processData: false,
+                    cache: false,
+                    success: function (msg) {
+                        console.log(msg);
+                        if (msg.Succeeded) {
+                            if (typeof (notification.success) != "undefined") {
+                                notification.success("@Localizer["Assets Rejected!"]");
+                            } else {
+                                alert("@Localizer["Assets Rejected!"]");
+                            }
+                            Reset();
+                        } else {
+                            alert("@Localizer["Something went wrong! Please try again!"]");
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert('@Localizer["Fail! Please try again!"]')
+                        console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
+        }
+
         function formSubmit() {
             console.log("Init form submit event", $("#approveDiv form"));
             $("#approveDiv form").submit(function (event) {
@@ -953,8 +1087,24 @@
                 var val = $("button[type=submit][clicked=true]").val();
                 console.log($("button[type=submit][clicked=true]"));
                 console.log(val);
+
+               
                 dataObj += "&State=" + val;
+
+                var grid = $("#listView").data("kendoGrid");
+                var selectedRows = grid.select();
+                var arrAssetId = [];
+                selectedRows.each(function(index, row) {
+                  var selectedItem = grid.dataItem(row);
+                  console.log(index + " - " + selectedItem.Id);
+                  arrAssetId.push(selectedItem.Id);
+                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                });
+
+                dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+
                 console.log(dataObj);
+                //return false;
                 $.ajax({
                     url: 'workflow/api/state',
                     type: 'post',
