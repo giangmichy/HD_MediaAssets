@@ -1334,6 +1334,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 ViewData["Message"] = $"{Request.PathBase}";
                 _logger.LogDebug("[PreviewAndApprove] Da vao Preview");
                 var content = (await _contentManager.GetAsync(id)).Value;
+
+                ViewBag.AllowApprovalAsset = content != null
+                          && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.ApprovalAsset, content)).Succeeded;
                 _logger.LogDebug("[PreviewAndApprove] Get content done");
                 if (content != null)
                 {
@@ -1457,7 +1460,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 UploadedDate = a.UploadedDate,
                 IsActivated = _mediaAssetService.CheckAssetIsActivated(contentId, a.Id),
                 MediaAsset = _mediaAssetService.GetMediaAssetAsync(a.Id).Result,
-                FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : ""
+                FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : "",
+                Status = a.Status,
+                ApprovalState = a.ApprovalState,
+                
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
             .ToList();

@@ -6,5 +6,6 @@ using HD.Station.Security;
 namespace HD.Station.Contents
 {
     public class ContentOperationAuthorizationRequirement: MessageableOperationAuthorizationRequirement {
+        
     }
 }

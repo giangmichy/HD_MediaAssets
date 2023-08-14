@@ -19,6 +19,7 @@ namespace HD.Station.Contents.Models
 
         public string MimeType { get; set; }
         public MediaStatus Status { get; set; }
+        public MediaApprovalState? ApprovalState { get; set; }
         public virtual bool IsActivated { get; set; }
         public string UploadedUser { get; set; }
         public DateTimeOffset? UploadedDate { get; set; }

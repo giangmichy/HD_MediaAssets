@@ -10,6 +10,8 @@
     var pdfAssetTypeId = _assetOptionsSnapshot.Value?.AssetTypes?.Pdf ?? Guid.Empty;
     string pdfMimeType = "application/pdf";
     string pdfFileExtension = "pdf";
+    var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
+   
 }
 <head>
 
@@ -142,12 +144,18 @@
     <li class="text-primary" data-action="delete">
         @Localizer["Delete"]
     </li>
-    <li class="text-success" data-action="acceptAssets">
-        @Localizer["Accept"]
-    </li>
-    <li class="text-danger" data-action="rejectAssets">
-        @Localizer["Reject"]
-    </li>
+    @{
+        if (allowApprovalAsset)
+        {
+         <li class="text-success" data-action="acceptAssets">
+            @Localizer["Accept"]
+        </li>
+        <li class="text-danger" data-action="rejectAssets">
+            @Localizer["Reject"]
+        </li>
+        }
+     }
+    
 </ul>
 <div id="pdfViewModal" class="modal fade" role="dialog">
     <div class="modal-dialog" style="width:90%;height:90%;">
@@ -170,6 +178,15 @@
     <div class="label label-success"><span class="icon icon-check"></span></div>
     #}else{#
     <div class="label label-danger"><span class="icon icon-minus"></span></div>
+    #}#
+</script>
+<script id="status-template" type="text/x-kendo-template">
+    #if(approvalState == 1){#
+    <div class="label label-info"><span class="icon icon-minus"></span></div>
+    #}else if(approvalState == 2){#
+    <div class="label label-success"><span class="icon icon-check"></span></div>
+    #}else if(approvalState == 3){#
+    <div class="label label-danger"><span class="icon icon-block"></span></div>
     #}#
 </script>
 <script id="timecode-template" type="text/x-kendo-template">
@@ -338,6 +355,7 @@
                         PackageSize: {},
                         Path: { type: "string"},
                         Status: {},
+                        ApprovalState: {},
                         UploadedDate: { type: "date"},
                         UploadedUser: {},
                     }
@@ -469,7 +487,53 @@
                     open: { effects: "fadeIn" },
                     duration: 500
                 },
-                select: selectContextMenu
+                select: selectContextMenu,
+                open: function (e) {
+                var ctrl = e.event.ctrlKey;
+                var grid = $("#listView").data("kendoGrid");
+                 if (ctrl) {
+                    $(e.target).addClass("k-state-selected");
+                } else {
+                    if (!$(e.target).hasClass("k-state-selected")) {
+                        $("tr", grid.content).removeClass("k-state-selected");
+                        grid.select(".k-state-selected");
+                    }
+                    var idx = $(e.target).closest("tr").index();
+                    grid.select(`tr:eq(${idx})`);
+                   
+                }
+               
+                var selected = grid.select();
+                var selectedIds = [];
+                try {
+                    var hasRejectedAsset = false;
+                    var hasApprovedAsset = false;
+                    for (var i = 0; i < selected.length; i++) {
+                        var dataItem = grid.dataItem(selected[i]);
+                        selectedIds.push(dataItem.Id);
+
+                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Approved)) {
+                            hasApprovedAsset = true;
+                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Rejected)){
+                            hasRejectedAsset = true;
+                        }
+                    }
+                    if (hasApprovedAsset) {
+                        //hide
+                        $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                    } else if (hasRejectedAsset) {
+                        //show
+                        $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                    }
+                    //else {
+                    //    $("#contentGridContextMenu [data-action='delete']").show();
+                    //    $("#contentGridContextMenu [data-action='restore']").hide();
+                    //}
+                } catch (e) {
+                    console.log(e);
+                }
+                
+            }
             });
 
             $("#listView").on("mousedown", ".media-Asset", function (e) {
@@ -540,8 +604,13 @@
                     { field: "DurationString",width: 80, minResizableWidth: 80, title: "@Localizer["Duration"]"},
                     { field: "UploadedDate", width: 100, minScreenWidth: 992, minResizableWidth: 100, title: "@Localizer["Uploaded Date"]", format: "{0:yyyy-MM-dd HH:mm:ss}" },
                     {
-                        field: "IsActivated", width: 80, minResizableWidth: 80,title: "@Localizer["Active"]", template: function (dataItem) {
+                        field: "IsActivated", width: 50, minResizableWidth: 50,title: "@Localizer["Active"]", template: function (dataItem) {
                             return kendo.template($("#activated-template").html())({ activated: dataItem.IsActivated });
+                        }
+                    },
+                    {
+                        field: "ApprovalState", width: 50, minResizableWidth: 50,title: "@Localizer["State"]", template: function (dataItem) {
+                            return kendo.template($("#status-template").html())({ approvalState: dataItem.ApprovalState });
                         }
                     },
                 ]
@@ -578,7 +647,53 @@
                     open: { effects: "fadeIn" },
                     duration: 500
                 },
-                select: selectContextMenu
+                select: selectContextMenu,
+                open: function (e) {
+                var ctrl = e.event.ctrlKey;
+                var grid = $("#listView").data("kendoGrid");
+                 if (ctrl) {
+                    $(e.target).addClass("k-state-selected");
+                } else {
+                    if (!$(e.target).hasClass("k-state-selected")) {
+                        $("tr", grid.content).removeClass("k-state-selected");
+                        grid.select(".k-state-selected");
+                    }
+                    var idx = $(e.target).closest("tr").index();
+                    grid.select(`tr:eq(${idx})`);
+                   
+                }
+               
+                var selected = grid.select();
+                var selectedIds = [];
+                try {
+                    var hasRejectedAsset = false;
+                    var hasApprovedAsset = false;
+                    for (var i = 0; i < selected.length; i++) {
+                        var dataItem = grid.dataItem(selected[i]);
+                        selectedIds.push(dataItem.Id);
+
+                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Approved)) {
+                            hasApprovedAsset = true;
+                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Rejected)){
+                            hasRejectedAsset = true;
+                        }
+                    }
+                    if (hasApprovedAsset) {
+                        //hide
+                        $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                    } else if (hasRejectedAsset) {
+                        //show
+                        $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                    }
+                    //else {
+                    //    $("#contentGridContextMenu [data-action='delete']").show();
+                    //    $("#contentGridContextMenu [data-action='restore']").hide();
+                    //}
+                } catch (e) {
+                    console.log(e);
+                }
+                
+            }
                 
             });
             $("#listView").on("mousedown", "tr[role='row']", function (e) {
@@ -1845,6 +1960,9 @@
         # if(IsActivated){#
         <span class="text-success icon icon-ok-circled asset-active"></span>
         # }#
+        # if(ApprovalState == 2){#
+        <span class="text-success icon icon-ok-circled asset-state"></span>
+        # }#
         <h5>#: Name #</h5>
         <h6 class="text-muted m-t-0 m-b-0" title="#= kendo.toString(kendo.parseDate(UploadedDate), 'dd/MM/yyyy HH:mm z')#">#= renderTimeSince(UploadedDate) #</h6>
     </div>
@@ -2012,6 +2130,21 @@
         }
 
         .media-Asset .asset-active {
+            right: 5px;
+            padding-right: 0;
+        }
+
+        .media-Asset .asset-type, .media-Asset .asset-state {
+            position: absolute;
+            bottom: 5px;
+            font-size: 16px;
+            font-weight: 700;
+            padding-right: 5px;
+            background: rgba(250, 250, 250, 0.7);
+            text-shadow: #fff 2px 1px 7px;
+        }
+
+        .media-Asset .asset-state {
             right: 5px;
             padding-right: 0;
         }
