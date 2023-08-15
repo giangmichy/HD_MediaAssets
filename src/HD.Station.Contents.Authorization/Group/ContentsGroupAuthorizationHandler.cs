@@ -27,7 +27,7 @@ namespace HD.Station.Contents.Authorization
 
         public override async Task<bool> AuthorizeAsync(ClaimsPrincipal claimsPrincipal, ContentOperationAuthorizationRequirement operation, Groups resource)
         {
-            if (claimsPrincipal.IsInRole("god")) return true;
+            if (claimsPrincipal.IsInRole("god") || claimsPrincipal.IsInRole("administrators")) return true;
 
             var claimType = HDClaimTypes.GroupClaimType;
             if (operation != null && !PermissionRequirement.Allow.Equals(operation))
@@ -45,7 +45,7 @@ namespace HD.Station.Contents.Authorization
         }
         public override async Task<IQueryable<Groups>> QueryAuthorizeAsync(ClaimsPrincipal claimsPrincipal, ContentOperationAuthorizationRequirement operation, IQueryable<Groups> queryable)
         {
-            if (claimsPrincipal.IsInRole("god")) return queryable;
+            if (claimsPrincipal.IsInRole("god") || claimsPrincipal.IsInRole("administrators")) return queryable;
 
             var claimType = HDClaimTypes.GroupClaimType;
             var claims = claimsPrincipal.FindAll(claimType);

@@ -107,6 +107,11 @@ namespace HD.Station.Security
                 {
                     Name = "AdminUpdate",
                     Label = "Admin update contents"
+                },
+                new OperationViewModel
+                {
+                    Name = "ApprovalAsset",
+                    Label = "Approval Asset"
                 }
             };
 

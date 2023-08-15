@@ -61,6 +61,11 @@ namespace HD.Station.Contents.Authorization
                     Name = "AdminIngest",
                     Label = "Admin Ingest"
                 },
+                new OperationViewModel
+                {
+                    Name = "ApprovalAsset",
+                    Label = "Approval Asset"
+                }
                 //new OperationViewModel
                 //{
                 //    Name = "AdminUpdate",
@@ -216,6 +221,11 @@ namespace HD.Station.Contents.Authorization
                     Name = "AdminIngest",
                     Label = "Admin Ingest"
                 },
+                new OperationViewModel
+                {
+                    Name = "ApprovalAsset",
+                    Label = "Approval Asset"
+                }
             };
 
             var activityOperations = (await _activityStore.FindAllAsync(a =>
