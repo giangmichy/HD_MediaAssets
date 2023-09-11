@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace HD.Station.Contents.Integration
+{
+    public class MediaAssets : IMedia
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string TypeName { get; set; }
+        public bool IsApproved { get; set; }
+        public Rational Rational { get; set; }
+        public long Offset { get; set; }
+        public long Duration { get; set; }
+        public long PackageSize { get; set; }
+    }
+}

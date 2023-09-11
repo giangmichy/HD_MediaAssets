@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using HD.Station.Contents.Integration;
 
 namespace HD.Station.Contents
 {
@@ -16,6 +17,7 @@ namespace HD.Station.Contents
                 .AddManagers()
                 .AddViewServices()
                 .AddWorkflowCensorshipProviderNew()
+                .AddProviders()
                 .UseSqlServer(configuration);
         }
 
