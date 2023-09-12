@@ -2,11 +2,6 @@
   <PropertyGroup>
     <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
   </PropertyGroup>
-  
-  <ItemGroup>
-    <!--<EmbeddedResource Include="**\*.cshtml" />
-    <EmbeddedResource Include="wwwroot\**\*.*" />-->
-  </ItemGroup>
 
   <ItemGroup>
     <None Remove="Features\**\*.cshtml" />
@@ -31,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
+    <ProjectReference Include="..\HD.Station.Contents.Integration\HD.Station.Contents.Integration.csproj" />
     <ProjectReference Include="..\HD.Station.Contents.Manager\HD.Station.Contents.Manager.csproj" />
     <ProjectReference Include="..\HD.Station.Contents.SqlServer\HD.Station.Contents.SqlServer.csproj" />
   </ItemGroup>

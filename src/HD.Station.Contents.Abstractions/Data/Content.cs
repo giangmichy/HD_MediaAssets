@@ -5,14 +5,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 using HD.Data;
 using HD.Station.HumanResource;
 using HD.Station.MediaAssets;
-using Newtonsoft.Json; 
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace HD.Station.Contents.Data {
+namespace HD.Station.Contents.Data
+{
     [JsonObject]
-    public partial class Content : Entity, IContent, IIdentifiable<Guid>
+    public partial class Content : Entity, IIdentifiable<Guid>
     {
-        public Content() {
+        public Content()
+        {
             ContentSubjects = new HashSet<ContentSubject>();
         }
         public Guid Id { get; set; }
@@ -56,7 +58,8 @@ namespace HD.Station.Contents.Data {
         public DateTimeOffset? LastRun { get; set; }
 
         [Column(nameof(Properties))]
-        public string? SerializedProperties {
+        public string? SerializedProperties
+        {
             get
             {
                 return Properties.ToString();

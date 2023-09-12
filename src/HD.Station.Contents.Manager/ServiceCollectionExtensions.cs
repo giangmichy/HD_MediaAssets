@@ -6,12 +6,15 @@ using HD.Station;
 using HD.Workflow;
 using HD.Station.Contents.Workflow;
 
-namespace Microsoft.Extensions.DependencyInjection {
-    public static class ServiceCollectionExtensions {
-        public static IContentsFeatureBuilder AddManagers(this IContentsFeatureBuilder builder) {
-           
+namespace Microsoft.Extensions.DependencyInjection
+{
+    public static class ServiceCollectionExtensions
+    {
+        public static IContentsFeatureBuilder AddManagers(this IContentsFeatureBuilder builder)
+        {
+
             builder.Services.AddScoped<IContentsManager, ContentsManager>();
-            builder.Services.AddScoped<IContentProvider, ContentsManager>();
+            //builder.Services.AddScoped<IContentProvider, ContentsManager>();
             builder.Services.AddScoped<IContentTypeManager, ContentTypeManager>();
             builder.Services.AddScoped<IProgrammeManager, ProgrammeManager>();
             builder.Services.AddScoped<IChannelManager, ChannelManager>();
@@ -23,7 +26,7 @@ namespace Microsoft.Extensions.DependencyInjection {
 
             //OTT & ContentEpisode
             builder.Services.AddScoped<IOTTManager, OTTManager>();
-			builder.Services.AddScoped<IContentEpisodeManager, ContentEpisodeManager>();
+            builder.Services.AddScoped<IContentEpisodeManager, ContentEpisodeManager>();
 
             //builder.Services.AddScoped<HistoryManager>();
 

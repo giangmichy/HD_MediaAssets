@@ -31,7 +31,7 @@ using Newtonsoft.Json;
 
 namespace HD.Station.Contents.Manager
 {
-    public class ContentsManager : ManagerBase<Content, Guid>, IContentsManager, IContentProvider
+    public class ContentsManager : ManagerBase<Content, Guid>, IContentsManager
     {
         private ICurrentUserAccessor<Users> _currentUserAccessor;
         private IContentActiveAssetStore _contentActiveAssetStore;
@@ -280,7 +280,7 @@ namespace HD.Station.Contents.Manager
             {
                 return state;
             }
-           
+
             content.Status = MediaStatus.Removed;
             content.RemovedDate = DateTimeOffset.Now;
             content.RemovedUser = _currentUserAccessor.ClaimsPrincipal.GetName();
@@ -744,7 +744,7 @@ namespace HD.Station.Contents.Manager
                 {
                     var changedFields = new Dictionary<string, object?>();
                     changedFields.Add(nameof(Content.Status), MediaStatus.Removed.StringValue());
-                    await NotificationService.NoticeAsync(item, new ContentChangeEvent() { Name = "Removed", ContentId = item.Id, ChangedFields = changedFields , ChangedProperties = new Dictionary<string, object?>()});
+                    await NotificationService.NoticeAsync(item, new ContentChangeEvent() { Name = "Removed", ContentId = item.Id, ChangedFields = changedFields, ChangedProperties = new Dictionary<string, object?>() });
                 }
             }
             return state;
@@ -903,24 +903,24 @@ namespace HD.Station.Contents.Manager
             return result;
         }
 
-        async Task<IContent> IContentProvider.GetAsync(Guid id)
-        {
-            var (state, content) = await GetByIdAsync(id, ContentOperations.Read);
-            state.ThrowIfNotSuccess();
-            return content;
-        }
+        //async Task<Content> IContentProvider.GetAsync(Guid id)
+        //{
+        //    var (state, content) = await GetByIdAsync(id, ContentOperations.Read);
+        //    state.ThrowIfNotSuccess();
+        //    return content;
+        //}
 
-        public Task<IContent> FindCodeAsync(string code)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<IContent> FindAsync(Expression<Func<IContent, bool>> predicate)
+        public Task<Content> FindCodeAsync(string code)
         {
             throw new NotImplementedException();
         }
 
-        public Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate)
+        public Task<Content> FindAsync(Expression<Func<Content, bool>> predicate)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<Content>> FindAllAsync(Expression<Func<Content, bool>> predicate)
         {
             throw new NotImplementedException();
         }

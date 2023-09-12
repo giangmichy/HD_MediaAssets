@@ -35,7 +35,7 @@ using HD.Station.Audit;
 namespace HD.Station.Contents.SqlServer.Stores
 {
 
-    public class ContentStore : StoreBase<Content, Guid>, IContentStore, IContentProvider
+    public class ContentStore : StoreBase<Content, Guid>, IContentStore
     {
         private ContentsDbContext _contentsDbContext;
         private IMemoryCache _cache;
@@ -58,22 +58,22 @@ namespace HD.Station.Contents.SqlServer.Stores
             _auditStore = auditStore;
         }
 
-        public Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate)
+        public Task<IEnumerable<Content>> FindAllAsync(Expression<Func<Content, bool>> predicate)
         {
             throw new NotImplementedException();
         }
 
-        public Task<IContent> FindAsync(Expression<Func<IContent, bool>> predicate)
+        public Task<Content> FindAsync(Expression<Func<Content, bool>> predicate)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<IContent> FindCodeAsync(string code)
+        public async Task<Content> FindCodeAsync(string code)
         {
             return await Query().Include(a => a.ContentSubjects).Where(a => a.Code == code).Include(a => a.ContentType).Include(a => a.Programme).FirstOrDefaultAsync();
         }
 
-        public async Task<IContent> GetAsync(Guid id)
+        public async Task<Content> GetAsync(Guid id)
         {
             var content = await Query().Where(a => a.Id == id).FirstOrDefaultAsync();
             //var contentAuthorize = OperationResult.Success;
@@ -84,7 +84,7 @@ namespace HD.Station.Contents.SqlServer.Stores
 
         public async override Task<Content> GetByIdAsync(Guid id)
         {
-            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).Include(a=>a.Episode).FirstOrDefaultAsync();
+            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).Include(a => a.Episode).FirstOrDefaultAsync();
 
         }
         public override IQueryable<Content> Query()
@@ -168,7 +168,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             {
                 var value = await DbContext.AddAsync(entity);
 
-                
+
 
                 await DbContext.SaveChangesAsync();
                 //add log
@@ -205,13 +205,13 @@ namespace HD.Station.Contents.SqlServer.Stores
                 return (OperationResult.Success, value.Entity);
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return (OperationResult.Failed(ex), null);
             }
-        } 
+        }
 
-        
+
         public async override Task<OperationResult> UpdateAsync(Content entity)
         {
             try
@@ -257,7 +257,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 //    }
                 //}
 
-                EntityEntry <ContentEpisode> episodeEntry = null;
+                EntityEntry<ContentEpisode> episodeEntry = null;
 
                 if (entity.Episode != null)
                 {
@@ -288,9 +288,9 @@ namespace HD.Station.Contents.SqlServer.Stores
                    new Audit.Audit
                    {
                        CurrentValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.CurrentValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()),Formatting.Indented))),
+                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.CurrentValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()), Formatting.Indented))),
                        OriginalValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ?  a.OriginalValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => JsonConvert.DeserializeObject<JObject>(a.OriginalValue.ToString())[p]), Formatting.Indented))),
+                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.OriginalValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => JsonConvert.DeserializeObject<JObject>(a.OriginalValue.ToString())[p]), Formatting.Indented))),
                        Database = DbContext.Database.GetDbConnection().Database,
                        Schema = _storeOptions.Schema,
                        App = "HD.Station",
@@ -318,7 +318,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                     }
                     await DbContext.SaveChangesAsync();
                 }
-               
+
                 if (entity.ChangedProperties.Any())
                 {
                     var descriptionProperties = string.Join("; ", entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()).Select(p => $"{p.Key}: {p.Value}"));
@@ -336,11 +336,11 @@ namespace HD.Station.Contents.SqlServer.Stores
                 //    User = entity.ModifiedUser
                 //};
 
-                
+
                 //await DbContext.AddAsync(contentLog);
                 await DbContext.SaveChangesAsync();
 
-                
+
 
                 return OperationResult.Success;
             }
@@ -528,7 +528,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 {
                     if (endDate == null)
                     {
-                        return query.Where(c => c.CreatedUser == user && c.ProgrammeId== programId).OrderByDescending(m => m.CreatedDate).Take(20);
+                        return query.Where(c => c.CreatedUser == user && c.ProgrammeId == programId).OrderByDescending(m => m.CreatedDate).Take(20);
 
                     }
                     else
@@ -647,13 +647,13 @@ namespace HD.Station.Contents.SqlServer.Stores
                 || c.Code.Contains(filterText)
                 || c.CreatedUser.Contains(filterText)
                 || (c.Episode != null && (c.Episode.ShortSummaryEN.Contains(filterText)
-                    ||  c.Episode.ShortSummaryVI.Contains(filterText)
-                    ||  c.Episode.SubtitleEN.Contains(filterText)
-                    ||  c.Episode.SubtitleVI.Contains(filterText)
-                    ||  c.Episode.SummaryEN.Contains(filterText)
-                    ||  c.Episode.SummaryVI.Contains(filterText)
-                    ||  c.Episode.TitleEN.Contains(filterText)
-                    ||  c.Episode.TitleVI.Contains(filterText)
+                    || c.Episode.ShortSummaryVI.Contains(filterText)
+                    || c.Episode.SubtitleEN.Contains(filterText)
+                    || c.Episode.SubtitleVI.Contains(filterText)
+                    || c.Episode.SummaryEN.Contains(filterText)
+                    || c.Episode.SummaryVI.Contains(filterText)
+                    || c.Episode.TitleEN.Contains(filterText)
+                    || c.Episode.TitleVI.Contains(filterText)
                     )
                     )
                 );
@@ -930,7 +930,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
             {
                 var sql = $"select a.AssetTypeId,al.StorageLocationId as ArchiveId, sum(a.PackageSize) as PackageSize from MediaAssets.Asset a inner join MediaAssets.AssetLocator al on al.AssetId = a.Id where a.ContentId in ( select Id from MediaAssets.Content where ProgrammeId in (";
-                sql += Utils.ParseGuidsToString(programmeIds) + ") and  BroadcastDate >= '"+startDate.ToString("yyyy-MM-dd") + "' and BroadcastDate <= '" + endDate.ToString("yyyy-MM-dd") + "' ) and a.AssetTypeId in (" +
+                sql += Utils.ParseGuidsToString(programmeIds) + ") and  BroadcastDate >= '" + startDate.ToString("yyyy-MM-dd") + "' and BroadcastDate <= '" + endDate.ToString("yyyy-MM-dd") + "' ) and a.AssetTypeId in (" +
                     Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.StorageLocationId";
 
                 return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
