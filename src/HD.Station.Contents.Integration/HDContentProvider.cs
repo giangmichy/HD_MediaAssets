@@ -16,23 +16,25 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace HD.Station.Contents.Integration
 {
-    public class HDContentProvider : ManagerBase<Content, Guid>, IContentProvider
+    public class HDContentProvider : IContentProvider
     {
         private readonly IOptionsSnapshot<ContentOptions> _contentOptions;
+        private IContentStore _contentStore;
         private IContentSubjectStore _contentSubjectStore;
         private IMediaAssetService _mediaAssetService;
         private IContentActiveAssetStore _activeAssetStore;
         private IAssetStore _assetStore;
         private IContentsManager _contentsManager;
-        public HDContentProvider(IServiceProvider serviceProvider, IStore<Content, Guid> store,
+        public HDContentProvider(IContentStore contentStore,
             IContentSubjectStore contentSubjectStore,
             IMediaAssetService mediaAssetService,
             IContentActiveAssetStore contentActiveAssetStore,
             IAssetStore assetStore,
             IContentsManager contentsManager,
             IOptionsSnapshot<ContentOptions> contentOptions
-            ) : base(serviceProvider, store)
+            )
         {
+            _contentStore = contentStore;
             _contentSubjectStore = contentSubjectStore;
             _mediaAssetService = mediaAssetService;
             _activeAssetStore = contentActiveAssetStore;

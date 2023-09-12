@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageReference Include="HD.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Audit.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.MediaAssets.Service" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Security.Extensions.Group.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Metadata.Abstractions" Version="$(STATION_REF_VERSION)" />
