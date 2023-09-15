@@ -14,8 +14,10 @@ using HD.Workflow.Data;
 
 namespace HD.Station.Contents.Stores
 {
-    public interface IContentStore : IStore<Content, Guid> {
+    public interface IContentStore : IStore<Content, Guid>
+    {
         ContentOptions Options { get; set; }
+        Task<Dictionary<Guid, int>> GetRudownPlayedCountAsync(List<Guid> contentIds);
         IQueryable<Content> GetAllPendingApprovalContents(List<Guid> activitiesId, List<Guid> programmesId);
         IQueryable<Content> GetAllApprovedContents(List<Guid> activitiesId, List<Guid> programmesId);
 
@@ -26,7 +28,7 @@ namespace HD.Station.Contents.Stores
 
         Task<IEnumerable<Activity>> GetActivitiesByProviderAsync(IEnumerable<Guid> ids);
         Task<IEnumerable<Activity>> GetActivitiesByIdAsync(IEnumerable<Guid> ids);
-        
+
         IQueryable<Content> FilterByApproval(IQueryable<Content> query, IEnumerable<Guid> activitiesId, IEnumerable<ApprovalStatus> statuses, string user = null, IEnumerable<Guid> programmeIds = null);
 
         /// <summary>
@@ -45,12 +47,12 @@ namespace HD.Station.Contents.Stores
         IQueryable<Content> FilterByProgamme(IQueryable<Content> query, IEnumerable<Guid> programmesId);
         IQueryable<Content> FilterByProgamme(IQueryable<Content> query, IQueryable<Programme> programmes);
 
-        IQueryable<Content> FilterByAssetType(IQueryable<Content> query, IEnumerable<Guid> assetTypesId=null, IEnumerable<Guid> exceptAssetTypesId = null);
+        IQueryable<Content> FilterByAssetType(IQueryable<Content> query, IEnumerable<Guid> assetTypesId = null, IEnumerable<Guid> exceptAssetTypesId = null);
 
         IQueryable<Content> FilterNonAsset(IQueryable<Content> query);
 
         IQueryable<Content> FilterByAuthor(IQueryable<Content> query, string user);
-        IQueryable<Content> FilterByAuthorWithDate(IQueryable<Content> query, string user,string startDate,string endDate,Guid ?programId);
+        IQueryable<Content> FilterByAuthorWithDate(IQueryable<Content> query, string user, string startDate, string endDate, Guid? programId);
 
         IQueryable<Content> FilterByOrgUnit(IQueryable<Content> query, IEnumerable<Guid> groupIds);
 
@@ -60,7 +62,7 @@ namespace HD.Station.Contents.Stores
 
         Task<IQueryable<Content>> FilterByTextAsync(string filterText = null);
         Task<IQueryable<Content>> FilterByTextAsync(FilterModel filterModel);
-        Task<IQueryable<Content>> FilterByTextAsync(FilterModel filterModel,string materialStatus);
+        Task<IQueryable<Content>> FilterByTextAsync(FilterModel filterModel, string materialStatus);
         Task<IQueryable<Content>> QueryWithMaterialStatusAsync(string materialStatus);
         Task UpdateLiveStatusAsync(Guid id, bool isLive);
 
@@ -104,7 +106,7 @@ namespace HD.Station.Contents.Stores
                 if (options?.RequestMaterial ?? false)
                 {
                     var contentMaterial = new ContentMaterialModel(entity);
-                    
+
                     contentMaterial.MaterialStatus = store.Options.DefaultMaterialStatus;
                     contentMaterial.MaterialStatusLastModified = DateTimeOffset.Now;
                     contentMaterial.MaterialStatusModifiedUser = entity.CreatedUser;

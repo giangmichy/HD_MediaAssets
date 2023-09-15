@@ -8,6 +8,10 @@
     <PackageReference Include="HD.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="LinqKit.Microsoft.EntityFrameworkCore" Version="2.0.24" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.2" />
+
+    <PackageReference Include="HD.Station.Notification_V2" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Notification.Extensions.Audit" Version="$(STATION_REF_VERSION)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />

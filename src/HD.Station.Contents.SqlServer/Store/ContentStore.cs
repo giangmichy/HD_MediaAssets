@@ -57,7 +57,42 @@ namespace HD.Station.Contents.SqlServer.Stores
             _storeOptions = storeOptions.Value;
             _auditStore = auditStore;
         }
+        private class PlayedCount2
+        {
+            public Guid ContentId { get; set; }
+            public int PlayCount { get; set; }
+        }
+        public async Task<Dictionary<Guid, int>> GetRudownPlayedCountAsync(List<Guid> contentIds)
+        {
+            DynamicParameters parameters = new DynamicParameters();
+            parameters.Add("ids", contentIds);
+            var contentString = new List<string>();
+            foreach (var contentId in contentIds)
+            {
+                contentString.Add("('" + contentId.ToString() + "')");
+            }
+            var par = string.Join(",", contentString);
+            var query = $"Declare @ids dbo.ListId " +
+                $"insert into @ids values " + par +
+                $" select * from News.RundownPlayedCount(@ids)";
+            try
+            {
+                using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+                {
+                    var result = await cnn.QueryAsync<PlayedCount2>(query);
+                    if (result != null)
+                    {
+                        return result.ToDictionary(a => a.ContentId, a => a.PlayCount);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
 
+            }
+            return new Dictionary<Guid, int>();
+
+        }
         public Task<IEnumerable<Content>> FindAllAsync(Expression<Func<Content, bool>> predicate)
         {
             throw new NotImplementedException();
