@@ -12,6 +12,7 @@ using HD.Station.Contents.Data;
 using HD.Station.Contents.Domain;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Features.MAM.Shared;
+using HD.Station.Contents.Integration.Model;
 using HD.Station.Contents.Manager.Managers;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.SqlServer;
@@ -144,12 +145,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _notificationService = notificationService;
             _assetOptionsSnapshot = assetOptionsSnapshot;
         }
-        #region Load Content Selector       
+        #region Load Content Selector
         [HttpGet]
         [AllowAnonymous]
         //[Permission(nameof(Index))]
         public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, ContentSelectorFilter filter, List<Guid>? acceptNodeActivityIds, [FromServices] IContentStore contentStore,
-             long duration, string name)
+             long duration, string name, Guid rundownId)
         {
             var test = contentStore.Query().Where(x => x.Id == Guid.Parse("6cef423e-f36b-1410-8173-009c3de8f61f")).FirstOrDefault();
             var request = new DataSourceRequest()
@@ -286,7 +287,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var model = new NewsSelectorModel()
             {
                 PlayedTime = playeds,
-                RundownId = id,
+                RundownId = rundownId,
                 BlockDuration = duration,
                 BlockName = name,
                 Result = result,
@@ -317,7 +318,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         //[Permission(nameof(Index))]
         public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, NewsSelectorModel model)
         {
-            return RedirectToAction("AddNews", "Rundowns", new { id, ContentIds = model.ContentIds });
+            return RedirectToAction("AddContentNews", "Rundowns", new { id, ContentIds = model.ContentIds });
         }
 
         #endregion
