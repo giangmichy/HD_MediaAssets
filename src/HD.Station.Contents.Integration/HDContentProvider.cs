@@ -13,10 +13,16 @@ using HD.Station.MediaAssets;
 using Microsoft.Extensions.Options;
 using HD.Station.MediaAssets.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using HD.Station.Contents.Integration.Model;
+using System.Collections;
+using System.Xml.Linq;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using HD.Station.Contents.Integration.Utilities;
+using Microsoft.VisualBasic;
 
 namespace HD.Station.Contents.Integration
 {
-    public class HDContentProvider : IContentProvider
+    public class HDContentProvider : ContentProviderBase
     {
         private readonly IOptionsSnapshot<ContentOptions> _contentOptions;
         private IContentStore _contentStore;
@@ -25,13 +31,15 @@ namespace HD.Station.Contents.Integration
         private IContentActiveAssetStore _activeAssetStore;
         private IAssetStore _assetStore;
         private IContentsManager _contentsManager;
+        private INotificationService _notificationService;
         public HDContentProvider(IContentStore contentStore,
             IContentSubjectStore contentSubjectStore,
             IMediaAssetService mediaAssetService,
             IContentActiveAssetStore contentActiveAssetStore,
             IAssetStore assetStore,
             IContentsManager contentsManager,
-            IOptionsSnapshot<ContentOptions> contentOptions
+            IOptionsSnapshot<ContentOptions> contentOptions,
+            INotificationService notificationService
             )
         {
             _contentStore = contentStore;
@@ -41,69 +49,173 @@ namespace HD.Station.Contents.Integration
             _assetStore = assetStore;
             _contentsManager = contentsManager;
             _contentOptions = contentOptions;
+            _notificationService = notificationService;
         }
 
-        public Guid Id => throw new NotImplementedException();
+        public override Guid Id => throw new NotImplementedException();
 
-        public string DisplayName => throw new NotImplementedException();
 
-        public JObject Settings => throw new NotImplementedException();
 
-        public bool IsUpdateSupported => throw new NotImplementedException();
+        public override JObject Settings => throw new NotImplementedException();
 
-        public Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<Content, bool>> predicate, CancellationToken token) => throw new NotImplementedException();
-        public Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token) => throw new NotImplementedException();
-        public Task<IContent> FindAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token) => throw new NotImplementedException();
-        public Task<IContent> FindCodeAsync(string code, CancellationToken token) => throw new NotImplementedException();
-        public async Task<IEnumerable<IContent>> GetAsync(CancellationToken token, params Guid[] ids)
+
+        public override bool IsUpdateSupported => throw new NotImplementedException();
+
+        public override string DisplayName { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+
+        public override async Task<IEnumerable<IContent>?> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
-            var contents = (await _contentsManager.QueryAsync()).Where(c => ids.Contains(c.Id));
-            return (IEnumerable<IContent>)contents;
+            var param = Expression.Parameter(typeof(Content));
+            var body = new Visitor<Content>(param).Visit(predicate.Body);
+            Expression<Func<Content, bool>> lambda = Expression.Lambda<Func<Content, bool>>(body, param);
+
+            var contents = await _contentStore.Query().Where(lambda).ToListAsync();
+            var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
+            if (contents.Any())
+            {
+                var result = new List<IContent>();
+                foreach (var content in contents)
+                {
+                    var contentModel = new HDContent
+                    {
+                        Id = content.Id,
+                        Code = content.Code,
+                        Name = content.Name,
+                        Description = content?.Description ?? "",
+                        CreatedDate = content.CreatedDate,
+                        CreatedUser = content.CreatedUser,
+                        ParentId = content.ParentId,
+                        ProgrammeId = content.ProgrammeId
+                    };
+                    result.Add(contentModel);
+                }
+                return result;
+            }
+            return null;
         }
-        public async Task<Dictionary<Guid, ContentColor[]>> GetContentsColors(Guid[] ids, CancellationToken token, params string[] issuers)
+        public override async Task<IContent?> FindAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
+        {
+            var param = Expression.Parameter(typeof(Content));
+            var body = new Visitor<Content>(param).Visit(predicate.Body);
+            Expression<Func<Content, bool>> lambda = Expression.Lambda<Func<Content, bool>>(body, param);
+
+            var content = await _contentStore.Query().Where(lambda).FirstOrDefaultAsync();
+            if (content != null)
+            {
+                var contentModel = new HDContent
+                {
+                    Id = content.Id,
+                    Code = content.Code,
+                    Name = content.Name,
+                    Description = content?.Description ?? "",
+                    CreatedDate = content.CreatedDate,
+                    CreatedUser = content.CreatedUser,
+                    ParentId = content.ParentId,
+                    ProgrammeId = content.ProgrammeId
+                };
+                return contentModel;
+            }
+            return null;
+        }
+        public override async Task<IContent?> FindCodeAsync(string code, CancellationToken token)
+        {
+            try
+            {
+                var content = (await _contentsManager.QueryAsync()).Where(c => c.Code == code).FirstOrDefault();
+                if (content != null)
+                {
+                    var contentModel = new HDContent
+                    {
+                        Id = content.Id,
+                        Code = content.Code,
+                        Name = content.Name,
+                        Description = content?.Description ?? "",
+                        CreatedDate = content.CreatedDate,
+                        CreatedUser = content.CreatedUser,
+                        ParentId = content.ParentId,
+                        ProgrammeId = content.ProgrammeId
+                    };
+                    return contentModel;
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.ToString());
+            }
+        }
+        public override async Task<IEnumerable<IContent>> GetAsync(CancellationToken token, params Guid[] ids)
+        {
+            var result = new List<IContent>();
+            var contents = (await _contentsManager.QueryAsync()).Where(c => ids.Contains(c.Id));
+            foreach (var content in contents)
+            {
+                var contentModel = new HDContent
+                {
+                    Id = content.Id,
+                    Code = content.Code,
+                    Name = content.Name,
+                    Description = content?.Description ?? "",
+                    CreatedDate = content.CreatedDate,
+                    CreatedUser = content.CreatedUser,
+                    ParentId = content.ParentId,
+                    ProgrammeId = content.ProgrammeId
+                };
+                result.Add(contentModel);
+            }
+
+
+            return result;
+        }
+        public override async Task<Dictionary<Guid, ContentColor[]>> GetContentsColors(Guid[] ids, CancellationToken token, params string[] issuers)
         {
             var contentColors = new Dictionary<Guid, ContentColor[]>();
-            var contentSubjects = await _contentSubjectStore.Query().Include(a => a.Subject).Where(a => ids.Contains(a.ContentId))
-                            .Where(a => !string.IsNullOrEmpty(a.Subject.Color)).DistinctBy(a => a.ContentId)
-                            .ToListAsync();
+            var contentSubjects = (await _contentSubjectStore.Query().Include(a => a.Subject).Where(a => ids.Contains(a.ContentId))
+                            .Where(a => !string.IsNullOrEmpty(a.Subject.Color)).ToListAsync()).GroupBy(a => a.ContentId);
+
             //var contentColors = contentSubjects.GroupBy(x => x.ContentId).ToDictionary(x => x.Key, new List<ContentColor>().ToArray());
             if (contentSubjects != null)
             {
-                foreach (var subject in contentSubjects)
+                foreach (var groupContent in contentSubjects)
                 {
-                    var colors = new List<ContentColor>();
-                    var contentColor = new ContentColor("Color", "Subject", subject.Subject.Color);
 
-                    colors.Add(contentColor);
+                    var colors = new List<ContentColor>();
+                    foreach (var content in groupContent)
+                    {
+                        var contentColor = new ContentColor(content.Subject?.Name ?? "", "Subject", content.Subject?.Color ?? "");
+                        colors.Add(contentColor);
+                    }
+
                     var arr = colors.ToArray();
-                    contentColors.Add(subject.ContentId, arr);
+                    contentColors.Add(groupContent.Key, arr);
                 }
             }
             return contentColors;
         }
-        public string GetContentSelectorUrl(Guid? parentId)
+
+        public override string GetContentSelectorUrl(Guid? parentId)
         {
             return "ContentMultiSelector";
         }
-        public Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public Task<NetworkUri[]> GetContentUrisAsync(Guid id, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public Task<NetworkUri[]> GetMediaUrisAsync(Guid mediaId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public async Task<IMedia[]> GetProductionsAsync(Guid id, string? target, CancellationToken token)
+        public override Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetContentUrisAsync(Guid id, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetMediaUrisAsync(Guid mediaId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override async Task<IMedia[]> GetProductionsAsync(Guid id, string? target, CancellationToken token)
         {
 
-            IMedia[] productions = new MediaAssets[9];
+            IMedia[] productions = new HDMediaAssets[9];
             if (target == "active")
             {
                 var activeAssets = (await _mediaAssetService.GetLstActivatedAssetAsync(id)).ToList();
                 if (activeAssets.Count > 0)
                 {
                     var firstAsset = activeAssets.FirstOrDefault();
-                    IMedia asset = new MediaAssets()
+                    IMedia asset = new HDMediaAssets()
                     {
                         Id = firstAsset.Id,
                         Name = firstAsset.Name,
                         TypeName = firstAsset.AssetType.Name,
-                        IsApproved = firstAsset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        IsApproved = firstAsset?.ApprovalState == MediaApprovalState.Approved ? true : false,
                     };
                     productions[0] = asset;
                     return productions;
@@ -119,12 +231,12 @@ namespace HD.Station.Contents.Integration
                     var production = _assetStore.Query()
                    .Include(a => a.MediaAsset)
                    .Where(a => a.Id == activedAsset.ActiveAssetId).FirstOrDefault();
-                    IMedia media = new MediaAssets()
+                    IMedia media = new HDMediaAssets()
                     {
                         Id = production.Id,
                         Name = production.Name,
                         TypeName = production.AssetType.Name,
-                        IsApproved = production.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        IsApproved = production.ApprovalState == MediaApprovalState.Approved ? true : false,
                         Offset = 0,
                         Duration = production.MediaAsset.Duration.Value,
                         PackageSize = production.PackageSize.Value
@@ -135,9 +247,37 @@ namespace HD.Station.Contents.Integration
             }
             return productions;
         }
-        public Task<IScript[]> GetScriptsAsync(Guid id, string? target, CancellationToken token) => throw new NotImplementedException();
-        public Task<NetworkUri[]> GetScriptUrisAsync(Guid scriptId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public void Initialize(Guid id, string displayName, JObject settings) => throw new NotImplementedException();
-        public Task<OperationResult> UpdateAsync(IContent content, CancellationToken token) => throw new NotImplementedException();
+        public override Task<IScript[]> GetScriptsAsync(Guid id, string? target, CancellationToken token) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetScriptUrisAsync(Guid scriptId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override void Initialize(Guid id, string displayName, JObject settings)
+        {
+            this.Id = id;
+            this.DisplayName = displayName;
+            this.Settings = settings;
+        }
+        public override async Task<OperationResult> UpdateAsync(IContent model, CancellationToken token)
+        {
+            try
+            {
+                if (model != null)
+                {
+                    var (state, content) = await _contentsManager.GetAsync(model.Id);
+                    if (state.Succeeded)
+                    {
+                        content.Description = model.Description;
+                        content.Name = model.Name;
+                        content.ParentId = model.ParentId;
+                        var rs = await _contentsManager.UpdateAsync(content);
+                        return rs;
+                    }
+                    return state;
+                }
+                return OperationResult.Failed(new KeyNotFoundException());
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
     }
 }

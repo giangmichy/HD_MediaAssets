@@ -17,7 +17,6 @@ namespace HD.Station.Contents
                 .AddManagers()
                 .AddViewServices()
                 .AddWorkflowCensorshipProviderNew()
-                .AddProviders()
                 .UseSqlServer(configuration);
         }
 

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace HD.Station.Contents.Integration
 {
-    public class MediaAssets : IMedia
+    public class HDMediaAssets : IMedia
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
