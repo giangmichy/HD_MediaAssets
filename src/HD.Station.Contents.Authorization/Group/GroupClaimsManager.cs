@@ -14,15 +14,18 @@ using Microsoft.Extensions.Localization;
 
 namespace HD.Station.Contents.Authorization
 {
-    public class GroupClaimsManager : Security.Services.GroupClaimsManager, IResourceClaimsManager<Groups> {
+    public class GroupClaimsManager : Security.Services.GroupClaimsManager, IResourceClaimsManager<Groups>
+    {
 
         private IActivityStore _activityStore;
 
-        public GroupClaimsManager(IServiceProvider serviceProvider, ICurrentUserAccessor<Users> currentUserAccessor, IUserStore userManager, IHDRoleStore<Roles> roleStore, IStringLocalizer<Security.Services.GroupClaimsManager> localizer, IActivityStore activityStore, IResourceAssignmentOperationFactory operationFactory) : base(serviceProvider, currentUserAccessor, userManager, roleStore, localizer, operationFactory) {
+        public GroupClaimsManager(IServiceProvider serviceProvider, ICurrentUserAccessor<Users> currentUserAccessor, IUserStore userManager, IHDRoleStore<Roles> roleStore, IStringLocalizer<Security.Services.GroupClaimsManager> localizer, IActivityStore activityStore, IResourceAssignmentOperationFactory operationFactory) : base(serviceProvider, currentUserAccessor, userManager, roleStore, localizer, operationFactory)
+        {
             _activityStore = activityStore;
         }
 
-        public override async Task<IEnumerable<OperationViewModel>> GetOperationsAsync(Users user) {
+        public override async Task<IEnumerable<OperationViewModel>> GetOperationsAsync(Users user)
+        {
             var originalOperations = await base.GetOperationsAsync(user);
             var operations = originalOperations.Concat(new List<OperationViewModel>()
             {
@@ -79,11 +82,12 @@ namespace HD.Station.Contents.Authorization
                 || a.Key.Contains("user_task")
                 && !a.Disabled
                 ))
-                .Select(a => new OperationViewModel {
-                Name = a.Key.ToLower(),
-                Label = a.Name,
-                Description = a.Description
-            });
+                .Select(a => new OperationViewModel
+                {
+                    Name = a.Key.ToLower(),
+                    Label = a.Name,
+                    Description = a.Description
+                });
 
             return operations.Concat(activityOperations);
         }
@@ -106,7 +110,7 @@ namespace HD.Station.Contents.Authorization
                         Value = groups.Id.ToString(),
                         Label = groups.Name,
                         Description = (!string.IsNullOrWhiteSpace(groups.Description) ? groups.Description : "") + (managed ? $" - {Localizer["managed"]}" : inherited ? $" - {Localizer["inherited"]}" : ""),
-                        Allowed = targetUserGroupsId.Contains(groups.Id)|| inheritedFromUserGroupsIds.Contains(groups.Id),
+                        Allowed = targetUserGroupsId.Contains(groups.Id) || inheritedFromUserGroupsIds.Contains(groups.Id),
                         AllowInherited = managed || inherited,
                         Expanded = true
                     };
@@ -163,7 +167,7 @@ namespace HD.Station.Contents.Authorization
             {
                 throw new ArgumentNullException(nameof(user));
             }
-            var claimType = operation==null || operation.Equals(PermissionRequirement.Allow)
+            var claimType = operation == null || operation.Equals(PermissionRequirement.Allow)
                 || operation.Equals(PermissionRequirement.Assignment)
                 ? HDClaimTypes.GroupClaimType
                 : operation.GetClaimType(HDClaimTypes.GroupClaimType)
@@ -182,7 +186,8 @@ namespace HD.Station.Contents.Authorization
 
         }
         #region groups
-        public async Task<IEnumerable<OperationViewModel>> GetOperationsAsync(Groups target) {
+        public async Task<IEnumerable<OperationViewModel>> GetOperationsAsync(Groups target)
+        {
             var operations = await _operationFactory.GetOperationsAsync<Groups, Groups>();
             var contentOperations = new List<OperationViewModel>()
             {
@@ -233,18 +238,21 @@ namespace HD.Station.Contents.Authorization
                 || a.Key.Contains("ingest") || a.Key.Contains("export")
                 || a.Key.Contains("user_task")
                 ) && !a.Disabled))
-                .Select(a => new OperationViewModel {
-                Name = a.Key.ToLower(),
-                Label = a.Name,
-                Description = a.Description
-            });
+                .Select(a => new OperationViewModel
+                {
+                    Name = a.Key.ToLower(),
+                    Label = a.Name,
+                    Description = a.Description
+                });
 
             return contentOperations.Concat(activityOperations).Concat(operations);
         }
 
 
-        public async Task<IEnumerable<ResourceClaimViewModel>> GetResourcesAsync(Groups group, OperationAuthorizationRequirement operation = null) {
-            if (group == null) {
+        public async Task<IEnumerable<ResourceClaimViewModel>> GetResourcesAsync(Groups group, OperationAuthorizationRequirement operation = null)
+        {
+            if (group == null)
+            {
                 throw new ArgumentNullException(nameof(group));
             }
             operation = operation ?? PermissionRequirement.Allow;
@@ -272,24 +280,31 @@ namespace HD.Station.Contents.Authorization
             throw new NotImplementedException();
         }
 
-        public virtual async Task<IEnumerable<Groups>> GetAssignedResourcesAsync(Groups group, OperationAuthorizationRequirement operation = null, bool isGod = false, bool recursive = false) {
-            if (group == null) {
+        public virtual async Task<IEnumerable<Groups>> GetAssignedResourcesAsync(Groups group, OperationAuthorizationRequirement operation = null, bool isGod = false, bool recursive = false)
+        {
+            if (group == null)
+            {
                 throw new ArgumentNullException(nameof(group));
             }
             operation = operation ?? PermissionRequirement.Allow;
-            if (PermissionRequirement.Allow.Equals(operation)) {
+            if (PermissionRequirement.Allow.Equals(operation))
+            {
                 return (await GroupStore.GetGroupsAsync(group)).Where(g => !g.Disabled);
             }
-            else if (PermissionRequirement.Assignment.Equals(operation) && isGod) {
+            else if (PermissionRequirement.Assignment.Equals(operation) && isGod)
+            {
                 return (await GroupStore.FindAllAsync(g => !g.Disabled)).ToList();
             }
-            else {
+            else
+            {
                 var claimType = HDClaimTypes.GroupClaimType + "#" + operation.Name.ToLower();
                 var claims = await GroupStore.GetClaimsAsync(group, claimType);
                 var ids = claims.GetGuidValues();
-                if (recursive) {
+                if (recursive)
+                {
                     var (state, recursiveIds) = await GroupStore.GetGroupIdReportsAsync(ids.ToArray());
-                    if (state.Succeeded) {
+                    if (state.Succeeded)
+                    {
                         ids = recursiveIds.Select(g => g.Id).ToArray();
                     }
                 }
@@ -298,7 +313,8 @@ namespace HD.Station.Contents.Authorization
 
         }
 
-        public async Task<ResourceClaimsResult> GetResourcesAsync(Groups target, ResourceClaimsRequest request) {
+        public async Task<ResourceClaimsResult> GetResourcesAsync(Groups target, ResourceClaimsRequest request)
+        {
 
             if (target == null)
             {
@@ -327,12 +343,13 @@ namespace HD.Station.Contents.Authorization
             {
                 currentUserGroupsAssignment = currentUserGroupsAssignment.Where(g => targetUserGroupsId.Contains(g.Id)).ToList();
             }
-            
-            if(!string.IsNullOrWhiteSpace(request.FilterText) || request.FilterAllowed)
+
+            if (!string.IsNullOrWhiteSpace(request.FilterText) || request.FilterAllowed)
             {
                 var parentIds = new List<Guid>();
                 var currents = currentUserGroupsAssignment;
-                while(currents.Any(a => a.ParentId.HasValue)) {
+                while (currents.Any(a => a.ParentId.HasValue))
+                {
                     var ids = currents.Where(a => a.ParentId.HasValue).Select(a => a.ParentId.Value);
                     parentIds.AddRange(ids);
                     currents = all.Where(a => ids.Contains(a.Id)).ToList();
@@ -359,14 +376,17 @@ namespace HD.Station.Contents.Authorization
                 Request = request
             };
         }
-      
 
-        public Task<IEnumerable<Groups>> GetTargetsByClaimAsync(Claim claim, Groups type) {
+
+        public Task<IEnumerable<Groups>> GetTargetsByClaimAsync(Claim claim, Groups type)
+        {
             throw new NotImplementedException();
         }
 
-        public async Task<OperationResult> SetResourcesAsync(Groups group, OperationAuthorizationRequirement operation, params ResourceClaimViewModel[] resources) {
-            if (group == null) {
+        public async Task<OperationResult> SetResourcesAsync(Groups group, OperationAuthorizationRequirement operation, params ResourceClaimViewModel[] resources)
+        {
+            if (group == null)
+            {
                 throw new ArgumentNullException(nameof(group));
             }
             var currentUser = await CurrentUserAccessor.GetCurrentUserAsync();
@@ -374,11 +394,14 @@ namespace HD.Station.Contents.Authorization
                 CurrentUserAccessor.ClaimsPrincipal.IsInRole("god"), true);
             var managedGroupsId = currentUserGroupsAssignment.Select(g => g.Id.ToString().ToLower());
 
-            var claimValues = resources.Where(r => managedGroupsId.Contains(r.Value.ToLower()))
+            var claimValues = resources.Where(r => r.Allowed).Where(r => managedGroupsId.Contains(r.Value.ToLower()))
+                .Select(r => r.Value.ToLower()).ToList();
+            var claimValuesNeedRemove = resources.Where(r => !r.Allowed).Where(r => managedGroupsId.Contains(r.Value.ToLower()))
                 .Select(r => r.Value.ToLower()).ToList();
             var claimType = HDClaimTypes.GroupClaimType + "#" + operation.Name.ToLower();
-            var result = await GroupStore.SetClaimValuesAsync(group, claimType, claimValues.ToArray());
-            if (result.Succeeded) {
+            var result = await GroupStore.ReplaceClaimValuesAsync(group, claimType, claimValuesNeedRemove, claimValues.ToArray());
+            if (result.Succeeded)
+            {
                 return new OperationResult().OperationSucceeded("Group's groups have been changed.");
             }
             return result;

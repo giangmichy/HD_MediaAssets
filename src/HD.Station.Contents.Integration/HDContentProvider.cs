@@ -62,17 +62,27 @@ namespace HD.Station.Contents.Integration
         public override bool IsUpdateSupported => throw new NotImplementedException();
 
         public override string DisplayName { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+        private static Expression<Func<T, bool>> ReplaceParameter<T>(LambdaExpression expr)
+        {
+            if (expr.Parameters.Count != 1)
+                throw new ArgumentException("Expected 1 parameter", nameof(expr));
 
+            var newParameter = Expression.Parameter(typeof(T), expr.Parameters[0].Name);
+            var visitor = new ParameterReplaceVisitor()
+            {
+                Target = expr.Parameters[0],
+                Replacement = newParameter,
+            };
+            var rewrittenBody = visitor.Visit(expr.Body);
+            return Expression.Lambda<Func<T, bool>>(rewrittenBody, newParameter);
+        }
         public override async Task<IEnumerable<IContent>?> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
-            var param = Expression.Parameter(typeof(Content));
-            var body = new Visitor<Content>(param).Visit(predicate.Body);
-            Expression<Func<Content, bool>> lambda = Expression.Lambda<Func<Content, bool>>(body, param);
-
+            var lambda = ReplaceParameter<Content>(predicate);
             var contents = await _contentStore.Query().Where(lambda).ToListAsync();
-            var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
             if (contents.Any())
             {
+                //var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
                 var result = new List<IContent>();
                 foreach (var content in contents)
                 {
@@ -95,10 +105,7 @@ namespace HD.Station.Contents.Integration
         }
         public override async Task<IContent?> FindAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
-            var param = Expression.Parameter(typeof(Content));
-            var body = new Visitor<Content>(param).Visit(predicate.Body);
-            Expression<Func<Content, bool>> lambda = Expression.Lambda<Func<Content, bool>>(body, param);
-
+            var lambda = ReplaceParameter<Content>(predicate);
             var content = await _contentStore.Query().Where(lambda).FirstOrDefaultAsync();
             if (content != null)
             {
@@ -148,6 +155,10 @@ namespace HD.Station.Contents.Integration
         {
             var result = new List<IContent>();
             var contents = (await _contentsManager.QueryAsync()).Where(c => ids.Contains(c.Id));
+            if (!contents.Any())
+            {
+                return result;
+            }
             foreach (var content in contents)
             {
                 var contentModel = new HDContent
@@ -163,7 +174,6 @@ namespace HD.Station.Contents.Integration
                 };
                 result.Add(contentModel);
             }
-
 
             return result;
         }
@@ -193,9 +203,9 @@ namespace HD.Station.Contents.Integration
             return contentColors;
         }
 
-        public override string GetContentSelectorUrl(Guid? parentId)
+        public override string GetContentSelectorUrl(Guid? id)
         {
-            return "ContentMultiSelector";
+            return $"/MAM/Content/{id}/ContentMultiSelector";
         }
         public override Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
         public override Task<NetworkUri[]> GetContentUrisAsync(Guid id, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
@@ -203,49 +213,110 @@ namespace HD.Station.Contents.Integration
         public override async Task<IMedia[]> GetProductionsAsync(Guid id, string? target, CancellationToken token)
         {
 
-            IMedia[] productions = new HDMediaAssets[9];
+            List<IMedia> productions = new List<IMedia>();
+            if (target == "broadcast")
+            {
+                var assetTypes = _contentOptions.Value.AssetTypes.Broadcast ?? new Guid[] { };
+                var assets = _assetStore.Query()
+                   .Where(a => assetTypes.Contains((Guid)a.AssetTypeId))
+                   .Where(a => a.ContentId == id).ToList();
+
+                var activedAssets = (await _mediaAssetService.GetLstActivatedAssetAsync(id)).ToList();
+                foreach (var asset in assets)
+                {
+                    var media = new HDMediaAssets()
+                    {
+                        Id = asset.Id,
+                        Name = asset.Name,
+                        AssetTypeId = asset.AssetTypeId,
+                        TypeName = asset.AssetType.Name,
+                        IsApproved = asset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        Offset = 0,
+                        Duration = asset.MediaAsset.Duration.Value,
+                        PackageSize = asset.PackageSize.Value,
+                        IsActive = activedAssets.Any(a => a.Id == asset.Id)
+                    };
+                    productions.Add(media);
+                }
+            }
+            if (target == "broadcast-active")
+            {
+                var assetTypes = _contentOptions.Value.AssetTypes.Broadcast ?? new Guid[] { };
+                var assets = _assetStore.Query()
+                   .Where(a => assetTypes.Contains((Guid)a.AssetTypeId))
+                   .Where(a => a.ContentId == id).ToList();
+
+                var activedAssets = (await _mediaAssetService.GetLstActivatedAssetAsync(id)).ToList();
+                foreach (var asset in assets)
+                {
+                    var media = new HDMediaAssets()
+                    {
+                        Id = asset.Id,
+                        Name = asset.Name,
+                        AssetTypeId = asset.AssetTypeId,
+                        TypeName = asset.AssetType.Name,
+                        IsApproved = asset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        Offset = 0,
+                        Duration = asset.MediaAsset.Duration.Value,
+                        PackageSize = asset.PackageSize.Value,
+                        IsActive = activedAssets.Any(a => a.Id == asset.Id)
+                    };
+                    if (media.IsActive)
+                    {
+                        productions.Add(media);
+                    }
+                }
+            }
+
             if (target == "active")
             {
                 var activeAssets = (await _mediaAssetService.GetLstActivatedAssetAsync(id)).ToList();
                 if (activeAssets.Count > 0)
                 {
-                    var firstAsset = activeAssets.FirstOrDefault();
-                    IMedia asset = new HDMediaAssets()
+                    foreach (var asset in activeAssets)
                     {
-                        Id = firstAsset.Id,
-                        Name = firstAsset.Name,
-                        TypeName = firstAsset.AssetType.Name,
-                        IsApproved = firstAsset?.ApprovalState == MediaApprovalState.Approved ? true : false,
-                    };
-                    productions[0] = asset;
-                    return productions;
+                        var media = new HDMediaAssets()
+                        {
+                            Id = asset.Id,
+                            Name = asset.Name,
+                            AssetTypeId = asset.AssetTypeId,
+                            TypeName = asset.AssetType.Name,
+                            IsApproved = asset?.ApprovalState == MediaApprovalState.Approved ? true : false,
+                        };
+                        productions.Add(media);
+                    }
+                    return productions.ToArray();
                 }
             }
-            if (target == "duration")
+            if (target == "production-active")
             {
                 var activedAsset = _activeAssetStore.Query()
                    .Where(aa => _contentOptions.Value.AssetTypes.Production.Contains((Guid)aa.AssetTypeId))
                    .Where(a => a.ContentId == id).FirstOrDefault();
                 if (activedAsset != null)
                 {
-                    var production = _assetStore.Query()
+                    var assets = _assetStore.Query()
                    .Include(a => a.MediaAsset)
-                   .Where(a => a.Id == activedAsset.ActiveAssetId).FirstOrDefault();
-                    IMedia media = new HDMediaAssets()
+                   .Where(a => a.Id == activedAsset.ActiveAssetId).ToList();
+                    foreach (var asset in assets)
                     {
-                        Id = production.Id,
-                        Name = production.Name,
-                        TypeName = production.AssetType.Name,
-                        IsApproved = production.ApprovalState == MediaApprovalState.Approved ? true : false,
-                        Offset = 0,
-                        Duration = production.MediaAsset.Duration.Value,
-                        PackageSize = production.PackageSize.Value
-                    };
-                    productions[0] = media;
-                    return productions;
+                        var media = new HDMediaAssets()
+                        {
+                            Id = asset.Id,
+                            Name = asset.Name,
+                            AssetTypeId = asset.AssetTypeId,
+                            TypeName = asset.AssetType.Name,
+                            IsApproved = asset.ApprovalState == MediaApprovalState.Approved ? true : false,
+                            Offset = 0,
+                            Duration = asset.MediaAsset.Duration.Value,
+                            PackageSize = asset.PackageSize.Value
+                        };
+                        productions.Add(media);
+                    }
+                    return productions.ToArray();
                 }
             }
-            return productions;
+            return productions.ToArray();
         }
         public override Task<IScript[]> GetScriptsAsync(Guid id, string? target, CancellationToken token) => throw new NotImplementedException();
         public override Task<NetworkUri[]> GetScriptUrisAsync(Guid scriptId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();

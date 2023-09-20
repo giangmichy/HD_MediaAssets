@@ -10,11 +10,13 @@ namespace HD.Station.Contents.Integration
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
+        public Guid? AssetTypeId { get; set; }
         public string TypeName { get; set; }
         public bool IsApproved { get; set; }
         public Rational Rational { get; set; }
         public long Offset { get; set; }
         public long Duration { get; set; }
         public long PackageSize { get; set; }
+        public bool IsActive { get; set; }
     }
 }
