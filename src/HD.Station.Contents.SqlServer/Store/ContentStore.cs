@@ -93,15 +93,6 @@ namespace HD.Station.Contents.SqlServer.Stores
             return new Dictionary<Guid, int>();
 
         }
-        public Task<IEnumerable<Content>> FindAllAsync(Expression<Func<Content, bool>> predicate)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Content> FindAsync(Expression<Func<Content, bool>> predicate)
-        {
-            throw new NotImplementedException();
-        }
 
         public async Task<Content> FindCodeAsync(string code)
         {

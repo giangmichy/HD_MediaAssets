@@ -52,16 +52,16 @@ namespace HD.Station.Contents.Integration
             _notificationService = notificationService;
         }
 
-        public override Guid Id => throw new NotImplementedException();
+        public override Guid Id { get; protected set; }
 
 
 
-        public override JObject Settings => throw new NotImplementedException();
+        public override JObject Settings { get; protected set; } = new JObject();
 
 
-        public override bool IsUpdateSupported => throw new NotImplementedException();
+        public override bool IsUpdateSupported { get; }
 
-        public override string DisplayName { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+        public override string DisplayName { get; protected set; }
         private static Expression<Func<T, bool>> ReplaceParameter<T>(LambdaExpression expr)
         {
             if (expr.Parameters.Count != 1)
@@ -76,14 +76,14 @@ namespace HD.Station.Contents.Integration
             var rewrittenBody = visitor.Visit(expr.Body);
             return Expression.Lambda<Func<T, bool>>(rewrittenBody, newParameter);
         }
-        public override async Task<IEnumerable<IContent>?> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
+        public override async Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
+            var result = new List<IContent>();
             var lambda = ReplaceParameter<Content>(predicate);
             var contents = await _contentStore.Query().Where(lambda).ToListAsync();
             if (contents.Any())
             {
                 //var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
-                var result = new List<IContent>();
                 foreach (var content in contents)
                 {
                     var contentModel = new HDContent
@@ -99,9 +99,8 @@ namespace HD.Station.Contents.Integration
                     };
                     result.Add(contentModel);
                 }
-                return result;
             }
-            return null;
+            return result;
         }
         public override async Task<IContent?> FindAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
@@ -155,26 +154,24 @@ namespace HD.Station.Contents.Integration
         {
             var result = new List<IContent>();
             var contents = (await _contentsManager.QueryAsync()).Where(c => ids.Contains(c.Id));
-            if (!contents.Any())
+            if (contents.Any())
             {
-                return result;
-            }
-            foreach (var content in contents)
-            {
-                var contentModel = new HDContent
+                foreach (var content in contents)
                 {
-                    Id = content.Id,
-                    Code = content.Code,
-                    Name = content.Name,
-                    Description = content?.Description ?? "",
-                    CreatedDate = content.CreatedDate,
-                    CreatedUser = content.CreatedUser,
-                    ParentId = content.ParentId,
-                    ProgrammeId = content.ProgrammeId
-                };
-                result.Add(contentModel);
+                    var contentModel = new HDContent
+                    {
+                        Id = content.Id,
+                        Code = content.Code,
+                        Name = content.Name,
+                        Description = content?.Description ?? "",
+                        CreatedDate = content.CreatedDate,
+                        CreatedUser = content.CreatedUser,
+                        ParentId = content.ParentId,
+                        ProgrammeId = content.ProgrammeId
+                    };
+                    result.Add(contentModel);
+                }
             }
-
             return result;
         }
         public override async Task<Dictionary<Guid, ContentColor[]>> GetContentsColors(Guid[] ids, CancellationToken token, params string[] issuers)
@@ -232,7 +229,7 @@ namespace HD.Station.Contents.Integration
                         TypeName = asset.AssetType.Name,
                         IsApproved = asset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
                         Offset = 0,
-                        Duration = asset.MediaAsset.Duration.Value,
+                        Duration = asset.MediaAsset.Duration.Value == null ? asset.MediaAsset.Duration.Value : 0,
                         PackageSize = asset.PackageSize.Value,
                         IsActive = activedAssets.Any(a => a.Id == asset.Id)
                     };

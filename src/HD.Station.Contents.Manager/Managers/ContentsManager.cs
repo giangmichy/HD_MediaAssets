@@ -910,20 +910,6 @@ namespace HD.Station.Contents.Manager
         //    return content;
         //}
 
-        public Task<Content> FindCodeAsync(string code)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Content> FindAsync(Expression<Func<Content, bool>> predicate)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<IEnumerable<Content>> FindAllAsync(Expression<Func<Content, bool>> predicate)
-        {
-            throw new NotImplementedException();
-        }
 
         #endregion
 

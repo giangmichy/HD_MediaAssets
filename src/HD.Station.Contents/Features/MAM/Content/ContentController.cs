@@ -152,7 +152,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, ContentSelectorFilter filter, List<Guid>? acceptNodeActivityIds, [FromServices] IContentStore contentStore,
              long duration, string name, Guid rundownId)
         {
-            var test = contentStore.Query().Where(x => x.Id == Guid.Parse("6cef423e-f36b-1410-8173-009c3de8f61f")).FirstOrDefault();
             var request = new DataSourceRequest()
             {
                 Page = filter.Page,
@@ -318,7 +317,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         //[Permission(nameof(Index))]
         public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, NewsSelectorModel model)
         {
-            return RedirectToAction("AddContentNews", "Rundowns", new { id, ContentIds = model.ContentIds });
+            return RedirectToAction("AddContentNews", "Rundowns", new { id, ContentIds = model.ContentIds, Area = "Production" });
         }
 
         #endregion
