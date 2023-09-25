@@ -26,12 +26,15 @@ namespace HD.Station.Contents
         public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
 
         public ContentClone ContentClone { get; set; } = new ContentClone();
+        public ProgrammeOptions ProgrammeOptions { get; set; } = new ProgrammeOptions();
 
         public string DefaultMaterialStatus { get; set; } = "Request";
         public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
         public bool AllowExportContentToExcel { get; set; }
         public bool MetadataProfileSupport { get; set; }
         public bool EnabledDefaultFilterByCensorshipPermission { get; set; }
+        public Guid[] ProductionAcceptActivityIds { get; set; } = new Guid[] { };
+        public Guid[] ExpectedActivities { get; set; } = new Guid[] { };
     }
 
     public class UIOptions
@@ -39,7 +42,7 @@ namespace HD.Station.Contents
         public bool UseUploadDropDownButton { get; set; }
         public ViewMode AssetDefaultViewMode { get; set; }
         public bool ContentLogModalView { get; set; } = false;
-        public IDictionary<string,ContentColumnModel> ContentColumns { get; set; }
+        public IDictionary<string, ContentColumnModel> ContentColumns { get; set; }
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
     }
 
@@ -51,7 +54,8 @@ namespace HD.Station.Contents
     }
 
 
-    public class JobTemplates {
+    public class JobTemplates
+    {
         public Guid[] ContentDeleteTemplateIds { get; set; }
         public Guid[] ContentContextMenuTemplateIds { get; set; }
         public Guid[] ContentArchiveTemplateIds { get; set; }
@@ -61,7 +65,7 @@ namespace HD.Station.Contents
     public class AssetTypes : MediaAssets.AssetTypes
     {
         public Guid Docs { get; set; }
-        public Guid[] ContentArchives { get; set; } 
+        public Guid[] ContentArchives { get; set; }
     }
     public class ContentTypes
     {
@@ -126,5 +130,9 @@ namespace HD.Station.Contents
         public bool Italic { get; set; }
         public string VerticalAlign { get; set; }
         public string TextAlign { get; set; }
+    }
+    public class ProgrammeOptions
+    {
+        public Guid[]? ProgrammePlanId { get; set; }
     }
 }

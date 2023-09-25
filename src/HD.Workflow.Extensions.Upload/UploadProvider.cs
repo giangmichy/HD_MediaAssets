@@ -1,5 +1,6 @@
 ﻿using HD.Data;
 using HD.Station.ComponentModel;
+using HD.Station.Contents;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Stores;
 using HD.Station.MediaAssets;
@@ -260,7 +261,7 @@ namespace HD.Workflow.Extensions
 
         public async override Task UpdateActivityStateAsync(Guid workflowId, WorkflowActivityInstance activity)
         {
-           
+
             var logger = ServiceProvider.GetService<ILogger<UploadProvider>>();
             logger?.LogDebug($"[Content] [UpdateActivityStateAsync] {JsonConvert.SerializeObject(activity)}");
             try
@@ -354,7 +355,7 @@ namespace HD.Workflow.Extensions
                     {
                         var content = await contenStore.GetByIdAsync(asset.ContentId.Value);
                         if (content != null)
-                        {  
+                        {
                             content.IsLockedForBooking = isLockForBooking && activity.State == TaskState.Succeeded;
                             content.IsLockedForRawIngest = isLockForRawIngest && activity.State == TaskState.Succeeded;
                             var updateContent = await contenStore.UpdateAsync(content);

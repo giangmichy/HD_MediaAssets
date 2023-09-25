@@ -6,19 +6,22 @@ using System.Threading.Tasks;
 
 namespace HD.Station.Contents.Integration.Model
 {
-    public class HDContent : IContent
+    public class HDContent : ContentBase
     {
-        public Guid Id { get; set; }
-        public string Code { get; set; }
+        public override Guid Id { get; set; }
+        public override string Code { get; set; }
         public long Duration { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public DateTimeOffset? BroadcastDate { get; set; }
-        public DateTimeOffset CreatedDate { get; set; }
-        public string? CreatedUser { get; set; }
-        public Guid? ParentId { get; set; }
+        public override string Name { get; set; }
+        public override string Description { get; set; }
+        public override DateTimeOffset? BroadcastDate { get; set; }
+        public override DateTimeOffset CreatedDate { get; set; }
+        public override string? CreatedUser { get; set; }
+        public override Guid? ParentId { get; set; }
         public Guid? ProgrammeId { get; set; }
-        public Guid? ProgrameName { get; set; }
+        public string? ProgrammeName { get; set; }
+        public Guid? OUId { get; set; }
+        public string? GroupName { get; set; }
         public int RunCount { get; set; }
+        public override ApprovalStatus ApprovalStatus { get; set; }
     }
 }

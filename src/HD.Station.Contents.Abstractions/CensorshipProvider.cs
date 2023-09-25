@@ -336,23 +336,23 @@ namespace HD.Workflow.Core
                     var assetIdsString = activity.Parameters.GetValueOrDefault<object>("AssetIds");
                     var assetIds = JsonConvert.DeserializeObject<List<Guid>>(assetIdsString?.ToString() ?? "") ?? new List<Guid>();
                     assetIds.Add(assetId);
-                    
+
                     if (assetIds != null && assetIds.Count() > 0)
                     {
-                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, MediaApprovalState.Approved);
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, ApprovalStatus.Accepted);
                     }
                 }
-                else if(activity.State == TaskState.Failed)
+                else if (activity.State == TaskState.Failed)
                 {
                     //update state asset
                     var assetIdsString = activity.Parameters.GetValueOrDefault<object>("AssetIds");
                     var assetIds = JsonConvert.DeserializeObject<List<Guid>>(assetIdsString?.ToString() ?? "");
-                    
-                    if (assetIds !=  null && assetIds.Count() > 0)
+
+                    if (assetIds != null && assetIds.Count() > 0)
                     {
-                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, MediaApprovalState.Rejected);
+                        var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(assetIds, ApprovalStatus.Rejected);
                     }
-                        
+
                 }
             }
             (await _contentApprovalStore.SetActivityStateAsync(workflowId, activity)).ThrowIfNotSuccess();

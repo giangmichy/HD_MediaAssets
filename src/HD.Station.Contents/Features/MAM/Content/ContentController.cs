@@ -12,10 +12,13 @@ using HD.Station.Contents.Data;
 using HD.Station.Contents.Domain;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Features.MAM.Shared;
+using HD.Station.Contents.Integration;
 using HD.Station.Contents.Integration.Model;
+using HD.Station.Contents.Manager;
 using HD.Station.Contents.Manager.Managers;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.SqlServer;
+using HD.Station.Contents.SqlServer.Stores;
 using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
@@ -145,11 +148,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _notificationService = notificationService;
             _assetOptionsSnapshot = assetOptionsSnapshot;
         }
-        #region Load Content Selector
+        #region Load Content Selector        
         [HttpGet]
         [AllowAnonymous]
         //[Permission(nameof(Index))]
-        public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, ContentSelectorFilter filter, List<Guid>? acceptNodeActivityIds, [FromServices] IContentStore contentStore,
+        public async Task<IActionResult> AddNewsAsync(Guid id, ContentSelectorFilter filter, [FromServices] IContentStore contentStore,
              long duration, string name, Guid rundownId)
         {
             var request = new DataSourceRequest()
@@ -215,12 +218,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
             last = DateTimeOffset.Now;
             var queries = contentStore.Query().Where(c => !c.ContentTypeId.HasValue);
 
-            //var acceptNodeActivityIds = newsSettings.Value.ProductionAcceptActivityIds?.ToList();
-            if (acceptNodeActivityIds == null)
+            var acceptNodeActivityIds = Options.ProductionAcceptActivityIds?.ToList();
+            if (acceptNodeActivityIds == null || !acceptNodeActivityIds.Any())
             {
                 acceptNodeActivityIds = new List<Guid>();
+                acceptNodeActivityIds.Add(Guid.Parse("7d17f5ab-7843-e811-846d-00155d0a2e00"));
             }
-            acceptNodeActivityIds.Add(Guid.Parse("7d17f5ab-7843-e811-846d-00155d0a2e00"));
             if (acceptNodeActivityIds != null)
             {
                 queries = contentStore.FilterByApproval(contentStore.Query().Where(c => !c.ContentTypeId.HasValue), acceptNodeActivityIds, states);
@@ -228,7 +231,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
             queries = queries.Include(c => c.Group)
                 .Include(c => c.ContentSubjects).ThenInclude(cs => cs.Subject)
-                .Where(c => c.Status != MediaAssets.MediaStatus.Removed)
+                .Where(c => c.Status != MediaStatus.Removed)
                 .Where(c => !c.OUId.HasValue || dids.Contains(c.OUId.Value))
                 .Where(c => pids.Contains(c.ProgrammeId))
                 .Where(c => filter.KeyWord == null || c.Name.Contains(filter.KeyWord.Trim()) || c.CreatedUser == filter.KeyWord.Trim() || c.Code == filter.KeyWord.Trim())
@@ -315,12 +318,437 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [AllowAnonymous]
         //[Permission(nameof(Index))]
-        public async Task<IActionResult> ContentMultiSelectorAsync(Guid id, NewsSelectorModel model)
+        public async Task<IActionResult> AddNewsAsync(Guid id, NewsSelectorModel model)
         {
-            return RedirectToAction("AddContentNews", "Rundowns", new { id, ContentIds = model.ContentIds, Area = "Production" });
+            return RedirectToAction("AddContentNews", "Rundowns", new { id, ContentIds = model.ContentIds, area = "Production" });
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        //[Permission(nameof(Index))]
+        public async Task<IActionResult> ImportNewsAsync(Guid id, ContentSelectorFilter filter, [FromServices] IContentStore contentStore,
+             long duration, string name, Guid rundownId)
+        {
+            var request = new DataSourceRequest()
+            {
+                Page = filter.Page,
+                PageSize = filter.PageSize,
+            };
+
+            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            var today = TimeZoneInfo.ConvertTime(DateTimeOffset.Now, vnTimeZone);
+
+            var departments = _groupStore.Query()
+                .AuthorizeAsync(_resourceAuthorization, new ContentOperationAuthorizationRequirement() { Name = "listcontent" }).Result
+                .Where(g => !g.Disabled)
+                .Where(g => g.OULevel == 2)
+                .OrderBy(g => g.Name)
+                .Select(g => new DropdownlistContentOption { Id = g.Id, Name = g.Name })
+                .ToList();
+
+            var dids = departments.Select(d => d.Id);
+
+            var programmes = _programmeManager
+                 .GetAuthorizedProgrammesAsync(new ContentOperationAuthorizationRequirement { Name = "RundownAddNews" })
+                 .Result
+                 .Where(p => !p.Disabled)
+                 .OrderBy(p => p.Name)
+                 .Select(e => new DropdownlistContentOption { Id = e.Id, Name = e.Name })
+                 .ToList();
+
+            var pids = programmes.Select(p => p.Id);
+
+            List<Content> checkedResult = new List<Content>();
+
+            if (filter.CheckedContentIds != null)
+            {
+                checkedResult = contentStore.Query()
+                   .Include(c => c.Group)
+                   .Where(c => filter.CheckedContentIds.Contains(c.Id))
+                   .ToList();
+
+                if (checkedResult.Count > 0)
+                {
+                    checkedResult = checkedResult.OrderBy(c => filter.CheckedContentIds.IndexOf(c.Id)).ToList();
+                }
+            }
+
+            var states = new List<ApprovalStatus>();
+            states.Add(ApprovalStatus.Accepted);
+
+            var broadcastedContents = (await _contentManager.QueryAsync())
+                .Where(c => c.LastRun != null).Select(c => c.Id).ToList();
+
+            var queries = contentStore.Query().Where(c => !c.ContentTypeId.HasValue);
+            var count = queries.Count();
+            var acceptNodeActivityIds = Options.ProductionAcceptActivityIds?.ToList();
+            if (acceptNodeActivityIds == null || !acceptNodeActivityIds.Any())
+            {
+                acceptNodeActivityIds = new List<Guid>();
+                acceptNodeActivityIds.Add(Guid.Parse("7d17f5ab-7843-e811-846d-00155d0a2e00"));
+            }
+            if (acceptNodeActivityIds != null)
+            {
+                queries = contentStore.FilterByApproval(contentStore.Query().Where(c => !c.ContentTypeId.HasValue), acceptNodeActivityIds, states);
+            }
+
+            queries = queries.Include(c => c.Group)
+               .Include(c => c.ContentSubjects).ThenInclude(cs => cs.Subject)
+               .Where(c => c.Status != MediaStatus.Removed)
+               .Where(c => !c.OUId.HasValue || dids.Contains(c.OUId.Value))
+               .Where(c => pids.Contains(c.ProgrammeId))
+               .Where(c => filter.KeyWord == null || c.Name.Contains(filter.KeyWord.Trim()) || c.CreatedUser == filter.KeyWord.Trim() || c.Code == filter.KeyWord.Trim())
+               .Where(c => filter.UserName == null || c.CreatedUser == filter.UserName)
+               .Where(c => filter.CheckedContentIds == null || !filter.CheckedContentIds.Contains(c.Id))
+               .Where(c => filter.DepartmentId == null || c.OUId == filter.DepartmentId)
+               .Where(c => !filter.SubjectId.HasValue || c.ContentSubjects.Any(cs => cs.SubjectId == filter.SubjectId))
+               .Where(c => !filter.ProgrammeId.HasValue || c.ProgrammeId == filter.ProgrammeId);
+            var count2 = queries.Count();
+            if (filter.CreateDate.HasValue)
+            {
+                queries = queries.Where(c => c.BroadcastDate == filter.CreateDate.Value.Date);
+            }
+
+            switch (filter.Broadcasted)
+            {
+                case "broadcasted":
+                    queries = queries.Where(c => c.RunCount > 0 || broadcastedContents.Contains(c.Id));
+                    break;
+                case "un-broadcasted":
+                    queries = queries.Where(c => c.RunCount == 0).Where(c => !broadcastedContents.Contains(c.Id));
+                    break;
+            }
+
+            queries = queries.OrderByDescending(c => c.CreatedDate);
+
+            var result = queries.ToDataSourceResult(request);
+            var data = (ICollection<Content>)result.Data;
+            var dc = data.Count();
+
+            //get played today content
+            //var playeds = SegmentStore.Query()
+            //	.Include(s => s.Block).ThenInclude(b => b.Rundown)
+            //	.Where(s => s.ContentId.HasValue)
+            //	.Where(s => s.Block.Rundown.StartDate.Date >= today.Date && !s.Block.Rundown.RunLogsCollected)
+            //	//.Where(s => !s.Block.Rundown.RunLogsCollected)
+            //	.Where(s => data.Select(c => c.Id).Contains(s.ContentId.Value) || checkedResult.Select(c => c.Id).Contains(s.ContentId.Value))
+            //	.GroupBy(s => s.ContentId.Value)
+            //	.ToDictionary(gr => gr.Key, gr => gr.Count());
+            var playIds = data.Select(c => c.Id).Concat(checkedResult.Select(c => c.Id).ToList()).Distinct().ToList();
+            var playeds = await contentStore.GetRudownPlayedCountAsync(playIds);
+            var subjects = _subjectManager.GetAllAsync().Result.Where(e => !e.Disabled).Select(e => new DropdownlistContentOption { Id = e.Id, Name = e.Name }).ToList();
+
+            var model = new NewsSelectorModel()
+            {
+                PlayedTime = playeds,
+                RundownId = rundownId,
+                BlockDuration = duration,
+                BlockName = name,
+                Result = result,
+                Filter = filter,
+                Programmes = programmes,
+                CheckedContents = checkedResult,
+                Departments = departments,
+                Subjects = subjects
+            };
+
+            if (dc >= request.PageSize)
+            {
+                model.Skip = request.Page * dc;
+                model.Order = model.Skip - dc + 1;
+            }
+            else
+            {
+                model.Skip = result.Total;
+                model.Order = model.Skip - dc + 1;
+            }
+
+            return View(model);
+        }
+        [HttpPost]
+        [AllowAnonymous]
+        //[Permission(nameof(Index))]
+        public async Task<IActionResult> ImportNewsAsync(Guid id, NewsSelectorModel model)
+        {
+            return RedirectToAction("ImportContentNews", "Rundowns", new { id, ContentIds = model.ContentIds, area = "Production" });
+        }
+        [HttpGet]
+        //[Permission(nameof(Index))]
+        public async Task<IActionResult> ImportRundownsAsync(Guid id, ContentSelectorFilter filter, [FromServices] IContentStore contentStore,
+             long duration, string name, Guid rundownId)
+        {
+            var request = new DataSourceRequest()
+            {
+                Page = filter.Page,
+                PageSize = filter.PageSize,
+            };
+            var start = DateTimeOffset.Now;
+            var last = DateTimeOffset.Now;
+            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            var today = new DateTimeOffset(TimeZoneInfo.ConvertTime(DateTimeOffset.Now.Date, vnTimeZone));
+
+            //var rundown = await Manager.GetByIdAsync(id);
+
+            if (rundownId == null)
+            {
+                return NotFound();
+            }
+
+            var departments = (await _groupStore.Query().Include(a => a.Parent)
+                .AuthorizeAsync(_resourceAuthorization, new ContentOperationAuthorizationRequirement() { Name = "listcontent" }))
+                .Where(g => !g.Disabled)
+                .Where(g => g.OULevel == OULevel.Department.IntValue())
+                .OrderBy(g => g.Name)
+                .Select(g => new DropdownlistContentOption { Id = g.Id, Name = g.Name, Group = g.Parent != null ? g.Parent.Name : _localizer["Orther"].Value, GroupId = g.ParentId })
+                .ToList();
+            //Logger.LogInformation($"[AddNews] Get departments taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
+            last = DateTimeOffset.Now;
+            var dids = departments
+                .Where(a => !filter.DepartmentGroupId.HasValue || filter.DepartmentGroupId == a.GroupId)
+                .Select(d => d.Id);
+
+
+            var contentCur = await contentStore.Query().Where(a => a.Id == id).FirstOrDefaultAsync();
+            if (contentCur != null)
+            {
+                filter.ProgrammeId = contentCur.ProgrammeId;
+            }
+
+            List<Content> checkedResult = new List<Content>();
+
+
+            //Logger.LogInformation($"[AddNews] Get broadcasteds taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
+            last = DateTimeOffset.Now;
+            var queries = contentStore.Query().Where(c => !c.ContentTypeId.HasValue).Where(a => a.Id != id);
+            var count = queries.Count();
+
+
+            queries = queries.Include(c => c.Group)
+                .Include(c => c.ContentSubjects).ThenInclude(cs => cs.Subject)
+                .Where(c => c.Status != MediaStatus.Removed)
+                .Where(c => !c.OUId.HasValue || dids.Contains(c.OUId.Value))
+                .Where(c => filter.KeyWord == null || c.Name.Contains(filter.KeyWord.Trim()) || c.CreatedUser == filter.KeyWord.Trim() || c.Code == filter.KeyWord.Trim())
+                .Where(c => filter.UserName == null || c.CreatedUser == filter.UserName)
+                .Where(c => filter.CheckedContentIds == null || !filter.CheckedContentIds.Contains(c.Id))
+                .Where(c => filter.DepartmentId == null || c.OUId == filter.DepartmentId)
+                .Where(c => !filter.SubjectId.HasValue || c.ContentSubjects.Any(cs => cs.SubjectId == filter.SubjectId))
+            .Where(c => !filter.ProgrammeId.HasValue || c.ProgrammeId == filter.ProgrammeId);
+            var count2 = queries.Count();
+            if (filter.CreateDate.HasValue)
+            {
+                queries = queries.Where(c => c.BroadcastDate.HasValue && c.BroadcastDate.Value.Date == filter.CreateDate.Value.Date);
+            }
+
+            switch (filter.Broadcasted)
+            {
+                case "broadcasted":
+                    queries = queries.Where(c => c.RunCount > 0);
+                    break;
+                case "un-broadcasted":
+                    queries = queries.Where(c => c.RunCount == 0);
+                    break;
+            }
+
+            var contentIds = queries.OrderByDescending(c => c.CreatedDate).Select(a => a.Id);
+
+
+            var resultCount = contentIds.Count();
+
+            var ids = contentIds.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToArray();
+            var departmentGroup = filter.DepartmentGroupId.HasValue ? (await _groupStore.GetByIdAsync(filter.DepartmentGroupId.Value)) : null;
+            var result = new DataSourceResult
+            {
+                Total = resultCount
+            };
+            //Logger.LogInformation($"[AddNews] Get contents taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
+            last = DateTimeOffset.Now;
+            var dc = ids.Count();
+            result.Data = contentStore.Query().Include(a => a.Group).Where(c => ids.Contains(c.Id)).OrderByDescending(c => c.CreatedDate).AsEnumerable();
+
+            //Logger.LogInformation($"[AddNews] Get playeds taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
+            last = DateTimeOffset.Now;
+            var subjects = _subjectManager.GetAllAsync().Result.Where(e => !e.Disabled).Select(e => new DropdownlistContentOption { Id = e.Id, Name = e.Name })
+                .OrderBy(a => a.Name)
+                .ToList();
+            //Logger.LogInformation($"[AddNews] Get subjects taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
+            last = DateTimeOffset.Now;
+
+            var model = new NewsSelectorModel()
+            {
+                RundownId = rundownId,
+                Result = result,
+                Filter = filter,
+                CheckedContents = checkedResult,
+                Departments = departments,
+                Subjects = subjects,
+                DepartmentGroup = departmentGroup,
+                RundownName = name,
+            };
+
+
+            if (dc >= request.PageSize)
+            {
+                model.Skip = request.Page * dc;
+                model.Order = model.Skip - dc + 1;
+            }
+            else
+            {
+                model.Skip = result.Total;
+                model.Order = model.Skip - dc + 1;
+            }
+            //Logger.LogInformation($"[AddNews] Total taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - start)}");
+            return View(model);
+        }
+        public async Task<IActionResult> ImportRundownsAsync(Guid id, NewsSelectorModel model)
+        {
+            return RedirectToAction("ImportContentRundowns", "Rundowns", new { id, ContentIds = model.ContentIds, area = "Production" });
+        }
+        #endregion
+
+        #region Export Content
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExportNewsAsync(DateTimeOffset? date)
+        {
+            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            var today = TimeZoneInfo.ConvertTime(DateTimeOffset.Now, vnTimeZone);
+            if (!date.HasValue)
+            {
+                date = today;
+            }
+
+            var planIds = _contentOptionsSnapshot.Value.ProgrammeOptions.ProgrammePlanId?.ToList() ?? new List<Guid>();
+
+            List<Guid> programmeIdsOfPlan = null;
+
+            if (planIds.Count() > 0)
+            {
+                programmeIdsOfPlan = (await _programmeManager.QueryAsync())
+                   .Where(a => a.ProgrammeGroupId.HasValue && planIds.Contains(a.ProgrammeGroupId.Value))
+                   .Select(jp => jp.Id)
+                   .Distinct()
+                   .ToList();
+            }
+
+            var contents = (await _contentManager.QueryAsync())
+                .Where(c => !c.ContentTypeId.HasValue)
+                .Where(c => c.Status != MediaStatus.Removed)
+                .Where(c => programmeIdsOfPlan == null || programmeIdsOfPlan.Contains(c.ProgrammeId))
+                .Where(c => c.BroadcastDate.HasValue)
+                .Where(c => c.BroadcastDate.Value.Date == date.Value.Date)
+                .Select(c => new { c.Id, c.Name, c.BroadcastDate })
+                .ToList();
+
+            return Json(contents);
         }
 
+        //Vnews studio api
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> SearchRundownAsync(string keyword, DateTimeOffset? date, List<Guid> programmeIds)
+        {
+            //string strain = "Thời sự";
+            //bool check = strain.Contains("thoi su");
+            var contents = (await _contentManager.QueryAsync())
+                .Where(c => !c.ContentTypeId.HasValue)
+                .Where(c => c.Status != MediaStatus.Removed)
+                .Where(c => c.Status != MediaStatus.Purged)
+                .Where(c => programmeIds.Count <= 0 || programmeIds.Contains(c.ProgrammeId))
+                .Where(c => string.IsNullOrEmpty(keyword) || c.Name.Contains(keyword))
+                .Where(c => !date.HasValue || c.BroadcastDate >= date.Value.Date)
+                .Where(c => !date.HasValue || c.BroadcastDate < date.Value.AddDays(1).Date)
+                .OrderByDescending(c => c.CreatedDate)
+                .Select(c => new
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Code = c.Code,
+                    Programmeid = c.ProgrammeId,
+                    Author = c.CreatedUser,
+                    CreateDate = c.CreatedDate,
+                    BroadcastDate = c.BroadcastDate
+                }).Take(100).ToList();
+
+            return Json(contents);
+        }
+        //[HttpGet]
+        //public async Task<IActionResult> ExportSearchAsync(string userName, bool html, Guid? hot)
+        //{
+        //    var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+        //    var today = TimeZoneInfo.ConvertTime(DateTimeOffset.Now, vnTimeZone);
+        //    var today1 = today.Date.AddHours(10);
+        //    //var hot = _rundownsSetting.Value.HotNewsId;
+
+        //    List<Guid> programmeIdsOfPlan = null;
+
+        //    //if (filter.PlanId.HasValue)
+        //    //{
+        //    //    programmeIdsOfPlan = _jobPriceStore.Query()
+        //    //        .Where(jp => jp.PlanId == filter.PlanId.Value)
+        //    //        .Where(jp => jp.ProgrammeId.HasValue)
+        //    //        .Select(jp => jp.ProgrammeId.Value)
+        //    //        .Distinct()
+        //    //        .ToList();
+        //    //}
+
+        //    var newsProgrammes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List).Result
+        //       .Where(p => !p.Disabled)
+        //       .Where(p => programmeIdsOfPlan == null || programmeIdsOfPlan.Contains(p.Id))
+        //       .OrderBy(p => p.Name).Select(e => new DropdownlistContentOption { Id = e.Id, Name = e.Name }).ToList();
+
+        //    var pids = newsProgrammes.Select(p => p.Id).ToList();
+
+        //    var departments = _groupStore.Query()
+        //        .AuthorizeAsync(_resourceAuthorization, new OperationAuthorizationRequirement() { Name = "listcontent" }).Result
+        //        .Where(g => !g.Disabled)
+        //        .Where(g => g.OULevel == OULevel.Department.IntValue())
+        //        .OrderBy(g => g.Name)
+        //        .Select(g => new DropdownlistContentOption { Id = g.Id, Name = g.Name })
+        //        .ToList();
+
+        //    var dids = departments.Select(d => d.Id);
+
+        //    var expectedActivities = _contentOptionsSnapshot.Value.ExpectedActivities;
+
+        //    var states = new List<ApprovalStatus>();
+        //    states.Add(ApprovalStatus.Accepted);
+
+        //    var queries = ContentStore.FilterByApproval(await _contentManager.QueryAsync(), expectedActivities, states)
+        //        .Include(c => c.Group)
+        //        .Include(c => c.Programme)
+        //        .Where(c => !c.ContentTypeId.HasValue)
+        //        .Where(c => pids.Contains(c.ProgrammeId))
+        //        .Where(c => c.Status != MediaAssets.MediaStatus.Removed)
+        //        .Where(c => userName == null || c.CreatedUser == userName)
+        //        .Where(c => !c.OUId.HasValue || dids.Contains(c.OUId.Value))
+        //        .Where(c => c.CreatedDate.Subtract(today.Date).TotalHours >= -9 && c.CreatedDate.Subtract(today.Date).TotalHours <= 10);
+        //    //.Where(c => c.CreatedDate >= today.Date.AddHours(-9) && c.CreatedDate <= today.Date.AddHours(10));
+
+        //    var todaySubtrack = today.Subtract(DateTimeOffset.MinValue).TotalDays;
+
+        //    var result1 = queries.OrderByDescending(c => c.CreatedDate)
+        //        .OrderBy(c => c.ProgrammeId == hot ? c.CreatedDate.Subtract(DateTimeOffset.MinValue.DateTime).TotalDays : c.BroadcastDate.HasValue ? c.BroadcastDate.Value.Subtract(today).TotalDays >= 0 ? todaySubtrack + c.BroadcastDate.Value.Subtract(today).TotalDays : int.MaxValue - Math.Abs(c.BroadcastDate.Value.Subtract(today).TotalDays) : int.MaxValue - Math.Abs(c.CreatedDate.Subtract(today).TotalDays))
+        //        .ToList();
+
+        //    var model = new ExportFilterViewModel()
+        //    {
+        //        Contents = result1
+        //    };
+
+        //    ViewResult view = View(model);
+        //    if (html)
+        //    {
+        //        return view;
+        //    }
+        //    //return view;
+        //    //var htmlStr = view.ToHtml(HttpContext);
+        //    var htmlStr = await _razorViewToStringRenderer.RenderViewToStringAsync<ExportFilterViewModel>("~/Features/Production/Rundowns/Views/ExportSearch.cshtml", model);
+
+        //    var replaces = _rundownsSetting.Value.ExportReplaces;
+
+        //    return File(DocRundownHelper.HtmlToDoc(htmlStr, replaces), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"Du kien thong tin {today.ToString("dd-MM-yyyy")}.docx");
+        //}
         #endregion
+
         #region Content CRUD View
 
         [HttpGet]
@@ -1749,7 +2177,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<OperationResult> DeleteFileAsync(Guid assetId) => await _mediaAssetService.DeleteFileAsync(assetId);
         [HttpPost]
         [Permission("AcceptAsset")]
-        public async Task<OperationResult> UpdateStateAssetsAsync(List<Guid> assetIds, MediaApprovalState state)
+        public async Task<OperationResult> UpdateStateAssetsAsync(List<Guid> assetIds, ApprovalStatus state)
         {
 
             return await _assetStore.UpdateRangeApprovalStateAsync(assetIds, state);

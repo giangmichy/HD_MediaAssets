@@ -31,6 +31,7 @@ namespace HD.Station.Contents.Data
         public Guid? OUId { get; set; }
         public string? Description { get; set; }
         public MediaStatus Status { get; set; }
+        public ApprovalStatus? ApprovalStatus { get; set; }
         public bool Archived { get; set; }
         public byte[]? Revision { get; set; }
         public DateTimeOffset CreatedDate { get; set; }

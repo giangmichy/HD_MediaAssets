@@ -512,9 +512,9 @@
                         var dataItem = grid.dataItem(selected[i]);
                         selectedIds.push(dataItem.Id);
 
-                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Approved)) {
+                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
                             hasApprovedAsset = true;
-                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Rejected)){
+                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)){
                             hasRejectedAsset = true;
                         }
                     }
@@ -672,9 +672,9 @@
                         var dataItem = grid.dataItem(selected[i]);
                         selectedIds.push(dataItem.Id);
 
-                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Approved)) {
+                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
                             hasApprovedAsset = true;
-                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(MediaApprovalState.Rejected)){
+                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)){
                             hasRejectedAsset = true;
                         }
                     }
@@ -1115,7 +1115,7 @@
                 for (var i = 0; i < arrAssetId.length; i++) {
                     formData.append('assetIds[]', arrAssetId[i]);
                 }
-                formData.append('state', '@MediaApprovalState.Approved');
+                formData.append('state', '@ApprovalStatus.Accepted');
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/UpdateStateAssets",
@@ -1159,7 +1159,7 @@
                 for (var i = 0; i < arrAssetId.length; i++) {
                   formData.append('assetIds[]', arrAssetId[i]);
                 }
-                formData.append('state', '@MediaApprovalState.Rejected');
+                formData.append('state', '@ApprovalStatus.Rejected');
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/UpdateStateAssets",
