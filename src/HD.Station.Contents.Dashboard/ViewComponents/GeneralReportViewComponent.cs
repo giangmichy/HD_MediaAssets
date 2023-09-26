@@ -18,7 +18,7 @@ namespace HD.Station.Dashboard.Mvc
 {
     public class GeneralReportViewComponent : ViewComponent
     {
-       
+
         private IContentsManager _contentsManager;
         private IProgrammeManager _programme;
 
@@ -37,24 +37,24 @@ namespace HD.Station.Dashboard.Mvc
             var startToday = new DateTimeOffset(DateTimeOffset.Now.Date);
             var endToday = new DateTimeOffset(DateTimeOffset.Now.Date.AddDays(1));
 
-            var startYear = new DateTimeOffset(new DateTime(DateTime.Now.Year,1,1));
+            var startYear = new DateTimeOffset(new DateTime(DateTime.Now.Year, 1, 1));
             var endYear = startYear.AddYears(1).AddDays(-1);
 
-            var contentTotal = (await _contentsManager.QueryAsync()).Count(m=>m.Status != MediaAssets.MediaStatus.Purged && m.Status != MediaAssets.MediaStatus.Removed);
-            var contentToday = (await _contentsManager.QueryAsync()).Where(m => m.CreatedDate >= startToday && m.CreatedDate < endToday && (m.Status != MediaAssets.MediaStatus.Purged && m.Status != MediaAssets.MediaStatus.Removed)).Count();
-            var contentThisYear = (await _contentsManager.QueryAsync()).Where(m => m.CreatedDate >= startYear && m.CreatedDate < endYear && (m.Status != MediaAssets.MediaStatus.Purged && m.Status != MediaAssets.MediaStatus.Removed)).Count();
-            var contents = (await _contentsManager.QueryAsync()).Where(m=>m.Status != MediaAssets.MediaStatus.Purged && m.Status != MediaAssets.MediaStatus.Removed).OrderByDescending(m=>m.CreatedDate).Take(10).ToList().Select(m=> new GeneralReportContent { Id=m.Id,Name=m.Name,Programme=m.Programme.Name,CreatedUser=m.CreatedUser,CreatedDate=m.CreatedDate.DateTime});
+            var contentTotal = (await _contentsManager.QueryAsync()).Count(m => m.Status != MediaStatus.Purged && m.Status != MediaStatus.Removed);
+            var contentToday = (await _contentsManager.QueryAsync()).Where(m => m.CreatedDate >= startToday && m.CreatedDate < endToday && (m.Status != MediaStatus.Purged && m.Status != MediaStatus.Removed)).Count();
+            var contentThisYear = (await _contentsManager.QueryAsync()).Where(m => m.CreatedDate >= startYear && m.CreatedDate < endYear && (m.Status != MediaStatus.Purged && m.Status != MediaStatus.Removed)).Count();
+            var contents = (await _contentsManager.QueryAsync()).Where(m => m.Status != MediaStatus.Purged && m.Status != MediaStatus.Removed).OrderByDescending(m => m.CreatedDate).Take(10).ToList().Select(m => new GeneralReportContent { Id = m.Id, Name = m.Name, Programme = m.Programme.Name, CreatedUser = m.CreatedUser, CreatedDate = m.CreatedDate.DateTime });
             var model = new GeneralReportModel
             {
                 ContentTotal = contentTotal,
-                ContentCreatedThisYear=contentThisYear,
-                ContentCreatedToday=contentToday,
-                ContentsRecent=contents
+                ContentCreatedThisYear = contentThisYear,
+                ContentCreatedToday = contentToday,
+                ContentsRecent = contents
 
             };
             return View(model);
         }
-      
+
 
     }
 }

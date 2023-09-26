@@ -19,6 +19,7 @@ using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using HD.Station.Contents.Integration.Utilities;
 using Microsoft.VisualBasic;
+using HD.Station.Contents.Censorship;
 
 namespace HD.Station.Contents.Integration
 {
@@ -32,6 +33,7 @@ namespace HD.Station.Contents.Integration
         private IAssetStore _assetStore;
         private IContentsManager _contentsManager;
         private INotificationService _notificationService;
+        private IApprovalStateStore _approvalStateStore;
         public HDContentProvider(IContentStore contentStore,
             IContentSubjectStore contentSubjectStore,
             IMediaAssetService mediaAssetService,
@@ -79,11 +81,18 @@ namespace HD.Station.Contents.Integration
         public override async Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
             var result = new List<IContent>();
+            var contents = new List<Content>();
             var lambda = ReplaceParameter<Content>(predicate);
-            var contents = await _contentStore.Query().Where(lambda).ToListAsync();
+            if (predicate == null)
+            {
+                throw new Exception("Predicate is null");
+            }
+            else
+            {
+                contents = await _contentStore.Query().Include(x => x.Programme).Include(x => x.Group).Where(lambda).Take(100).ToListAsync();
+            }
             if (contents.Any())
             {
-                //var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
                 foreach (var content in contents)
                 {
                     var contentModel = new HDContent
@@ -95,7 +104,13 @@ namespace HD.Station.Contents.Integration
                         CreatedDate = content.CreatedDate,
                         CreatedUser = content.CreatedUser,
                         ParentId = content.ParentId,
-                        ProgrammeId = content.ProgrammeId
+                        ProgrammeId = content.ProgrammeId,
+                        Duration = content.Duration,
+                        BroadcastDate = content.BroadcastDate,
+                        RunCount = content.RunCount,
+                        ProgrammeName = content.Programme?.Name ?? "",
+                        GroupName = content.Group?.Name,
+                        OUId = content.OUId,
                     };
                     result.Add(contentModel);
                 }
@@ -104,8 +119,12 @@ namespace HD.Station.Contents.Integration
         }
         public override async Task<IContent?> FindAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
+            if (predicate == null)
+            {
+                return null;
+            }
             var lambda = ReplaceParameter<Content>(predicate);
-            var content = await _contentStore.Query().Where(lambda).FirstOrDefaultAsync();
+            var content = await _contentStore.Query().Include(x => x.Group).Where(lambda).FirstOrDefaultAsync();
             if (content != null)
             {
                 var contentModel = new HDContent
@@ -117,7 +136,13 @@ namespace HD.Station.Contents.Integration
                     CreatedDate = content.CreatedDate,
                     CreatedUser = content.CreatedUser,
                     ParentId = content.ParentId,
-                    ProgrammeId = content.ProgrammeId
+                    ProgrammeId = content.ProgrammeId,
+                    Duration = content.Duration,
+                    BroadcastDate = content.BroadcastDate,
+                    RunCount = content.RunCount,
+                    ProgrammeName = content.Programme?.Name,
+                    GroupName = content.Group?.Name,
+                    OUId = content.OUId,
                 };
                 return contentModel;
             }
@@ -127,7 +152,7 @@ namespace HD.Station.Contents.Integration
         {
             try
             {
-                var content = (await _contentsManager.QueryAsync()).Where(c => c.Code == code).FirstOrDefault();
+                var content = (await _contentsManager.QueryAsync()).Include(x => x.Group).Where(c => c.Code == code).FirstOrDefault();
                 if (content != null)
                 {
                     var contentModel = new HDContent
@@ -139,7 +164,13 @@ namespace HD.Station.Contents.Integration
                         CreatedDate = content.CreatedDate,
                         CreatedUser = content.CreatedUser,
                         ParentId = content.ParentId,
-                        ProgrammeId = content.ProgrammeId
+                        ProgrammeId = content.ProgrammeId,
+                        Duration = content.Duration,
+                        BroadcastDate = content.BroadcastDate,
+                        RunCount = content.RunCount,
+                        ProgrammeName = content.Programme?.Name,
+                        GroupName = content.Group?.Name,
+                        OUId = content.OUId,
                     };
                     return contentModel;
                 }
@@ -153,23 +184,32 @@ namespace HD.Station.Contents.Integration
         public override async Task<IEnumerable<IContent>> GetAsync(CancellationToken token, params Guid[] ids)
         {
             var result = new List<IContent>();
-            var contents = (await _contentsManager.QueryAsync()).Where(c => ids.Contains(c.Id));
-            if (contents.Any())
+            if (ids != null)
             {
-                foreach (var content in contents)
+                var contents = (await _contentsManager.QueryAsync()).Include(x => x.Group).Where(c => ids.Contains(c.Id)).ToList();
+                if (contents != null && contents.Any())
                 {
-                    var contentModel = new HDContent
+                    foreach (var content in contents)
                     {
-                        Id = content.Id,
-                        Code = content.Code,
-                        Name = content.Name,
-                        Description = content?.Description ?? "",
-                        CreatedDate = content.CreatedDate,
-                        CreatedUser = content.CreatedUser,
-                        ParentId = content.ParentId,
-                        ProgrammeId = content.ProgrammeId
-                    };
-                    result.Add(contentModel);
+                        var contentModel = new HDContent
+                        {
+                            Id = content.Id,
+                            Code = content.Code,
+                            Name = content.Name,
+                            Description = content?.Description ?? "",
+                            CreatedDate = content.CreatedDate,
+                            CreatedUser = content.CreatedUser,
+                            ParentId = content.ParentId,
+                            ProgrammeId = content.ProgrammeId,
+                            Duration = content.Duration,
+                            BroadcastDate = content.BroadcastDate,
+                            RunCount = content.RunCount,
+                            ProgrammeName = content.Programme?.Name,
+                            GroupName = content.Group?.Name,
+                            OUId = content.OUId,
+                        };
+                        result.Add(contentModel);
+                    }
                 }
             }
             return result;
@@ -200,9 +240,9 @@ namespace HD.Station.Contents.Integration
             return contentColors;
         }
 
-        public override string GetContentSelectorUrl(Guid? id)
+        public override string GetContentSelectorUrl()
         {
-            return $"/MAM/Content/{id}/ContentMultiSelector";
+            return $"/MAM/Content/ContentMultiSelector";
         }
         public override Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
         public override Task<NetworkUri[]> GetContentUrisAsync(Guid id, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
@@ -227,7 +267,8 @@ namespace HD.Station.Contents.Integration
                         Name = asset.Name,
                         AssetTypeId = asset.AssetTypeId,
                         TypeName = asset.AssetType.Name,
-                        IsApproved = asset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        ApprovalStatus = asset.ApprovalState.GetValueOrDefault(),
+                        Status = asset.Status,
                         Offset = 0,
                         Duration = asset.MediaAsset.Duration.Value == null ? asset.MediaAsset.Duration.Value : 0,
                         PackageSize = asset.PackageSize.Value,
@@ -252,7 +293,8 @@ namespace HD.Station.Contents.Integration
                         Name = asset.Name,
                         AssetTypeId = asset.AssetTypeId,
                         TypeName = asset.AssetType.Name,
-                        IsApproved = asset.ApprovalState.Value == MediaApprovalState.Approved ? true : false,
+                        ApprovalStatus = asset.ApprovalState.GetValueOrDefault(),
+                        Status = asset.Status,
                         Offset = 0,
                         Duration = asset.MediaAsset.Duration.Value,
                         PackageSize = asset.PackageSize.Value,
@@ -278,7 +320,8 @@ namespace HD.Station.Contents.Integration
                             Name = asset.Name,
                             AssetTypeId = asset.AssetTypeId,
                             TypeName = asset.AssetType.Name,
-                            IsApproved = asset?.ApprovalState == MediaApprovalState.Approved ? true : false,
+                            ApprovalStatus = asset.ApprovalState.GetValueOrDefault(),
+                            Status = asset.Status
                         };
                         productions.Add(media);
                     }
@@ -303,7 +346,8 @@ namespace HD.Station.Contents.Integration
                             Name = asset.Name,
                             AssetTypeId = asset.AssetTypeId,
                             TypeName = asset.AssetType.Name,
-                            IsApproved = asset.ApprovalState == MediaApprovalState.Approved ? true : false,
+                            ApprovalStatus = asset.ApprovalState.GetValueOrDefault(),
+                            Status = asset.Status,
                             Offset = 0,
                             Duration = asset.MediaAsset.Duration.Value,
                             PackageSize = asset.PackageSize.Value
@@ -345,6 +389,18 @@ namespace HD.Station.Contents.Integration
             catch (Exception ex)
             {
                 return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<ApprovalStatus?> GetApprovalStatusAsync(Guid id)
+        {
+            try
+            {
+                var state = (await _approvalStateStore.FindAllAsync(x => x.ContentId == id)).OrderByDescending(x => x.ApprovalDate).FirstOrDefault();
+                return state?.State;
+            }
+            catch (Exception ex)
+            {
+                return null;
             }
         }
     }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using HD.Station.Contents;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Workflow;
@@ -258,7 +259,7 @@ namespace HD.Station.WebComponents.Upload
 
                     if (asset.Options != null && asset.Options.Any())
                     {
-                        foreach(var option in asset.Options)
+                        foreach (var option in asset.Options)
                         {
                             options[option.Key] = option.Value;
                         }
@@ -268,7 +269,7 @@ namespace HD.Station.WebComponents.Upload
                     var skipAddJob = options.ContainsKey("SkipAddJob") && bool.Parse(options["SkipAddJob"].ToString());
                     if (!skipAddJob)
                     {
-                    await UpdateWorkflowAsync(asset.ExternalId, uploadTypeId, TaskState.Succeeded, value.Id, asset.FileName, options);
+                        await UpdateWorkflowAsync(asset.ExternalId, uploadTypeId, TaskState.Succeeded, value.Id, asset.FileName, options);
                     }
                     return (new OperationResult { Message = $"Asset imported. Workflow update succeeded" }.OperationSucceeded(), value);
                 }

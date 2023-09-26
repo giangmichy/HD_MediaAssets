@@ -1,0 +1,662 @@
+﻿@{
+    Layout = null;
+    var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+    var today = TimeZoneInfo.ConvertTime(DateTimeOffset.Now, vnTimeZone);
+    var filterAction = "ImportNews";
+    var blockId = Model.BlockId;
+}
+
+@model NewsSelectorModel
+
+@functions {
+    string TimeAgo(DateTimeOffset? dt)
+    {
+        if (dt.HasValue)
+        {
+            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            var vnDt = TimeZoneInfo.ConvertTime(dt.Value, vnTimeZone);
+            return vnDt.ToString("HH:mm dd/MM/yyyy");
+        }
+        else
+        {
+            return "";
+        }
+    }
+
+    string MilisecondsToTimecode(long duration)
+    {
+        var span1 = TimeSpan.FromMilliseconds(duration);
+        var tc = string.Format("{0:D2}:{1:D2}:{2:D2}", span1.Hours, span1.Minutes, span1.Seconds);
+        return tc;
+    }
+}
+
+<div class="modal-content">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title">
+            @Localizer["Import content to"] <i class="text-primary">"@Model.BlockName"</i>
+        </h4>
+    </div>
+
+    <div id="ModalBody" class="modal-body">
+        @{
+            if (ViewData["Exception"] != null)
+            {
+                <div class="alert alert-danger" role="alert">@ViewData["Exception"]</div>
+            }
+            else
+            {
+                @ViewData["Message"]
+            }
+        }
+
+        <form id="form-addsegment" asp-action="@ViewContext.RouteData.Values["action"]" method="post" role="form" style="display: none">
+            <select id="form-contentids" asp-for="ContentIds">
+                @{
+                    if (Model.CheckedContents != null)
+                    {
+                        foreach (var check in Model.CheckedContents)
+                        {
+                            <option selected value="@check.Id">@check.Name</option>
+                        }
+                    }
+                }
+            </select>
+        </form>
+
+        <div class="container-fluid">
+            <form id="form-content-filter" action="@Url.Action(filterAction, Model.Filter)" method="get" style="margin-bottom: 10px">
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.Page" />
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.PageSize" />
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.CreateDate" />
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.UserName" />
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.Censorship" />
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.ProgrammeId">
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.SubjectId">
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.DepartmentId">
+                <input class="filter-input" style="display: none" asp-for="@Model.Filter.Broadcasted">
+
+                <div class="input-group input-group-sm">
+                    <div class="input-group-btn">
+                        <button type="button" class="btn btn-default-outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span class="caret"></span>
+                        </button>
+
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="filter-date" value="@{
+                                    var dt = Model.Filter.CreateDate.HasValue ? "" : today.ToString("yyyy-MM-dd"); @dt
+}" href="javascript:void(0);">
+                                    <span class="@{
+                                        var bytoday = Model.Filter.CreateDate.HasValue ? "icon icon-check text-primary" : ""; @bytoday
+}"> @Localizer["Today news"]</span>
+                                </a>
+                            </li>
+                            <li role="separator" class="divider"></li>
+                            <li>
+                                <a class="filter-broadcasted" value="broadcasted" href="javascript:void(0);">
+                                    <span class="@{
+                                        var broadcasted = Model.Filter.Broadcasted == "broadcasted" ? "icon icon-check text-primary" : ""; @broadcasted
+}"> @Localizer["Broadcasted"]</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="filter-broadcasted" value="un-broadcasted" href="javascript:void(0);">
+                                    <span class="@{
+                                        var unbroadcasted = Model.Filter.Broadcasted == "un-broadcasted" ? "icon icon-check text-primary" : ""; @unbroadcasted
+}"> @Localizer["Unbroadcasted"]</span>
+                                </a>
+                            </li>
+                            <li role="separator" class="divider"></li>
+                            <li>
+                                <a id="filter-clear" href="javascript:void(0);"><span class="text-danger"> @Localizer["Clear all filter"]</span> </a>
+                            </li>
+                        </ul>
+
+                        @{
+
+                            if (Model.Filter.CreateDate != null)
+                            {
+                                <a href="javascript:void(0);" class="filter-date btn btn-default-outline">
+                                    <span class="icon icon-calendar text-primary"> @Localizer["Today news"] @today.ToString("dd/MM/yyyy") </span>
+                                </a>
+                            }
+
+                            <a class="filter-censorship btn btn-default-outline">
+                                <span class="icon icon-check text-primary"> @Localizer["Production accepted"] </span>
+                            </a>
+
+                            switch (Model.Filter.Broadcasted)
+                            {
+                                case "broadcasted":
+                                    <a href="javascript:void(0);" value="" class="filter-broadcasted btn btn-default-outline">
+                                        <span class="icon icon-check text-primary"> @Localizer["Broadcasted"] </span>
+                                    </a>
+                                    break;
+
+                                case "un-broadcasted":
+                                    <a href="javascript:void(0);" value="" class="filter-broadcasted btn btn-default-outline">
+                                        <span class="icon icon-check text-primary"> @Localizer["Unbroadcasted"] </span>
+                                    </a>
+                                    break;
+                            }
+
+                        }
+                    </div>
+                    @*department*@
+                    <div class="input-group-btn">
+                        @{
+                            var deparment = Model.Departments.FirstOrDefault(item => item.Id == Model.Filter.DepartmentId);
+                            if (deparment != null)
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">
+                                    <span class="icon icon-bookmark text-primary"> @deparment.Name</span>
+                                    <span class="caret"></span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">@Localizer["All Department"]  <span class="caret"></span></button>
+                            }
+                        }
+                        <ul class="dropdown-menu">
+                            @{
+                                foreach (var item in Model.Departments)
+                                {
+                                    <li>
+                                        <a id="@{
+                                        var id = Model.Filter.DepartmentId == item.Id ? "" : item.Id.ToString(); @id
+}" class="filter-department" href="javascript:void(0);">
+                                            <span class="@{
+                                            var check = Model.Filter.DepartmentId == item.Id ? "icon icon-check text-primary" : ""; @check
+ } "> @item.Name</span>
+                                        </a>
+                                    </li>
+                                }
+                                <li role="separator" class="divider"></li>
+                                <li>
+                                    <a class="filter-department" href="javascript:void(0);">
+                                        <span class="@{
+                                            var alld = Model.Filter.DepartmentId == null ? "icon icon-check text-primary" : ""; @alld
+ } "> @Localizer["All Department"]</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    @*programme*@
+                    <div class="input-group-btn">
+                        @{
+                            var programme = Model.Programmes.FirstOrDefault(item => item.Id == Model.Filter.ProgrammeId);
+                            if (programme != null)
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">
+                                    <span class="icon icon-bookmark text-primary"> @programme.Name</span>
+                                    <span class="caret"></span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">@Localizer["All Programmes"]  <span class="caret"></span></button>
+                            }
+                        }
+
+                        <ul class="dropdown-menu">
+                            @{
+                                foreach (var item in Model.Programmes)
+                                {
+                                    <li>
+                                        <a id="@{
+                                        var id = Model.Filter.ProgrammeId == item.Id ? "" : item.Id.ToString(); @id
+}" class="filter-programme" href="javascript:void(0);">
+                                            <span class="@{
+                                            var check = Model.Filter.ProgrammeId == item.Id ? "icon icon-check text-primary" : ""; @check
+ } "> @item.Name</span>
+                                        </a>
+                                    </li>
+                                }
+                                <li role="separator" class="divider"></li>
+                                <li>
+                                    <a class="filter-programme" href="javascript:void(0);">
+                                        <span class="@{
+                                            var allp = Model.Filter.ProgrammeId == null ? "icon icon-check text-primary" : ""; @allp
+ } "> @Localizer[" All Programmes"]</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    @*Subject*@
+                    <div class="input-group-btn">
+                        @{
+                            var subject = Model.Subjects.FirstOrDefault(item => item.Id == Model.Filter.SubjectId);
+                            if (subject != null)
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">
+                                    <span class="icon icon-tag text-primary"> @subject.Name</span>
+                                    <span class="caret"></span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default-outline dropdown-toggle filter-input-group-center" data-toggle="dropdown">
+                                    @Localizer["All Subject"]
+                                    <span class="caret"></span>
+                                </button>
+                            }
+                        }
+                        <ul class="dropdown-menu">
+                            @{
+                                foreach (var item in Model.Subjects)
+                                {
+                                    <li>
+                                        <a class="filter-subject" id="@{
+                                        var id = Model.Filter.SubjectId == item.Id ? "" : item.Id.ToString(); @id
+}" href="javascript:void(0);">
+                                            <span class="@{
+                                            var check = Model.Filter.SubjectId == item.Id ? " icon icon-check text-primary" : "" ; @check
+ } "> @item.Name</span>
+                                        </a>
+                                    </li>
+                                }
+                                <li role="separator" class="divider"></li>
+                                <li>
+                                    <a class="filter-subject" href="javascript:void(0);">
+                                        <span class="@{
+                                            var allSubjects = Model.Filter.SubjectId == null ? " icon icon-check text-primary" : "" ; @allSubjects
+} "> @Localizer[" All Subject"]</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="input-group-btn">
+                        <input title="@Localizer["Broadcast date"]" asp-for="@Model.Filter.CreateDate" value="@Model.Filter.CreateDate?.ToString("yyyy-MM-dd")" type="date" class="form-control form-sm" />
+                    </div>
+                    <input class="filter-input form-control" asp-for="@Model.Filter.KeyWord" type="search" placeholder="@Localizer["name, code, author..."]">
+
+                    <div class="input-group-btn">
+                        <button id="btn-search" type="submit" class="btn btn-default-outline">
+                            <span class="icon icon-search"></span>
+                        </button>
+                    </div>
+                </div>
+                <p></p>
+                <div class="table-responsive" style="height: 500px">
+                    <table class="table table-ellipsis" data-sort="table">
+                        <thead>
+                            <tr>
+                                <th class="header" style="min-width: 300px">@Localizer["Name"]</th>
+                                <th class="header" style="max-width: 30px"> @Localizer["PS"] </th>
+                                <th class="header" style="max-width: 50px">@Localizer["Code"]</th>
+                                <th class="header" style="width: 150px"> @Localizer["Duration"] </th>
+                                <th class="header" style="max-width: 100px"> @Localizer["Programme"]</th>
+                                <th class="header" style="max-width: 100px"> @Localizer["Subject"]</th>
+                                <th class="header" style="max-width: 100px"> @Localizer["Date"] </th>
+                                <th class="header" style="max-width: 100px"> @Localizer["Author"] </th>
+                                <th class="header" style="max-width: 100px"> @Localizer["Department"] </th>
+                                <th style="width: 40px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                foreach (Content c in Model.CheckedContents)
+                                {
+                                    var departmentName = c.Group?.Name;
+
+                                    var played = c.RunCount;
+
+                                    if (Model.PlayedTime.ContainsKey(c.Id))
+                                    {
+                                        played += Model.PlayedTime[c.Id];
+                                    }
+
+                                    <tr class="clickable-row">
+                                        <td>
+                                            <div class="radio custom-control custom-radio">
+                                                <label>
+                                                    <input checked name="Filter.CheckedContentIds" value="@c.Id" type="radio" id="@c.Id" class="select-row">
+                                                    <span class="custom-control-indicator"></span>
+                                                    <span id="check-name-@c.Id"> @c.Name</span>
+                                                    <span id="check-new-@c.Id"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @{
+                                                if (played > 0)
+                                                {
+                                                    <button type="button" id="rundown-log-@c.Id" class="btn btn-xs btn-success-outline"><span class="badge">@played</span></button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" id="rundown-log-@c.Id" class="btn btn-xs btn-default-outline"><span class="badge">@played</span></button>
+                                                }
+                                            }
+                                        </td>
+                                        <td title="@c.Code">@c.Code</td>
+                                        <td id="load-duration-@c.Id"></td>
+                                        <td title="@c.Programme?.Name">
+                                            @c.Programme?.Name
+                                        </td>
+                                        <td>
+                                            @{
+                                                if (c.ContentSubjects != null)
+                                                {
+                                                    foreach (var cs in c.ContentSubjects)
+                                                    {
+                                                        <span style="white-space:pre-line" class="label label-primary">@cs.Subject?.Name</span>
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td title="@TimeAgo(c.CreatedDate)">@TimeAgo(c.CreatedDate)</td>
+                                        <td title="@c.CreatedUser">@c.CreatedUser</td>
+                                        <td><span title="@departmentName">@departmentName</span></td>
+                                        <td>
+                                            <a href="@Url.Action("Detail", "Story", new {id = c.Id, area="PreProduction"})" target="_blank" class="btn btn-xs btn-primary-outline" title="@Localizer["Open news"]"><span class="icon icon-popup"></span></a>
+                                        </td>
+                                    </tr>
+                                }
+
+                                foreach (Content c in Model.Result.Data)
+                                {
+                                    if (!Model.CheckedContents.Contains(c))
+                                    {
+                                        var departmentName = c.Group?.Name;
+                                        var played = c.RunCount;
+
+                                        if (Model.PlayedTime.ContainsKey(c.Id))
+                                        {
+                                            played += Model.PlayedTime[c.Id];
+                                        }
+
+                                        <tr class="clickable-row">
+                                            <td>
+                                                <div class="radio custom-control custom-radio" title="@c.Name">
+                                                    <label>
+                                                        <input name="Filter.CheckedContentIds" value="@c.Id" type="radio" id="@c.Id" class="select-row">
+                                                        <span class="custom-control-indicator"></span>
+                                                        <span id="check-name-@c.Id"> @c.Name</span>
+                                                        <span id="check-selected-@c.Id"></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    if (played > 0)
+                                                    {
+                                                        <button type="button" id="rundown-log-@c.Id" class="btn btn-xs btn-success-outline"><span class="badge">@played</span></button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" id="rundown-log-@c.Id" class="btn btn-xs btn-default-outline"><span class="badge">@played</span></button>
+                                                    }
+                                                }
+                                            </td>
+                                            <td title="@c.Code">@c.Code</td>
+                                            <td id="load-duration-@c.Id"></td>
+                                            <td title="@c.Programme?.Name">
+                                                @c.Programme?.Name
+                                            </td>
+                                            <td>
+                                                @{
+                                                    if (c.ContentSubjects != null)
+                                                    {
+                                                        foreach (var cs in c.ContentSubjects)
+                                                        {
+                                                            <span style="white-space:pre-line" class="label label-primary">@cs.Subject?.Name</span>
+                                                        }
+                                                    }
+                                                }
+                                            </td>
+                                            <td title="@TimeAgo(c.CreatedDate)">@TimeAgo(c.CreatedDate)</td>
+                                            <td title="@c.CreatedUser">@c.CreatedUser</td>
+                                            <td><span title="@departmentName">@departmentName</span></td>
+                                            <td>
+                                                <a href="@Url.Action("Detail", "Story", new {id = c.Id, area="PreProduction"})" target="_blank" class="btn btn-xs btn-primary-outline" title="@Localizer["Open news"]"><span class="icon icon-popup"></span></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <ul class="pagination-sm pagination float-left" style="margin: 0px">
+            <li class="@{
+                var pre = Model.Order <= 1 ? "disabled" : ""; @pre
+}">
+                <a id="user-pre-page" href="javascript:void(0); " aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            <li class="active">
+                <span>
+                    @{
+                        var message = Model.Result.Total > 0 ? $"{Model.Order} - {Model.Skip} of {Model.Result.Total} items" : "we found nothing";
+                    }
+                    @message
+                </span>
+            </li>
+            <li class="@{
+                var next = Model.Skip == Model.Result.Total ? " disabled" : ""; @next
+}">
+                <a id="user-next-page" href="javascript:void(0);" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+
+        <a id="btn-save-news" class="btn btn-sm btn-primary">
+            <span class="icon icon-action-save"></span> @Localizer["Save"]
+        </a>
+    </div>
+</div>
+
+
+<script>
+    @{
+        foreach (Content ct in Model.Result.Data)
+        {
+            <text>
+                $("#rundown-log-@ct.Id").bind("click", function () {
+                    $("#runlogs-modal-content").load('@Html.Raw(Url.Action("RunLogs","Story", new { id = ct.Id }))');
+                    $("#runlogs-modal-link").click();
+                });
+            </text>
+        }
+    }
+        require(['jquery', 'domReady!'], function () {
+    @{
+        if (Model.Order > 1)
+        {
+            <text>
+                        $("#user-pre-page").bind("click", function () {
+                            var page = parseInt($("#Filter_Page").val());
+                            $("#Filter_Page").val(page - 1);
+                            $("#form-content-filter").submit();
+                        });
+            </text>
+        }
+
+        if (Model.Skip != Model.Result.Total)
+        {
+            <text>
+                        $("#user-next-page").bind("click", function () {
+                            var page = parseInt($("#Filter_Page").val());
+                            $("#Filter_Page").val(page + 1);
+                            $("#form-content-filter").submit();
+                        });
+            </text>
+        }
+    }
+
+    @{
+        foreach (Content c in Model.CheckedContents)
+        {
+            <text>
+                        $("#check-name-@c.Id").load("@Url.Action("CheckSelected", "Rundowns", new {id = Model.RundownId, contentId = c.Id, area = "Production"})");
+            </text>
+        }
+
+        foreach (Content c in Model.Result.Data)
+        {
+            <text>
+                        $("#check-name-@c.Id").load("@Url.Action("CheckSelected", "Rundowns", new {id = Model.RundownId, contentId = c.Id, area = "Production"})");
+            </text>
+        }
+    }
+
+                $("#form-content-filter a").unbind();
+
+            $(".filter-broadcasted").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $("#Filter_Broadcasted").val($(this).attr("value"));
+                $("#form-content-filter").submit();
+            });
+
+            $(".filter-programme").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $("#Filter_ProgrammeId").val(this.id);
+                $("#form-content-filter").submit();
+            });
+
+            $(".filter-department").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $("#Filter_DepartmentId").val(this.id);
+                $("#form-content-filter").submit();
+            });
+
+            $(".filter-subject").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $("#Filter_SubjectId").val(this.id);
+                $("#form-content-filter").submit();
+            });
+
+            $(".filter-date").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $("#Filter_CreateDate").val($(this).attr("value"));
+                $("#form-content-filter").submit();
+            });
+
+            $("#btn-search").unbind();
+
+            $("#btn-search").bind("click", function () {
+                $("#Filter_Page").val(1);
+            });
+
+            //$(".filter-censorship").bind("click", function () {
+            //    $("#Filter_Censorship").val($(this).attr("value"));
+            //    $("#form-content-filter").submit();
+            //});
+
+            $("#filter-clear").bind("click", function () {
+                $("#Filter_Page").val(1);
+                $(".filter-input").val("");
+                $("#form-content-filter").submit();
+            });
+
+            //$(".select-row").unbind();
+
+            //$(".select-row").bind("change", function () {
+            //   $("#form-content-filter").submit();
+            //});
+
+            $("#form-content-filter").unbind();
+
+            $("#form-content-filter").submit(function () {
+                $("#btn-save-news").addClass("disabled");
+                $.ajax({
+                    data: $(this).serialize(),
+                    type: $(this).attr('method'),
+                    url: $(this).attr('action'),
+                    beforeSend: function () {
+                        $("#rundown-modal-lg1-content #ModalBody .table-responsive").html('<div class="progress" style="width: 100px; margin: 200px auto;"> <div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" style="width: 100%"> @Localizer["Loading"]...</div></div>');
+                        $(".select-row").attr("disabled", "");
+                        window.stop();
+                    },
+                    success: function (response) {
+                        $("#rundown-modal-lg1-content").html(response);
+                    }
+                });
+                return false;
+            });
+
+            $("#content-keyword").bind("keypress", function (e) {
+                var code = e.keyCode ? e.keyCode : e.which;
+                if (code === 13) {
+                    $("#Filter_Page").val(1);
+                    $("#form-content-filter").submit();
+                }
+            });
+
+            $("#btn-save-news").bind("click", function () {
+                $("#btn-save-news").addClass("disabled");
+                $("#form-content-filter").unbind();
+                $("#form-content-filter").submit(function () {
+                    $.ajax({
+                        data: $(this).serialize(),
+                        type: $(this).attr('method'),
+                        url: $(this).attr('action'),
+                        beforeSend: function () {
+                            $(".select-row").attr("disabled", "");
+                            window.stop();
+                        },
+                        success: function (response) {
+                            $("#btn-save-news").addClass("disabled");
+                            $("#rundown-modal-lg1-content").html(response).promise().done(function () {
+                                $("#btn-save-news").addClass("disabled");
+                                if ($("#form-contentids").val() !== null) {
+                                    $('#form-addsegment').submit(function () {
+                                        $.ajax({
+                                            data: $(this).serialize(),
+                                            type: $(this).attr('method'),
+                                            url: $(this).attr('action'),
+                                            beforeSend: function () {
+                                                window.stop();
+                                            },
+                                            success: function (response) {
+                                                console.log(response);
+                                                if (typeof response === "object") {
+                                                    $('#rundown-modal-lg1-dialog').modal('hide');
+
+                                                        ReloadSegment();
+                                                    RundownStateRefresh();
+                                                } else {
+                                                    $('#rundown-modal-lg1-content').html(response);
+                                                }
+                                            }
+                                        });
+                                        return false;
+                                    });
+
+                                    $("#form-addsegment").submit();
+                                    $('#form-addsegment').submit(function () {
+                                        return false;
+                                    });
+                                } else {
+                                    $("#btn-save-news").removeClass("disabled");
+                                }
+                            });
+                        }
+                    });
+                    return false;
+                });
+
+                $("#form-content-filter").submit();
+
+            });
+
+            $("#content-keyword").focus();
+        });
+
+</script>

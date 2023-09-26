@@ -12,7 +12,8 @@ namespace HD.Station.Contents.Integration
         public string Name { get; set; }
         public Guid? AssetTypeId { get; set; }
         public string TypeName { get; set; }
-        public bool IsApproved { get; set; }
+        public MediaStatus Status { get; set; }
+        public ApprovalStatus ApprovalStatus { get; set; }
         public Rational Rational { get; set; }
         public long Offset { get; set; }
         public long Duration { get; set; }
