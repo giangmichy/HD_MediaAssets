@@ -19,6 +19,7 @@ using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using HD.Station.Contents.Integration.Utilities;
 using Microsoft.VisualBasic;
+using HD.Station.Contents.Censorship;
 
 namespace HD.Station.Contents.Integration
 {
@@ -32,6 +33,7 @@ namespace HD.Station.Contents.Integration
         private IAssetStore _assetStore;
         private IContentsManager _contentsManager;
         private INotificationService _notificationService;
+        private IApprovalStateStore _approvalStateStore;
         public HDContentProvider(IContentStore contentStore,
             IContentSubjectStore contentSubjectStore,
             IMediaAssetService mediaAssetService,
@@ -79,38 +81,18 @@ namespace HD.Station.Contents.Integration
         public override async Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
             var result = new List<IContent>();
+            var contents = new List<Content>();
+            var lambda = ReplaceParameter<Content>(predicate);
             if (predicate == null)
             {
-                var content1 = await _contentStore.Query().Include(x => x.Programme).Include(x => x.Group).ToListAsync();
-                foreach (var content in content1)
-                {
-                    var contentModel = new HDContent
-                    {
-                        Id = content.Id,
-                        Code = content.Code,
-                        Name = content.Name,
-                        Description = content?.Description ?? "",
-                        CreatedDate = content.CreatedDate,
-                        CreatedUser = content.CreatedUser,
-                        ParentId = content.ParentId,
-                        ProgrammeId = content.ProgrammeId,
-                        Duration = content.Duration,
-                        BroadcastDate = content.BroadcastDate,
-                        RunCount = content.RunCount,
-                        ProgrammeName = content.Programme?.Name,
-                        GroupName = content.Group?.Name,
-                        OUId = content.OUId,
-                        ApprovalStatus = content.ApprovalStatus == null ? ApprovalStatus.Empty : content.ApprovalStatus.Value
-                    };
-                    result.Add(contentModel);
-                }
-                return result;
+                throw new Exception("Predicate is null");
             }
-            var lambda = ReplaceParameter<Content>(predicate);
-            var contents = await _contentStore.Query().Include(x => x.Programme).Where(lambda).ToListAsync();
+            else
+            {
+                contents = await _contentStore.Query().Include(x => x.Programme).Include(x => x.Group).Where(lambda).Take(100).ToListAsync();
+            }
             if (contents.Any())
             {
-                //var notice = await _notificationService.NoticeAsync(contents.First(), new ContentEvent() { Name = "Tasle" });
                 foreach (var content in contents)
                 {
                     var contentModel = new HDContent
@@ -126,10 +108,9 @@ namespace HD.Station.Contents.Integration
                         Duration = content.Duration,
                         BroadcastDate = content.BroadcastDate,
                         RunCount = content.RunCount,
-                        ProgrammeName = content.Programme.Name,
+                        ProgrammeName = content.Programme?.Name ?? "",
                         GroupName = content.Group?.Name,
                         OUId = content.OUId,
-                        ApprovalStatus = content.ApprovalStatus == null ? ApprovalStatus.Empty : content.ApprovalStatus.Value
                     };
                     result.Add(contentModel);
                 }
@@ -162,7 +143,6 @@ namespace HD.Station.Contents.Integration
                     ProgrammeName = content.Programme?.Name,
                     GroupName = content.Group?.Name,
                     OUId = content.OUId,
-                    ApprovalStatus = content.ApprovalStatus == null ? ApprovalStatus.Empty : content.ApprovalStatus.Value
                 };
                 return contentModel;
             }
@@ -191,7 +171,6 @@ namespace HD.Station.Contents.Integration
                         ProgrammeName = content.Programme?.Name,
                         GroupName = content.Group?.Name,
                         OUId = content.OUId,
-                        ApprovalStatus = content.ApprovalStatus == null ? ApprovalStatus.Empty : content.ApprovalStatus.Value
                     };
                     return contentModel;
                 }
@@ -228,7 +207,6 @@ namespace HD.Station.Contents.Integration
                             ProgrammeName = content.Programme?.Name,
                             GroupName = content.Group?.Name,
                             OUId = content.OUId,
-                            ApprovalStatus = content.ApprovalStatus == null ? ApprovalStatus.Empty : content.ApprovalStatus.Value
                         };
                         result.Add(contentModel);
                     }
@@ -411,6 +389,18 @@ namespace HD.Station.Contents.Integration
             catch (Exception ex)
             {
                 return OperationResult.Failed(ex);
+            }
+        }
+        public async Task<ApprovalStatus?> GetApprovalStatusAsync(Guid id)
+        {
+            try
+            {
+                var state = (await _approvalStateStore.FindAllAsync(x => x.ContentId == id)).OrderByDescending(x => x.ApprovalDate).FirstOrDefault();
+                return state?.State;
+            }
+            catch (Exception ex)
+            {
+                return null;
             }
         }
     }
