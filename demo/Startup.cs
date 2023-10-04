@@ -15,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using System.Net.NetworkInformation;
 
 namespace HD.Station.Startup
 {
@@ -23,6 +24,7 @@ namespace HD.Station.Startup
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
+           
             services.AddOptions<ForwardedHeadersOptions>()
                 .Configure(options =>
                 {
@@ -131,7 +133,7 @@ namespace HD.Station.Startup
                 options.AllowSynchronousIO = true;
             });
 
-            services.AddMediatR(typeof(Startup));
+            services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(Startup).Assembly));
 
             AddDistributedCache(services, configuration, appName);
             services.AddDataProtection().PersistKeysToDistributedCache();
@@ -187,8 +189,9 @@ namespace HD.Station.Startup
                "DataProtection_DistributedCache",
             "HD_SqlLocalization",
             "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
-            "Contents_Dashboard","Contents_Notification", "Contents_Authorization",
+            "Contents_Dashboard","Contents_Notification", "Contents_Authorization","Contents_Integration",
             "Dashboard_SqlServer", "Dashboard_Mvc",
+
             "HumanResource_SqlServer",
             "Workflow_Invoker", "Workflow_DiagramContextFactory",
             "WebComponents_Upload_AssetStorage",
