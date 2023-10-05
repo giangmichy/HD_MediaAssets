@@ -64,33 +64,47 @@ namespace HD.Station.Contents.Integration
         public override bool IsUpdateSupported { get; }
 
         public override string DisplayName { get; protected set; }
-        private static Expression<Func<T, bool>> ReplaceParameter<T>(LambdaExpression expr)
+        private static Expression<Func<T, bool>>? ReplaceParameter<T>(LambdaExpression expr)
         {
-            if (expr.Parameters.Count != 1)
-                throw new ArgumentException("Expected 1 parameter", nameof(expr));
-
-            var newParameter = Expression.Parameter(typeof(T), expr.Parameters[0].Name);
-            var visitor = new ParameterReplaceVisitor()
+            try
             {
-                Target = expr.Parameters[0],
-                Replacement = newParameter,
-            };
-            var rewrittenBody = visitor.Visit(expr.Body);
-            return Expression.Lambda<Func<T, bool>>(rewrittenBody, newParameter);
+                if (expr.Parameters.Count != 1)
+                    throw new ArgumentException("Expected 1 parameter", nameof(expr));
+
+                var newParameter = Expression.Parameter(typeof(T), expr.Parameters[0].Name);
+                var visitor = new ParameterReplaceVisitor()
+                {
+                    Target = expr.Parameters[0],
+                    Replacement = newParameter,
+                };
+                var rewrittenBody = visitor.Visit(expr.Body);
+                return Expression.Lambda<Func<T, bool>>(rewrittenBody, newParameter);
+            }
+            catch (Exception ex)
+            {
+                //throw new ArgumentException(ex.Message);
+                return null;
+            }
+
         }
         public override async Task<IEnumerable<IContent>> FindAllAsync(Expression<Func<IContent, bool>> predicate, CancellationToken token)
         {
-            var result = new List<IContent>();
-            var contents = new List<Content>();
-            var lambda = ReplaceParameter<Content>(predicate);
             if (predicate == null)
             {
                 throw new Exception("Predicate is null");
+            }
+            var result = new List<IContent>();
+            var contents = new List<Content>();
+            var lambda = ReplaceParameter<Content>(predicate);
+            if (lambda == null)
+            {
+                return result;
             }
             else
             {
                 contents = await _contentStore.Query().Include(x => x.Programme).Include(x => x.Group).Where(lambda).Take(100).ToListAsync();
             }
+
             if (contents.Any())
             {
                 foreach (var content in contents)
@@ -124,6 +138,10 @@ namespace HD.Station.Contents.Integration
                 return null;
             }
             var lambda = ReplaceParameter<Content>(predicate);
+            if (lambda == null)
+            {
+                return null;
+            }
             var content = await _contentStore.Query().Include(x => x.Group).Where(lambda).FirstOrDefaultAsync();
             if (content != null)
             {
