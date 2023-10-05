@@ -78,7 +78,9 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<Content>(entity =>
             {
                 entity.ToTable("Content", "MediaAssets");
-
+                entity.ToTable(tb => tb.HasTrigger("Content_Deleted"));
+                entity.ToTable(tb => tb.HasTrigger("Content_Inserted"));
+                entity.ToTable(tb => tb.HasTrigger("Tg_ContentSyncOnAir"));
                 //entity.HasIndex(e => e.ProgrammeId)
                 //    .HasName("IX_Content_ProgrammeId");
 
@@ -132,6 +134,9 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<OTT>(entity =>
             {
                 entity.ToTable("OTT", "MediaAssets");
+
+                entity.ToTable(tb => tb.HasTrigger("Tg_OTT_Update"));
+
 
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
@@ -303,6 +308,8 @@ namespace HD.Station.Contents.Data
             {
                 entity.ToTable("Programme", "MediaAssets");
 
+                entity.ToTable(tb => tb.HasTrigger("Tg_ProgrammeSyncOnAir"));
+
                 entity.HasIndex(e => e.Code)
                     .HasDatabaseName("UIX_Programme_Code")
                     .IsUnique();
@@ -454,7 +461,7 @@ namespace HD.Station.Contents.Data
 
             modelBuilder.Entity<ContentApproval>(entity =>
             {
-
+                entity.ToTable(tb => tb.HasTrigger("Tg_ContentApprovalUpdated"));
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
             });
@@ -469,6 +476,8 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<Asset>(entity =>
             {
                 entity.ToTable(nameof(Asset), AssetSchema);
+                entity.ToTable(tb => tb.HasTrigger("Tg_AssetInsert"));
+                entity.ToTable(tb => tb.HasTrigger("Tg_AssetStatusChanged"));
 
                 entity.HasOne(d => d.AssetType);
 
@@ -481,6 +490,7 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<ContentActiveAsset>(entity =>
             {
                 entity.ToTable(nameof(ContentActiveAsset), AssetSchema);
+                entity.ToTable(tb => tb.HasTrigger("Tg_AssetActivated"));
             });
 
             modelBuilder.Entity<ContentOrganizationalUnit>(entity =>
@@ -512,6 +522,8 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<ActivityRunningState>();
             modelBuilder.Entity<Groups>(entity =>
             {
+                entity.ToTable(tb => tb.HasTrigger("Tg_Groups_Insert"));
+                entity.ToTable(tb => tb.HasTrigger("Tg_Groups_Update"));
                 entity.ToTable(nameof(Groups), GroupSchema);
             });
 
