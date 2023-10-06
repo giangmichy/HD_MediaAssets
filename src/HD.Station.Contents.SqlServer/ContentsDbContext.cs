@@ -81,6 +81,7 @@ namespace HD.Station.Contents.Data
                 entity.ToTable(tb => tb.HasTrigger("Content_Deleted"));
                 entity.ToTable(tb => tb.HasTrigger("Content_Inserted"));
                 entity.ToTable(tb => tb.HasTrigger("Tg_ContentSyncOnAir"));
+                entity.ToTable(tb => tb.HasTrigger("Content_Update"));
                 //entity.HasIndex(e => e.ProgrammeId)
                 //    .HasName("IX_Content_ProgrammeId");
 
