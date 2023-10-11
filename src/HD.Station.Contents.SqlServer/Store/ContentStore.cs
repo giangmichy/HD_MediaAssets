@@ -215,7 +215,6 @@ namespace HD.Station.Contents.SqlServer.Stores
                     DateTime = DateTimeOffset.Now
                 };
 
-                await _auditStore.AddAsync(audit);
 
                 //var description = string.Join(", ", value.Properties.Where(p => p.CurrentValue != null).Select(p => $"\"{p.Metadata.Name}\": \"{p.CurrentValue}\""));
                 //var contentLog = new ContentLog
@@ -327,7 +326,6 @@ namespace HD.Station.Contents.SqlServer.Stores
                        DateTime = DateTimeOffset.Now
                    };
 
-                await _auditStore.AddAsync(audit);
                 if (entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue)
                     || (episodeEntry != null && episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
                     )
