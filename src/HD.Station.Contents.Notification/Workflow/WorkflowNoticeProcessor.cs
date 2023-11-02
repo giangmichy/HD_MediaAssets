@@ -150,7 +150,6 @@ namespace HD.Workflow.Extensions.Notification
                                 var noticeTitle = string.IsNullOrEmpty(senderName)
                                     ? _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name]
                                     : _localizer["{1} \"{0}\" by {2}", content.Name, noticeEvent.Name, senderName];
-
                                 var notices = new List<Message>();
                                 if (noticeTarget.ToAuthor && !string.IsNullOrWhiteSpace(author))
                                 {
