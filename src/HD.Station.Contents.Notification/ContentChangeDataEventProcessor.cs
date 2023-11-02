@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,6 +9,8 @@ using HD.Station.Contents;
 using HD.Station.Contents.Data;
 using HD.Station.Notification.Assets;
 using HD.Station.Security.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
@@ -22,13 +25,17 @@ namespace HD.Station.Notification.Extensions.Audit
         IUserMessageManager _messageManager;
         IUserStore _userStore;
         IContentsManager _contentManager;
+        IStringLocalizer _localizer;
+
         public ContentChangeDataEventProcessor(INoticeManager noticeManager,
             INotificationQueue<Notice> queue,
             INoticeEventManager eventManager,
             IUserMessageManager messageManager,
             IUserStore userStore,
             IContentsManager contentsManager,
-            ILogger<ContentChangeDataEventProcessor> logger)
+            ILogger<ContentChangeDataEventProcessor> logger,
+            IStringLocalizer<ContentChangeDataEventProcessor> localizer
+            )
         {
             _queue = queue;
             _logger = logger;
@@ -37,6 +44,7 @@ namespace HD.Station.Notification.Extensions.Audit
             _userStore = userStore;
             _contentManager = contentsManager;
             _messageManager = messageManager;
+            _localizer = localizer;
         }
         protected override async Task ProcessNoticeAsync(DataEventProcessingContext context)
         {
@@ -63,8 +71,13 @@ namespace HD.Station.Notification.Extensions.Audit
                                     Data = JsonConvert.SerializeObject(new { content.Id })
                                 });
                                 var sender = audit.User;
+                                var senderUser = await _userStore.Query().Where(u => u.UserName == sender).FirstOrDefaultAsync();
+                                if (!string.IsNullOrEmpty(senderUser?.Culture))
+                                {
+                                    CultureInfo.CurrentCulture = new CultureInfo(senderUser?.Culture);
+                                }
                                 var originTitle = audit.OriginalValues.ContainsKey(nameof(Content.Name)) ? audit.OriginalValues[nameof(Content.Name)] : null;
-                                var noticeTitle = string.Format("{2} {1} \"{0}\"", originTitle ?? content.Name, noticeEvent.Name, sender);
+                                var noticeTitle = _localizer["{2} {1} \"{0}\"", originTitle ?? content.Name, noticeEvent.Name, sender];
                                 var routes = new Dictionary<string, object>
                                         {
                                             { "area", "PreProduction"},
@@ -80,7 +93,7 @@ namespace HD.Station.Notification.Extensions.Audit
                                         NoticeId = notice.Id,
                                         ToUser = content.CreatedUser,
                                         Title = noticeTitle,
-                                        Content = $"đề tài: \"{content.Name}\"",
+                                        Content = $"\"{content.Name}\"",
                                         Url = url
                                     }
                                 };

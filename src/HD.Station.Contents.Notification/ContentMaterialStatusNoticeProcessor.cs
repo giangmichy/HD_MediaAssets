@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -61,6 +62,11 @@ namespace HD.Station.Notification.Extensions.Audit
                         var _messageManager = _serviceProvider.GetRequiredService<IUserMessageManager>();
 
                         var sender = notice.Sender ?? content.CreatedUser;
+                        var senderUser = (await _userManager.QueryAsync()).Where(u => u.UserName == sender).FirstOrDefault();
+                        if (!string.IsNullOrEmpty(senderUser?.Culture))
+                        {
+                            CultureInfo.CurrentCulture = new CultureInfo(senderUser?.Culture);
+                        }
                         var routes = new Dictionary<string, object>
                                 {
                                     { "area", "MediaAssets"},
@@ -69,15 +75,15 @@ namespace HD.Station.Notification.Extensions.Audit
                                     { "contentId", data.ContentId}
                                 };
                         var url = JsonConvert.SerializeObject(routes);
-
-                        var noticeTitle = string.Format("{1}", content.Name, noticeEvent.Name, sender);
-                        var noticeContent = string.Format("{1} \"{0}\" by {2}", content.Name, noticeEvent.Name, sender);
+                        var noticeTitle = string.IsNullOrEmpty(senderUser?.UserName)
+                            ? _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name]
+                            : _localizer["{1} \"{0}\" by {2}", content.Name, noticeEvent.Name, sender ?? ""];
                         var notices = new List<Message>();
                         // Notice to assgined user when assignment created/updated/changedUser
                         var users = await _resourceAuthorizationService.GetUsersAsync(new WorkflowAuthorizationRequirement() { Name = "Material" }, content);
                         if (users.Any())
                         {
-                            foreach (var item in users.Where(a=>!a.UserName.Equals(sender??"")))
+                            foreach (var item in users.Where(a => !a.UserName.Equals(sender ?? "")))
                             {
                                 notices.Add(new Message
                                 {
@@ -90,7 +96,7 @@ namespace HD.Station.Notification.Extensions.Audit
                                     NoticeId = notice.Id,
                                     ToUser = item.UserName,
                                     Title = noticeTitle,
-                                    Content = _localizer["Update Content material status & {0} by {1} for Content : {2}", noticeTitle, sender??"" ,content.Name],
+                                    Content = _localizer["Update Content material status & {0} by {1} for Content : {2}", noticeTitle, sender ?? "", content.Name],
                                     Url = url
                                 });
                             }
