@@ -80,7 +80,7 @@ namespace HD.Station.Notification.Extensions.Audit
                                         NoticeId = notice.Id,
                                         ToUser = content.CreatedUser,
                                         Title = noticeTitle,
-                                        Content = $"đề tài: \"{content.Name}\"",
+                                        Content = $"\"{content.Name}\"",
                                         Url = url
                                     }
                                 };
