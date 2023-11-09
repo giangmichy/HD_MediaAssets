@@ -631,6 +631,10 @@ namespace HD.Station.Contents.Manager
         public async Task<bool> IsContentApprovedAsync(Guid id)
         {
             var approvals = await _contentStore.GetApprovalStatesByProvidersAsync(id, _options.Workflow?.MediaCensorProviders ?? new Guid[] { });
+            if (approvals == null)
+            {
+                return false;
+            }
             return approvals.Any(a => a.State == TaskState.Succeeded);
         }
 

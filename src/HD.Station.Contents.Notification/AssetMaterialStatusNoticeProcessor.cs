@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using HD.Station.Contents;
@@ -29,7 +30,7 @@ namespace HD.Station.Notification.Extensions.Audit
             ILogger<AssetMaterialStatusNoticeProcessor> logger
             , IResourceAuthorizationService resourceAuthorizationService
                 , IStringLocalizer<AssetMaterialStatusNoticeProcessor> localizer
-            ,AssetManager assetManager
+            , AssetManager assetManager
             )
         {
             _contentManager = contentsManager;
@@ -62,12 +63,17 @@ namespace HD.Station.Notification.Extensions.Audit
                 var (contentState, content) = await _contentManager.GetByIdAsync(data.ContentId);
                 if (content != null)
                 {
-                    if(!string.IsNullOrEmpty(data.MaterialStatus))
+                    if (!string.IsNullOrEmpty(data.MaterialStatus))
                     {
                         var _userManager = _serviceProvider.GetRequiredService<UserManager>();
                         var _messageManager = _serviceProvider.GetRequiredService<IUserMessageManager>();
 
                         var sender = notice.Sender ?? content.CreatedUser;
+                        var senderUser = (await _userManager.QueryAsync()).Where(u => u.UserName == sender).FirstOrDefault();
+                        if (!string.IsNullOrEmpty(senderUser?.Culture))
+                        {
+                            CultureInfo.CurrentCulture = new CultureInfo(senderUser?.Culture);
+                        }
                         var routes = new Dictionary<string, object>
                                 {
                                     { "area", "MediaAssets"},
@@ -77,14 +83,15 @@ namespace HD.Station.Notification.Extensions.Audit
                                 };
                         var url = JsonConvert.SerializeObject(routes);
 
-                        var noticeTitle = string.Format("{1}", content.Name, noticeEvent.Name, sender);
-                        var noticeContent = string.Format("{1} \"{0}\" by {2}", content.Name, noticeEvent.Name, sender);
+                        var noticeTitle = string.IsNullOrEmpty(senderUser?.UserName)
+                            ? _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name]
+                            : _localizer["{1} \"{0}\" by {2}", content.Name, noticeEvent.Name, sender ?? ""];
                         var notices = new List<Message>();
                         // Notice to assgined user when assignment created/updated/changedUser
                         var users = await _resourceAuthorizationService.GetUsersAsync(new WorkflowAuthorizationRequirement() { Name = "Material" }, content);
                         if (users.Any())
                         {
-                            foreach (var item in users.Where(a=>!a.UserName.Equals(sender??"")))
+                            foreach (var item in users.Where(a => !a.UserName.Equals(sender ?? "")))
                             {
                                 notices.Add(new Message
                                 {
@@ -97,7 +104,7 @@ namespace HD.Station.Notification.Extensions.Audit
                                     NoticeId = notice.Id,
                                     ToUser = item.UserName,
                                     Title = noticeTitle,
-                                    Content = _localizer["Update Asset material status & {0} by {1} for Asset : {2} & Content : {3}", noticeTitle, sender??"" ,asset.Name, content.Name],
+                                    Content = _localizer["Update Asset material status & {0} by {1} for Asset : {2} & Content : {3}", noticeTitle, sender ?? "", asset.Name, content.Name],
                                     Url = url
                                 });
                             }

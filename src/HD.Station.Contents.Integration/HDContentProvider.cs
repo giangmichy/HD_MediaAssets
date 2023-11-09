@@ -31,7 +31,6 @@ namespace HD.Station.Contents.Integration
         private IMediaAssetService _mediaAssetService;
         private IContentActiveAssetStore _activeAssetStore;
         private IAssetStore _assetStore;
-        private IContentsManager _contentsManager;
         private INotificationService _notificationService;
         private IApprovalStateStore _approvalStateStore;
         public HDContentProvider(IContentStore contentStore,
@@ -49,7 +48,6 @@ namespace HD.Station.Contents.Integration
             _mediaAssetService = mediaAssetService;
             _activeAssetStore = contentActiveAssetStore;
             _assetStore = assetStore;
-            _contentsManager = contentsManager;
             _contentOptions = contentOptions;
             _notificationService = notificationService;
         }
@@ -170,7 +168,7 @@ namespace HD.Station.Contents.Integration
         {
             try
             {
-                var content = (await _contentsManager.QueryAsync()).Include(x => x.Group).Where(c => c.Code == code).FirstOrDefault();
+                var content = await _contentStore.Query().Include(x => x.Group).Where(c => c.Code == code).FirstOrDefaultAsync();
                 if (content != null)
                 {
                     var contentModel = new HDContent
@@ -204,7 +202,9 @@ namespace HD.Station.Contents.Integration
             var result = new List<IContent>();
             if (ids != null)
             {
-                var contents = (await _contentsManager.QueryAsync()).Include(x => x.Group).Where(c => ids.Contains(c.Id)).ToList();
+                var contents = await _contentStore.Query().Include(x => x.Group)
+                    .Where(x => x.Status != MediaStatus.Removed)
+                    .Where(c => ids.Contains(c.Id)).ToListAsync();
                 if (contents != null && contents.Any())
                 {
                     foreach (var content in contents)
@@ -262,9 +262,9 @@ namespace HD.Station.Contents.Integration
         {
             return $"/MAM/Content/ContentMultiSelector";
         }
-        public override Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public override Task<NetworkUri[]> GetContentUrisAsync(Guid id, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
-        public override Task<NetworkUri[]> GetMediaUrisAsync(Guid mediaId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<Dictionary<Guid, NetworkUri[]>> GetContentsUrisAsync(Guid[] ids, Dictionary<string, object> data, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetContentUrisAsync(Guid id, Dictionary<string, object> data, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetMediaUrisAsync(Guid mediaId, Dictionary<string, object> data, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
         public override async Task<IMedia[]> GetProductionsAsync(Guid id, string? target, CancellationToken token)
         {
 
@@ -378,7 +378,7 @@ namespace HD.Station.Contents.Integration
             return productions.ToArray();
         }
         public override Task<IScript[]> GetScriptsAsync(Guid id, string? target, CancellationToken token) => throw new NotImplementedException();
-        public override Task<NetworkUri[]> GetScriptUrisAsync(Guid scriptId, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
+        public override Task<NetworkUri[]> GetScriptUrisAsync(Guid scriptId, Dictionary<string, object> data, CancellationToken token, params UriType[] types) => throw new NotImplementedException();
         public override void Initialize(Guid id, string displayName, JObject settings)
         {
             this.Id = id;
@@ -391,16 +391,16 @@ namespace HD.Station.Contents.Integration
             {
                 if (model != null)
                 {
-                    var (state, content) = await _contentsManager.GetAsync(model.Id);
-                    if (state.Succeeded)
+                    var content = await _contentStore.GetByIdAsync(model.Id);
+                    if (content != null)
                     {
                         content.Description = model.Description;
                         content.Name = model.Name;
                         content.ParentId = model.ParentId;
-                        var rs = await _contentsManager.UpdateAsync(content);
+                        var rs = await _contentStore.UpdateAsync(content);
                         return rs;
                     }
-                    return state;
+                    return OperationResult.Success;
                 }
                 return OperationResult.Failed(new KeyNotFoundException());
             }
