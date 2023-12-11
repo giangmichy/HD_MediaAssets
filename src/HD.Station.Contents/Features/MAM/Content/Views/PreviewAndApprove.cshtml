@@ -11,6 +11,7 @@
     string pdfMimeType = "application/pdf";
     string pdfFileExtension = "pdf";
     var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
+    var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
 
 }
 <head>
@@ -1237,29 +1238,34 @@
             $("#approveDiv form").submit(function (event) {
                 event.preventDefault();
 
-                var checkSupported = true;
-                 var grid = $("#listView").data("kendoGrid");
-                if(grid){
-                }
-                else {
-                    grid = $("#listView").data("kendoListView");
-                }
-               
-                 var selectedRows = grid.select();
-                var arrAssetId = [];
-                selectedRows.each(function (index, row) {
-                    var selectedItem = grid.dataItem(row);
-                    console.log(index + " - " + selectedItem.Id);
-                    if(!selectedItem.SupportApprovalMultiAsset){
-                                               checkSupported = false;
+                var hasSp = '@hassupportedApprovalMultiAsset';
+                if(hasSp){
+                    var checkSupported = true;
+                     var grid = $("#listView").data("kendoGrid");
+                    if(grid){
                     }
-                    arrAssetId.push(selectedItem.Id);
-                    //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
-                });
-                if(!checkSupported){
-                    alert("@Localizer["Has asset not supported approval multiple asset!"]");
-                    return false;
-                }
+                    else {
+                        grid = $("#listView").data("kendoListView");
+                    }
+               
+                     var selectedRows = grid.select();
+                    var arrAssetId = [];
+                    selectedRows.each(function (index, row) {
+                        var selectedItem = grid.dataItem(row);
+                        console.log(index + " - " + selectedItem.Id);
+                        if(!selectedItem.SupportApprovalMultiAsset){
+                             checkSupported = false;
+                        }
+                        arrAssetId.push(selectedItem.Id);
+                        //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                    });
+                    if(!checkSupported){
+                        alert("@Localizer["Has asset not supported approval multiple asset!"]");
+                        return false;
+                    }
+
+                     dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+                 }
                 if (!confirm("@Localizer["Censorship confirm message"]")) {
                     return false;
                 }
@@ -1274,7 +1280,7 @@
 
                
 
-                dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+               
 
                 console.log(dataObj);
                 //return false;
