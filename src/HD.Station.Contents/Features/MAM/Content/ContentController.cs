@@ -2044,7 +2044,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         /// <returns></returns>
         [HttpGet]
         [Permission("PreviewAndApprove")]
-        public List<AssetPreviewApproveModel> GetAllAssetForContentAsync(Guid contentId)
+        public async Task<List<AssetPreviewApproveModel>> GetAllAssetForContentAsync(Guid contentId)
         {
             var assetTypes = new List<Guid>();
             assetTypes.AddRange(Options.AssetTypes.Production ?? new Guid[] { });
@@ -2061,8 +2061,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     && a.AssetTypeId.HasValue && assetTypeIds.Contains(a.AssetTypeId.Value))
                 .Where(a => !a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value))
                 .ToList();
+            var content = (await _contentManager.GetAsync(contentId)).Value;
 
-
+            var hasAuthorizerApprovalAssets = content != null
+                      && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.ApprovalAsset, content)).Succeeded;
             var assetIds = result.Select(a => a.Id).ToArray();
             var resultModel = result.Select(a => new AssetPreviewApproveModel
             {
@@ -2081,6 +2083,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : "",
                 Status = a.Status,
                 ApprovalState = a.ApprovalState,
+                HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets
 
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
