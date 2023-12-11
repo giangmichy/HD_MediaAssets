@@ -2087,7 +2087,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 Status = a.Status,
                 ApprovalState = a.ApprovalState,
                 HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
-                SupportApprovalMultiAsset = assetTypeIdsForApproval.Count() == 0 || assetTypeIdsForApproval.Contains(a.AssetTypeId.Value)
+                SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value)
 
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
