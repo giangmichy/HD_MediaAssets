@@ -352,6 +352,7 @@
                         UploadedDate: { type: "date" },
                         UploadedUser: {},
                         HasAuthorizerApprovalAssets: { type: "bool" },
+                        SupportApprovalMultiAsset: { type: "bool" },
                     }
                 }
             },
@@ -504,6 +505,7 @@
                         var hasRejectedAsset = false;
                         var hasApprovedAsset = false;
                         var hasAuthorizer = false;
+                        var noSupport = false
                         for (var i = 0; i < selected.length; i++) {
                             var dataItem = grid.dataItem(selected[i]);
                             selectedIds.push(dataItem.Id);
@@ -517,9 +519,12 @@
                             if (dataItem.HasAuthorizerApprovalAssets) {
                                 hasAuthorizer = true;
                             }
+                            if(!dataItem.SupportApprovalMultiAsset){
+                                  noSupport = true
+                            }
                         }
 
-                        if (!hasAuthorizer) {
+                        if (!hasAuthorizer || noSupport) {
                             $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
                             $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
                         }
@@ -691,9 +696,12 @@
                             if(dataItem.HasAuthorizerApprovalAssets){
                                 hasAuthorizer = true;
                             }
+                            if(!dataItem.SupportApprovalMultiAsset){
+                                  noSupport = true
+                            }
                         }
 
-                        if(!hasAuthorizer){
+                        if (!hasAuthorizer || noSupport) {
                             $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
                             $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
                         }
@@ -1228,6 +1236,30 @@
             console.log("Init form submit event", $("#approveDiv form"));
             $("#approveDiv form").submit(function (event) {
                 event.preventDefault();
+
+                var checkSupported = true;
+                 var grid = $("#listView").data("kendoGrid");
+                if(grid){
+                }
+                else {
+                    grid = $("#listView").data("kendoListView");
+                }
+               
+                 var selectedRows = grid.select();
+                var arrAssetId = [];
+                selectedRows.each(function (index, row) {
+                    var selectedItem = grid.dataItem(row);
+                    console.log(index + " - " + selectedItem.Id);
+                    if(!selectedItem.SupportApprovalMultiAsset){
+                                               checkSupported = false;
+                    }
+                    arrAssetId.push(selectedItem.Id);
+                    //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                });
+                if(!checkSupported){
+                    alert("@Localizer["Has asset not supported approval multiple asset!"]");
+                    return false;
+                }
                 if (!confirm("@Localizer["Censorship confirm message"]")) {
                     return false;
                 }
@@ -1240,15 +1272,7 @@
 
                 dataObj += "&State=" + val;
 
-                var grid = $("#listView").data("kendoGrid");
-                var selectedRows = grid.select();
-                var arrAssetId = [];
-                selectedRows.each(function (index, row) {
-                    var selectedItem = grid.dataItem(row);
-                    console.log(index + " - " + selectedItem.Id);
-                    arrAssetId.push(selectedItem.Id);
-                    //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
-                });
+               
 
                 dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
 
@@ -1271,6 +1295,11 @@
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {
                                 grid.dataSource.read();
+                            }else{
+                                var listview = $("#listView").data("kendoListView");
+                                if (listview) {
+                                    listview.dataSource.read();
+                                }
                             }
                         }, 300);
                     },

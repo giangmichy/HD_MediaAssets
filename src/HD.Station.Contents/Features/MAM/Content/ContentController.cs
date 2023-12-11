@@ -2061,6 +2061,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     && a.AssetTypeId.HasValue && assetTypeIds.Contains(a.AssetTypeId.Value))
                 .Where(a => !a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value))
                 .ToList();
+
+            var assetTypeIdsForApproval = new List<Guid>();
+            assetTypeIdsForApproval.AddRange(_assetOptionsSnapshot.Value.AssetTypes.SupportedMultipleActive ?? new Guid[] { });
             var content = (await _contentManager.GetAsync(contentId)).Value;
 
             var hasAuthorizerApprovalAssets = content != null
@@ -2083,7 +2086,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : "",
                 Status = a.Status,
                 ApprovalState = a.ApprovalState,
-                HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets
+                HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
+                SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value)
 
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)
