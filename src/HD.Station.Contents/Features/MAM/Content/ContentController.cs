@@ -1007,7 +1007,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
                         dataSourceResult.Data = data.Select(c =>
                         {
-                            var asset = activeAssets.FirstOrDefault(a => a.ContentId == c.Id);
+                            var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
                             c.PackageSize = asset?.PackageSize ?? 0;
                             c.HasActiveAsset = asset != null;
                             c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
