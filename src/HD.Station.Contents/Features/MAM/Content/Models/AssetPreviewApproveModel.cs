@@ -48,6 +48,9 @@ namespace HD.Station.Contents.Models
 
         public bool HasLowres { get; set; }
 
+        public bool HasAuthorizerApprovalAssets { get; set; }
+        public bool SupportApprovalMultiAsset { get; set; }
+
         public override Asset ToModel()
         {
             throw new NotImplementedException();

@@ -1007,7 +1007,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
                         dataSourceResult.Data = data.Select(c =>
                         {
-                            var asset = activeAssets.FirstOrDefault(a => a.ContentId == c.Id);
+                            var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
                             c.PackageSize = asset?.PackageSize ?? 0;
                             c.HasActiveAsset = asset != null;
                             c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
@@ -2044,7 +2044,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         /// <returns></returns>
         [HttpGet]
         [Permission("PreviewAndApprove")]
-        public List<AssetPreviewApproveModel> GetAllAssetForContentAsync(Guid contentId)
+        public async Task<List<AssetPreviewApproveModel>> GetAllAssetForContentAsync(Guid contentId)
         {
             var assetTypes = new List<Guid>();
             assetTypes.AddRange(Options.AssetTypes.Production ?? new Guid[] { });
@@ -2062,7 +2062,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 .Where(a => !a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value))
                 .ToList();
 
+            var assetTypeIdsForApproval = new List<Guid>();
+            assetTypeIdsForApproval.AddRange(_assetOptionsSnapshot.Value.AssetTypes.SupportedMultipleActive ?? new Guid[] { });
+            var content = (await _contentManager.GetAsync(contentId)).Value;
 
+            var hasAuthorizerApprovalAssets = content != null
+                      && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.ApprovalAsset, content)).Succeeded;
             var assetIds = result.Select(a => a.Id).ToArray();
             var resultModel = result.Select(a => new AssetPreviewApproveModel
             {
@@ -2081,6 +2086,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 FileExtension = (a.OriginFileName != null && a.OriginFileName.Length > 0) ? Path.GetExtension(a.OriginFileName).Replace(".", "") : "",
                 Status = a.Status,
                 ApprovalState = a.ApprovalState,
+                HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
+                SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value)
 
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)

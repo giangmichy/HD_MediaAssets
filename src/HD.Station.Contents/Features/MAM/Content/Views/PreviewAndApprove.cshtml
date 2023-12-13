@@ -11,7 +11,8 @@
     string pdfMimeType = "application/pdf";
     string pdfFileExtension = "pdf";
     var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
-   
+    var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
+
 }
 <head>
 
@@ -47,28 +48,28 @@
         <div class="container-vertical-flex">
             <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
                 @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
-                        new ViewDataDictionary(ViewData)
-                        {
-                            { "playerOptions" ,
-                                new {
-                                    plugins = new string[]{
-                                        "starttimecontainer",
-                                        "timerail",
-                                        "safetyframe",
-                                        "visualizer",
-                                        "playbackrate",
-                                        "fullscreen",
-                                        "volume",
-                                        "durationcontainer",
-                                        "caption"
-                                    },
-                                    spectrum = new { render = false},
-                                    layers=1,
-                                    poster=_assetOptionsSnapshot.Value?.Player?.Poster,
-                                    mode = ""
-                                }
-                            },
-                        })
+                new ViewDataDictionary(ViewData)
+                {
+                { "playerOptions" ,
+                new {
+                plugins = new string[]{
+                "starttimecontainer",
+                "timerail",
+                "safetyframe",
+                "visualizer",
+                "playbackrate",
+                "fullscreen",
+                "volume",
+                "durationcontainer",
+                "caption"
+                },
+                spectrum = new { render = false},
+                layers=1,
+                poster=_assetOptionsSnapshot.Value?.Player?.Poster,
+                mode = ""
+                }
+                },
+                })
             </div>
             <div class="flex flex-0" style="">
 
@@ -93,13 +94,12 @@
             <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
                 @*<div id="gridScene" class="grid-sm"></div>*@
                 <div id="comment-layout" class="panel h-100">
-
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-lg-6 col-md-5 p-a-0 flex"  style="flex: 2;">
+    <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
         <div class="container-vertical-flex">
             <div class="flex flex-1 listview-Container">
                 <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
@@ -120,7 +120,6 @@
                 <div id="pager" class="k-pager-wrap"></div>
             </div>
             <div id="approveDiv" class="flex flex-0">
-
             </div>
         </div>
 
@@ -144,18 +143,14 @@
     <li class="text-primary" data-action="delete">
         @Localizer["Delete"]
     </li>
-    @{
-        if (allowApprovalAsset)
-        {
-         <li class="text-success" data-action="acceptAssets">
-            @Localizer["Accept"]
-        </li>
-        <li class="text-danger" data-action="rejectAssets">
-            @Localizer["Reject"]
-        </li>
-        }
-     }
-    
+
+    <li class="text-success" data-action="acceptAssets">
+        @Localizer["Accept"]
+    </li>
+    <li class="text-danger" data-action="rejectAssets">
+        @Localizer["Reject"]
+    </li>
+
 </ul>
 <div id="pdfViewModal" class="modal fade" role="dialog">
     <div class="modal-dialog" style="width:90%;height:90%;">
@@ -165,7 +160,6 @@
                 <h4 class="modal-title"></h4>
             </div>
             <div class="modal-body flex-1">
-
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-target="#pdfViewModal" data-action="close">Close</button>
@@ -199,15 +193,15 @@
     <img id="imagePreview" class="h-100" style="object-fit: contain;position: absolute;width: 100%;" src="#= streamImage.replace('@Guid.Empty', Id) #" alt="#: Name #" onerror="this.alt = '';" />
 </script>
 <script>
-    window.mobileCheck = window.mobileCheck || function() {
-      let check = false;
-      (function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
-      return check;
+    window.mobileCheck = window.mobileCheck || function () {
+        let check = false;
+        (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+        return check;
     };
-    window.mobileAndTabletCheck = window.mobileAndTabletCheck || function() {
-      let check = false;
-      (function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
-      return check;
+    window.mobileAndTabletCheck = window.mobileAndTabletCheck || function () {
+        let check = false;
+        (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+        return check;
     };
     const SupportedTypes = '@(string.Join(",", supportedStreamOriginAssetTypeIds))'.split(",");
     const AssetTypeImageIds = '@(string.Join(",", assetTypeImageIds))'.split(",");
@@ -343,21 +337,23 @@
                     id: "Id",
                     fields: {
                         Id: {},
-                        Name: { type: "string"},
+                        Name: { type: "string" },
                         AssetLocator: {},
                         AssetType: {},
                         AssetTypeId: {},
-                        AssetTypeName: { type: "string"},
+                        AssetTypeName: { type: "string" },
                         ContentId: {},
                         FileName: {},
                         FileType: {},
                         IsActivated: { type: "bool" },
                         PackageSize: {},
-                        Path: { type: "string"},
+                        Path: { type: "string" },
                         Status: {},
                         ApprovalState: {},
-                        UploadedDate: { type: "date"},
+                        UploadedDate: { type: "date" },
                         UploadedUser: {},
+                        HasAuthorizerApprovalAssets: { type: "bool" },
+                        SupportApprovalMultiAsset: { type: "bool" },
                     }
                 }
             },
@@ -386,7 +382,7 @@
         var defaultViewMode = @_options.Value.ContentUIOptions.AssetDefaultViewMode.IntValue();
         if (defaultViewMode == @ViewMode.ListView.IntValue() || window.mobileAndTabletCheck()) {
             InitAssetList();
-             $("button[name=viewMode][data-mode=@ViewMode.ListView.IntValue()]").addClass("active");
+            $("button[name=viewMode][data-mode=@ViewMode.ListView.IntValue()]").addClass("active");
         } else {
             InitAssetGrid();
             $("button[name=viewMode][data-mode=@ViewMode.Grid.IntValue()]").addClass("active");
@@ -489,54 +485,72 @@
                 },
                 select: selectContextMenu,
                 open: function (e) {
-                var ctrl = e.event.ctrlKey;
-                var grid = $("#listView").data("kendoGrid");
-                 if (ctrl) {
-                    $(e.target).addClass("k-state-selected");
-                } else {
-                    if (!$(e.target).hasClass("k-state-selected")) {
-                        $("tr", grid.content).removeClass("k-state-selected");
-                        grid.select(".k-state-selected");
-                    }
-                    var idx = $(e.target).closest("tr").index();
-                    grid.select(`tr:eq(${idx})`);
-                   
-                }
-               
-                var selected = grid.select();
-                var selectedIds = [];
-                try {
-                    var hasRejectedAsset = false;
-                    var hasApprovedAsset = false;
-                    for (var i = 0; i < selected.length; i++) {
-                        var dataItem = grid.dataItem(selected[i]);
-                        selectedIds.push(dataItem.Id);
-
-                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
-                            hasApprovedAsset = true;
-                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)){
-                            hasRejectedAsset = true;
+                    var ctrl = e.event.ctrlKey;
+                    var grid = $("#listView").data("kendoListView");
+                    if (ctrl) {
+                        $(e.target).addClass("k-state-selected");
+                    } else {
+                        if (!$(e.target).hasClass("k-state-selected")) {
+                            $("div.media-Asset", grid.content).removeClass("k-state-selected");
+                            grid.select(".k-state-selected");
                         }
+                        var idx = $(e.target).closest("div.media-Asset").index();
+                        grid.select(`div.media-Asset:eq(${idx})`);
+
                     }
-                    if (hasApprovedAsset) {
-                        //hide
-                        $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
-                    } else if (hasRejectedAsset) {
-                        //show
-                        $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+
+                    var selected = grid.select();
+                    
+                    var selectedIds = [];
+                    try {
+                        var hasRejectedAsset = false;
+                        var hasApprovedAsset = false;
+                        var hasAuthorizer = false;
+                        var noSupport = false
+                        for (var i = 0; i < selected.length; i++) {
+                            var dataItem = grid.dataItem(selected[i]);
+                            selectedIds.push(dataItem.Id);
+
+                            if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
+                                hasApprovedAsset = true;
+                            } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)) {
+                                hasRejectedAsset = true;
+                            }
+
+                            if (dataItem.HasAuthorizerApprovalAssets) {
+                                hasAuthorizer = true;
+                            }
+                            if(!dataItem.SupportApprovalMultiAsset){
+                                  noSupport = true
+                            }
+                        }
+
+                        if (!hasAuthorizer || noSupport) {
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                        }
+                        else {
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").show();
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").show();
+                        }
+
+                        if (hasApprovedAsset) {
+                            //hide
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                        } else if (hasRejectedAsset) {
+                            //show
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                        }
+                    } catch (e) {
+                        console.log(e);
                     }
-                    //else {
-                    //    $("#contentGridContextMenu [data-action='delete']").show();
-                    //    $("#contentGridContextMenu [data-action='restore']").hide();
-                    //}
-                } catch (e) {
-                    console.log(e);
+                    console.log("selectedIds: ", selectedIds);
+
                 }
-                
-            }
             });
 
             $("#listView").on("mousedown", ".media-Asset", function (e) {
+                if (!e.shiftKey && !e.ctrlKey) {
                 if (e.which === 1) {
                     $("#listView .media-Asset").removeClass("k-state-selected");
                     $(this).toggleClass("k-state-selected");
@@ -552,7 +566,8 @@
                 //        AccessMedia();
                 //    }
                 //}
-                console.log("AssetId: "+_assetId + " & AssetTypeId: " + _assetTypeId);
+                }
+                console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
             });
         }
 
@@ -561,16 +576,16 @@
             if (listView) {
                 listView.destroy();
                 $("#listView").html("");
-                $("#listView").removeClass (function (index, css) {
-                  return (css.match (/(^|\s)k-\S+/g) || []).join(' ');
+                $("#listView").removeClass(function (index, css) {
+                    return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
                 });
             }
             var pager = $("#pager").data("kendoPager");
             if (pager) {
                 pager.destroy();
                 $("#pager").html("");
-                $("#pager").removeClass (function (index, css) {
-                  return (css.match (/(^|\s)k-\S+/g) || []).join(' ');
+                $("#pager").removeClass(function (index, css) {
+                    return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
                 });
             }
         }
@@ -601,15 +616,15 @@
                     { field: "Name", width: 200, minResizableWidth: 150, title: "@Localizer["Name"]" },
                     { field: "AssetTypeName", width: 80, minResizableWidth: 80, title: "@Localizer["Asset Type"]" },
                     { field: "PackageSize", width: 80, minResizableWidth: 80, title: "@Localizer["Size"]", template: '#= humanFileSize(PackageSize) #' },
-                    { field: "DurationString",width: 80, minResizableWidth: 80, title: "@Localizer["Duration"]"},
+                    { field: "DurationString", width: 80, minResizableWidth: 80, title: "@Localizer["Duration"]" },
                     { field: "UploadedDate", width: 100, minScreenWidth: 992, minResizableWidth: 100, title: "@Localizer["Uploaded Date"]", format: "{0:yyyy-MM-dd HH:mm:ss}" },
                     {
-                        field: "IsActivated", width: 50, minResizableWidth: 50,title: "@Localizer["Active"]", template: function (dataItem) {
+                        field: "IsActivated", width: 50, minResizableWidth: 50, title: "@Localizer["Active"]", template: function (dataItem) {
                             return kendo.template($("#activated-template").html())({ activated: dataItem.IsActivated });
                         }
                     },
                     {
-                        field: "ApprovalState", width: 50, minResizableWidth: 50,title: "@Localizer["State"]", template: function (dataItem) {
+                        field: "ApprovalState", width: 50, minResizableWidth: 50, title: "@Localizer["State"]", template: function (dataItem) {
                             return kendo.template($("#status-template").html())({ approvalState: dataItem.ApprovalState });
                         }
                     },
@@ -649,81 +664,100 @@
                 },
                 select: selectContextMenu,
                 open: function (e) {
-                var ctrl = e.event.ctrlKey;
-                var grid = $("#listView").data("kendoGrid");
-                 if (ctrl) {
-                    $(e.target).addClass("k-state-selected");
-                } else {
-                    if (!$(e.target).hasClass("k-state-selected")) {
-                        $("tr", grid.content).removeClass("k-state-selected");
-                        grid.select(".k-state-selected");
-                    }
-                    var idx = $(e.target).closest("tr").index();
-                    grid.select(`tr:eq(${idx})`);
-                   
-                }
-               
-                var selected = grid.select();
-                var selectedIds = [];
-                try {
-                    var hasRejectedAsset = false;
-                    var hasApprovedAsset = false;
-                    for (var i = 0; i < selected.length; i++) {
-                        var dataItem = grid.dataItem(selected[i]);
-                        selectedIds.push(dataItem.Id);
-
-                        if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
-                            hasApprovedAsset = true;
-                        } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)){
-                            hasRejectedAsset = true;
+                    var ctrl = e.event.ctrlKey;
+                    var grid = $("#listView").data("kendoGrid");
+                    if (ctrl) {
+                        $(e.target).addClass("k-state-selected");
+                    } else {
+                        if (!$(e.target).hasClass("k-state-selected")) {
+                            $("tr", grid.content).removeClass("k-state-selected");
+                            grid.select(".k-state-selected");
                         }
+                        var idx = $(e.target).closest("tr").index();
+                        grid.select(`tr:eq(${idx})`);
+
                     }
-                    if (hasApprovedAsset) {
-                        //hide
-                        $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
-                    } else if (hasRejectedAsset) {
-                        //show
-                        $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+
+                    var selected = grid.select();
+                    var selectedIds = [];
+                    try {
+                        var hasRejectedAsset = false;
+                        var hasApprovedAsset = false;
+                        var hasAuthorizer = false;
+                        for (var i = 0; i < selected.length; i++) {
+                            var dataItem = grid.dataItem(selected[i]);
+                            selectedIds.push(dataItem.Id);
+
+                            if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
+                                hasApprovedAsset = true;
+                            } else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)) {
+                                hasRejectedAsset = true;
+                            }
+
+                            if(dataItem.HasAuthorizerApprovalAssets){
+                                hasAuthorizer = true;
+                            }
+                            if(!dataItem.SupportApprovalMultiAsset){
+                                  noSupport = true
+                            }
+                        }
+
+                        if (!hasAuthorizer || noSupport) {
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                        }
+                        else {
+                             $("#gridLowresContextMenu [data-action='acceptAssets']").show();
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").show();
+                        }
+
+                        if (hasApprovedAsset) {
+                            //hide
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+                        } else if (hasRejectedAsset) {
+                            //show
+                            $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+                        }
+                        //else{
+                        //    $("#gridLowresContextMenu [data-action='acceptAssets']").show();
+                        //    $("#gridLowresContextMenu [data-action='rejectAssets']").show();
+                        //}
+                        
+                    } catch (e) {
+                        console.log(e);
                     }
-                    //else {
-                    //    $("#contentGridContextMenu [data-action='delete']").show();
-                    //    $("#contentGridContextMenu [data-action='restore']").hide();
-                    //}
-                } catch (e) {
-                    console.log(e);
+                    console.log("selectedIds: ", selectedIds);
                 }
-                
-            }
-                
+
             });
             $("#listView").on("mousedown", "tr[role='row']", function (e) {
-                if(!e.shiftKey && !e.ctrlKey){
-                if (e.which === 1) {
-                    $("#listView tbody tr").removeClass("k-state-selected");
-                    $(this).toggleClass("k-state-selected");
-                    var gridData = $("#listView").data('kendoGrid');
+                if (!e.shiftKey && !e.ctrlKey) {
+                    if (e.which === 1) {
+                        $("#listView tbody tr").removeClass("k-state-selected");
+                        $(this).toggleClass("k-state-selected");
+                        var gridData = $("#listView").data('kendoGrid');
 
-                    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
-                    _assetId = selectedRowData.Id;
-                    AccessMedia();
-                }
-                //else if (e.which === 3) {
-                //    $("#listView tbody tr").removeClass("k-state-selected");
-                //    $(this).toggleClass("k-state-selected");
-                //    var gridData = $("#listView").data('kendoGrid');
+                        var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+                        _assetId = selectedRowData.Id;
+                        AccessMedia();
+                    }
+                    //else if (e.which === 3) {
+                    //    $("#listView tbody tr").removeClass("k-state-selected");
+                    //    $(this).toggleClass("k-state-selected");
+                    //    var gridData = $("#listView").data('kendoGrid');
 
-                //    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
-                //    if (_assetId != selectedRowData.Id) {
-                //        _assetId = selectedRowData.Id;
-                //        AccessMedia();
-                //    }
-                //}
-                
-                console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                    //    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+                    //    if (_assetId != selectedRowData.Id) {
+                    //        _assetId = selectedRowData.Id;
+                    //        AccessMedia();
+                    //    }
+                    //}
+
+                    console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
                 }
             });
 
-           
+
         }
 
         function DestroyAssetGrid() {
@@ -731,8 +765,8 @@
             if (grid) {
                 grid.destroy();
                 $("#listView").html("");
-                $("#listView").removeClass (function (index, css) {
-                  return (css.match (/(^|\s)k-\S+/g) || []).join(' ');
+                $("#listView").removeClass(function (index, css) {
+                    return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
                 });
             }
         }
@@ -742,7 +776,7 @@
             var markOutVal = convertStringToMs($("#endTimeTrim").val());
             var commentText = $("#txtComment").val().trim();
             var imgPreview = $("#imagePreview");
-            if (markOutVal <= markInVal && imgPreview.length==0)
+            if (markOutVal <= markInVal && imgPreview.length == 0)
                 alert("@Localizer["Mark out value must be greater than Mark in value!"]");
             else if (commentText === null || commentText === '') {
                 alert("@Localizer["Comment text cannot be null!"]");
@@ -821,7 +855,7 @@
                             ResetComment();
                             RefreshScenesOfAsset();
                         } else {
-                            alert("@Localizer["Error"]" + ": " +msg.Exception);
+                            alert("@Localizer["Error"]" + ": " + msg.Exception);
                         }
                     },
                     error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -856,7 +890,7 @@
                         ResetComment();
                         RefreshScenesOfAsset();
                     } else {
-                        alert("@Localizer["Error"]" + ": " +msg.Exception);
+                        alert("@Localizer["Error"]" + ": " + msg.Exception);
                     }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -914,7 +948,7 @@
             $("#startTimeTrim").val("00:00:00:00");
             $("#endTimeTrim").val("00:00:00:00");
             $("#txtComment").val('');
-            if ($("#imagePreview").length==0) {
+            if ($("#imagePreview").length == 0) {
                 $("#txtComment").hide();
             }
             $("#btn-AddCaption-Cancel").hide();
@@ -967,37 +1001,37 @@
                     //}
                 }
             )
-            .done(function (url, id) { // handle by promise
-                downloadingIds.push(id);
-                console.log("downloadingIds", downloadingIds);
-            })
-            .fail(function (result, responseHtml, url, error) {
-                var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
-                if (notification && typeof (notification.error) != "undefined") {
-                    notification.error("@Localizer["Failed to download file"]. " + message);
-                } else {
-                    alert("@Localizer["Failed to download file"]. " + message);
-                }
-            });
-            }
+                .done(function (url, id) { // handle by promise
+                    downloadingIds.push(id);
+                    console.log("downloadingIds", downloadingIds);
+                })
+                .fail(function (result, responseHtml, url, error) {
+                    var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
+                    if (notification && typeof (notification.error) != "undefined") {
+                        notification.error("@Localizer["Failed to download file"]. " + message);
+                    } else {
+                        alert("@Localizer["Failed to download file"]. " + message);
+                    }
+                });
+        }
         function downloadLowres() {
             var url = `@Url.Action("DownloadLowres", new { area = "MediaAssets", controller="Asset", id = Guid.Empty, json = true}).Replace(Guid.Empty.ToString(), "${_assetId}")`;
             $.fileDownload(url,
                 {
                 }
             )
-            .done(function (url, id) { // handle by promise
-                downloadingIds.push(id);
-                console.log("downloadingIds", downloadingIds);
-            })
-            .fail(function (result, responseHtml, url, error) {
-                var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
-                if (notification && typeof (notification.error) != "undefined") {
-                    notification.error("@Localizer["Failed to download file"]. " + message);
-                } else {
-                    alert("@Localizer["Failed to download file"]. " + message);
-                }
-            });
+                .done(function (url, id) { // handle by promise
+                    downloadingIds.push(id);
+                    console.log("downloadingIds", downloadingIds);
+                })
+                .fail(function (result, responseHtml, url, error) {
+                    var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
+                    if (notification && typeof (notification.error) != "undefined") {
+                        notification.error("@Localizer["Failed to download file"]. " + message);
+                    } else {
+                        alert("@Localizer["Failed to download file"]. " + message);
+                    }
+                });
         }
 
         function CopyUnc() {
@@ -1020,7 +1054,7 @@
                             }
                         }
                     } else {
-                        alert(`@Localizer["Cannot get UNC path of asset"] ${rs.Messsage|""}`);
+                        alert(`@Localizer["Cannot get UNC path of asset"] ${rs.Messsage | ""}`);
                     }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -1063,8 +1097,8 @@
                         }
                         Reset();
                     } else {
-                            alert("@Localizer["Something went wrong! Please try again!"]");
-                        }
+                        alert("@Localizer["Something went wrong! Please try again!"]");
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert('@Localizer["Fail! Please try again!"]')
@@ -1104,12 +1138,17 @@
             if (confirm("@Localizer["Are you sure to accept this items?"]")) {
                 var formData = new FormData;
                 var grid = $("#listView").data("kendoGrid");
+                if (grid) {
+
+                } else {
+                    grid = $("#listView").data("kendoListView");
+                }
                 var selectedRows = grid.select();
                 var arrAssetId = [];
-                selectedRows.each(function(index, row) {
-                  var selectedItem = grid.dataItem(row);
-                  arrAssetId.push(selectedItem.Id);
-                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                selectedRows.each(function (index, row) {
+                    var selectedItem = grid.dataItem(row);
+                    arrAssetId.push(selectedItem.Id);
+                    //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
                 });
 
                 for (var i = 0; i < arrAssetId.length; i++) {
@@ -1148,16 +1187,21 @@
             if (confirm("@Localizer["Are you sure to reject this items?"]")) {
                 var formData = new FormData;
                 var grid = $("#listView").data("kendoGrid");
+                if (grid) {
+
+                } else {
+                    grid = $("#listView").data("kendoListView");
+                }
                 var selectedRows = grid.select();
                 var arrAssetId = [];
-                selectedRows.each(function(index, row) {
-                  var selectedItem = grid.dataItem(row);
-                  arrAssetId.push(selectedItem.Id);
-                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                selectedRows.each(function (index, row) {
+                    var selectedItem = grid.dataItem(row);
+                    arrAssetId.push(selectedItem.Id);
+                    //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
                 });
 
                 for (var i = 0; i < arrAssetId.length; i++) {
-                  formData.append('assetIds[]', arrAssetId[i]);
+                    formData.append('assetIds[]', arrAssetId[i]);
                 }
                 formData.append('state', '@ApprovalStatus.Rejected');
                 $.ajax({
@@ -1165,7 +1209,7 @@
                     url: "MAM/Content/UpdateStateAssets",
                     data: formData,
                     async: true,
-                     contentType: false,
+                    contentType: false,
                     processData: false,
                     cache: false,
                     success: function (msg) {
@@ -1193,8 +1237,36 @@
             console.log("Init form submit event", $("#approveDiv form"));
             $("#approveDiv form").submit(function (event) {
                 event.preventDefault();
-                if (!confirm("@Localizer["Censorship confirm message"]"))
-                {
+
+                var hasSp = '@hassupportedApprovalMultiAsset';
+                if(hasSp){
+                    var checkSupported = true;
+                     var grid = $("#listView").data("kendoGrid");
+                    if(grid){
+                    }
+                    else {
+                        grid = $("#listView").data("kendoListView");
+                    }
+               
+                     var selectedRows = grid.select();
+                    var arrAssetId = [];
+                    selectedRows.each(function (index, row) {
+                        var selectedItem = grid.dataItem(row);
+                        console.log(index + " - " + selectedItem.Id);
+                        if(!selectedItem.SupportApprovalMultiAsset){
+                             checkSupported = false;
+                        }
+                        arrAssetId.push(selectedItem.Id);
+                        //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+                    });
+                    if(!checkSupported){
+                        alert("@Localizer["Has asset not supported approval multiple asset!"]");
+                        return false;
+                    }
+
+                     dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+                 }
+                if (!confirm("@Localizer["Censorship confirm message"]")) {
                     return false;
                 }
                 var that = this;
@@ -1203,20 +1275,12 @@
                 console.log($("button[type=submit][clicked=true]"));
                 console.log(val);
 
-               
+
                 dataObj += "&State=" + val;
 
-                var grid = $("#listView").data("kendoGrid");
-                var selectedRows = grid.select();
-                var arrAssetId = [];
-                selectedRows.each(function(index, row) {
-                  var selectedItem = grid.dataItem(row);
-                  console.log(index + " - " + selectedItem.Id);
-                  arrAssetId.push(selectedItem.Id);
-                  //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
-                });
+               
 
-                dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+               
 
                 console.log(dataObj);
                 //return false;
@@ -1237,6 +1301,11 @@
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {
                                 grid.dataSource.read();
+                            }else{
+                                var listview = $("#listView").data("kendoListView");
+                                if (listview) {
+                                    listview.dataSource.read();
+                                }
                             }
                         }, 300);
                     },
@@ -1387,7 +1456,7 @@
                 var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
-                if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length>0) {
+                if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
                     var parent = $(this).closest('.oneScene');
                     if (!parent.find("#blank").length) {
                         $("#blank").remove();
@@ -1466,7 +1535,7 @@
                         notification.warning("@Localizer["Incompleted comment!"]");
                     } else {
                         alert("@Localizer["Warning : Incompleted comment!"]");
-                    }                    sceneAdd.focus();
+                    } sceneAdd.focus();
                     sceneEditting.focus();
                     sceneCommentEditting.focus();
                 }
@@ -1757,7 +1826,7 @@
             }
                 break;
             case (1 <= oHm && oHm < 24): {
-                result = oHm+" @Localizer["hours ago"]";
+                result = oHm + " @Localizer["hours ago"]";
             }
                 break;
             case (1 <= oHd && oHd < 7): {
@@ -1796,10 +1865,10 @@
     function RenderHistory(data) {
         var rs = "";
         if (data.LastEditAt != null && data.LastEditAt != undefined) {
-            rs += ("@Localizer["Last at"]: "+RenderDetailsTime(data.LastEditAt));
+            rs += ("@Localizer["Last at"]: " + RenderDetailsTime(data.LastEditAt));
         }
         if (data.LastEditBy != null && data.LastEditBy != undefined) {
-            rs += (" @Localizer["by"] "+ data.LastEditBy);
+            rs += (" @Localizer["by"] " + data.LastEditBy);
         }
         return rs;
     }
@@ -1835,7 +1904,7 @@
             }
                 break;
             case (1 <= oHm && oHm < 24): {
-                result = "@Localizer["about"] " + oHm+" @Localizer["hours ago"]";
+                result = "@Localizer["about"] " + oHm + " @Localizer["hours ago"]";
             }
                 break;
             case (1 <= oHd && oHd < 7): {
@@ -1847,7 +1916,7 @@
             }
                 break;
             default: {
-                result = hour + ":" + minutes  + " " + day + "/" + month + "/" + year;
+                result = hour + ":" + minutes + " " + day + "/" + month + "/" + year;
             } break;
         }
         return result;
@@ -2134,15 +2203,7 @@
             padding-right: 0;
         }
 
-        .media-Asset .asset-type, .media-Asset .asset-state {
-            position: absolute;
-            bottom: 5px;
-            font-size: 16px;
-            font-weight: 700;
-            padding-right: 5px;
-            background: rgba(250, 250, 250, 0.7);
-            text-shadow: #fff 2px 1px 7px;
-        }
+       
 
         .media-Asset .asset-state {
             right: 5px;
