@@ -27,8 +27,8 @@ namespace HD.Station.Contents.Authorization
         {
             filterAllowed = true,
             filterAllowedText = "Assigned",
-            filterNotAllowed = true,
-            filterNotAllowedText = "Not assigned",
+            //filterNotAllowed = true,
+            //filterNotAllowedText = "Not assigned",
         };
     }
 }
