@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using HD.Station.Contents.Data;
 using HD.Station.MediaAssets;
+using Newtonsoft.Json;
 
 namespace HD.Station.Contents.Features.MAM.Contents.Models
 {
+    [JsonObject]
     public class ContentStatisticalMaterialViewModel : Entity
     {
         public Guid Id { get; set; }
@@ -20,7 +23,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
                 var tc = new TimeCode();
                 tc.FromMiliSecond(Duration);
                 return tc.ToHDString();
-            } 
+            }
             set { }
         }
         public Guid? ContentTypeId { get; set; }

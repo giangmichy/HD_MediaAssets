@@ -119,7 +119,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         {
                             var contentMaterial = new ContentMaterialModel(content);
                             var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
-                            if (contentMaterial.MaterialStatus == null || (contentMaterialAction.Length>0 && contentMaterialAction.Contains(contentMaterial.MaterialStatus)))
+                            if (contentMaterial.MaterialStatus == null || (contentMaterialAction.Length > 0 && contentMaterialAction.Contains(contentMaterial.MaterialStatus)))
                             {
                                 content.Properties = contentMaterial.Properties;
                                 var newState = !string.IsNullOrEmpty(state) ? state : AssetOptions.DefaultMaterialStatus;
@@ -205,7 +205,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             var contents = (await _contentManager.GetQueryByFilterProfileAsync(filterProfile, filterModel, filterMaterialStatus))
                 .Where(a => !programmeId.HasValue || a.ProgrammeId == programmeId)
-                .Where(a => userNameArr==null || !userNameArr.Any() || (!string.IsNullOrEmpty(a.CreatedUser) && userNameArr.Contains(a.CreatedUser)))
+                .Where(a => userNameArr == null || !userNameArr.Any() || (!string.IsNullOrEmpty(a.CreatedUser) && userNameArr.Contains(a.CreatedUser)))
                 //.Where(a => !startDate.HasValue || a.CreatedDate >= startDate.Value)
                 //.Where(a => !endDate.HasValue || a.CreatedDate <= endDate.Value)
                 .Where(a => a.CreatedDate >= startDate.Value)
@@ -234,8 +234,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     MaterialStatusLastModified = new ContentMaterialModel(c).MaterialStatusLastModified,
                     MaterialStatusModifiedUser = new ContentMaterialModel(c).MaterialStatusModifiedUser ?? "",
                     Properties = c.Properties
-                })
-                ;
+                }).ToList();
+            ;
             if (_stateProvider != null)
             {
                 var statsNumber = new Dictionary<string, int>();
@@ -284,7 +284,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             users = users
                 .Where(a => userSelected.Length <= 0 || !userSelected.Contains(a.UserName))
-                .Where(a => string.IsNullOrEmpty(User.GetName()) || a.UserName!=User.GetName())
+                .Where(a => string.IsNullOrEmpty(User.GetName()) || a.UserName != User.GetName())
                 .Where(a => string.IsNullOrEmpty(filterUser) || a.UserName.Contains(filterUser))
                 .Skip(skip)
                 .Take(take)
