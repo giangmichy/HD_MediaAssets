@@ -24,7 +24,9 @@ namespace HD.Station.Security
         public override object ViewOptions => new {
             checkboxes = new { checkChildren = true },
             filterAllowed = true,
-            filterAllowedText = "Assigned"
+            filterAllowedText = "Assigned",
+            filterNotAllowed = true,
+            filterNotAllowedText = "Not assigned",
         };
         public override string Description => "Programme";
         public override string PartialView => "_PagableResourcesAssignmentPartial";

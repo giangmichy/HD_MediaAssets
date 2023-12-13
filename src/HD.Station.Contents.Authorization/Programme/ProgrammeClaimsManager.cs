@@ -167,6 +167,11 @@ namespace HD.Station.Security
                 var ids = targetAssingedIds.Concat(targetGroupsAssignedIds).Distinct();
                 query = query.Where(g => ids.Contains(g.Id));
             }
+            if (request.FilterNotAllowed)
+            {
+                var ids1 = targetAssingedIds.Concat(targetGroupsAssignedIds).Distinct();
+                query = query.Where(g => !ids1.Contains(g.Id));
+            }
 
             var total = query.Count();
             var programmes = query
@@ -398,6 +403,11 @@ namespace HD.Station.Security
             if (request.FilterAllowed)
             {
                 query = query.Where(g => targetAssingedIds.Contains(g.Id));
+            }
+
+            if (request.FilterNotAllowed)
+            {
+                query = query.Where(g => !targetAssingedIds.Contains(g.Id));
             }
 
             var total = query.Count();

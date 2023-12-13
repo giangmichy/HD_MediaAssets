@@ -353,8 +353,12 @@ namespace HD.Station.Contents.Authorization
             {
                 currentUserGroupsAssignment = currentUserGroupsAssignment.Where(g => targetUserGroupsId.Contains(g.Id)).ToList();
             }
+            if (request.FilterNotAllowed)
+            {
+                currentUserGroupsAssignment = currentUserGroupsAssignment.Where(g => !targetUserGroupsId.Contains(g.Id)).ToList();
+            }
 
-            if (!string.IsNullOrWhiteSpace(request.FilterText) || request.FilterAllowed)
+            if (!string.IsNullOrWhiteSpace(request.FilterText) || request.FilterAllowed || request.FilterNotAllowed)
             {
                 var parentIds = new List<Guid>();
                 var currents = currentUserGroupsAssignment;
