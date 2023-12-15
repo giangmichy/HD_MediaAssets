@@ -11,7 +11,7 @@ namespace HD.Station.Contents
     {
         public JobTemplates JobTemplates { get; set; }
         public Guid[] RTBIds { get; set; } = new Guid[] { };
-
+        public bool IsShowAssetTypesDistribution { get; set; }
         public AssetTypes AssetTypes { get; set; } = new AssetTypes();
         public ContentTypes ContentTypes { get; set; } = new ContentTypes();
 

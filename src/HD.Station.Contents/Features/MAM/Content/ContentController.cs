@@ -1961,7 +1961,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var assetTypes = new List<Guid>();
                     assetTypes.AddRange(Options.AssetTypes.Production ?? new Guid[] { });
                     assetTypes.AddRange(Options.AssetTypes.Broadcast ?? new Guid[] { });
-                    assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
+                    if (Options.IsShowAssetTypesDistribution)
+                    {
+                        assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
+                    }
 
                     var assetTypeIds = assetTypes.Where(t => t != Guid.Empty).Distinct().ToArray();
 
