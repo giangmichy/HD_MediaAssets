@@ -26,7 +26,9 @@ namespace HD.Station.Contents.Authorization
         public override object ViewOptions => new
         {
             filterAllowed = true,
-            filterAllowedText = "Assigned"
+            filterAllowedText = "Assigned",
+            //filterNotAllowed = true,
+            //filterNotAllowedText = "Not assigned",
         };
     }
 }
