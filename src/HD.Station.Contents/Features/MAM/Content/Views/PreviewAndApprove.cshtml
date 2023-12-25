@@ -1239,7 +1239,7 @@
                 event.preventDefault();
 
                 var hasSp = '@hassupportedApprovalMultiAsset';
-                if(hasSp){
+                if(hasSp == 'true' || hasSp == 'True' ){
                     var checkSupported = true;
                      var grid = $("#listView").data("kendoGrid");
                     if(grid){
