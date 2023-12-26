@@ -1965,7 +1965,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     //{
                     //    assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
                     //}
-                    if (Options == null || Options.IsDisabledDistributionDisplay == false)
+                    if (Options.IsDisabledDistributionDisplay == null || Options.IsDisabledDistributionDisplay == false)
                     {
                         assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
                     }
