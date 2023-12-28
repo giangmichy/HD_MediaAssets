@@ -61,6 +61,7 @@
                 "fullscreen",
                 "volume",
                 "durationcontainer",
+                "sensitiveobject",
                 "caption"
                 },
                 spectrum = new { render = false},
@@ -500,7 +501,7 @@
                     }
 
                     var selected = grid.select();
-                    
+
                     var selectedIds = [];
                     try {
                         var hasRejectedAsset = false;
@@ -520,8 +521,8 @@
                             if (dataItem.HasAuthorizerApprovalAssets) {
                                 hasAuthorizer = true;
                             }
-                            if(!dataItem.SupportApprovalMultiAsset){
-                                  noSupport = true
+                            if (!dataItem.SupportApprovalMultiAsset) {
+                                noSupport = true
                             }
                         }
 
@@ -551,23 +552,24 @@
 
             $("#listView").on("mousedown", ".media-Asset", function (e) {
                 if (!e.shiftKey && !e.ctrlKey) {
-                if (e.which === 1) {
-                    $("#listView .media-Asset").removeClass("k-state-selected");
-                    $(this).toggleClass("k-state-selected");
-                    _assetId = $(this).attr("id");
-                    AccessMedia();
-                }
-                //else if (e.which === 3) {
-                //    $("#listView .media-Asset").removeClass("k-state-selected");
-                //    $(this).toggleClass("k-state-selected");
-                //    var idSelectItem = $(this).attr("id");
-                //    if (_assetId != idSelectItem) {
-                //        _assetId = idSelectItem;
-                //        AccessMedia();
-                //    }
-                //}
+                    if (e.which === 1) {
+                        $("#listView .media-Asset").removeClass("k-state-selected");
+                        $(this).toggleClass("k-state-selected");
+                        _assetId = $(this).attr("id");
+                        AccessMedia();
+                    }
+                    //else if (e.which === 3) {
+                    //    $("#listView .media-Asset").removeClass("k-state-selected");
+                    //    $(this).toggleClass("k-state-selected");
+                    //    var idSelectItem = $(this).attr("id");
+                    //    if (_assetId != idSelectItem) {
+                    //        _assetId = idSelectItem;
+                    //        AccessMedia();
+                    //    }
+                    //}
                 }
                 console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+
             });
         }
 
@@ -694,11 +696,11 @@
                                 hasRejectedAsset = true;
                             }
 
-                            if(dataItem.HasAuthorizerApprovalAssets){
+                            if (dataItem.HasAuthorizerApprovalAssets) {
                                 hasAuthorizer = true;
                             }
-                            if(!dataItem.SupportApprovalMultiAsset){
-                                  noSupport = true
+                            if (!dataItem.SupportApprovalMultiAsset) {
+                                noSupport = true
                             }
                         }
 
@@ -707,7 +709,7 @@
                             $("#gridLowresContextMenu [data-action='rejectAssets']").hide();
                         }
                         else {
-                             $("#gridLowresContextMenu [data-action='acceptAssets']").show();
+                            $("#gridLowresContextMenu [data-action='acceptAssets']").show();
                             $("#gridLowresContextMenu [data-action='rejectAssets']").show();
                         }
 
@@ -722,7 +724,7 @@
                         //    $("#gridLowresContextMenu [data-action='acceptAssets']").show();
                         //    $("#gridLowresContextMenu [data-action='rejectAssets']").show();
                         //}
-                        
+
                     } catch (e) {
                         console.log(e);
                     }
@@ -731,7 +733,7 @@
 
             });
             $("#listView").on("mousedown", "tr[role='row']", function (e) {
-                if (!e.shiftKey && !e.ctrlKey) {
+              if (!e.shiftKey && !e.ctrlKey) {
                     if (e.which === 1) {
                         $("#listView tbody tr").removeClass("k-state-selected");
                         $(this).toggleClass("k-state-selected");
@@ -754,6 +756,16 @@
                     //}
 
                     console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                    $.ajax({
+                        url: `@Url.Action("GetSensitiveObjectDetect","Assets", new {area = "MediaAssets"})`,
+                        type: "GET",
+                        data: { assetId: _assetId },
+                        success: function (data) {
+                            let videoPlayer = player.GetPlayer();
+                            videoPlayer.setSensitiveSceneData(data);
+                            console.log(data)
+                        }
+                    })
                 }
             });
 
@@ -1239,33 +1251,33 @@
                 event.preventDefault();
 
                 var hasSp = '@hassupportedApprovalMultiAsset';
-                if(hasSp){
+                if (hasSp) {
                     var checkSupported = true;
-                     var grid = $("#listView").data("kendoGrid");
-                    if(grid){
+                    var grid = $("#listView").data("kendoGrid");
+                    if (grid) {
                     }
                     else {
                         grid = $("#listView").data("kendoListView");
                     }
-               
-                     var selectedRows = grid.select();
+
+                    var selectedRows = grid.select();
                     var arrAssetId = [];
                     selectedRows.each(function (index, row) {
                         var selectedItem = grid.dataItem(row);
                         console.log(index + " - " + selectedItem.Id);
-                        if(!selectedItem.SupportApprovalMultiAsset){
-                             checkSupported = false;
+                        if (!selectedItem.SupportApprovalMultiAsset) {
+                            checkSupported = false;
                         }
                         arrAssetId.push(selectedItem.Id);
                         //dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
                     });
-                    if(!checkSupported){
+                    if (!checkSupported) {
                         alert("@Localizer["Has asset not supported approval multiple asset!"]");
                         return false;
                     }
 
-                     dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
-                 }
+                    dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+                }
                 if (!confirm("@Localizer["Censorship confirm message"]")) {
                     return false;
                 }
@@ -1278,9 +1290,9 @@
 
                 dataObj += "&State=" + val;
 
-               
 
-               
+
+
 
                 console.log(dataObj);
                 //return false;
@@ -1301,7 +1313,7 @@
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {
                                 grid.dataSource.read();
-                            }else{
+                            } else {
                                 var listview = $("#listView").data("kendoListView");
                                 if (listview) {
                                     listview.dataSource.read();
@@ -2203,7 +2215,7 @@
             padding-right: 0;
         }
 
-       
+
 
         .media-Asset .asset-state {
             right: 5px;
