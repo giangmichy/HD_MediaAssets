@@ -75,17 +75,15 @@
             <div class="flex flex-0" style="">
 
                 <form id="subTitleFormx">
-
                     <div class="hidden-sm hidden-xs">
                         <div id="timeTrim">
-                            <div class="col-md-4" style="
-                                        width: calc(100% - 100px);
-                                    ">
+                            <div class="col-md-4" style="width: calc(100% - 100px);">                                  
                                 <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
                             </div>
                             <div class="p-a-0">
                                 <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
-                                    <span class="icon icon-cancel"></span>@Localizer["Cancel"]
+                                    <span class="icon icon-cancel"></span>
+                                    @Localizer["Cancel"]
                                 </button>
                             </div>
                         </div>
@@ -755,17 +753,21 @@
                     //    }
                     //}
 
-                    console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
-                    $.ajax({
-                        url: `@Url.Action("GetSensitiveObjectDetect","Assets", new {area = "MediaAssets"})`,
-                        type: "GET",
-                        data: { assetId: _assetId },
-                        success: function (data) {
-                            let videoPlayer = player.GetPlayer();
-                            videoPlayer.setSensitiveSceneData(data);
-                            console.log(data)
-                        }
-                    })
+                    if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect"=="True"){
+                        console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                        $.ajax({
+                            url: `@Url.Action("GetSensitiveObjectDetect","Assets", new {area = "MediaAssets"})`,
+                            type: "GET",
+                            data: { assetId: _assetId },
+                            success: function (data) {
+                                let videoPlayer = player.GetPlayer();
+                                videoPlayer.setSensitiveSceneData(data);
+                                console.log(data)
+                            }
+                        })
+
+                    }
+                   
                 }
             });
 
@@ -1251,7 +1253,7 @@
                 event.preventDefault();
 
                 var hasSp = '@hassupportedApprovalMultiAsset';
-                if (hasSp) {
+                if(hasSp == 'true' || hasSp == 'True' ){
                     var checkSupported = true;
                     var grid = $("#listView").data("kendoGrid");
                     if (grid) {
