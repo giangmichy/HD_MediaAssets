@@ -24,7 +24,7 @@ namespace HD.Station.Contents
 
         public UIOptions ContentUIOptions { get; set; } = new UIOptions();
         public UIOptions ContentUIOptions_2 { get; set; } = new UIOptions();
-
+       
         public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
 
         public ContentClone ContentClone { get; set; } = new ContentClone();
@@ -45,6 +45,8 @@ namespace HD.Station.Contents
         public ViewMode AssetDefaultViewMode { get; set; }
         public bool ContentLogModalView { get; set; } = false;
         public IDictionary<string, ContentColumnModel> ContentColumns { get; set; }
+        public IDictionary<string, ContentColumnModel> ContainerColumns { get; set; }
+        public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
     }
 

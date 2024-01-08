@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using HD.AspNetCore.Authorization;
 using HD.Station.Common.States;
+using HD.Station.ComponentModel;
 using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Domain;
@@ -2823,14 +2824,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("Index")]
         public async Task<IActionResult> GetCollectionsByContainerIdAsync(Guid id)
         {
-
+            var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentCollection")).Value.Id;
 
             //&& m.Properties["ContainerId"]
 
             var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable().Where(m => (m.Properties.ContainsKey("ContainerId") && (Guid)m.Properties["ContainerId"] == id)).Select(m => m.Id);
             if (collectionIds.Any())
             {
-                var collectionList = (await _contentManager.QueryAsync()).Where(m => collectionIds.Contains(m.Id)).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                var collectionList = (await _contentManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id)).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                 return Json(collectionList);
             }
 
@@ -2840,6 +2841,169 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
 
+        }
+        [Permission(nameof(Create))]
+        public async Task<JsonResult> GetAllProgrammeGroupAsync(Guid? channelId)
+        {
+            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            if (channelId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            var result = query.OrderBy(a => a.Name);
+
+            return Json(result);
+        }
+        [HttpGet]
+
+        #endregion
+        #region  Kplus
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> Detail_KplusAsync(Guid id, Guid? contentTypeId, [FromServices] IContentStore store)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+
+            var (state, contentType) = (await _contentManager.GetByIdAsync(id));
+
+            //if (contentType != null)
+            //{
+            //    var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
+            //    if (espisode != null)
+            //    {
+            //        contentType.Episode = espisode;
+
+            //    }
+            //}
+
+            var viewModel = new ContentDetailViewModel()
+            {
+                Id = id,
+                ContentTypeId = (contentType != null) ? contentType.ContentTypeId : contentTypeId
+            };
+            try
+            {
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
+                    );
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.IsEditable = true;
+            }
+            try
+            {
+                var start = DateTimeOffset.Now;
+
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                ViewBag.Info_TimeToGetUploadTypes = TimeHelper.ToHumanDuration(DateTimeOffset.Now - start);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.UploadMessage = ex.Message;
+            }
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public IActionResult Create_Kplus(Guid lastContentId, Guid? contentTypeId, string layout = null)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+            ViewData["layout"] = layout;
+
+            var vM = new ContentVM()
+            {
+                LastContentId = lastContentId,
+                ContentTypeId = contentTypeId
+            };
+
+            return View(vM);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Edit_KplusAsync(Guid id, [FromServices] IContentStore store)
+        {
+            ViewData["Message"] = $"{Request.PathBase}";
+            var content = await store.GetByIdAsync(id);
+            if (content == null)
+            {
+                return NotFound("Content not found");
+            }
+            var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+            ViewBag.IsEditable = content != null
+                && (editAuthorization).Succeeded;
+            if (!editAuthorization.Succeeded)
+            {
+                ViewBag.Layout = "";
+                return View("AccessDenied");
+            }
+
+
+
+            if (content.Episode?.Properties["ADDLSubgenre"].HasValues ?? false)
+            {
+                ViewBag.ADDLSubgenre = content.Episode.Properties["ADDLSubgenre"];
+            }
+            else
+            {
+                ViewBag.ADDLSubgenre = new Guid[0];
+            }
+
+
+            return View(content);
+        }
+
+        [HttpGet]
+        [Permission(nameof(Create))]
+        public async Task<JsonResult> GetAllProgrammeKplusAsync(Guid? channelId)
+        {
+            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            if (channelId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            var result = query.OrderBy(a => a.Name).Select(m => new ValueOption { Text = m.Name, Value = m.Id.ToString() });
+
+
+
+
+
+            return Json(result);
         }
 
         #endregion
@@ -3142,10 +3306,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
 
-            if (Options?.ContentUIOptions_2?.ContentColumns != null)
+            if (Options?.ContentUIOptions?.ContentColumns != null)
             {
                 var contentColumns = new List<ContentColumnModel>();
-                foreach (var item in Options.ContentUIOptions_2.ContentColumns)
+                foreach (var item in Options.ContentUIOptions.ContentColumns)
                 {
                     if (item.Value != null)
                     {
@@ -3256,6 +3420,330 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Container_IndexAsync([FromServices] IChannelManager channelManager,
+[FromServices] IContentStore store,
+Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+        {
+            contentTypeId = contentTypeId ?? Guid.Parse("970f95a4-0a0d-43f4-b22b-04a846c5281d");
+            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
+            ViewBag.IsEmbeded = isEmbeded;
+            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
+            ViewBag.UseFullTextSearch = Options?.UseFulltext;
+
+            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
+            ViewBag.UserName = User.GetName();
+            ViewBag.ChannelId = channelId;
+            ViewBag.ContentTypeId = contentTypeId;
+            ViewBag.ProgrammeGroupId = programmeGroupId;
+
+            var contentfilterMAM = User.FindFirst(c => c.Type == CoreClaimTypes.ContentFilterMAMClaimType);
+
+            var defaultFilter = ContentFilterProfile.None.IntValue();
+            if (contentfilterMAM != null)
+            {
+                var valurContentFilterMAM = contentfilterMAM?.Value;
+                defaultFilter = string.IsNullOrEmpty(valurContentFilterMAM) ? 0 : int.Parse(valurContentFilterMAM);
+            }
+            else
+            {
+                if (Options.EnabledDefaultFilterByCensorshipPermission)
+                {
+                    var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                    if (checkAuthorizerApprover)
+                    {
+                        defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                    }
+                }
+            }
+
+            ViewBag.Filter = new AdvanceFilterModel()
+            {
+                FilterProfile = (ContentFilterProfile)defaultFilter
+            };
+
+            var channels = channelManager.GetAvailableChannelAsync();
+            ViewBag.Channels = channels;
+
+
+
+            if (Options?.ContentUIOptions?.ContainerColumns != null)
+            {
+                var contentColumns = new List<ContentColumnModel>();
+                foreach (var item in Options.ContentUIOptions.ContainerColumns)
+                {
+                    if (item.Value != null)
+                    {
+                        contentColumns.Add(new ContentColumnModel()
+                        {
+                            FieldName = item.Value.FieldName ?? item.Key,
+                            Locked = item.Value.Locked,
+                            Width = item.Value.Width,
+                            Formatter = item.Value.Formatter,
+                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
+                            ContentField = item.Value.ContentField,
+                            Hidden = item.Value.Hidden,
+                            Order = item.Value.Order
+                        });
+                    }
+                }
+                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
+            }
+            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
+            ViewBag.StateProviderExistBol = false;
+            if (_stateProvider != null)
+            {
+                ViewBag.StateProviderExistBol = true;
+                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
+                if (materialStatus != null && materialStatus.Count() > 0)
+                {
+                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    ViewBag.MaterialStatus = materialStatusModel;
+                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
+                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
+                    if (materialStatusFilterOption?.Any() ?? false)
+                    {
+                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                    }
+                }
+            }
+            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+
+            var templates = new List<JobTemplate>();
+            var queueJobAuthorization = _resourceAuthorization == null ||
+                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
+            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
+            {
+                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+            }
+            ViewBag.JobTemplates = templates;
+            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
+            if (id.HasValue)
+            {
+                var viewModel = new ContentDetailViewModel()
+                {
+                    Id = id.Value,
+                    ContentTypeId = contentTypeId
+
+                };
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+
+                return View(viewModel);
+            }
+            else
+            {
+                ViewBag.IsEditable = false;
+            }
+
+            return View(new ContentDetailViewModel()
+            {
+
+                ContentTypeId = contentTypeId
+
+            });
+
+        }
+        [HttpGet]
+        public async Task<IActionResult> Collection_IndexAsync([FromServices] IChannelManager channelManager,
+[FromServices] IContentStore store,
+Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+        {
+            contentTypeId = contentTypeId ?? Guid.Parse("1693ffab-1d16-4821-9f89-33b948cc8b6a");
+            ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
+            ViewBag.IsEmbeded = isEmbeded;
+            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
+            ViewBag.UseFullTextSearch = Options?.UseFulltext;
+
+            ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
+            ViewBag.UserName = User.GetName();
+            ViewBag.ChannelId = channelId;
+            ViewBag.ContentTypeId = contentTypeId;
+            ViewBag.ProgrammeGroupId = programmeGroupId;
+
+            var contentfilterMAM = User.FindFirst(c => c.Type == CoreClaimTypes.ContentFilterMAMClaimType);
+
+            var defaultFilter = ContentFilterProfile.None.IntValue();
+            if (contentfilterMAM != null)
+            {
+                var valurContentFilterMAM = contentfilterMAM?.Value;
+                defaultFilter = string.IsNullOrEmpty(valurContentFilterMAM) ? 0 : int.Parse(valurContentFilterMAM);
+            }
+            else
+            {
+                if (Options.EnabledDefaultFilterByCensorshipPermission)
+                {
+                    var checkAuthorizerApprover = await _contentManager.IsApproverAsync(_contentOptionsSnapshot.Value.Workflow.MediaCensorProviders);
+                    if (checkAuthorizerApprover)
+                    {
+                        defaultFilter = ContentFilterProfile.ApprovalPendingByUser.IntValue();
+                    }
+                }
+            }
+
+            ViewBag.Filter = new AdvanceFilterModel()
+            {
+                FilterProfile = (ContentFilterProfile)defaultFilter
+            };
+
+            var channels = channelManager.GetAvailableChannelAsync();
+            ViewBag.Channels = channels;
+
+
+
+            if (Options?.ContentUIOptions?.CollectionColumns != null)
+            {
+                var contentColumns = new List<ContentColumnModel>();
+                foreach (var item in Options.ContentUIOptions.CollectionColumns)
+                {
+                    if (item.Value != null)
+                    {
+                        contentColumns.Add(new ContentColumnModel()
+                        {
+                            FieldName = item.Value.FieldName ?? item.Key,
+                            Locked = item.Value.Locked,
+                            Width = item.Value.Width,
+                            Formatter = item.Value.Formatter,
+                            Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
+                            ContentField = item.Value.ContentField,
+                            Hidden = item.Value.Hidden,
+                            Order = item.Value.Order
+                        });
+                    }
+                }
+                ViewBag.ContentColumns = contentColumns.OrderBy(a => a.Order).ToList();
+            }
+            ViewBag.MaterialForContent = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialForContent ?? false;
+            ViewBag.StateProviderExistBol = false;
+            if (_stateProvider != null)
+            {
+                ViewBag.StateProviderExistBol = true;
+                var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
+                if (materialStatus != null && materialStatus.Count() > 0)
+                {
+                    var materialStatusModel = materialStatus.Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    ViewBag.MaterialStatus = materialStatusModel;
+                    var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
+                    ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
+                    var materialStatusFilterOption = _assetOptionsSnapshot?.Value?.MaterialOptions?.MaterialStatusFilter;
+                    if (materialStatusFilterOption?.Any() ?? false)
+                    {
+                        ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                    }
+                }
+            }
+            var templateIds = Options?.JobTemplates?.ContentContextMenuTemplateIds ?? new Guid[] { };
+
+            var templates = new List<JobTemplate>();
+            var queueJobAuthorization = _resourceAuthorization == null ||
+                await _resourceAuthorization.AuthorizeAsync("QueueJobs", ControllerContext);
+            if (_templateManager != null && templateIds.Any() && queueJobAuthorization)
+            {
+                templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+            }
+            ViewBag.JobTemplates = templates;
+            ViewBag.DefaultDownloadAssetType = Options?.AssetTypes?.Final;
+            if (id.HasValue)
+            {
+                var viewModel = new ContentDetailViewModel()
+                {
+                    Id = id.Value,
+                    ContentTypeId = contentTypeId
+
+                };
+                if (id != Guid.Empty)
+                {
+                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+
+                    var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                    ViewBag.IsEditable = content != null
+                        && (editAuthorization).Succeeded;
+
+                    ViewBag.AllowReadContent = content != null
+                           && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Read, content)).Succeeded;
+
+                    ViewBag.IsEditableMessage = editAuthorization.ToString();
+                    viewModel.Content = content;
+                }
+                else
+                {
+                    ViewBag.IsEditable = false;
+                    ViewBag.IsEditableMessage = _localizer["Please select a content to edit"];
+                }
+                try
+                {
+                    viewModel.UploadTypes = await _uploadTypeProvider.GetUploadTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.UploadTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+                try
+                {
+                    viewModel.IngestTypes = await _uploadTypeProvider.GetIngestTypesAsync(id.Value);
+                }
+                catch (Exception ex)
+                {
+                    viewModel.IngestTypes = new List<UploadType>();
+                    _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
+                }
+
+                return View(viewModel);
+            }
+            else
+            {
+                ViewBag.IsEditable = false;
+            }
+
+            return View(new ContentDetailViewModel()
+            {
+
+                ContentTypeId = contentTypeId
+
+            });
+
+        }
 
         #endregion
     }
