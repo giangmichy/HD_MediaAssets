@@ -80,7 +80,7 @@
                     @await Html.PartialAsync("_ContentFilterPartial")
                 </div>
                 <div id="detail-partial">
-                    @(await Html.PartialAsync("Detail", Model ?? new ContentDetailViewModel { Id = Guid.Empty }))
+                    @(await Html.PartialAsync("Detail_Kplus", Model ?? new ContentDetailViewModel { Id = Guid.Empty }))
                 </div>
             </div>
         </div>
