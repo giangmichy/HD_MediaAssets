@@ -49,12 +49,21 @@ namespace HD.Station.Contents.Authorization
 
             var claimType = HDClaimTypes.GroupClaimType;
             var claims = claimsPrincipal.FindAll(claimType);
-            if (operation != null && new OperationAuthorizationRequirement { Name = "ListContent" }.IsEquals(operation))
+            if (operation != null)
             {
-                var oReadClaims = claimsPrincipal.FindAll(c => c.Type.StartsWith(ClaimPrefix, StringComparison.OrdinalIgnoreCase)
-                        && !c.Type.Equals(ClaimPrefix, StringComparison.OrdinalIgnoreCase)
-                        && !c.Type.Contains("#payment", StringComparison.OrdinalIgnoreCase));
-                claims = claims.Concat(oReadClaims);
+                if (new OperationAuthorizationRequirement { Name = "ListContent" }.IsEquals(operation))
+                {
+                    var oReadClaims = claimsPrincipal.FindAll(c => c.Type.StartsWith(ClaimPrefix, StringComparison.OrdinalIgnoreCase)
+                            && !c.Type.Equals(ClaimPrefix, StringComparison.OrdinalIgnoreCase)
+                            && !c.Type.Contains("#payment", StringComparison.OrdinalIgnoreCase));
+                    claims = claims.Concat(oReadClaims);
+                }
+                else
+                {
+                    claimType = await this.GetClaimTypeAsync(operation);
+                    var oReadClaims = claimsPrincipal.FindAll(c => c.Type.Equals(claimType, StringComparison.OrdinalIgnoreCase));
+                      claims = claims.Concat(oReadClaims);
+                }
             }
 
             var (state, reports) = await GetGroupIdsIncludeChildsRecursiveAsync(claims);
