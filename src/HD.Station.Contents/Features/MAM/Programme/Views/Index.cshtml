@@ -11,7 +11,24 @@
 }
 
 
+<style>
+    @@media only screen and (max-width: 768px) {
+        .flex-item{
+            width:  100%;
+        }
+        .flextable-item{
+            display: flex;
+        }
 
+        .flex-item > .flextable-item{
+            width: 50% !important;
+        }
+
+        .flextable-item > .form-control {
+            width: 100% !important;
+        }
+    }
+</style>
 <div class="panel panel-flex panel-default">
     <div class="panel-heading">
         <div class="dashhead">
@@ -35,29 +52,31 @@
                     <button id="clearFilter" data-bind="click: onClearFilterClick" class="btn btn-primary-outline"><span class="icon icon-erase"></span></button>
                 </div>
             </div>
-            <div class="flextable-item">
-                <select class="form-control m-r" style=" width: 180px;" id="channelFilter">
-                    <option value="">@Localizer["All Channel"]</option>
-                    @{
-                        foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
-                        {
-                            var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                            <!option @selected value="@option.Value">@option.Text</!option>
+            <div class="flex-item flextable-item">
+                <div class="flextable-item">
+                    <select class="form-control m-r" style=" width: 180px;" id="channelFilter">
+                        <option value="">@Localizer["All Channel"]</option>
+                        @{
+                            foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
+                            {
+                                var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
+                                <!option @selected value="@option.Value">@option.Text</!option>
+                            }
                         }
-                    }
-                </select>
-            </div>
-            <div class="flextable-item">
-                <select class="form-control m-r" style=" width: 180px;" id="programmeGroupFilter">
-                    <option value="">@Localizer["All Programme Group"]</option>
-                    @{
-                        foreach (var option in programmeGroups.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
-                        {
-                            var selected = option.Value.Equals(programmeGroupId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                            <!option @selected value="@option.Value">@option.Text</!option>
+                    </select>
+                </div>
+                <div class="flextable-item">
+                    <select class="form-control m-r" style=" width: 180px;" id="programmeGroupFilter">
+                        <option value="">@Localizer["All Programme Group"]</option>
+                        @{
+                            foreach (var option in programmeGroups.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
+                            {
+                                var selected = option.Value.Equals(programmeGroupId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
+                                <!option @selected value="@option.Value">@option.Text</!option>
+                            }
                         }
-                    }
-                </select>
+                    </select>
+                </div>
             </div>
             <div class="flextable-item">
                 <div class="checkbox custom-control custom-checkbox">

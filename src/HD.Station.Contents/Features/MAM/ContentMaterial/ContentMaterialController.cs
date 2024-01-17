@@ -90,7 +90,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var contentMaterialAction = _assetOptionsSnapshot?.Value?.MaterialOptions.ContentAction ?? new string[] { };
                 ViewBag.ContentMaterialAction = materialStatus.Where(a => contentMaterialAction.Contains(a.Name)).Select(a => new MaterialStatusViewModel(a) { }).ToList();
                 var materialStatusFilterOption = _assetOptionsSnapshot.Value.MaterialOptions?.MaterialStatusFilter;
-                if (materialStatusFilterOption.Any())
+                if (materialStatusFilterOption?.Any() ?? false)
                 {
                     ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
                 }
@@ -240,7 +240,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 var statsNumber = new Dictionary<string, int>();
                 var materialStatusFilterOption = _assetOptionsSnapshot.Value.MaterialOptions?.MaterialStatusFilter;
-                if (materialStatusFilterOption.Any())
+                if (materialStatusFilterOption?.Any() ?? false)
                 {
                     foreach (var item in materialStatusFilterOption)
                     {
