@@ -13,7 +13,13 @@
         <span id="notification" style="display:none;"></span>
     }
 }
-
+<style>
+    .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+    .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        left: calc(100% - 55px) !important;
+        max-height: 23px;
+    }
+</style>
 <form id="contentCreateForm" asp-action="CreateMetadata" class="form-horizontal form-sm">
     @{
         var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
@@ -243,7 +249,7 @@
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/GetAuthorizedProgrammeByGroup",
-                    data: { programmeGroupId: this.value },
+                    data: { programmeGroupId: this.value, channelId: $('select[name="ChannelId"]').val()},
                     async: true,
                     success: function (data) {
                         console.log(data);
@@ -413,8 +419,32 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
-        }
+            //auto select programme group when select programme
+            if (programmeId == null || programmeId == "") {
+                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+            }
+            else {
+                $.ajax({
+                    type: "GET",
+                    url: "MAM/Content/GetAllProgrammeGroup",
+                    data: { programmeId: programmeId },
+                    async: true,
+                    success: function (data) {
+                        console.log("data", data);
+                        if (data.length > 0) {
+                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
+                        }
+                        else {
+                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+                        }
 
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
+        }
         $("#submit-btn").on('click', function (e) {
             let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
@@ -543,11 +573,85 @@
                 $("#Episode_ContentTypes").prop('disabled', false);
             }
         });
+        //auto select programme and programme when select channel
+        $('select[name="ChannelId"]').change(function () {
+            channelChange(this.value);
+        })
+        function channelChange(channelId) {
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgramme",
+                data: { channelId: channelId },
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeId"]').empty();
+                    $('select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select Programme"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgrammeGroup",
+                data: { channelId: channelId },
+                async: true,
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeGroupId"]').empty();
+                    $('select[name="ProgrammeGroupId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeGroupId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        }
+        //Check start date and end date conditon
+        $("input[name='EndDate']").on("click", function () {
+            $(this).attr('min', $("#contentCreateForm input[name='StartDate']").val());
+        });
+        $("input[name='StartDate']").on("click", function () {
+            $(this).attr('max', $("#contentCreateForm input[name='EndDate']").val());
+        });
+        $("input[name='StartDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='EndDate']").attr('min', $(this).val());
+        });
+        $("input[name='EndDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='StartDate']").attr('max', $(this).val());
+        });
+        $.validator.addMethod("greaterThan",
+            function (value, element, params) {
 
+                if (!/Invalid|NaN/.test(new Date(value))) {
+                    return new Date(value) > new Date($(params).val());
+                }
 
-
-
-
+                return isNaN(value) && isNaN($(params).val())
+                    || (Number(value) > Number($(params).val()));
+            }, 'Must be is greater than {0}.');
+        $("#contentCreateForm").validate({
+            rules: {
+                StartDate: { greaterThan: "#EndDate" }
+            }
+        });
 
     });
 

@@ -10,10 +10,9 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-        <span id="notification" style="display:none;"></span>
+    <span id="notification" style="display:none;"></span>
     }
 }
-
 <form id="contentCreateForm" asp-action="CreateMetadata" class="form-horizontal form-sm">
     @{
         var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
@@ -131,15 +130,6 @@
             });
         });
         var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
-        //Set value default for container
-        $('select[name="Episode.ContainerId"]')
-            .prepend($("<option></option>")
-                .attr("value", "")
-                .text('@Localizer["Select a item"]'));
-
-        $('select[name="Episode.ContainerId"]').prop("selectedIndex", 0);
-
-
 
 
 
@@ -154,84 +144,8 @@
         $('select[name="ProgrammeId"]').change(function () {
             getDataWhenProgrammeChange(this.value);
         });
-        //Render collection select with container
-        $('select[name="Episode.ContainerId"]').change(function () {
 
-            if (metadataName === "MAM.Content") {
-                $.ajax({
-                    type: "Get",
-                    url: "MAM/Content/GetCollectionsByContainerId",
-                    data: { Id: this.value },
-                    async: true,
-                    success: function (data) {
-                        console.log(data);
-                        $('select[name="Episode.CollectionId"]').empty();
-                        $('select[name="Episode.CollectionId"]')
-                            .append($("<option></option>")
-                                .attr("value", "")
-                                .text('@Localizer["Select a item"]'));
-                        $.each(data, function (i, e) {
-                            $('select[name="Episode.CollectionId"]')
-                                .append($("<option></option>")
-                                    .attr("value", e.Value)
-                                    .text(e.Text));
-                        });
-
-
-
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-            }
-
-
-
-        });
-
-        //Check contentType to get collection or container for fill data
-        var elementSelect = (metadataName === "MAM.Content") ? "Episode.CollectionId" : "Episode.ContainerId";
-        //fill data when change CollectionId(Mam.Content) or ContainerId(MAM.ContentCollection)
-        $('select[name="' + elementSelect + '"]').change(function () {
-            $.ajax({
-                type: "Get",
-                url: "MAM/Content/GetContentById",
-                data: { Id: this.value },
-                async: true,
-                success: function (data) {
-                    console.log(data);
-                    if (data == "" || data == null) {
-
-                        return;
-                    }
-                    console.log("ProgrammeId" + data.ProgrammeId);
-                    if ($("#Name").attr("auto-data") == "true") {
-                        $("#Name").val(data.Name);
-                    }
-
-
-                    var propertiesObject = JSON.parse(data.SerializedProperties);
-                    //get value from properties of content
-                    handlePropertiesObjec(propertiesObject, "content");
-                    //get value from properties of content episode
-                    if (data.Episode != null) {
-                        console.log("Get Episode");
-                        if ($("#Episode_YearProduction").attr("auto-data") == "true") {
-                            $("#Episode_YearProduction").val(data.Episode.YearProduction)
-                        }
-
-                        var propertiesEpisode = JSON.parse(data.Episode.SerializedProperties);
-                        handlePropertiesObjec(propertiesEpisode, "episode");
-                    }
-
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-        });
-
+        
 
         //Programme group id
         handleContainerType();
@@ -413,8 +327,32 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
-        }
+            //auto select programme group when select programme
+            if (programmeId == null || programmeId == "") {
+                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+            }
+            else {
+                $.ajax({
+                    type: "GET",
+                    url: "MAM/Content/GetAllProgrammeGroup",
+                    data: { programmeId: programmeId },
+                    async: true,
+                    success: function (data) {
+                        console.log("data", data);
+                        if (data.length > 0) {
+                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
+                        }
+                        else {
+                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+                        }
 
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
+        }
         $("#submit-btn").on('click', function (e) {
             let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
@@ -438,73 +376,6 @@
 
         //
         //$("#contentCreateForm select[multiple]").kendoMultiSelect();
-        //Fill field when select collection
-        function handlePropertiesObjec(data, mode) {
-            let _preAttr = mode == "episode" ? "Episode_" : "";
-            for (var attr in data) {
-                console.log(attr + ":" + data[attr]);
-
-                let value = data[attr];
-
-                if (data[attr] != null) {
-                    let nameAttr = _preAttr + attr;
-                    console.log(nameAttr + ":" + data[attr]);
-                    if ($('#' + nameAttr).length) {
-                        console.log($('#' + nameAttr));
-                        if ($('#' + nameAttr).attr("auto-data") == "true") {
-                            $('#' + nameAttr).val(data[attr]);
-                            let type = $('#' + nameAttr).attr("type");
-                            let inputDisplay = $('#' + nameAttr + "Display");
-                            if (type === "datetime-local") {
-
-                                console.log(inputDisplay);
-
-                                require(["luxon.min"], function (luxon) {
-                                    let val = luxon.DateTime.fromISO($('#' + nameAttr).val())
-                                        .setLocale('@System.Globalization.CultureInfo.CurrentUICulture.Name');
-                                    let display = val
-                                        .toLocaleString({ year: "numeric", month: "2-digit", day: "2-digit" })
-                                        + ' ' + val.toLocaleString(luxon.DateTime.TIME_24_SIMPLE);
-                                    console.log(nameAttr + $('#' + nameAttr).val() + " " + val + "  " + display);
-                                    inputDisplay.val(display);
-
-
-                                })
-                            }
-                            if (type === "date") {
-                                console.log(inputDisplay);
-                                require(["luxon.min"], function (luxon) {
-                                    let val = luxon.DateTime.fromISO($('#' + nameAttr).val())
-                                        .setLocale('@System.Globalization.CultureInfo.CurrentUICulture.Name');
-                                    let display = val
-                                        .toLocaleString({ year: "numeric", month: "2-digit", day: "2-digit" })
-                                    console.log(nameAttr + $('#' + nameAttr).val() + " " + val + "  " + display);
-                                    inputDisplay.val(display);
-                                })
-
-
-                            }
-                            console.log("check");
-                            if ($('#' + nameAttr).attr("multiple") == "multiple") {
-
-
-                                console.log("isSelct");
-                                console.log(data[attr]);
-                                require(['kendo.multiselect.min'], function () {
-                                    var multiselect = $('#' + nameAttr).data("kendoMultiSelect");
-                                    console.log(multiselect);
-                                    let result = value;
-                                    console.log(result);
-                                    // set the value of the multiselect.
-                                    multiselect.value(result);
-
-                                })
-                            }
-                        }
-                    }
-                }
-            }
-        }
         //Show or Hide Episode
         if (metadataName === "MAM.Content") {
             $("fieldset[name='Episode']").hide();
@@ -520,35 +391,6 @@
                 }
             });
         }
-
-        //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
-
-        $("input[name='IsFree']").change(function () {
-            if (this.checked) {
-
-                if ($('#Episode_ContentTypes').length) {
-
-                    require(['kendo.multiselect.min'], function () {
-                        var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-                        multiselect.value("");
-                    })
-
-                    $("#Episode_ContentTypes").prop('disabled', true);
-
-
-                }
-
-
-            }
-            else {
-                $("#Episode_ContentTypes").prop('disabled', false);
-            }
-        });
-
-
-
-
-
 
     });
 
