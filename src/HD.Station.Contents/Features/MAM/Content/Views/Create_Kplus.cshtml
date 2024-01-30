@@ -637,22 +637,6 @@
         $("input[name='EndDateDisplay']").change(function () {
             $("#contentCreateForm input[name='StartDate']").attr('max', $(this).val());
         });
-        $.validator.addMethod("greaterThan",
-            function (value, element, params) {
-
-                if (!/Invalid|NaN/.test(new Date(value))) {
-                    return new Date(value) > new Date($(params).val());
-                }
-
-                return isNaN(value) && isNaN($(params).val())
-                    || (Number(value) > Number($(params).val()));
-            }, 'Must be is greater than {0}.');
-        $("#contentCreateForm").validate({
-            rules: {
-                StartDate: { greaterThan: "#EndDate" }
-            }
-        });
-
     });
 
 
