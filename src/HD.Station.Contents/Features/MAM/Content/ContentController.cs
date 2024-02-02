@@ -2798,7 +2798,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("Index")]
         public async Task<IActionResult> GetContentByParentIdAsync(Guid id)
         {
-            var content = (await _contentManager.QueryAsync()).Where(m => m.ParentId == id).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+            var content = (await _contentManager.QueryAsync()).Where(m => m.ParentId == id).OrderByDescending(m=>m.CreatedDate).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
 
 
             return Json(content);
@@ -2810,7 +2810,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
             if (contentTypeId != null)
             {
-                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId).OrderByDescending(m => m.CreatedDate).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                 return Json(content);
             }
 
@@ -2831,7 +2831,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable().Where(m => (m.Properties.ContainsKey("ContainerId") && (Guid)m.Properties["ContainerId"] == id)).Select(m => m.Id);
             if (collectionIds.Any())
             {
-                var collectionList = (await _contentManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id)).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                var collectionList = (await _contentManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id)).OrderByDescending(m => m.CreatedDate).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                 return Json(collectionList);
             }
 
@@ -2866,15 +2866,19 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
             var (state, contentType) = (await _contentManager.GetByIdAsync(id));
 
-            //if (contentType != null)
-            //{
-            //    var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
-            //    if (espisode != null)
-            //    {
-            //        contentType.Episode = espisode;
 
-            //    }
-            //}
+            
+
+            if (contentType != null)
+            {
+                var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
+                if (espisode != null)
+                {
+                    contentType.Episode = espisode;
+
+                }
+                ViewBag.ProgrammeGroupId = contentType.Programme.ProgrammeGroupId;
+            }
 
             var viewModel = new ContentDetailViewModel()
             {
@@ -2885,7 +2889,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 if (id != Guid.Empty)
                 {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
                     );
@@ -2898,6 +2902,18 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     ViewBag.IsEditableMessage = editAuthorization.ToString();
 
                     viewModel.Content = content;
+
+                    ViewBag.ADDLSubgenre = new Guid[0];
+                    JToken addSubgenreVal;
+                    if (content.Episode != null)
+                    {
+                        content.Episode.Properties.TryGetValue("ADDLSubGenres", out addSubgenreVal);
+                        if (addSubgenreVal != null)
+                        {
+                            ViewBag.ADDLSubgenre = addSubgenreVal;
+                        }
+                    }
+
                 }
                 else
                 {
@@ -2960,6 +2976,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             ViewData["Message"] = $"{Request.PathBase}";
             var content = await store.GetByIdAsync(id);
+            ViewBag.ProgrammeGroupId = content.Programme.ProgrammeGroupId;
             if (content == null)
             {
                 return NotFound("Content not found");
@@ -2975,35 +2992,52 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
 
-            if (content.Episode?.Properties["ADDLSubgenre"].HasValues ?? false)
+            ViewBag.ADDLSubgenre = new Guid[0];
+            JToken addSubgenreVal;
+            if (content.Episode != null)
             {
-                ViewBag.ADDLSubgenre = content.Episode.Properties["ADDLSubgenre"];
+                content.Episode.Properties.TryGetValue("ADDLSubGenres", out addSubgenreVal);
+               if (addSubgenreVal !=null)
+                {
+                    ViewBag.ADDLSubgenre = addSubgenreVal;
+                }
             }
-            else
-            {
-                ViewBag.ADDLSubgenre = new Guid[0];
-            }
-
-
+          
             return View(content);
         }
 
         [HttpGet]
         [Permission(nameof(Create))]
-        public async Task<JsonResult> GetAllProgrammeKplusAsync(Guid? channelId)
+        public async Task<JsonResult> GetProgrammeByProgrammeGroupKplusAsync(Guid? channelId,Guid programmeGroupId)
         {
-            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
-            if (channelId.HasValue)
+            try
             {
-                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false && (programmeGroupId == Guid.Empty || a.ProgrammeGroupId == programmeGroupId));
+                if (channelId.HasValue)
+                {
+                    query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+                }
+
+
+
+                var prSelectItems = new List<SelectListItem>();
+                if (query.Count() > 0)
+                {
+                    foreach (var temp in query)
+                    {
+                        prSelectItems.Add(new SelectListItem
+                        {
+                            Value = temp.Id.ToString(),
+                            Text = temp.Name
+                        });
+                    }
+                }
+                return Json(prSelectItems);
             }
-            var result = query.OrderBy(a => a.Name).Select(m => new ValueOption { Text = m.Name, Value = m.Id.ToString() });
-
-
-
-
-
-            return Json(result);
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         #endregion
@@ -3531,7 +3565,7 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
                 };
                 if (id != Guid.Empty)
                 {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+                    var content = await store.GetByIdAsync(id.Value);
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null

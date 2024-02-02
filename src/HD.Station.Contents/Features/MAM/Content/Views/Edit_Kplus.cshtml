@@ -36,34 +36,51 @@
 
 
 
+        $('select[name="Episode.CollectionId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select a item"]'));
+
+        $('select[name="Episode.ContainerId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select a item"]'));
+
+
+
+
+
         //init Episode_ADDLSubgenre multiselect
-        if ($('#Episode_ADDLSubgenre').length) {
+
+        $(document).ready(function () {
             require(['kendo.multiselect.min'], function () {
-
-
-
                 console.log("init value for ADDLGenre");
 
-                var multiselect = $("#Episode_ADDLSubgenre").data("kendoMultiSelect");
+                var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
                 var dataSource = new kendo.data.DataSource({
                     transport: {
                         read: {
                             dataType: "json",
-                            url: "@Html.Raw(Url.Action("GetAllProgrammeKplus",new { channelId="+$('#channelFilter').val()+"}))"
+                            url: "@Html.Raw(Url.Action("GetProgrammeByProgrammeGroupKplus",new { programmeGroupId=ViewBag.ProgrammeGroupId}))"
                         }
                     }
                 })
                 multiselect.setDataSource(dataSource);
-                if (@Html.Raw(ViewBag.ADDLSubgenre) ! ""){
-                    let dataADDL = @Html.Raw(ViewBag.ADDLSubgenre);
-                    // let dataADDL = ['e8e7453e-f36b-1410-8111-009c3de8f61f', '2ef5453e-f36b-1410-8111-009c3de8f61f'];
-                    console.log(dataADDL);
-                    multiselect.value(dataADDL);
-                }
+                var dataADDL = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ADDLSubgenre))';
+                dataADDL = JSON.parse(dataADDL);           
+                console.log(dataADDL);
+                multiselect.value(dataADDL);
+
 
 
             });
-        }
+
+
+
+        })
+
+
+    
         //Render collection select with container
         $('select[name="Episode.ContainerId"]').change(function () {
 
@@ -254,7 +271,7 @@
             });
         });
         handleContainerType();
-        function handleContainerType() {
+        function handleContainerType() { 
             $('#ContentTypeId').css('pointer-events', 'none');
             $('select[name="ProgrammeGroupId"]').change(function () {
                 $('select[name="ProgrammeId"]').removeAttr('disabled');
@@ -276,10 +293,10 @@
                                     .attr("value", e.Value)
                                     .text(e.Text));
                         });
-                        if ($('#Episode_ADDLSubgenre').length) {
+                        if ($('#Episode_ADDLSubGenres').length) {
                             require(['kendo.multiselect.min'], function () {
 
-                                var multiselect = $("#Episode_ADDLSubgenre").data("kendoMultiSelect");
+                                var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
                                 var dataSource = new kendo.data.DataSource({
                                     data: data
                                 })
@@ -373,7 +390,7 @@
                             .text('@Localizer["Select a item"]'));
                     $.each(data, function (i, e) {
                         $('select[name="Episode.ContainerId"]')
-                            .append($("<option></option>")
+                            .append($("<option></option>") 
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
@@ -394,7 +411,7 @@
 
     })
 
-    require(['content/detail'], function (assetDetailModule) {
+    require(['content/detailKplus'], function (assetDetailModule) {
         $(document).ready(function () {
             var checkHasFile = false;
             //$('select[name="ProgrammeId"]').prop('disabled', true);
@@ -506,7 +523,7 @@
 
         $("#cancel-btn").on("click", function () {
             $("#channelFilter").removeAttr("disabled");
-            $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail/" + "@Model.Id", function () {
+            $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + "@Model.Id", function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
         });
@@ -523,7 +540,7 @@
 
                         var id = response.Id;
 
-                        $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail/" + response.Id, function () {
+                        $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + response.Id, function () {
                             $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                         });
                         var grid = $(".k-grid").data('kendoGrid');
@@ -602,38 +619,27 @@
         }
 
         //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
-
-        $("input[name='IsFree']").change(function () {
+        $("#Episode_VODFree").change(function () {
             if (this.checked) {
 
                 if ($('#Episode_ContentTypes').length) {
 
                     require(['kendo.multiselect.min'], function () {
                         var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-                        multiselect.value("");
+                        multiselect.value(-1);
+                        multiselect.enable(false);
+
                     })
-
-                    $("#Episode_ContentTypes").prop('disabled', true);
-
-
                 }
-
-
             }
             else {
-                $("#Episode_ContentTypes").prop('disabled', false);
+                require(['kendo.multiselect.min'], function () {
+                    var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
+                    multiselect.value(-1);
+                    multiselect.enable(true);
+
+                })
             }
         });
-
-
-
-
-
-
-
-
-
-
-
     })
 </script>

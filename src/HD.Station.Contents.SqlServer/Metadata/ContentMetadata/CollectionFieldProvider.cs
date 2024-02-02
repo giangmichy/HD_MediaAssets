@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -54,7 +55,23 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
             if (cTIds.Any())
             {
                 wfSelectItems = cTIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
+
+
+
             }
+
+            if (wfSelectItems != null)
+            {
+
+                List<ValueOption> wfListItems = null;
+                wfListItems = wfSelectItems.ToList();
+                wfListItems.Insert(0, new ValueOption { Value = "", Text = "Select a item" });
+
+                return wfListItems;
+            }
+
+
+
             return wfSelectItems;
         }
 
