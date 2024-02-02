@@ -556,15 +556,15 @@
                         _assetId = $(this).attr("id");
                         AccessMedia();
                     }
-                    //else if (e.which === 3) {
-                    //    $("#listView .media-Asset").removeClass("k-state-selected");
-                    //    $(this).toggleClass("k-state-selected");
-                    //    var idSelectItem = $(this).attr("id");
-                    //    if (_assetId != idSelectItem) {
-                    //        _assetId = idSelectItem;
-                    //        AccessMedia();
-                    //    }
-                    //}
+                    else if (e.which === 3) {
+                        $("#listView .media-Asset").removeClass("k-state-selected");
+                        $(this).toggleClass("k-state-selected");
+                        var idSelectItem = $(this).attr("id");
+                        if (_assetId != idSelectItem) {
+                            _assetId = idSelectItem;
+                            AccessMedia();
+                        }
+                    }
                 }
                 console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
 
@@ -741,17 +741,17 @@
                         _assetId = selectedRowData.Id;
                         AccessMedia();
                     }
-                    //else if (e.which === 3) {
-                    //    $("#listView tbody tr").removeClass("k-state-selected");
-                    //    $(this).toggleClass("k-state-selected");
-                    //    var gridData = $("#listView").data('kendoGrid');
+                    else if (e.which === 3) {
+                        $("#listView tbody tr").removeClass("k-state-selected");
+                        $(this).toggleClass("k-state-selected");
+                        var gridData = $("#listView").data('kendoGrid');
 
-                    //    var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
-                    //    if (_assetId != selectedRowData.Id) {
-                    //        _assetId = selectedRowData.Id;
-                    //        AccessMedia();
-                    //    }
-                    //}
+                        var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+                        if (_assetId != selectedRowData.Id) {
+                            _assetId = selectedRowData.Id;
+                            AccessMedia();
+                        }
+                    }
 
                     if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect"=="True"){
                         console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);

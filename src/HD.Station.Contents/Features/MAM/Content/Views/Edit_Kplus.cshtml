@@ -7,7 +7,13 @@
     var pathBase = ViewData["Message"];
 }
 @model Content
-
+<style>
+    .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+    .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        left: calc(100% - 55px) !important;
+        max-height: 23px;
+    }
+</style>
 <form id="contentEditForm" asp-action="UpdateMetadata" class="form-horizontal form-sm">
 
     @*@await Component.InvokeAsync("HD.Station.WebComponents.Fieldset", new { id = Model.Id, profileId = profileId, mode = mode, fetch = true })*@
@@ -278,7 +284,7 @@
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/GetAuthorizedProgrammeByGroup",
-                    data: { programmeGroupId: this.value },
+                    data: { programmeGroupId: this.value, channelId: $('select[name="ChannelId"]').val() },
                     async: true,
                     success: function (data) {
                         console.log(data);
@@ -402,10 +408,31 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
+            //auto select programme group when select programme
+            if (programmeId == null || programmeId == "") {
+                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+            }
+            else {
+                $.ajax({
+                    type: "GET",
+                    url: "MAM/Content/GetAllProgrammeGroup",
+                    data: { programmeId: programmeId },
+                    async: true,
+                    success: function (data) {
+                        console.log("data", data);
+                        if (data.length > 0) {
+                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
+                        }
+                        else {
+                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
+                        }
 
-
-
-
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+            }
         }
 
 
@@ -641,5 +668,70 @@
                 })
             }
         });
+        //auto select programme and programme when select channel
+        $('select[name="ChannelId"]').change(function () {
+            channelChange(this.value);
+        })
+        function channelChange(channelId) {
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgramme",
+                data: { channelId: channelId },
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeId"]').empty();
+                    $('select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select Programme"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgrammeGroup",
+                data: { channelId: channelId },
+                async: true,
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeGroupId"]').empty();
+                    $('select[name="ProgrammeGroupId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeGroupId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        }
+        //Check start date and end date conditon
+        $("input[name='EndDate']").on("click", function () {
+            $(this).attr('min', $("#contentCreateForm input[name='StartDate']").val());
+        });
+        $("input[name='StartDate']").on("click", function () {
+            $(this).attr('max', $("#contentCreateForm input[name='EndDate']").val());
+        });
+        $("input[name='StartDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='EndDate']").attr('min', $(this).val());
+        });
+        $("input[name='EndDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='StartDate']").attr('max', $(this).val());
+        });
+
     })
 </script>

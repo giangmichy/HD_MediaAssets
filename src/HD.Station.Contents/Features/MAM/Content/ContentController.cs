@@ -68,6 +68,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
         private ContentOptions Options => _contentOptionsSnapshot.Value;
         private readonly IProgrammeManager _programmeManager;
+        private readonly IProgrammeGroupManager _programmeGroupManager;
         private readonly IResourceAuthorizationService _resourceAuthorization;
         private readonly ISceneCommentStore _sceneCommentStore;
         private readonly ISceneStore _sceneStore;
@@ -106,6 +107,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             IMediaAssetService mediaAssetService,
             IOTTManager oTTManager,
             IProgrammeManager programmeStore,
+            IProgrammeGroupManager programmeGroupManager,
             ISceneCommentStore sceneCommentStore,
             ISceneStore sceneStore,
             IServiceProvider serviceProvider,
@@ -136,6 +138,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _contentOptionsSnapshot = contentOptionsSnapshot;
             _oTTManager = oTTManager;
             _programmeManager = programmeStore;
+            _programmeGroupManager = programmeGroupManager;
             _resourceAuthorization = serviceProvider.GetService<IResourceAuthorizationService>();
             _sceneCommentStore = sceneCommentStore;
             _sceneManager = sceneManager;
@@ -2842,16 +2845,23 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
         }
+        [HttpGet]
         [Permission(nameof(Create))]
-        public async Task<JsonResult> GetAllProgrammeGroupAsync(Guid? channelId)
+        public async Task<JsonResult> GetAllProgrammeGroupAsync(Guid? channelId, Guid? programmeId)
         {
             var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            var group = await _programmeGroupManager.QueryAsync();
             if (channelId.HasValue)
             {
-                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+                var programmeGroupsId = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value) && p.ProgrammeGroupId != null).Select(p => p.ProgrammeGroupId);
+                group = group.Where(m => programmeGroupsId.Contains(m.Id));
             }
-            var result = query.OrderBy(a => a.Name);
-
+            if (programmeId.HasValue)
+            {
+                var programme = query.Where(a => a.Id == programmeId).FirstOrDefault();
+                group = group.Where(g => g.Id == (programme.ProgrammeGroupId??Guid.Empty));
+            }
+            var result = group.OrderBy(a => a.Name);
             return Json(result);
         }
         [HttpGet]
