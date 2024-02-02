@@ -108,6 +108,8 @@
                 console.log(cloneContents);
                 var grid = $("#gridCloneContent").data("kendoGrid");
                 grid.setDataSource(cloneContents);
+                grid.dataSource.pageSize(20);
+                grid.dataSource.page(1);
                 grid.refresh();
             }
         }
@@ -224,5 +226,16 @@
 <style>
     #gridCloneContent .k-grid-Remove{
         background-color: #dfbfbf !important;
+    }
+    @@Media (min-width: 992px) {
+        #contentCloneModal{
+            display: flex;
+            flex-direction: column;
+        }
+    }
+    @@Media (min-width: 1400px){
+        .k-pager-info{
+            padding: 0 4.333em;
+        }
     }
 </style>

@@ -197,19 +197,23 @@
                 $("#VOD").removeAttr('disabled');
                 $("fieldset[name='Episode']").hide();
                 $(".vod").hide();
+                $(".panel-default").css("overflow", "hidden");
 
                 if ($("input[name='VOD']").attr("checked") === "checked") {
                     $("fieldset[name='Episode']").show();
                     $(".vod").show();
+                    $(".panel-default").css("overflow", "auto");
                 }
                 $("input[name='VOD']").change(function () {
                     if (this.checked) {
                         $("fieldset[name='Episode']").show();
                         $(".vod").show();
+                        $(".panel-default").css("overflow", "auto");
                     }
                     else {
                         $("fieldset[name='Episode']").hide();
                         $(".vod").hide();
+                        $(".panel-default").css("overflow", "hidden");
                     }
                 });
             }

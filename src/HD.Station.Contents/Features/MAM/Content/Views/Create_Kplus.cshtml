@@ -10,7 +10,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-        <span id="notification" style="display:none;"></span>
+    <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -244,7 +244,7 @@
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/GetAuthorizedProgrammeByGroup",
-                    data: { programmeGroupId: this.value, channelId: $('select[name="ChannelId"]').val()},
+                    data: { programmeGroupId: this.value, channelId: $('select[name="ChannelId"]').val() },
                     async: true,
                     success: function (data) {
                         console.log(data);
@@ -513,7 +513,9 @@
 
                             }
                             console.log("check");
-                            if ($('#' + nameAttr).attr("multiple") == "multiple") {fb
+                            if ($('#' + nameAttr).attr("multiple") == "multiple") {
+                                fb
+                            }
                         }
                     }
                 }

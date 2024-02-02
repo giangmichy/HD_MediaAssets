@@ -1766,7 +1766,7 @@
         window.addEventListener('popstate', function (event) {
             var state = event.state;
             if (state && state.id) {
-                $("#detail-partial").load("MAM/Content/" + "Detail/" + state.id, function () {
+                $("#detail-partial").load("MAM/Content/" + "Detail_Kplus/" + state.id, function () {
                     $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                 });
             }
@@ -1967,6 +1967,13 @@
         margin: 0 0 1em .5em;
     }
 
+    .panel-default {
+        overflow: hidden;
+    }
+
+    #asset-grid .k-grid-content-locked, #asset-grid .k-grid-content {
+        min-height: 100px !important;
+    }
     #asset-grid .k-grid-content-locked td,
     #asset-grid .k-grid-content td {
         vertical-align: middle;
@@ -1988,5 +1995,27 @@
     .text-wrap {
         overflow-wrap: break-word;
         white-space: pre-line;
+    }
+
+    #detailContainer {
+        max-height: 70% !important
+    }
+
+    #detailContainer .panel-body {
+        height: calc(100% - 50px);
+    }
+
+    #detail-partial {
+        height: 100%;
+    }
+
+    #contentDetailForm, #contentEditForm, #contentCreateForm{
+        height: 100%;
+    }
+
+    #contentDetailForm fieldsets, #contentEditForm fieldsets, #contentCreateForm fieldsets {
+        height: calc(100% - 40px);
+        display: block;
+        overflow: scroll;
     }
 </style>
