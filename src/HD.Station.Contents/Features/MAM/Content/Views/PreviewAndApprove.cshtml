@@ -740,6 +740,23 @@
                         var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
                         _assetId = selectedRowData.Id;
                         AccessMedia();
+                        if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect" == "True") {
+                            console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                            $.ajax({
+                                url: `@Url.Action("GetSensitiveObjectDetect", "Assets", new { area = "MediaAssets" })`,
+                                type: "GET",
+                                data: { assetId: _assetId },
+                                success: function (data) {
+                                    if (data != null) {
+                                        let videoPlayer = player.GetPlayer();
+                                        videoPlayer.setSensitiveSceneData(data);
+                                        console.log(data)
+                                    }
+ 
+                                }
+                            })
+
+                        }
                     }
                     else if (e.which === 3) {
                         $("#listView tbody tr").removeClass("k-state-selected");
@@ -753,20 +770,7 @@
                         }
                     }
 
-                    if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect"=="True"){
-                        console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
-                        $.ajax({
-                            url: `@Url.Action("GetSensitiveObjectDetect","Assets", new {area = "MediaAssets"})`,
-                            type: "GET",
-                            data: { assetId: _assetId },
-                            success: function (data) {
-                                let videoPlayer = player.GetPlayer();
-                                videoPlayer.setSensitiveSceneData(data);
-                                console.log(data)
-                            }
-                        })
-
-                    }
+                   
                    
                 }
             });

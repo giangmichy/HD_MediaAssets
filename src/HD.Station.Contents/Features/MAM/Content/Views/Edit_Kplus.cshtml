@@ -62,22 +62,24 @@
             require(['kendo.multiselect.min'], function () {
                 console.log("init value for ADDLGenre");
 
-                var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
-                var dataSource = new kendo.data.DataSource({
-                    transport: {
-                        read: {
-                            dataType: "json",
-                            url: "@Html.Raw(Url.Action("GetProgrammeByProgrammeGroupKplus",new { programmeGroupId=ViewBag.ProgrammeGroupId}))"
+                if ($("#Episode_ADDLSubGenres").length > 0) {
+
+                    var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
+                    var dataSource = new kendo.data.DataSource({
+                        transport: {
+                            read: {
+                                dataType: "json",
+                                url: "@Html.Raw(Url.Action("GetProgrammeByProgrammeGroupKplus", new { programmeGroupId = ViewBag.ProgrammeGroupId }))"
+                            }
                         }
-                    }
-                })
-                multiselect.setDataSource(dataSource);
-                var dataADDL = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ADDLSubgenre))';
-                dataADDL = JSON.parse(dataADDL);           
-                console.log(dataADDL);
-                multiselect.value(dataADDL);
+                    })
+                    multiselect.setDataSource(dataSource);
+                    var dataADDL = '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ADDLSubgenre))';
+                    dataADDL = JSON.parse(dataADDL);
+                    console.log(dataADDL);
+                    multiselect.value(dataADDL);
 
-
+                }              
 
             });
 

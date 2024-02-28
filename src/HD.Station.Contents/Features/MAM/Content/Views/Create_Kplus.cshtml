@@ -10,7 +10,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-    <span id="notification" style="display:none;"></span>
+        <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -260,12 +260,15 @@
                                     .text(e.Text));
                         });
                         require(['kendo.multiselect.min'], function () {
+                            if ($("#Episode_ADDLSubGenres").length > 0) {
 
-                            var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
-                            var dataSource = new kendo.data.DataSource({
-                                data: data
-                            })
-                            multiselect.setDataSource(dataSource);
+                                var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
+                                var dataSource = new kendo.data.DataSource({
+                                    data: data
+                                })
+                                multiselect.setDataSource(dataSource);
+                            }
+
 
 
                         });
