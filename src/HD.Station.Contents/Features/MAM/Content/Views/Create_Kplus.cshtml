@@ -10,7 +10,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-        <span id="notification" style="display:none;"></span>
+                <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -240,7 +240,12 @@
 
             $('#ContentTypeId').css('pointer-events', 'none');
             $('select[name="ProgrammeGroupId"]').change(function () {
-                $('select[name="ProgrammeId"]').removeAttr('disabled');
+                if ($('select[name="ProgrammeGroupId"]').val() == "") {
+                    $('select[name="ProgrammeId"]').attr('disabled', 'disabled');
+                }
+                else {
+                    $('select[name="ProgrammeId"]').removeAttr('disabled');
+                }
                 $.ajax({
                     type: "POST",
                     url: "MAM/Content/GetAuthorizedProgrammeByGroup",
@@ -252,7 +257,7 @@
                         $('select[name="ProgrammeId"]')
                             .append($("<option></option>")
                                 .attr("value", "")
-                                .text('@Localizer["Select a item"]'));
+                                .text('@Localizer["Select Programme"]'));
                         $.each(data, function (i, e) {
                             $('select[name="ProgrammeId"]')
                                 .append($("<option></option>")
@@ -277,8 +282,8 @@
                         alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                     }
                 });
+                getDataWhenProgrammeChange("");
             })
-
             $('select[name="ProgrammeId"]').empty();
 
         }
@@ -366,18 +371,16 @@
                 success: function (data) {
                     console.log(data);
                     duration = data.Duration;
-                    var value = convertMsToTimeDot(duration);
+                    var value = convertMsToTime(duration);
                     if (value == "" || value == null) {
                         $('input[name="Duration"]').val("00:00:00");
                         return;
                     }
                     value = value.replace(/_/g, '0');
                     $('input[name="Duration"]').val(value);
-                    $('input[name="Duration"]').kendoMaskedTextBox({
-                        mask: "00:00:00"
-                    })
-                    //console.log("Duration Programme: " + duration);
-                    //console.log("Duration Programme TimeCode: " + $('input[name="Duration"]').val());
+                    // $('input[name="Duration"]').kendoMaskedTextBox({
+                    //     mask: "00:00:00"
+                    // })
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -410,31 +413,6 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
-            //auto select programme group when select programme
-            if (programmeId == null || programmeId == "") {
-                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-            }
-            else {
-                $.ajax({
-                    type: "GET",
-                    url: "MAM/Content/GetAllProgrammeGroup",
-                    data: { programmeId: programmeId },
-                    async: true,
-                    success: function (data) {
-                        console.log("data", data);
-                        if (data.length > 0) {
-                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
-                        }
-                        else {
-                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-                        }
-
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-            }
         }
         $("#submit-btn").on('click', function (e) {
             let value = $('input[name="Duration"]').val();
@@ -566,6 +544,8 @@
             }
         });
         //auto select programme and programme when select channel
+        $('select[name="ChannelId"]').prop("selectedIndex", 0);
+        channelChange($('select[name="ChannelId"]').val());
         $('select[name="ChannelId"]').change(function () {
             channelChange(this.value);
         })
@@ -575,7 +555,6 @@
                 url: "MAM/Content/GetAllProgramme",
                 data: { channelId: channelId },
                 success: function (data) {
-                    console.log(data);
                     $('select[name="ProgrammeId"]').empty();
                     $('select[name="ProgrammeId"]')
                         .append($("<option></option>")
@@ -598,7 +577,6 @@
                 data: { channelId: channelId },
                 async: true,
                 success: function (data) {
-                    console.log(data);
                     $('select[name="ProgrammeGroupId"]').empty();
                     $('select[name="ProgrammeGroupId"]')
                         .append($("<option></option>")
@@ -615,6 +593,8 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
+
+            $('select[name="Workflow"]').empty();
         }
         //Check start date and end date conditon
         $("input[name='EndDate']").on("click", function () {

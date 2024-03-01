@@ -48,6 +48,7 @@ namespace HD.Station.Contents
         public IDictionary<string, ContentColumnModel> ContainerColumns { get; set; }
         public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
+        public string? KplusChannelDefault { get; set; } = null;
     }
 
     public class ContentClone

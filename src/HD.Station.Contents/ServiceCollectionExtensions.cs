@@ -44,6 +44,7 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IFieldProvider<Content>, DurationFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, MaterialStatusFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<Content>, ContentTypeFieldProvider>();
+            builder.Services.AddScoped<IFieldProvider<Content>, ChannelFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<ContentEpisode>, ContainerFieldProvider>();
             builder.Services.AddScoped<IFieldProvider<ContentEpisode>, CollectionFieldProvider>();
             #endregion
