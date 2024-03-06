@@ -41,6 +41,7 @@ namespace Microsoft.Extensions.DependencyInjection {
 
             // Censorship
             builder.Services.AddScoped<IContentApprovalStore, ContentApprovalStore>();
+            builder.Services.AddScoped<IContentApprovalStateStore, ContentApprovalStateStore>();
             builder.Services.AddScoped<IApprovalLevelStore, ApprovalLevelStore>();
             builder.Services.AddScoped<IApprovalStateStore, ApprovalStateStore>();
             builder.Services.AddScoped<IApprovalTypeStore, ApprovalTypeStore>();
