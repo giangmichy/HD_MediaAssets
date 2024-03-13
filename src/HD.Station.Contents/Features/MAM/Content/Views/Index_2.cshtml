@@ -51,6 +51,22 @@
             width: 100% !important;
         }
     }
+
+    .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+    .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        bottom: 0;
+        cursor: pointer;
+        height: auto;
+        left: calc(100% - 43px);
+        position: absolute;
+        right: 0;
+        top: 4px;
+        width: 16px;
+    }
+    .has-error {
+        display : inline-block;
+    }
+
 </style>
 
 <div class="container-vertical-flex" id="rootDiv">
@@ -1967,13 +1983,6 @@
         margin: 0 0 1em .5em;
     }
 
-    .panel-default {
-        overflow: hidden;
-    }
-
-    #asset-grid .k-grid-content-locked, #asset-grid .k-grid-content {
-        min-height: 100px !important;
-    }
     #asset-grid .k-grid-content-locked td,
     #asset-grid .k-grid-content td {
         vertical-align: middle;
@@ -1995,27 +2004,5 @@
     .text-wrap {
         overflow-wrap: break-word;
         white-space: pre-line;
-    }
-
-    #detailContainer {
-        max-height: 70% !important
-    }
-
-    #detailContainer .panel-body {
-        height: calc(100% - 50px);
-    }
-
-    #detail-partial {
-        height: 100%;
-    }
-
-    #contentDetailForm, #contentEditForm, #contentCreateForm{
-        height: 100%;
-    }
-
-    #contentDetailForm fieldsets, #contentEditForm fieldsets, #contentCreateForm fieldsets {
-        height: calc(100% - 40px);
-        display: block;
-        overflow: scroll;
     }
 </style>

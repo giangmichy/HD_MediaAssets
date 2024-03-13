@@ -37,7 +37,7 @@
         $('select[name="ProgrammeId"]').change(function () {
 
             getDataWhenProgrammeChange($(this).val());
-        })      
+        })
         handleContainerType();
         function handleContainerType() {
 
@@ -264,8 +264,8 @@
                         return;
                         }*@
 
-                       //console.log("Submit form click button");
-                        if (checkHasFile) {
+                           //console.log("Submit form click button");
+                            if (checkHasFile) {
                         $('input[name="Duration"]').val("@Model.Duration");
                     } else {
                         console.log("No File");
@@ -356,7 +356,9 @@
                 }
             });
         }
-        
+
+
+
 
     })
 </script>
