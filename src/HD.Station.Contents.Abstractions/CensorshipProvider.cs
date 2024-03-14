@@ -145,7 +145,9 @@ namespace HD.Workflow.Core
             var configContentRating = activity.Parameters.ContainsKey("Rating");
             var configLockEditContent = activity.Parameters.ContainsKey("LockEditing");
             var finalAcceptedMediaAsset = activity.Parameters.GetOption<bool>("FinalAcceptedMediaAsset");
-
+            var asid = activity.Parameters.GetOption<Guid>("$AssetId");
+            _logger.LogDebug($"[CensorshipProviderLog] {activity.ActivityName} {JsonConvert.SerializeObject(activity.Parameters)}");
+            _logger.LogDebug($"[CensorshipProviderLog] AssetId:  {asid}");
             var checkLockEditContent = (lockeditContent && configLockEditContent);
             var checkSetRatingContent = (setContentRating && configContentRating && (new List<TaskState>() { TaskState.Failed, TaskState.Succeeded }.Contains(activity.State)));
             if (checkLockEditContent || checkSetRatingContent)
@@ -300,26 +302,29 @@ namespace HD.Workflow.Core
             //check FinalAcceptedMediaAsset
             if (finalAcceptedMediaAsset)
             {
+                _logger.LogDebug($"[CensorshipProviderLog] finalAcceptedMediaAsset:  {finalAcceptedMediaAsset}");
                 if (activity.State == TaskState.Succeeded)
                 {
                     var (oResult, content) = await _contentsManager.GetByIdAsync(externalId);
                     var assetId = activity.Parameters.GetValueOrDefault<Guid>("$AssetId");
-                    if (assetId != Guid.Empty)
-                    {
+                    _logger.LogDebug($"[CensorshipProviderLog] assetId:  {assetId}");
+                   
                         var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
-                        var notic = new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId };
+                        var notic = new AssetCensorshipNoticEvent { Name = "Approved" };
                         if (assetTypeId != Guid.Empty)
                         {
                             var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
                             if (assets != null)
                             {
                                 notic.AssetIds = assets.Where(a => a.AssetTypeId == assetTypeId).Select(a => a.Id).ToList();
+                                
                             }
                             var asset = assets?.FirstOrDefault(a => a.AssetTypeId == assetTypeId);
                             if (asset != null)
                             {
                                 _logger.LogDebug($"Found active asset for asset type {assetTypeId}");
                                 assetId = asset.Id;
+                                notic.AssetId = assetId;
                             }
                             else
                             {
@@ -332,7 +337,7 @@ namespace HD.Workflow.Core
                         }
                         var notice = await _notificationService.NoticeAsync(content, notic);
                         //var stateAsset = await _assetStore.UpdateRangeApprovalStateAsync(new List<Guid> { assetId }, MediaApprovalState.Approved);
-                    }
+                   
                     var assetIdsString = activity.Parameters.GetValueOrDefault<object>("AssetIds");
                     var assetIds = JsonConvert.DeserializeObject<List<Guid>>(assetIdsString?.ToString() ?? "") ?? new List<Guid>();
                     assetIds.Add(assetId);

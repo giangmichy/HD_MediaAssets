@@ -188,6 +188,7 @@ namespace HD.Station.Startup
            Dependencies = new string[] {
                "DataProtection_DistributedCache",
             "HD_SqlLocalization",
+            "Contents",
             "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
             "Contents_Dashboard","Contents_Notification", "Contents_Authorization","Contents_Integration",
             "Dashboard_SqlServer", "Dashboard_Mvc",
