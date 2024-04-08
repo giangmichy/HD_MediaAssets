@@ -180,7 +180,7 @@ namespace HD.Station.WebComponents.Upload
                 throw new Exception(string.Join(", ", notUpload.Select(kvp => $"{kvp.Key}: {kvp.Value}")));
             }
             _logger.LogDebug($"[GetIngestTypes] result: {JsonConvert.SerializeObject(rs)}");
-            return rs;
+            return rs.OrderBy(t => t.Options.GetOption<int?>("DisplayOrder")??0);
         }
 
         public async Task<UploadType> FindUploadTypeAsync(Guid externalId, Func<UploadType, bool> predicate)
@@ -322,7 +322,7 @@ namespace HD.Station.WebComponents.Upload
                     throw new Exception(string.Join(", ", notUpload.Select(kvp => $"{kvp.Key}: {kvp.Value}")));
             }
             _logger.LogDebug($"[GetUploadTypesByProvider] Total {TimeHelper.ToHumanDuration(DateTimeOffset.Now - start1)}");
-            return rs.OrderBy(t => t.Name);
+            return rs.OrderBy(t => t.Options.GetOption<int?>("DisplayOrder") ?? 0);
         }
     }
 }
