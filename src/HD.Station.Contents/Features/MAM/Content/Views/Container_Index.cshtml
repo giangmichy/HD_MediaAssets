@@ -1,4 +1,6 @@
-﻿@{
+﻿@inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
+
+@{
     ViewBag.Title = Localizer["MAM"].Value;
     if (ViewBag.Layout != null && !string.IsNullOrEmpty(ViewBag.Layout))
     {
@@ -40,9 +42,11 @@
     var assembly = Assembly.GetEntryAssembly();
     FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
     var version = fvi.ProductVersion;
+    var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
+<link rel="stylesheet" href="~/css/hd/content/kplus.css">
 <script type="text/javascript" src="~/lib/asset/timecode.js"></script>
 <style>
     @@media only screen and (max-width: 600px) {
@@ -57,23 +61,23 @@
     <div id="detailContainer" class="flex flex-0" style="display: block;">
         <div class="panel panel-flex panel-default panel-sm">
             <div class="panel-heading panel-sm" style="font-weight:bold">
-                <label class="pull-left" style="margin-top: 5px;">
+                <label class="pull-left heading-item" style="margin-top: 5px;">
                     @Localizer["Content Management"]
                 </label>
                 @if (channels.Count != 1)
                 {
-                    <select class="form-control form-sm pull-left m-l" style=" max-width: 180px;" id="channelFilter">
+                    <select class="form-control form-sm pull-left m-l heading-item" style=" max-width: 180px;" id="channelFilter">
                         <option value="">@Localizer["All"]</option>
                         @{
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                <!option @selected value="@option.Value">@option.Text</!option>
+                                    <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
                 }
-                <a id="logContent" href="#" class="text-warning pull-right hidden-xs">@Localizer["History"]</a>
+                <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">
@@ -91,10 +95,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                            <span class="k-icon k-i-file-excel"></span>
-                            @Localizer["Export to excel"]
-                        </button>
+                            <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                                <span class="k-icon k-i-file-excel"></span>
+                                @Localizer["Export to excel"]
+                            </button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -238,9 +242,9 @@
         {
             foreach (var template in templates)
             {
-                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                </li>
+                    <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                        <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                    </li>
             }
         }
     }
@@ -301,18 +305,18 @@
     #}#
 </script>
 <script type="text/x-kendo-template" id="contentExtendInfoTemplate">
-    <div style="line-height:34px;" class="alert-#:ClassColor#" title="#:Title#">
+    <div style="line-height:24px;" class="alert-#:ClassColor#" title="#:Title#">
         <span class="icon icon-#:Icon#"></span>
     </div>
 </script>
 <script type="text/x-kendo-template" id="contentExtendInfoTemplate">
-    <div style="line-height:34px;" class="alert-#:ClassColor#" title="#:Title#">
+    <div style="line-height:24px;" class="alert-#:ClassColor#" title="#:Title#">
         <span class="icon icon-#:Icon#"></span>
     </div>
 </script>
 <script id="checkboxTemplate" type="text/x-kendo-template">
     #if(data == 'True' || data == 'true' || data == '1'){#
-    <div style="line-height:34px;" class="alert-success">
+    <div style="line-height:24px;" class="alert-success">
         <span class="icon icon-check"></span>
     </div>
 
@@ -342,6 +346,7 @@
     console.log(materialForAsset);
     var materialStatus = null;
     var materialStatusFilters = null;
+    var optionData = {};
     if (stateProviderExistBol) {
         materialStatus = @Html.Raw(Json.Serialize(materialStatus));
         materialStatusFilters = @Html.Raw(Json.Serialize(materialStatusFilter));
@@ -407,6 +412,75 @@
         } else {
             return "";
         }
+    }
+    function RenderMultiOptionMetadata(data, key) {
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null && value.length > 0) {
+            var text = "";
+            value.forEach(item => {
+                var option = optionData[key].find(t => t.Value == item)
+                if (option != null && option != undefined) {
+                    text += option.Text
+                }
+            });
+            return text;
+        }
+        return "";
+    }
+    function RenderOptionMetadata(data, key) {
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null) {
+            var option = optionData[key].find(t => t.Value == value);
+            if (option != null && option != undefined) {
+                return option.Text;
+            }
+        }
+        return "";
+    }
+    function RenderDateTime(data, key) {     
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null && value != "") {
+            var date = new Date(value);
+            if (!isNaN(date)) {
+                var day = checkZero(date.getDate() + "");
+                var month = checkZero((date.getMonth() + 1) + "");
+                var year = checkZero(date.getFullYear() + "");
+                var hour = checkZero(date.getHours() + "");
+                var minutes = checkZero(date.getMinutes() + "");
+                var seconds = checkZero(date.getSeconds() + "");
+                return day + "-" + month + "-" + year + " " + hour + ":" + minutes + ":" + seconds;
+            }
+        }
+        return "";
+    }
+    function RenderDateTimeEpisode(data, key) {
+        if (data.ContentEpisode == null || data.ContentEpisode == undefined) {
+            return "";
+        }
+        var properties = JSON.parse(data.ContentEpisode.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null && value != "") {
+            var date = new Date(value);
+            if (!isNaN(date)) {
+                var day = checkZero(date.getDate() + "");
+                var month = checkZero((date.getMonth() + 1) + "");
+                var year = checkZero(date.getFullYear() + "");
+                var hour = checkZero(date.getHours() + "");
+                var minutes = checkZero(date.getMinutes() + "");
+                var seconds = checkZero(date.getSeconds() + "");
+                return day + "-" + month + "-" + year + " " + hour + ":" + minutes + ":" + seconds;
+            }
+        }
+        return "";
+    }
+    function checkZero(data) {
+        if (data.length == 1) {
+            data = "0" + data;
+        }
+        return data;
     }
     function RenderCheckBox(data, key) {
         var properties = JSON.parse(data.SerializedProperties);
@@ -623,7 +697,7 @@
                 $.ajax(
                     {
                         type: 'GET',
-                        url: `@Url.Action("Delete", new { id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
+                        url: `@Url.Action("Delete_Kplus", new { id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
                         success: function (response) {
                             $("#deleteModal .modal-content").html(response);
                             $("#deleteModal").modal("show");
@@ -1163,6 +1237,31 @@
                 order: 3
             },
             {
+                field: "TitleVI", title: "@Localizer["Title VN"]",
+                minResizableWidth: 150,
+                headerAttributes: {
+                    style: "padding-left: 10px"
+                },
+                attributes: {
+                    style: "padding-left: 10px"
+                },
+                filterable: {
+                    cell: {
+                        showOperators: false,
+                        operator: "contains",
+                        suggestionOperator: "contains",
+                        inputWidth: "100%",
+                        delay: 1000,
+                        template: function (e) {
+                            e.element.addClass("k-textbox")
+                        }
+                    }
+                },
+                template: `#=RenderExtendDefault(data,'TitleVI')#`,
+                locked: true,
+                order: 3
+            },
+            {
                 field: "Description", title: "@Localizer["Description"]", width: 200,
                 headerAttributes: {
                     style: "padding-left: 50px"
@@ -1274,8 +1373,8 @@
                 hidden: true
             },
             {
-                field: "ProgrammeName", title: "@Localizer["Programme"]", width: 200, minResizableWidth: 200, headerAttributes: {
-                    style: "padding-left: 30px"
+                field: "ProgrammeName", title: "@Localizer["Programme"]", width: 200, minResizableWidth: 100, headerAttributes: {
+                    style: "10px; text- align: center"
                 },
                 attributes: {
                     style: "padding-left: 20px"
@@ -1287,7 +1386,6 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            //e.element.addClass("k-textbox");
                             programmeFilter = e.element.kendoComboBox({
                                 dataTextField: "Name",
                                 dataValueField: "Id",
@@ -1310,6 +1408,82 @@
                     }
                 },
                 order: 9
+            },
+            {
+                field: "ProgrammeGroupName", title: "@Localizer["Programme group"]", width: 200, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "padding-left: 10px; text-align: center"
+                },
+                attributes: {
+                    style: "padding-left: 20px"
+                },
+                filterable: {
+                    cell: {
+                        showOperators: false,
+                        operator: "eq",
+                        inputWidth: "100%",
+                        delay: 1000,
+                        template: function (e) {
+                            //e.element.addClass("k-textbox");
+                            programmeGroupFilter = e.element.kendoComboBox({
+                                dataTextField: "Name",
+                                dataValueField: "Id",
+                                valuePrimitive: true,
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            dataType: "json",
+                                            url: "@Url.Action("GetAllProgrammeGroup")",
+                                            data: function () {
+                                                return { channelId: $("#channelFilter").val() };
+                                            }
+                                        }
+                                    },
+                                    filter: { field: "Disabled", operator: "eq", value: false }
+                                },
+                                filter: "contains"
+                            }).data("kendoComboBox");
+                        }
+                    }
+                },
+                order: 9
+            },
+            {
+                field: "Episode_Origin", title: "@Localizer["Origin"]", width: 200, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "padding-left: 10px; text-align: center"
+                },
+                attributes: {
+                    style: "padding-left: 20px"
+                },
+                sortable: false,
+                filterable: {
+                   
+                    cell: {
+                        showOperators: false,
+                        operator: "eq",
+                        inputWidth: "100%",
+                        delay: 1000,
+                        template: function (e) {
+                            originFilter = e.element.kendoDropDownList({
+                                dataTextField: "Text",
+                                dataValueField: "Value",
+                                valuePrimitive: true,
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            dataType: "json",
+                                            url: "@Html.Raw(Url.Action("GetOptionByFieldName", new { metadataName = metadataName, fieldsetName = "Episode", fieldName = "Origin" }))"
+                                        }
+                                    }
+                                },
+                                filter: "contains"
+                            }).data("kendoDropDownList");
+                        }
+                    }
+                },
+                order: 9,
+                template: "#= RenderExtendDefault(data,'Episode_Origin')#"
             },
             {
                 field: "SubjectsName", title: "@Localizer["Subject"]", width: 100,
@@ -1430,6 +1604,9 @@
             try {
                 for (c in contentColumns) {
                     var item = contentColumns[c];
+                    if (item.Formatter == "RenderOptionMetadata" || item.Formatter == "RenderMultiOptionMetadata") {
+                        getOptionData(item.FieldName)
+                    }
                     if (item.Hidden != undefined && item.Hidden != null) {
                         if (Boolean(item.Hidden)) {
                             gridColumnsHidden.push(item.FieldName);
@@ -1453,6 +1630,9 @@
                         if (item.Hidden != undefined && item.Hidden != null) {
                             column.hidden = Boolean(item.Hidden);
                         }
+                        if (item.Style != undefined && item.Style != null) {
+                            column.attributes.style = item.Style;
+                        }
                     } else {
                         console.log(`${item.FieldName} - Column obj unavailable in this source`);
                         var obj;
@@ -1474,6 +1654,9 @@
                                 sortable: false,
                                 hidden: Boolean(item.Hidden)
                             };
+                        if (item.Style != undefined && item.Style != null) {
+                            obj.attributes.style = item.Style;
+                        }
                             if (item.Formatter != undefined && item.Formatter != null && item.Formatter.length > 0) {
                                 obj.template = item.Formatter;
                             }
@@ -1490,7 +1673,7 @@
                                     style: "text-align: center"
                                 },
                                 attributes: {
-                                    style: "text-align: center;padding: 0px !important"
+                                    style: "text-align: center;padding: 0px 1px !important"
                                 },
                                 locked: item.Locked,
                                 order: !!item.Order ? item.Order : 100,
@@ -1498,6 +1681,9 @@
                                 filterable: false,
                                 sortable: false,
                                 hidden: Boolean(item.Hidden)
+                            }
+                            if (item.Style != undefined && item.Style != null) {
+                                obj.attributes.style = item.Style;
                             }
                         }
                         gridColumns.push(obj);
@@ -1531,6 +1717,7 @@
                 var channelId = $("#channelFilter").val();
 
                 var programmeIds = [];
+            var programmeGroupIds = [];
                 var groupIds = [];
                 var subjectIds = [];
                 var filter = {};
@@ -1542,6 +1729,10 @@
                             subjectIds.push(request.filter.filters[i].value);
                         } else if (request.filter.filters[i].field == "ProgrammeName") {
                             programmeIds.push(request.filter.filters[i].value);
+                        } else if (request.filter.filters[i].field == "ProgrammeGroupName") {
+                            programmeGroupIds.push(request.filter.filters[i].value);
+                        } else if (request.filter.filters[i].field == "Episode_Origin") {
+                            filter.Origin = request.filter.filters[i].value;
                         } else if (request.filter.filters[i].field == "GroupName") {
                             groupIds.push(request.filter.filters[i].value);
                         } else if (request.filter.filters[i].field == "MaterialStatus") {
@@ -1556,6 +1747,7 @@
                 filter.ChannelId = channelId;
                 filter.ContentTypeId = contentTypeId;
                 filter.ProgrammeGroupId = programmeGroupId;
+                filter.ProgrammeGroupIds = programmeGroupIds;
 
                 let formData = new FormData(document.getElementById("advanceFilterForm"));
                 for (let entry of formData.entries()) {
@@ -1674,6 +1866,9 @@
             $("#asset-grid").data("kendoGrid").dataSource.read();
             if (typeof (refreshProgrammes) == "function") { refreshProgrammes(); }
             if (programmeFilter) { programmeFilter.dataSource.read(); }
+        if (programmeGroupFilter) { programmeGroupFilter.dataSource.read(); }
+        if (originFilter) { originFilter.dataSource.read(); }
+        if (subjectFilter) { subjectFilter.dataSource.read(); }
         });
 
         $('#filterForm').on("reset", function () {
@@ -1730,7 +1925,7 @@
                 win.focus();
             }
         })
-
+        
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
             var grid = $(".k-grid").data('kendoGrid');
@@ -1941,6 +2136,27 @@
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
     }
+    function getOptionData(fieldName) {
+        var fieldsetName = "Content";
+        var field = fieldName;
+        if (fieldName.indexOf('_') >= 0) {
+            arr = fieldName.split("_");
+            fieldsetName = arr[0];
+            field = arr[1];
+        }
+        $.ajax(
+            {
+                type: 'GET',
+                dataType: "json",
+                url: "MAM/Content/GetOptionByFieldName?metadataName=" + "@metadataName" + "&fieldsetName=" + fieldsetName + "&fieldName=" + field,
+                success: function (data) {
+                    optionData[fieldName] = data;
+                },
+                error: function (data) {
+                    console.log("Can't load option data of " + fieldName, data.Message);
+                }
+            });
+    }
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -1970,7 +2186,7 @@
     #asset-grid .k-grid-content-locked td,
     #asset-grid .k-grid-content td {
         vertical-align: middle;
-        height: 17px;
+        height: 20px;
     }
 
     #asset-grid .image-container {

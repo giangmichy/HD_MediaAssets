@@ -10,7 +10,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-        <span id="notification" style="display:none;"></span>
+                                                                <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -73,8 +73,9 @@
             }
         });
     }
-    require(['module/manager'], function (manager) {
+    require(['module/manager'], function (manager) {                      
         var duration = 0;
+        var contentTypeData = [];
         $(document).ready(function () {
             $('select[name="Workflow"]').empty();
             refreshProgrammes();
@@ -138,7 +139,13 @@
             });
         });
         var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
-        //Set value default for container
+        //Set value default for container, collection
+        $('select[name="Episode.CollectionId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select a item"]'));
+
+        $('select[name="Episode.CollectionId"]').prop("selectedIndex", 0);
         $('select[name="Episode.ContainerId"]')
             .prepend($("<option></option>")
                 .attr("value", "")
@@ -157,7 +164,6 @@
         });
         //Render collection select with container
         $('select[name="Episode.ContainerId"]').change(function () {
-
             if (metadataName === "MAM.Content") {
                 $.ajax({
                     type: "Get",
@@ -171,15 +177,14 @@
                             .append($("<option></option>")
                                 .attr("value", "")
                                 .text('@Localizer["Select a item"]'));
-                        $.each(data, function (i, e) {
-                            $('select[name="Episode.CollectionId"]')
-                                .append($("<option></option>")
-                                    .attr("value", e.Value)
-                                    .text(e.Text));
-                        });
-
-
-
+                        if (data.length > 0) {
+                            $.each(data, function (i, e) {
+                                $('select[name="Episode.CollectionId"]')
+                                    .append($("<option></option>")
+                                        .attr("value", e.Value)
+                                        .text(e.Text));
+                            });
+                        }                        
                     },
                     error: function (XMLHttpRequest, textStatus, errorThrown) {
                         alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -213,7 +218,10 @@
 
 
                     var propertiesObject = JSON.parse(data.SerializedProperties);
-                    //get value from properties of content
+                    //get value from properties of content var multiselect = $('#' + nameAttr).data("kendoMultiSelect");
+                    if (propertiesObject == null) {
+                        $('#Episode_ADDLSubGenres').data("kendoMultiSelect").value(-1);
+                    }
                     handlePropertiesObjec(propertiesObject, "content");
                     //get value from properties of content episode
                     if (data.Episode != null) {
@@ -260,7 +268,6 @@
                                     .text(e.Text));
                         });
                         require(['kendo.multiselect.min'], function () {
-
                             var multiselect = $("#Episode_ADDLSubGenres").data("kendoMultiSelect");
                             var dataSource = new kendo.data.DataSource({
                                 data: data
@@ -437,6 +444,7 @@
             let value = $('input[name="Duration"]').val();
             var timeCode = value + ".00";
             let val = Timecode.parse(timeCode);
+            $("#Episode_ContentTypes").closest(".form-group").removeClass("has-error");
             if (typeof val !== 'undefined') {
                 if (val.invalid) {
                     alert(`@Localizer["Duration invalid (Max:23:59:59)"] ${val.invalid}`);
@@ -463,11 +471,9 @@
                 console.log(attr + ":" + data[attr]);
 
                 let value = data[attr];
-
                 if (data[attr] != null) {
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
-
                     //Map Summary_VI width Description
                     if (contentCreateForm) {
 
@@ -476,7 +482,6 @@
                         }
 
                     }
-
                     if ($('#' + nameAttr).length) {
                         console.log($('#' + nameAttr));
                         if ($('#' + nameAttr).attr("auto-data") == "true") {
@@ -495,8 +500,6 @@
                                         + ' ' + val.toLocaleString(luxon.DateTime.TIME_24_SIMPLE);
                                     console.log(nameAttr + $('#' + nameAttr).val() + " " + val + "  " + display);
                                     inputDisplay.val(display);
-
-
                                 })
                             }
                             if (type === "date") {
@@ -512,150 +515,173 @@
 
 
                             }
-                            console.log("check");
+                            if (type === "checkbox") {
+                                console.log("checkbox");
+                                $('#' + nameAttr).prop('checked', data[attr]);
+                            }
                             if ($('#' + nameAttr).attr("multiple") == "multiple") {
-                                fb
+                                console.log("isSelct");
+                                console.log(data[attr]);
+                                require(['kendo.multiselect.min'], function () {
+                                    var multiselect = $('#' + nameAttr).data("kendoMultiSelect");
+                                    console.log(multiselect);
+                                    let result = value;
+                                    console.log(result);
+                                    // set the value of the multiselect.
+                                    multiselect.value(result);
+                                })
                             }
                         }
                     }
                 }
             }
-            //Show or Hide Episode
-            if (metadataName === "MAM.Content") {
-                $("fieldset[name='Episode']").hide();
-                $(".vod").hide();
-                $("input[name='VOD']").change(function () {
-                    if (this.checked) {
-                        $("fieldset[name='Episode']").show();
-                        $(".vod").show();
-                    }
+        }
+        //Show or Hide Episode and resize grid
+        var gridWidget = $("#asset-grid").data("kendoGrid");
+        let resizeObserver = new ResizeObserver(() => {
+            gridWidget.resize();
+        });
+        resizeObserver.observe($("#detailContainer")[0]);
 
-                    else {
-                        $("fieldset[name='Episode']").hide();
-                        $(".vod").hide();
-                    }
-                });
+        if (metadataName === "MAM.Content") {
+            $("#showDetail").off();
+            var open = $("#showDetail").hasClass("open");
+            if (open) {
+                $("#showDetail").removeClass("open");
+                $("#showDetail").text('@Localizer["Detail"]');
             }
-
-            //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
-
-            $("#Episode_VODFree").change(function () {
+            $("fieldset[name='Episode']").hide();
+            $(".vod").hide();           
+            gridWidget.resize();
+            $("input[name='VOD']").change(function () {
                 if (this.checked) {
-
-                    if ($('#Episode_ContentTypes').length) {
-
-                        require(['kendo.multiselect.min'], function () {
-                            var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-                            multiselect.value(-1);
-                            multiselect.enable(false);
-
-                        })
-                    }
+                    $("fieldset[name='Episode']").show();
+                    $(".vod").show();
+                    gridWidget.resize();
                 }
-                else {
-                    require(['kendo.multiselect.min'], function () {
-                        var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-                        multiselect.value(-1);
-                        multiselect.enable(true);
 
-                    })
+                else {
+                    $("fieldset[name='Episode']").hide();
+                    $(".vod").hide();
+                    gridWidget.resize();
                 }
             });
-            //auto select programme and programme when select channel
-            $('select[name="ChannelId"]').change(function () {
-                channelChange(this.value);
-            })
-            function channelChange(channelId) {
-                $.ajax({
-                    type: "GET",
-                    url: "MAM/Content/GetAllProgramme",
-                    data: { channelId: channelId },
-                    success: function (data) {
-                        console.log(data);
-                        $('select[name="ProgrammeId"]').empty();
+        }
+
+        //auto select programme and programme when select channel
+        channelChange($('select[name="ChannelId"] option:first').val());
+        $('select[name="ChannelId"]').change(function () {
+            channelChange(this.value);
+        })
+        function channelChange(channelId) {
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgramme",
+                data: { channelId: channelId },
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeId"]').empty();
+                    $('select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select Programme"]'));
+                    $.each(data, function (i, e) {
                         $('select[name="ProgrammeId"]')
                             .append($("<option></option>")
-                                .attr("value", "")
-                                .text('@Localizer["Select Programme"]'));
-                        $.each(data, function (i, e) {
-                            $('select[name="ProgrammeId"]')
-                                .append($("<option></option>")
-                                    .attr("value", e.Id.toUpperCase())
-                                    .text(e.Name));
-                        });
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-                $.ajax({
-                    type: "GET",
-                    url: "MAM/Content/GetAllProgrammeGroup",
-                    data: { channelId: channelId },
-                    async: true,
-                    success: function (data) {
-                        console.log(data);
-                        $('select[name="ProgrammeGroupId"]').empty();
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgrammeGroup",
+                data: { channelId: channelId },
+                async: true,
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="ProgrammeGroupId"]').empty();
+                    $('select[name="ProgrammeGroupId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
                         $('select[name="ProgrammeGroupId"]')
                             .append($("<option></option>")
-                                .attr("value", "")
-                                .text('@Localizer["Select a item"]'));
-                        $.each(data, function (i, e) {
-                            $('select[name="ProgrammeGroupId"]')
-                                .append($("<option></option>")
-                                    .attr("value", e.Id.toUpperCase())
-                                    .text(e.Name));
-                        });
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-            }
-            //Check start date and end date conditon
-            $("input[name='EndDate']").on("click", function () {
-                $(this).attr('min', $("#contentCreateForm input[name='StartDate']").val());
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
             });
-            $("input[name='StartDate']").on("click", function () {
-                $(this).attr('max', $("#contentCreateForm input[name='EndDate']").val());
-            });
-            $("input[name='StartDateDisplay']").change(function () {
-                $("#contentCreateForm input[name='EndDate']").attr('min', $(this).val());
-            });
-            $("input[name='EndDateDisplay']").change(function () {
-                $("#contentCreateForm input[name='StartDate']").attr('max', $(this).val());
-            });
-
-
-
-        // Validate ContentTypes
+        }
+        //Check start date and end date conditon
+        $("input[name='EndDate']").on("click", function () {
+            $(this).attr('min', $("#contentCreateForm input[name='StartDate']").val());
+        });
+        $("input[name='StartDate']").on("click", function () {
+            $(this).attr('max', $("#contentCreateForm input[name='EndDate']").val());
+        });
+        $("input[name='StartDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='EndDate']").attr('min', $(this).val());
+        });
+        $("input[name='EndDateDisplay']").change(function () {
+            $("#contentCreateForm input[name='StartDate']").attr('max', $(this).val());
+        });
+        // Validate ContentTypes        
         function onChangeSelectContentTypes() {
-            var multiselect = $("Episode_ContentTypes");
-            var selectedoptions = multiselect.val();
-            console.log("check val : ", selectedoptions)
-            if (selectedoptions && selectedoptions.length > 2) {
-                var validator = multiselect.closest("form").validate();
+            $("#Episode_ContentTypes-error").remove();
+            var group = $("#Episode_ContentTypes").closest(".form-group");
+            group.removeClass("has-error");
 
-                    validator.showErrors({
-                    "Episode_ContentTypes": `@Localizer["only choose a maximum of 2 items"]`
+            var multiselect = $("#Episode_ContentTypes");
+            var multiselectData = $("#Episode_ContentTypes").data("kendoMultiSelect");
+            var selectedoptions = multiselect.val();
+            contentTypeData = multiselectData.value();
+
+            console.log("check val : ", selectedoptions)
+            console.log("check multi : ", contentTypeData)
+            if (selectedoptions && selectedoptions.length > 2) {                           
+                $('#contentCreateForm').validate().showErrors({
+                    "Episode.ContentTypes": `@Localizer["Only choose a maximum of 2 items"]`
                 });
-                var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-                multiselect.value(-1);
+                
+                contentTypeData.pop();
+                multiselectData.value(contentTypeData);
             }
         }
 
-        require(['kendo.multiselect.min'], function () {
+        if ($("#Episode_ContentTypes").length) {
+            require(['kendo.multiselect.min'], function () {
+                if ($("input[name='Episode.VODFree']").attr("checked") === "checked") {
+                    var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
+                    multiselect.readonly(true);
+                    $("#Episode_ContentTypes_taglist .k-button").hide();
+                }
                 var multiselect = $("#Episode_ContentTypes").data("kendoMultiSelect");
-            multiselect.bind('change', onChangeSelectContentTypes);
-        })
-
-
-
-
-
-
-
+                multiselect.bind('change', onChangeSelectContentTypes);
+                multiselect.value(-1);
+                //Handle FreeContent: disable and focus  Episode.ContentTypes when check IsFree
+                $("#Episode_VODFree").change(function () {
+                    if (this.checked) {
+                        if ($('#Episode_ContentTypes').length) {
+                            multiselect.value(contentTypeData);
+                            multiselect.readonly(true);
+                            $("#Episode_ContentTypes_taglist .k-button").hide();
+                        }
+                    }
+                    else {
+                        multiselect.value(contentTypeData);
+                        multiselect.readonly(false);
+                        $("#Episode_ContentTypes_taglist .k-button").show();
+                    }
+                });
+            })
+        }
+    });
 </script>
-
-
-

@@ -32,13 +32,8 @@
             {
                 addLSubgenre = addSubgenreVal;
             }
-        }
-        
-        
+        }                
     }
-
-
-
 }
 <script>
 
@@ -57,10 +52,9 @@
 
         if (_contentOptionsSnapshot.Value.MetadataProfileSupport)
         {
-                <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault(),contentTypeId=Model.ContentTypeId})'><i class="icon icon-layout"></i></a>
+                            <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault(),contentTypeId=Model.ContentTypeId})'><i class="icon icon-layout"></i></a>
 
         }
-
 
         await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
     { "Mode", mode} });
@@ -77,7 +71,7 @@
             <button id="create-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
             <button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
 
-            @if (_contentOptionsSnapshot.Value.ContentClone.Enabled)
+            @if (_contentOptionsSnapshot.Value.ContentClone.Enabled && metadataName == "MAM.Content")
             {
                 <button id="clone-btn" @disableRead type="button" @disableEdit title="" class="btn btn-primary-outline"><span class="icon icon-docs"></span> @Localizer["Clone"] </button>
             }
@@ -92,54 +86,56 @@
                         if (string.IsNullOrEmpty(defaultUpload?.DisplayName))
                         {
 
-                                <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
+                                            <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
                         }
                         else
                         {
-                                <a @disableRead href="#" class="btn btn-primary-outline"
-                                   data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
-                                    <span class="icon icon-action-upload"></span>
-                                    @(defaultUpload.DisplayName)
-                                </a>
-                                <button @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
-                                        class="btn btn-primary-outline" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
-                                    <span class="caret"></span>
-                                    <span class="sr-only">@Localizer["Upload options"]</span>
-                                </button>
-                                <ul @disableRead id="upload-menu" class="dropdown-menu">
-                                    @{
+                                            <a @disableRead href="#" class="btn btn-primary-outline"
+                                                data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
+                                                <span class="icon icon-action-upload"></span>
+                                                @(defaultUpload.DisplayName)
+                                            </a>
+                                            <button @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
+                                                    class="btn btn-primary-outline" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
+                                                <span class="caret"></span>
+                                                <span class="sr-only">@Localizer["Upload options"]</span>
+                                            </button>
+                                            <ul @disableRead id="upload-menu" class="dropdown-menu">
+                                                @{
                                     if (Model.UploadTypes != null)
                                     {
                                         foreach (var upload in Model.UploadTypes)
                                         {
-                                                    <li><a href="#" data-id="@Model.Id" data-name="@upload.Name" data-uploadtype="@upload.Id" data-assettype="@upload.AssetTypeId" data-isoverwrite="@upload.IsOverwite.ToString().ToLower()">@upload.DisplayName</a></li>
+                                                                            <li><a href="#" data-id="@Model.Id" data-name="@upload.Name" data-uploadtype="@upload.Id" data-assettype="@upload.AssetTypeId" data-isoverwrite="@upload.IsOverwite.ToString().ToLower()">@upload.DisplayName</a></li>
                                         }
                                     }
-                                    }
-                                </ul>
+                                                }
+                                            </ul>
                         }
                     }
-
                 </div>
             }
             else
             {
                 <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline @(Model.Uploadable ? "" : "disabled")" @(Model.Uploadable ? "" : "disabled") data-id="@Model.Id"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
-                <button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
+                @if (metadataName == "MAM.Content")
+                {
+                    <button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
+                }
             }
-            <button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
-            @*<button id="viewdoc-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewDocsWindow"><span class="icon icon-eye"></span> @Localizer["View Documents"] </button>*@
+            @if (metadataName == "MAM.Content")
+            {
+                <button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
+            }
             <button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
-            <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline hidden-xs"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
-            @*<button id="btnOpenOTT" type="button" data-id="@Model.Id" class="btn btn-success-outline">
-            <span class="icon icon-mobile"></span>@Localizer["OTT"]
-            </button>
-            <button id="btnOpenEpisode" type="button" data-id="@Model.Id" class="btn btn-success-outline">
-            <span class="icon icon-menu"></span>@Localizer["Episode"]
-            </button>*@
-            <button @disableRead id="btnOpenMetadata" type="button" data-id="@Model.Id" class="btn btn-success-outline hidden-xs">
-                <span class="icon icon-menu"></span>@Localizer["Metadata"]
-            </button>
+            @if (metadataName == "MAM.Content")
+            {
+                <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline hidden-xs"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
+
+                <button @disableRead id="btnOpenMetadata" type="button" data-id="@Model.Id" class="btn btn-success-outline hidden-xs">
+                    <span class="icon icon-menu"></span>@Localizer["Metadata"]
+                </button>
+            }            
         </div>
 
     </div>
@@ -178,47 +174,84 @@
             contentTypeId: "@Model.ContentTypeId"
         });
 
-
-
+        //Fill value when can't load option from metadata
         $('select[name="Episode.CollectionId"]')
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
-
+        if ($('select[name="Episode.CollectionId"] option[selected="selected"]').val() == undefined) {
+            $('select[name="Episode.CollectionId"] option').first().attr('selected', 'selected');
+        }
         $('select[name="Episode.ContainerId"]')
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
-
+        if ($('select[name="Episode.ContainerId"] option[selected="selected"]').val() == undefined) {
+            $('select[name="Episode.ContainerId"] option').first().attr('selected', 'selected');
+        }
+        $('select[name="ProgrammeGroupId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select a item"]'));
+        if ($('select[name="ProgrammeGroupId"] option[selected="selected"]').val() == undefined) {
+            $('select[name="ProgrammeGroupId"] option').first().attr('selected', 'selected');
+        }
+        $('select[name="ProgrammeId"]')
+            .prepend($("<option></option>")
+                .attr("value", "")
+                .text('@Localizer["Select a item"]'));
+        if ($('select[name="ProgrammeId"] option[selected="selected"]').val() == undefined) {
+            $('select[name="ProgrammeId"] option').first().attr('selected', 'selected');
+        }
         $(document).ready(function () {
             //hide VOD
-            var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
-            if (metadataName === "MAM.Content") {
-                $("#VOD").removeAttr('disabled');
-                $("fieldset[name='Episode']").hide();
-                $(".vod").hide();
-                $(".panel-default").css("overflow", "hidden");
+            let resizeObserver = new ResizeObserver(() => {
+                $("#asset-grid").data("kendoGrid").resize();
+            });
+            resizeObserver.observe($("#detailContainer")[0]);
 
-                if ($("input[name='VOD']").attr("checked") === "checked") {
-                    $("fieldset[name='Episode']").show();
-                    $(".vod").show();
-                    $(".panel-default").css("overflow", "auto");
+            var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
+            var open = $("#showDetail").hasClass("open");
+
+            if (metadataName === "MAM.Content") {
+                if (!open) {
+                    $("fieldset[name='Episode']").hide();
+                    $(".vod").hide();
                 }
-                $("input[name='VOD']").change(function () {
-                    if (this.checked) {
-                        $("fieldset[name='Episode']").show();
-                        $(".vod").show();
-                        $(".panel-default").css("overflow", "auto");
-                    }
-                    else {
-                        $("fieldset[name='Episode']").hide();
-                        $(".vod").hide();
-                        $(".panel-default").css("overflow", "hidden");
-                    }
+                var gridWidget = $("#asset-grid").data("kendoGrid");
+                if (gridWidget) {
+                    gridWidget.resize();
+                }
+               
+                var detailBtn = $("#showDetail");
+                detailBtn.unbind("click");
+                detailBtn.on("click", function (e) {
+                    e.preventDefault();
+                    var link = $(this);
+                    $("fieldset[name='Episode']").toggle(function () {
+                        let gridWidget = $("#asset-grid").data("kendoGrid");
+                        if ($(this).is(":visible")) {
+                            link.text('@Localizer["Hide"]');
+                            showDetail = true;
+                            link.addClass("open");
+                            gridWidget.resize()
+                        }
+                        else {
+                            link.text('@Localizer["Detail"]');
+                            showDetail = false;
+                            link.removeClass("open");
+                            gridWidget.resize()
+                        }
+                    });
+                    $(".vod").toggle();
+                    // if (!open) {
+                    //     $("#VOD").removeAttr('disabled');
+                    //     $("fieldset[name='Episode']").hide();
+                    //     $(".vod").hide();
+                    //     $(".panel-default").css("overflow", "hidden");
+                    // }
                 });
             }
-
-
 
             require(['kendo.multiselect.min'], function () {
                 console.log("init value for ADDLGenre");
@@ -237,10 +270,11 @@
                     dataADDL = JSON.parse(dataADDL);
                     console.log(dataADDL);
                     multiselect.value(dataADDL);
-
                 }
-
-
+                //hide content type if VOD free check
+                if ($("input[name='Episode.VODFree']").attr("checked") === "checked") {
+                    $("#Episode_ContentTypes_taglist .k-button").hide();
+                }
             });
 
             if (!$("#contentDetailForm [name=Workflow]").val()) {

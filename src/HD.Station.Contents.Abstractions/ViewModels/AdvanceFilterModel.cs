@@ -20,12 +20,13 @@ namespace HD.Station.Contents.Models
         public DateTimeOffset? EndBroadcastDate { get; set; }
         public Guid[]? SubjectIds { get; set; }
         public Guid[]? ProgrammeIds { get; set; }
+        public Guid[]? ProgrammeGroupIds { get; set; }
         public Guid[]? GenreIds { get; set; }
         public Guid[]? GroupIds { get; set; }
         public Guid? ChannelId { get; set; }
         public Guid? ContentTypeId { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
-
+        public string? Origin {  get; set; }
         public ContentEpisode ContentEpisode { get; set; }
         public OTT OTT { get; set; }
         public ContentFilterProfile FilterProfile { get; set; }

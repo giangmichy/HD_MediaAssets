@@ -1,0 +1,98 @@
+﻿body {
+    font-size: 12px !important;
+}
+
+.media-object {
+    height: 20px;
+}
+
+#asset-grid table td {
+    height: 20px !important;
+    padding: 2px 10px !important;
+}
+/*list content*/
+#asset-grid table tr {
+    height: 20px !important;
+}
+#asset-grid table th {
+    padding-right: 1px !important;
+}
+#asset-grid table .checkbox {
+    height: 20px !important;
+}
+
+#AdvanceFilterModel .form-group {
+    margin-left: 2px;
+}
+
+#asset-grid .k-grid.grid-sm .k-grid-header .k-filter-row th .k-picker-wrap,
+.k-grid.grid-sm .k-grid-header .k-filter-row th .k-numeric-wrap,
+.k-grid.grid-sm .k-grid-header .k-filter-row th .k-dropdown-wrap,
+.k-grid.grid-sm .k-grid-header .k-filter-row th .k-button,
+.k-grid.grid-sm .k-grid-header .k-filter-row th .k-autocomplete {
+    height: 20px !important;
+}
+#asset-grid .k-grid-content-locked td, #asset-grid .k-grid-content td{
+    height: 20px !important;
+}
+.grid-sm .k-filtercell input {
+    height: 20px !important;
+}
+/*detai content*/
+#detailContainer .panel-heading {
+    padding: 3px 15px;
+}
+
+#detailContainer .heading-item {
+    margin-top: 3px;
+}
+
+#detailContainer .form-group {
+    padding: 1px;
+    margin-bottom: 3px;
+}
+
+#detailContainer .custom-control-indicator {
+    margin-top: 2px;
+}
+
+#detailContainer .form-group .checkbox {
+    padding-top: 0;
+    height: 22px;
+    min-height: 22px;
+}
+
+#detailContainer .form-control:not(textarea) {
+    height: 22px !important;
+    font-size: 12px;
+}
+
+#detailContainer .btn, #filterForm .btn {
+    font-size: 12px;
+    padding: 3px 10px;
+}
+
+textarea {
+    height: 22px;
+}
+
+.form-control.form-sm.k-multiselect .k-multiselect-wrap, form.form-sm .form-control.k-multiselect .k-multiselect-wrap {
+    min-height: 22px !important;
+}
+.k-multiselect > .k-multiselect-wrap > .k-i-close{
+    top: 3.5px;
+}
+.lable {
+    display: inline-block;
+}
+/**/
+#filterForm {
+    .form-group, .form-control{
+    height: 22px !important;
+    padding: 2px;
+    font-size: 12px
+    }
+}
+.field-validation-error{
+    float: left;
+}

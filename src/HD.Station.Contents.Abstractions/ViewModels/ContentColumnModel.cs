@@ -14,5 +14,6 @@ namespace HD.Station.Contents
         public bool Hidden { get; set; }
         public bool ContentField { get; set; } = true;
         public int? Order { get; set; }
+        public string Style { get; set; }
     }
 }

@@ -31,7 +31,7 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
                 dataSource: {
                     transport: {
                         read: {
-                            url: "MAM/Content/GetAllAssetForGrid",
+                            url: "MAM/Content/GetAllAssetForGrid_Kplus",
                             dataType: "JSON",
                             type: "POST",
                             data: _this.configs.filterData// { filterText: _this.configs.filterText, filterVal: _this.configs.filterVal, createdDate: _this.configs.createdDate, broadcastDate: _this.configs.broadcastDate, startDate: _this.configs.startDate, endDate: _this.configs.endDate, startBroadcastDate: _this.configs.startBroadcastDate, endBroadcastDate: _this.configs.endBroadcastDate }
@@ -101,9 +101,9 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
                 mobile: "true",
                 columnMenu: true,
                 pageable: {
-                    pageSize: 20,
+                    pageSize: 50,
                     refresh: true,
-                    pageSizes: [10, 15, 20, 25, 30, 50],
+                    pageSizes: [25, 50, 100],
                     buttonCount: 5
                 },
                 settings: {
@@ -118,7 +118,6 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
                 } else {
                     $("#asset-grid tr").removeClass("k-state-selected");
                     $('tr').find('[type=checkbox]').prop('checked', false);
-
                 }
             });
         },
@@ -127,7 +126,6 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
 
             var dataItems = grid.dataSource.data();
             console.log("onGridBound: ", dataItems, grid.options.settings.dataItemId);
-
             document.loadDetails = true;
             grid.options.settings.lastBound = new Date();
             document.nonBlockUI = false;
@@ -161,7 +159,6 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
 
             $("#asset-grid tbody [draggable]").removeAttr("draggable");
             $("#asset-grid tbody tr.k-state-selected").attr("draggable", "true");
-
 
             console.log("onGridChange", this, document.loadDetails);
             var select = this.select();

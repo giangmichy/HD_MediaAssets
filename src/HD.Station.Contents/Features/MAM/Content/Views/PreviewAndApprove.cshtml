@@ -13,6 +13,7 @@
     var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
     var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
     var sensitiveEnable = _optionsSnapshot.Value.IsEnabledSensitiveSceneDetect;
+    var autoLoad = _optionsSnapshot.Value.ContentUIOptions.AutoLoadPreview;
 }
 <head>
 
@@ -429,7 +430,22 @@
                 dataSource: assetDataSource,
                 autoBind: false,
                 template: kendo.template($("#assetTemplate").html()),
-                selectable: "multiple"
+                selectable: "multiple",
+                dataBound: function (e) {
+                    try {
+                        var items = this.dataSource.data();
+                        if (items.length > 0 && '@autoLoad' == 'True') {
+                            var listView = e.sender;
+                            var firstItem = listView.element.children().first();
+                            listView.select(firstItem);
+                            //e.sender.select(listView.element[0]);
+                            _assetId = items[0].Id;
+                            AccessMedia();
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                }
             }).data("kendoListView");
             InitAssetListEvent();
         }
@@ -655,7 +671,19 @@
                             return kendo.template($("#status-template").html())({ approvalState: dataItem.ApprovalState });
                         }
                     },
-                ]
+                ],
+                dataBound: function (e) {
+                    try {
+                        var items = this.dataSource.data();
+                        if (items.length > 0 && '@autoLoad' == 'True') {
+                            e.sender.select("tr:eq(0)");
+                            _assetId = items[0].Id;
+                            AccessMedia();
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                }
             }).data("kendoGrid");
 
             InitAssetGridEvent();

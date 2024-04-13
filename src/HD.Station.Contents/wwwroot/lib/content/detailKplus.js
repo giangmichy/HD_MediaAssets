@@ -151,7 +151,7 @@ define(['module/manager', 'kendo.all.min'], function (manager) {
             $.ajax(
                 {
                     type: 'GET',
-                    url: contentDetail.configs.basePath + 'MAM/Content/Delete/' + _this.configs.contentId,
+                    url: contentDetail.configs.basePath + 'MAM/Content/Delete_Kplus/' + _this.configs.contentId,
                     //data: { id: contentDetail.configs.contentId },
                     success: function (response) {
                         console.log("get delete form ok");

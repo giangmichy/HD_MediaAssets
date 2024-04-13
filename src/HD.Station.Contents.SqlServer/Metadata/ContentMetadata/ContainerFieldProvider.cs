@@ -47,7 +47,9 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
             var contentTypeId = Options.ContentTypes.DicValue != null && Options.ContentTypes.DicValue.ContainsKey("MAM.ContentContainer") ? Options.ContentTypes.DicValue["MAM.ContentContainer"].Id : null;
-            var cTIds = (await _contentsManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && (mode != FormMode.Create && m.ProgrammeId== programmeId)).OrderBy(a => a.Name);
+            var cTIds = (await _contentsManager.QueryAsync())
+                .Where(m => m.ContentTypeId == contentTypeId && (mode != FormMode.Create && m.ProgrammeId== programmeId) && m.Status != MediaStatus.Removed)
+                .OrderByDescending(a => a.CreatedDate);
             IEnumerable<ValueOption> wfSelectItems = null;
             if (cTIds.Any())
             {
@@ -59,7 +61,6 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
 
                 List<ValueOption> wfListItems = null;
                 wfListItems = wfSelectItems.ToList();
-                wfListItems.Insert(0, new ValueOption { Value = "", Text = "Select a item" });
 
                 return wfListItems;
             }

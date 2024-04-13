@@ -34,10 +34,10 @@ namespace HD.Station.Contents {
         public static Dictionary<string, string> ObjectToDictionary(object obj, string name)
         {
             Dictionary<string, string> ret = new Dictionary<string, string>();
-            foreach (PropertyInfo prop in obj.GetType().GetProperties())
+            foreach (PropertyInfo prop in obj.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0))
             {
                 string propName = prop.Name;
-                var val = obj.GetType().GetProperty(propName).GetValue(obj, null);
+                var val = prop.GetValue(obj, null);
                 if (val != null)
                 {
                     ret.Add(name + propName, val.ToString());

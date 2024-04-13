@@ -19,6 +19,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public Guid Id { get; set; }
         public string Code { get; set; }
         public string Name { get; set; }
+        public string TitleVI { get; set; }
         public long Duration { get; set; }
         public string? DurationStr
         {
@@ -36,6 +37,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public string? ModifiedUser { get; set; }
         public Guid ProgrammeId { get; set; }
         public string? ProgrammeName { get; set; }
+        public string? ProgrammeGroupName {  get; set; }
         public string? Description { get; set; }
         public MediaStatus Status { get; set; }
         public bool HasActiveAsset { get; set; }

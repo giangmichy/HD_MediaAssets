@@ -2,6 +2,7 @@
     Layout = null;
     var disabledAll = ((Model?.Allowed?.Any() ?? false) || (Model?.AdminAllowed?.Any() ?? false)) ? "" : "disabled";
     var forceDeleteDisabled = (Model?.ForceDeleteAllowed ?? false) ? "" : "disabled";
+    var isKplus = Model?.IsKplusView ?? false;
 }
 @model ContentDeleteMultipleViewModel
 <div class="modal-header flex-0">
@@ -20,13 +21,13 @@
                     var disabled = allowed || adminAllowed ? "" : "disabled";
                     var check = allowed || adminAllowed ? "checked" : "";
 
-                    <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
-                        <label>
-                            <input name="ids[]" @disabled @check @(allowed? "data-allowed":"") @(adminAllowed? "data-admin-allowed":"") value="@content.Id" type="checkbox">
-                            <span class="custom-control-indicator" style="top: -1px;"></span>
-                            @content.Code - @content.Name
-                        </label>
-                    </div>
+                        <div class="checkbox custom-control custom-checkbox m-b-0 m-l">
+                            <label>
+                                <input name="ids[]" @disabled @check @(allowed? "data-allowed":"") @(adminAllowed? "data-admin-allowed":"") value="@content.Id" type="checkbox">
+                                <span class="custom-control-indicator" style="top: -1px;"></span>
+                                @content.Code - @content.Name
+                            </label>
+                        </div>
                 }
             }
         </div>
@@ -48,14 +49,14 @@
               
                     @{ if (Model?.Templates != null) {
                             foreach (var option in Model.Templates) {
-                        <div class="radio">
-                            <label>
-                                <input type="radio" name="JobTemplateId" value="@option.Id" disabled style="margin-top: 2px;"/>
-                                @Localizer[option.Name]
-                            </label>
-                            <br />
-                            <label class="text-muted">@option.Description</label>
-                        </div>
+                            <div class="radio">
+                                <label>
+                                    <input type="radio" name="JobTemplateId" value="@option.Id" disabled style="margin-top: 2px;"/>
+                                    @Localizer[option.Name]
+                                </label>
+                                <br />
+                                <label class="text-muted">@option.Description</label>
+                            </div>
                                 } }
                         }
             </div>
@@ -87,6 +88,19 @@
 
 <script>
     require(['module/manager'], function (manager) {
+        var action = "Index"
+        var handler = "Detail"
+        var metadataName = '@Html.Raw(_options.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model?.Contents?.FirstOrDefault()?.ContentTypeId).Key ?? "MAM.Content")';
+        if ("@isKplus" == "True") {
+            action = "Index_2";
+            handler = "Detail_Kplus";
+        }
+        if (metadataName == "MAM.ContentCollection") {
+            action = "Collection_Index";
+        }
+        if (metadataName == "MAM.ContentContainer") {
+            action = "Container_Index";
+        }
         var notification = $("#notification").kendoNotification().data("kendoNotification");
 
         $("#delete-multiple-form input[name=ForceDelete]").change(function () {
@@ -131,11 +145,11 @@
                                 grid.dataSource.read();
                             }
                         }, 300);
-                        $("#detail-partial").load("MAM/Content/Detail?ContentTypeId="+'@Model?.Contents.FirstOrDefault()?.ContentTypeId', function () {
+                        $("#detail-partial").load("MAM/Content/"+handler+"?ContentTypeId="+'@Model?.Contents.FirstOrDefault()?.ContentTypeId', function () {
                             $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                         });
                         var stateObj = { id: "" };
-                        history.pushState(stateObj, "Content Management", "MAM/Content/Index?ContentTypeId="+'@Model?.Contents.FirstOrDefault()?.ContentTypeId');
+                        history.pushState(stateObj, "Content Management", "MAM/Content/"+action+"?ContentTypeId="+'@Model?.Contents.FirstOrDefault()?.ContentTypeId');
                     }
                     else {
                         alert(response.Message);

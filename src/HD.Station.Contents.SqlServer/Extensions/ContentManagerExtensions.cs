@@ -35,30 +35,45 @@ namespace HD.Station.Contents.SqlServer
             }
             var subjectIds = model.SubjectIds ?? new Guid[0];
             var programmeIds = model.ProgrammeIds ?? new Guid[0];
-
+            var programmeGroupIds = model.ProgrammeGroupIds ?? new Guid[0];
+            
             var groupIds = model.GroupIds ?? new Guid[0];
             var channelId = model.ChannelId;
-
+            var origin = model.Origin;
             var subjects = contentsDbContext.ContentSubjects;
             var channelProgrammes = contentsDbContext.ProgrammeChannels;
-
+            var programmeGIds = new Guid[0];
+            if (programmeGroupIds.Length > 0)
+            {
+                var programmesData = contentsDbContext.Programmes;
+                programmeGIds = programmesData.Where(p => programmeGroupIds.Contains(p.ProgrammeGroupId ?? Guid.Empty)).Select(p => p.Id).ToArray();
+            }
             contents = contents.Where(content => subjectIds.Length == 0
                                                 || subjects.Where(cs => cs.ContentId == content.Id && subjectIds.Contains(cs.SubjectId)).Count() > 0)
                                 .Where(content => programmeIds.Length == 0 || programmeIds.Contains(content.ProgrammeId))
-                                           .Where(content => !content.OUId.HasValue || groupIds.Length == 0 || groupIds.Contains(content.OUId.Value));
+                                .Where(content => programmeGroupIds.Length == 0 || (programmeGIds.Length > 0 && programmeGIds.Contains(content.ProgrammeId)))
+                                .Where(content => !content.OUId.HasValue || groupIds.Length == 0 || groupIds.Contains(content.OUId.Value));
             if (channelId.HasValue && !programmeIds.Any())
             {
                 var programmes = channelProgrammes.Where(c => c.ChannelId == channelId.Value)
                         .Select(c => c.ProgrammeId);
                 contents = contents.Where(c => programmes.Contains(c.ProgrammeId));
             }
-
+           
             if (model.GenreIds?.Any() ?? false)
             {
                 var genreIds = model.GenreIds;
                 contents = contents.Where(c => c.ContentGenres.Any(cg => genreIds.Contains(cg.GenreId)));
             }
-
+            if (origin != null)
+            {
+                var episodes = contentsDbContext.ContentEpisodes.Where(e => e.SerializedProperties.Contains("Origin") && e.SerializedProperties.Contains(origin) && contents.Select(c => c.Id).Contains(e.Id));
+                if (episodes.Any())
+                {
+                    var episodeIds = episodes.ToList().Where(e => e.Properties["Origin"].ToString() == origin).Select(e => e.Id);
+                    contents = contents.Where(c => episodeIds.Contains(c.Id));
+                }
+            }
             #region Tested
             // var json = "{\"condition\": \"or\", \"rules\": [{\"field\": \"Episode.Director\", \"operator\":\"contains\", \"type\":\"string\",\"value\":\"dung\"},{\"field\": \"Description\", \"operator\":\"contains\", \"type\":\"string\",\"value\":\"dung\"}]}";
 

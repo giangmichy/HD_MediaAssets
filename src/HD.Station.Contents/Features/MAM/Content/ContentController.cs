@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -87,6 +88,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         private INotificationService _notificationService;
 
         private readonly IStateProvider _stateProvider;
+        private readonly Station.Metadata.IDataFieldModelManager _dataFieldManager;
         private readonly IOptionsSnapshot<AssetOptions> _assetOptionsSnapshot;
         private AssetOptions AssetOptions => _assetOptionsSnapshot.Value;
 
@@ -117,8 +119,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
             IWorkflowStore workflowStore,
             SceneManager sceneManager,
             ISceneCaptionStore sceneCaptionStore,
-            INotificationService notificationService
-            , IOptionsSnapshot<AssetOptions> assetOptionsSnapshot,
+            Station.Metadata.IDataFieldModelManager dataFieldManager,
+            INotificationService notificationService,
+            IOptionsSnapshot<AssetOptions> assetOptionsSnapshot,
             IOptionsSnapshot<ContentOptions> contentOptionsSnapshot
             )
         {
@@ -148,6 +151,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _uploadTypeProvider = uploadTypeProvider;
             _workflowStore = workflowStore;
             _sceneCaptionStore = sceneCaptionStore;
+            _dataFieldManager = dataFieldManager;
             _stateProvider = serviceProvider.GetService<IStateProvider<AssetMaterialModel>>();
             _notificationService = notificationService;
             _assetOptionsSnapshot = assetOptionsSnapshot;
@@ -1065,29 +1069,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> DetailAsync(Guid id, Guid? contentTypeId, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
-
-            var (state, contentType) = (await _contentManager.GetByIdAsync(id));
-
-            //if (contentType != null)
-            //{
-            //    var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
-            //    if (espisode != null)
-            //    {
-            //        contentType.Episode = espisode;
-
-            //    }
-            //}
-
+           
             var viewModel = new ContentDetailViewModel()
             {
-                Id = id,
-                ContentTypeId = (contentType != null) ? contentType.ContentTypeId : contentTypeId
+                Id = id
             };
             try
             {
                 if (id != Guid.Empty)
                 {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
+                    var content = await store.Query().FirstOrDefaultAsync(c => c.Id == id);
+                    viewModel.ContentTypeId = (content != null) ? content.ContentTypeId : contentTypeId;
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
                     );
@@ -1258,7 +1250,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpGet]
         [Permission("Delete")]
-        public async Task<IActionResult> DeleteMultipleAsync([FromQuery] Guid[] ids)
+        public async Task<IActionResult> DeleteMultipleAsync([FromQuery] Guid[] ids, [FromQuery] bool? isKplusView)
         {
             try
             {
@@ -1298,7 +1290,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     ForceDeleteMessage = message,
                     Templates = templates,
                     Allowed = allowed,
-                    AdminAllowed = adminAllowed
+                    AdminAllowed = adminAllowed,
+                    IsKplusView = isKplusView ?? false
                 });
             }
             catch (Exception)
@@ -1744,12 +1737,16 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpGet]
         [Permission(nameof(Create))]
-        public async Task<JsonResult> GetAllProgrammeAsync(Guid? channelId)
+        public async Task<JsonResult> GetAllProgrammeAsync(Guid? channelId, Guid? programmeGroupId)
         {
             var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
             if (channelId.HasValue)
             {
                 query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            if (programmeGroupId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeGroupId == programmeGroupId.Value);
             }
             var result = query.OrderBy(a => a.Name);
 
@@ -2813,7 +2810,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentContainer")).Value.Id;
             if (contentTypeId != null)
             {
-                var content = (await _contentManager.QueryAsync()).Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId).OrderByDescending(m => m.CreatedDate).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                var content = (await _contentManager.QueryAsync())
+                    .Where(m => m.ProgrammeId == programmeId && m.ContentTypeId == contentTypeId && m.Status != MediaStatus.Removed)
+                    .OrderByDescending(m => m.CreatedDate)
+                    .Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                 return Json(content);
             }
 
@@ -2827,26 +2827,35 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("Index")]
         public async Task<IActionResult> GetCollectionsByContainerIdAsync(Guid id)
         {
-            var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentCollection")).Value.Id;
-
-            //&& m.Properties["ContainerId"]
-
-            var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable().Where(m => (m.Properties.ContainsKey("ContainerId") && (Guid)m.Properties["ContainerId"] == id)).Select(m => m.Id);
-            if (collectionIds.Any())
+            try
             {
-                var collectionList = (await _contentManager.QueryAsync()).Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id)).OrderByDescending(m => m.CreatedDate).Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
-                return Json(collectionList);
+                var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentCollection")).Value.Id;
+                //var collectionId = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Id == Guid.Parse("F3D75EFD-B0B6-4CCE-808E-D0B034C18285"));
+                //var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable()
+                //    .Where(m => (m.Properties.ContainsKey("ContainerId") && Guid.Parse(m.Properties["ContainerId"].ToString() == "" ? Guid.Empty.ToString() : m.Properties["ContainerId"].ToString()) == id))
+                //    .Select(m => m.Id);
+                var collections = (await _contentEpisodeManager.QueryAsync())//.AsEnumerable()
+                    .Where(m => m.SerializedProperties.Contains("ContainerId") && m.SerializedProperties.Contains(id.ToString().ToUpper()))//&& m.SerializedProperties.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase)
+                    .ToList();
+                var collectionIds = collections.Where(m => m.Properties.ContainsKey("ContainerId") && Guid.Parse(m.Properties["ContainerId"].ToString() == "" ? Guid.Empty.ToString() : m.Properties["ContainerId"].ToString()) == id).Select(m => m.Id);
+                if (collectionIds.Any())
+                {
+                    var collectionList = (await _contentManager.QueryAsync())
+                        .Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id) && m.Status != MediaStatus.Removed)
+                        .OrderByDescending(m => m.CreatedDate)
+                        .Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
+                    return Json(collectionList);
+                }
+
+
+                return Json(new List<SelectList>());
             }
-
-
-            return Json(new[] { new SelectListItem { } });
-
-
-
-
+            catch(Exception ex) {
+                return BadRequest(ex);
+            }
         }
         [HttpGet]
-        [Permission(nameof(Create))]
+        [Permission("Index")]
         public async Task<JsonResult> GetAllProgrammeGroupAsync(Guid? channelId, Guid? programmeId)
         {
             var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
@@ -2864,42 +2873,198 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var result = group.OrderBy(a => a.Name);
             return Json(result);
         }
-        [HttpGet]
 
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> GetOptionByFieldNameAsync(string metadataName, string fieldsetName, string fieldName,
+            [FromServices] IMetadataProvider metadataProvider)
+        {
+            try
+            {                
+                var fieldsets = await metadataProvider.GetMetadataFieldSetsAsync(metadataName, new Content(), null, FormMode.Details);
+                var fieldset = fieldsets.Fieldsets.FirstOrDefault(f => f.Name == fieldsetName);
+                var fieldModel = fieldset?.MetadataFields.Where(m => m.DataField.Name == fieldName).FirstOrDefault();
+                if (fieldModel != null)
+                {
+                    var datafieldmodel = (await _dataFieldManager.QueryAsync()).Where(m => m.Id == fieldModel.DataFieldModel.Id).FirstOrDefault();
+                    var test = datafieldmodel?.SerializedValueOptions;
+                    var option = fieldModel.DataFieldModel.SerializedValueOptions;
+                    var data = JsonConvert.DeserializeObject<List<OriginModel>>(option);
+                    return Json(data);
+                }
+                return Json(new List<OriginModel>());
+            }
+            catch
+            {
+                return BadRequest();
+            }
+        }
         #endregion
-        #region  Kplus
+        #region  Kplus       
+        [HttpPost]
+        [Permission("Index")]
+        public async Task<IActionResult> GetAllAssetForGrid_KplusAsync([DataSourceRequest] DataSourceRequest request,
+            AdvanceFilterModel model,
+            [FromServices] IMetadataProvider metadataProvider,
+            [FromServices] ContentsDbContext contentsDbContext
+            )
+        {
+            try
+            {
+                await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
+
+                var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
+                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+               
+
+                if (model.ProgrammeGroupId.HasValue)
+                {
+                    var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
+                    .Where(p => !p.Disabled)
+                    .Where(p => !model.ChannelId.HasValue || p.ProgrammeChannels.Any(pc => pc.ChannelId == model.ChannelId.Value));
+                    var programmeIds = programmes.Select(a => a.Id);
+                    contents = contents.Where(m => programmeIds.Contains(m.ProgrammeId));
+                }
+                var vm = from c in contents
+                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                         from p in cpjoin.DefaultIfEmpty()
+                         select new ContentVM
+                         {
+                             Id = c.Id,
+                             Name = c.Name,
+                             Code = c.Code,
+                             Description = c.Description,
+                             ContentTypeId = c.ContentTypeId,
+                             ContentTypeName = c.ContentType.Name ?? "",
+                             ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                             ProgrammeName = p.Name ?? "",
+                             ProgrammeId = c.ProgrammeId,
+                             Archived = c.Archived,
+                             Duration = c.Duration,
+                             Status = c.Status,
+                             Revision = c.Revision,
+                             CreatedUser = c.CreatedUser,
+                             ModifiedUser = c.ModifiedUser,
+                             CreatedDate = c.CreatedDate,
+                             BroadcastDate = c.BroadcastDate,
+                             OUId = c.OUId,
+                             Group = c.Group,
+                             RemovedUser = c.RemovedUser,
+                             RemovedDate = c.RemovedDate,
+                             ContentEpisode = c.Episode,
+                             OTT = c.OTT,
+                             SerializedProperties = c.SerializedProperties
+                         };
+                var vmTitle = vm.ToList().Select(c =>
+                {
+                    c.TitleVI = c.Properties["TitleVI"]?.ToString() ?? "";
+                    return c;
+                });
+                if (request.Filters.Count > 0)
+                {
+                    request.Filters.ExcludeMember("SubjectsName");
+                    request.Filters.ExcludeMember("ProgrammeName");
+                    request.Filters.ExcludeMember("ProgrammeGroupName");
+                    request.Filters.ExcludeMember("MaterialStatus");
+                    request.Filters.ExcludeMember("GroupName");
+                    request.Filters.ExcludeMember("Episode_Origin");
+                }
+
+                var dataSourceResult = await vmTitle.ToDataSourceResultAsync(request);
+
+                if (dataSourceResult.Data is IEnumerable<ContentVM> data)
+                {
+                    try
+                    {
+                        var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;
+                        if (assetTypeFinal == Guid.Empty)
+                        {
+                            _logger.LogWarning("Missing config for AssetOptions.AssetTypes(.Final)");
+                        }
+                        var contentIds = data.Select(c => c.Id);                     
+                        var activeAssets = (await _activeAssetStore.FindAllAsync(a =>
+                            contentIds.Contains(a.ContentId)
+                            && (a.AssetTypeId == assetTypeFinal || (Options.AssetTypes.Broadcast != null && Options.AssetTypes.Broadcast.Contains(a.AssetTypeId)))
+                            && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
+                        )).Select(a => a.ActiveAsset);
+
+                        var contentSubjects = _contentSubjectStore.Query()
+                            .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
+                        dataSourceResult.Data = data.Select(c =>
+                        {
+                            var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
+                            c.PackageSize = asset?.PackageSize ?? 0;
+                            c.HasActiveAsset = asset != null;
+                            c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
+                            if (c.OTT != null)
+                            {
+                                foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
+                                {
+                                    c.Properties.Add(item.Key, item.Value);
+
+                                }
+                            }
+
+                            if (c.ContentEpisode != null)
+                            {
+                                foreach (var item in ObjectUtil.ObjectToDictionary(c.ContentEpisode, "Episode_"))
+                                {
+                                    if (!item.Key.Contains("Properties") && !item.Key.Contains("SerializedProperties") && item.Value != null)
+                                    {
+                                        c.Properties.Add(item.Key, item.Value.ToString());
+                                    }
+                                    else
+                                    {
+                                        if (item.Key.Contains("Episode_Properties") && item.Value != null)
+                                        {
+                                            foreach (var i in c.ContentEpisode.Properties)
+                                            {
+                                                if (i.Value != null)
+                                                {
+                                                    c.Properties.Add($"Episode_{i.Key}", i.Value.ToString());
+                                                }
+                                            }
+                                        }
+
+                                    }
+                                }
+                            }
+                            return c;
+                        });
+
+
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Get queried content's active assets failed {ex.Message}");
+                        _logger.LogTrace(ex, "Get queried content's active assets failed");
+                    }
+                }
+                return Json(dataSourceResult);
+            }
+            catch (Exception ex)
+            {
+                return Json(new DataSourceResult() { Data = null, Total = 0, Errors = ex.Message });
+            }
+        }
         [HttpGet]
         [Permission("Index")]
         public async Task<IActionResult> Detail_KplusAsync(Guid id, Guid? contentTypeId, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
-
-            var (state, contentType) = (await _contentManager.GetByIdAsync(id));
-
-
-            
-
-            if (contentType != null)
-            {
-                var espisode = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Content.Id == contentType.Id).FirstOrDefault();
-                if (espisode != null)
-                {
-                    contentType.Episode = espisode;
-
-                }
-                ViewBag.ProgrammeGroupId = contentType.Programme.ProgrammeGroupId;
-            }
-
+           
             var viewModel = new ContentDetailViewModel()
             {
                 Id = id,
-                ContentTypeId = (contentType != null) ? contentType.ContentTypeId : contentTypeId
+                ContentTypeId = contentTypeId
             };
             try
             {
                 if (id != Guid.Empty)
                 {
                     var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
+                    ViewBag.ProgrammeGroupId = content?.Programme?.ProgrammeGroupId;
+                    viewModel.ContentTypeId = (content != null) ? content.ContentTypeId : contentTypeId;
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content
                     );
@@ -2968,6 +3133,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
 
         [HttpGet]
+        [Permission(nameof(Create))]
         public IActionResult Create_Kplus(Guid lastContentId, Guid? contentTypeId, string layout = null)
         {
             ViewData["Message"] = $"{Request.PathBase}";
@@ -2982,6 +3148,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             return View(vM);
         }
         [HttpGet]
+        [Permission("Edit")]
         public async Task<IActionResult> Edit_KplusAsync(Guid id, [FromServices] IContentStore store)
         {
             ViewData["Message"] = $"{Request.PathBase}";
@@ -3015,9 +3182,53 @@ namespace HD.Station.Contents.Features.MAM.Contents
           
             return View(content);
         }
+        [HttpGet]
+        [Permission("Delete")]
+        public async Task<IActionResult> Delete_KplusAsync(Guid id)
+        {
+            try
+            {
+                var (state, content) = await _contentManager.DeletePreCheckAsync(id);
+                var adminDeleteAuth = _resourceAuthorization == null ? OperationResult.Success : await _resourceAuthorization.AuthorizeAsync(User, ContentOperations.AdminDelete, content);
+                var templateIds = Options?.JobTemplates?.ContentDeleteTemplateIds ?? new Guid[] { };
+                var message = "";
+                if (!adminDeleteAuth.Succeeded)
+                {
+                    message = _localizer["You are unauthorized to perform {0}", _localizer["Request delete immediately"]];
+                }
+                else
+                if (_jobManager == null || _templateManager == null)
+                {
+                    message = _localizer["Not supported yet"];
+                }
+                else
+                if (!templateIds.Any())
+                {
+                    message = _localizer["{0} option must be configure before request delete immediately", "ContentDeleteTemplateIds"];
+                }
+                var templates = new List<JobTemplate>();
+                if (_templateManager != null && templateIds.Any())
+                {
+                    templates = (await _templateManager.QueryAsync()).Where(t => templateIds.Contains(t.Id)).ToList();
+                }
+                return View(new ContentDeleteViewModel
+                {
+                    Content = content,
+                    DeleteAllowed = state.Succeeded,
+                    Message = state.Succeeded ? "" : _localizer[state.ToString()],
+                    ForceDeleteAllowed = adminDeleteAuth.Succeeded && _jobManager != null && _templateManager != null && templateIds.Any(),
+                    Templates = templates,
+                    ForceDeleteMessage = message
+                });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
 
         [HttpGet]
-        [Permission(nameof(Create))]
+        [Permission("Index")]
         public async Task<JsonResult> GetProgrammeByProgrammeGroupKplusAsync(Guid? channelId,Guid programmeGroupId)
         {
             try
@@ -3049,6 +3260,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 throw;
             }
         }
+
 
         #endregion
 
@@ -3303,6 +3515,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         #endregion
         #region clone view for collection and container
         [HttpGet]
+        [Permission("Index")]
         public async Task<IActionResult> Index_2Async([FromServices] IChannelManager channelManager,
         [FromServices] IContentStore store,
         Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
@@ -3366,7 +3579,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
-                            Order = item.Value.Order
+                            Order = item.Value.Order,
+                            Style = item.Value.Style
                         });
                     }
                 }
@@ -3529,7 +3743,8 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
                             Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
-                            Order = item.Value.Order
+                            Order = item.Value.Order,
+                            Style = item.Value.Style
                         });
                     }
                 }
@@ -3691,7 +3906,8 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
                             Title = (string.IsNullOrEmpty(item.Value.Title) ? null : _localizer[item.Value.Title].Value),
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
-                            Order = item.Value.Order
+                            Order = item.Value.Order,
+                            Style = item.Value.Style
                         });
                     }
                 }

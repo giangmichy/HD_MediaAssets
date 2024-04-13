@@ -14,5 +14,6 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public bool ForceDeleteAllowed { get; set; }
         public string ForceDeleteMessage { get; set; }
         public IEnumerable<JobTemplate> Templates { get; set; }
+        public bool? IsKplusView { get; set; }
     }
 }

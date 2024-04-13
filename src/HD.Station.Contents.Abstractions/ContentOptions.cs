@@ -49,6 +49,7 @@ namespace HD.Station.Contents
         public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
         public string? KplusChannelDefault { get; set; } = null;
+        public bool AutoLoadPreview { get; set; } = false;
     }
 
     public class ContentClone
@@ -139,5 +140,5 @@ namespace HD.Station.Contents
     public class ProgrammeOptions
     {
         public Guid[]? ProgrammePlanId { get; set; }
-    }
+    }   
 }

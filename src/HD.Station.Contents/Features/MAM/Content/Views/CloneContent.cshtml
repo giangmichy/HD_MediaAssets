@@ -10,11 +10,11 @@
         var index = Model.Name.LastIndexOf("_");
         if (index < 0)
         {
-                        <input color="red" id="originTitle" class="form-control" value="@Model.Name" type="text" />
+                                <input color="red" id="originTitle" class="form-control" value="@Model.Name" type="text" />
         }
         else
         {
-                        <input color="red" id="originTitle" class="form-control" value=" @Model.Name.Substring(0, index)" type="text" />
+                                <input color="red" id="originTitle" class="form-control" value=" @Model.Name.Substring(0, index)" type="text" />
 
 
         }
@@ -75,7 +75,11 @@
         for (var esp = parseInt(from); esp <= parseInt(to); esp++) {
             id++;
             console.log("index");
-            var cloneTitle = originTile + "_" + "Tập " + esp;
+            var espStr = ""+esp;
+            if (esp < 10) {
+                espStr = "0" + espStr;
+            }
+            var cloneTitle = originTile + espStr;
             var item = new Content(id, cloneTitle, esp, 0, "");
             cloneContents.push(item)
         }
@@ -156,6 +160,8 @@
                 console.log(data);
                 var grid = $("#gridCloneContent").data("kendoGrid");
                 grid.setDataSource(data);
+                grid.dataSource.pageSize(20);
+                grid.dataSource.page(1);
                 grid.refresh();
 
             },
