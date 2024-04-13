@@ -20,6 +20,7 @@ else
 }
 
 //app.UseHttpsRedirection();
+app.UseAudit("station", app.Configuration.GetSection("HD:Station:Audit"));
 app.UseStaticFiles();
 
 app.UseHdModules(builder.Environment);

@@ -23,7 +23,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         [Hidden]
         public virtual ContentLog ContentLog { get; set; }
         [Hidden]
-        public virtual AuditInfo<Content> Audit { get; set; }
+        public virtual AuditInfo Audit { get; set; }
         [Hidden]
         public string[] AuditProperties { get; set; }
         [Hidden]

@@ -43,12 +43,12 @@ namespace HD.Station.Contents.Features.MAM.History
         public HistoryController(
             IOptionsSnapshot<StoreOptions> mediaAssetOptions
             , IContentsManager contentManager
-            ,AssetManager assetManager
-            ,IContentDeletedManager contentDeletedManager
-            ,IContentLogManager contentLogManager
-            ,IAssetDeletedManager assetDeletedManager
-            ,AssetDownloadManager assetDownloadManager
-            ,IAuditManager auditManager
+            , AssetManager assetManager
+            , IContentDeletedManager contentDeletedManager
+            , IContentLogManager contentLogManager
+            , IAssetDeletedManager assetDeletedManager
+            , AssetDownloadManager assetDownloadManager
+            , IAuditManager auditManager
             , IStringLocalizer<HistoryController> localizer
             )
         {
@@ -69,7 +69,7 @@ namespace HD.Station.Contents.Features.MAM.History
         {
             try
             {
-                var (st,content) = await ContentManager.ReadByIdAsync(id);
+                var (st, content) = await ContentManager.ReadByIdAsync(id);
                 if (st.Succeeded)
                 {
                     if (content != null)
@@ -102,18 +102,18 @@ namespace HD.Station.Contents.Features.MAM.History
 
         [HttpPost]
         [Permission(nameof(Operations.Read))]
-        public async Task<IActionResult> ReadAsync([DataSourceRequest]DataSourceRequest request, Guid id,[FromForm]string filterText,ContentHistoryType contentHistoryType)
+        public async Task<IActionResult> ReadAsync([DataSourceRequest] DataSourceRequest request, Guid id, [FromForm] string filterText, ContentHistoryType contentHistoryType)
         {
-            var result = Enumerable.Empty<HistoryContentModel>();
+            var result = new List<HistoryContentModel>();
             switch (contentHistoryType)
             {
                 case ContentHistoryType.Audit:
-                {
-                    var (oResult, contentAudit) = (await AuditManager.GetObjectHistoryAsync<Content>(new { id }, AssetSchema))
-                            ;
-                    if (oResult.Succeeded)
                     {
-                            result = contentAudit
+                        var (oResult, contentAudit) = (await AuditManager.GetObjectHistoryAsync<Content>(new { id }, AssetSchema))
+                                ;
+                        if (oResult.Succeeded)
+                        {
+                            result.AddRange(contentAudit
                                 .Where(a => (string.IsNullOrEmpty(filterText)
                                     || (!string.IsNullOrEmpty(a.User) && a.User.Contains(filterText))
                                     || (!string.IsNullOrEmpty(a.State) && a.State.Contains(filterText))
@@ -129,49 +129,97 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
                                 })
+                                )
                             ;
-                    }
-                }
-                break;
-                case ContentHistoryType.ContentLog:
-                {
-                    result = (await ContentLogManager.QueryAsync(filterText))
-                            .Where(a=>a.ContentId.Equals(id))
-                            .Select(a=>new HistoryContentModel()
-                            {
-                                Action = a.Name,
-                                Description = Localizer[a.Description].Value,
-                                DateTime = a.CreatedDate,
-                                User = a.User??"",
-                                ContentLog = a
-                            })
-                            .ToList();
-                }
-                break;
-                case ContentHistoryType.AssetDownloaded:
-                {
-                    var assets = (await AssetManager.QueryAsync(filterText))
-                            .Where(a => a.ContentId.HasValue && a.ContentId.Equals(id))
-                            .Select(a=>a.Id)
-                            ;
-                    if (assets.Any()){
-                        result = (await AssetDownloadManager.QueryAsync(filterText))
-                                .Where(a=>(string.IsNullOrEmpty(filterText) || a.FileName.Contains(filterText) || a.UserName.Contains(filterText)
-                                    || a.Status.StringValue().Contains(filterText)
+                        }
+                        var (oResult1, episodeAudit) = (await AuditManager.GetObjectHistoryAsync<ContentEpisode>(new { id }, AssetSchema))
+                                ;
+                        if (oResult1.Succeeded)
+                        {
+                            result.AddRange(episodeAudit
+                                .Where(a => (string.IsNullOrEmpty(filterText)
+                                    || (!string.IsNullOrEmpty(a.User) && a.User.Contains(filterText))
+                                    || (!string.IsNullOrEmpty(a.State) && a.State.Contains(filterText))
+                                    || (a.OriginalValues.Any() && JsonConvert.SerializeObject(a.OriginalValues, Formatting.None).Contains(filterText))
+                                    || (a.CurrentValues.Any() && JsonConvert.SerializeObject(a.CurrentValues, Formatting.None).Contains(filterText))
                                 ))
-                                .Where(a => a.AssetId.HasValue && assets.Contains(a.AssetId.Value))
                                 .Select(a => new HistoryContentModel()
                                 {
-                                    Action = "Download",
-                                    Description = Localizer[$"{a.FileName}[Id={a.AssetId}] & Status = {a.Status}"].Value,
-                                    DateTime = a.CreatedDate,
-                                    User = a.UserName,
-                                    AssetDownload = a
+                                    Action = "Episode " + a.State,
+                                    Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
+                                    DateTime = a.DateTime,
+                                    User = a.User,
+                                    Audit = a,
+                                    AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
                                 })
-                                .ToList();
+                                )
+                            ;
+                        }
+                        var (oResult2, ottAudit) = (await AuditManager.GetObjectHistoryAsync<OTT>(new { id }, AssetSchema))
+                               ;
+                        if (oResult2.Succeeded)
+                        {
+                            result.AddRange(ottAudit
+                                .Where(a => (string.IsNullOrEmpty(filterText)
+                                    || (!string.IsNullOrEmpty(a.User) && a.User.Contains(filterText))
+                                    || (!string.IsNullOrEmpty(a.State) && a.State.Contains(filterText))
+                                    || (a.OriginalValues.Any() && JsonConvert.SerializeObject(a.OriginalValues, Formatting.None).Contains(filterText))
+                                    || (a.CurrentValues.Any() && JsonConvert.SerializeObject(a.CurrentValues, Formatting.None).Contains(filterText))
+                                ))
+                                .Select(a => new HistoryContentModel()
+                                {
+                                    Action = "OTT " + a.State,
+                                    Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
+                                    DateTime = a.DateTime,
+                                    User = a.User,
+                                    Audit = a,
+                                    AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
+                                })
+                                )
+                            ;
                         }
                     }
-                break;
+                    break;
+                case ContentHistoryType.ContentLog:
+                    {
+                        result = (await ContentLogManager.QueryAsync(filterText))
+                                .Where(a => a.ContentId.Equals(id))
+                                .Select(a => new HistoryContentModel()
+                                {
+                                    Action = a.Name,
+                                    Description = Localizer[a.Description].Value,
+                                    DateTime = a.CreatedDate,
+                                    User = a.User ?? "",
+                                    ContentLog = a
+                                })
+                                .ToList();
+                    }
+                    break;
+                case ContentHistoryType.AssetDownloaded:
+                    {
+                        var assets = (await AssetManager.QueryAsync(filterText))
+                                .Where(a => a.ContentId.HasValue && a.ContentId.Equals(id))
+                                .Select(a => a.Id)
+                                ;
+                        if (assets.Any())
+                        {
+                            result = (await AssetDownloadManager.QueryAsync(filterText))
+                                    .Where(a => (string.IsNullOrEmpty(filterText) || a.FileName.Contains(filterText) || a.UserName.Contains(filterText)
+                                        || a.Status.StringValue().Contains(filterText)
+                                    ))
+                                    .Where(a => a.AssetId.HasValue && assets.Contains(a.AssetId.Value))
+                                    .Select(a => new HistoryContentModel()
+                                    {
+                                        Action = "Download",
+                                        Description = Localizer[$"{a.FileName}[Id={a.AssetId}] & Status = {a.Status}"].Value,
+                                        DateTime = a.CreatedDate,
+                                        User = a.UserName,
+                                        AssetDownload = a
+                                    })
+                                    .ToList();
+                        }
+                    }
+                    break;
                 //case ContentHistoryType.ContentDelete:
                 //{
                 //    result = (await ContentDeletedManager.QueryAsync(filterText))
@@ -188,26 +236,26 @@ namespace HD.Station.Contents.Features.MAM.History
                 //}
                 //break;
                 case ContentHistoryType.AssetDeleted:
-                {
-                    result = (await AssetDeletedManager.QueryAsync(filterText))
-                        .Where(a=>a.ContentId.HasValue && a.ContentId.Equals(id))
-                        .Select(a=>new HistoryContentModel()
-                        {
-                            Action = "Delete",
-                            Description = $"{a.Name}[Id = {a.Id}&FileName = {a.FileName}&MimeType = {a.MimeType}&Size = {a.PackageSize}]",
-                            DateTime = a.RemovedDate,
-                            User = a.RemovedUser,
-                            AssetDeleted = a
-                        })
-                        .ToList();
-                }
-                break;
+                    {
+                        result = (await AssetDeletedManager.QueryAsync(filterText))
+                            .Where(a => a.ContentId.HasValue && a.ContentId.Equals(id))
+                            .Select(a => new HistoryContentModel()
+                            {
+                                Action = "Delete",
+                                Description = $"{a.Name}[Id = {a.Id}&FileName = {a.FileName}&MimeType = {a.MimeType}&Size = {a.PackageSize}]",
+                                DateTime = a.RemovedDate,
+                                User = a.RemovedUser,
+                                AssetDeleted = a
+                            })
+                            .ToList();
+                    }
+                    break;
             }
             return Json(result.ToDataSourceResult(request));
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllContentAsync([DataSourceRequest]DataSourceRequest request)
+        public async Task<IActionResult> GetAllContentAsync([DataSourceRequest] DataSourceRequest request)
         {
             var contents = await ContentManager.GetAllAsync();
             var vm = contents.Select(c => new HistoryContentViewModel()

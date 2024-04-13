@@ -31,6 +31,12 @@ using HD.Station.Security.Data;
 using System.Security.Claims;
 using HD.Station.Audit.Stores;
 using HD.Station.Audit;
+using Juice.Audit.Domain.DataAuditAggregate;
+using Juice.Audit;
+using Juice.EF;
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace HD.Station.Contents.SqlServer.Stores
 {
@@ -40,14 +46,14 @@ namespace HD.Station.Contents.SqlServer.Stores
         private ContentsDbContext _contentsDbContext;
         private IMemoryCache _cache;
         private ILogger _logger;
-        private IAuditStore _auditStore;
+        private IContentEpisodeStore _episodeStore;
         public ContentOptions Options { get; set; }
         StoreOptions _storeOptions;
 
         public ContentStore(ContentsDbContext context, IServiceProvider serviceProvider, IMemoryCache cache, ILogger<ContentStore> logger
             , IOptionsSnapshot<ContentOptions> options
             , IOptions<StoreOptions> storeOptions,
-            IAuditStore auditStore
+            IAuditStore auditStore, IContentEpisodeStore episodeStore
             ) : base(context, serviceProvider)
         {
             _contentsDbContext = context;
@@ -55,7 +61,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             _logger = logger;
             Options = options.Value;
             _storeOptions = storeOptions.Value;
-            _auditStore = auditStore;
+            _episodeStore = episodeStore;
         }
         private class PlayedCount2
         {
@@ -199,21 +205,21 @@ namespace HD.Station.Contents.SqlServer.Stores
                 await DbContext.SaveChangesAsync();
                 //add log
 
-                var audit =
-                new Audit.Audit
-                {
-                    CurrentValues = JsonConvert.SerializeObject(value.Properties.Where(p => (p.CurrentValue != null))
-                    .ToDictionary(a => a.Metadata.Name, a => a.CurrentValue)),
-                    OriginalValues = "{}",
-                    Database = DbContext.Database.GetDbConnection().Database,
-                    App = "HD.Station",
-                    Schema = _storeOptions.Schema,
-                    Table = nameof(Content),
-                    KeyValues = JsonConvert.SerializeObject(new Dictionary<string, object>() { { nameof(Content.Id), value.Entity.Id } }),
-                    User = HttpContext?.User?.GetName(),
-                    State = "Inserted",
-                    DateTime = DateTimeOffset.Now
-                };
+                //var audit =
+                //new Audit.Audit
+                //{
+                //    CurrentValues = JsonConvert.SerializeObject(value.Properties.Where(p => (p.CurrentValue != null))
+                //    .ToDictionary(a => a.Metadata.Name, a => a.CurrentValue)),
+                //    OriginalValues = "{}",
+                //    Database = DbContext.Database.GetDbConnection().Database,
+                //    App = "HD.Station",
+                //    Schema = _storeOptions.Schema,
+                //    Table = nameof(Content),
+                //    KeyValues = JsonConvert.SerializeObject(new Dictionary<string, object>() { { nameof(Content.Id), value.Entity.Id } }),
+                //    User = HttpContext?.User?.GetName(),
+                //    State = "Inserted",
+                //    DateTime = DateTimeOffset.Now
+                //};
 
 
                 //var description = string.Join(", ", value.Properties.Where(p => p.CurrentValue != null).Select(p => $"\"{p.Metadata.Name}\": \"{p.CurrentValue}\""));
@@ -241,7 +247,7 @@ namespace HD.Station.Contents.SqlServer.Stores
         {
             try
             {
-                var props = entity.Properties;
+                var currentProps = entity.Properties;
 
                 var attachedObj = DbContext.Set<Content>().Local.SingleOrDefault(o => o.Id == entity.Id);
                 if (attachedObj != null)
@@ -250,121 +256,55 @@ namespace HD.Station.Contents.SqlServer.Stores
                 }
                 var entry = DbContext.Entry(await DbContext.Set<Content>().FirstOrDefaultAsync(c => c.Id == entity.Id));
 
+                var originalProps = entry.Entity.Properties;
+
                 entry.CurrentValues.SetValues(entity);
 
                 entry.Property(c => c.Code).IsModified = false;
                 entry.Property(c => c.CreatedDate).IsModified = false;
                 entry.Property(c => c.CreatedUser).IsModified = false;
                 entry.Property(c => c.OUId).IsModified = false;
+                entry.Property(c => c.RunCount).IsModified = false;
+                entry.Property(c => c.LastRun).IsModified = false;
                 entry.Property(c => c.SerializedProperties).IsModified = false;
                 entry.Reference(c => c.Episode).IsModified = false;
-
-                var origins = new Dictionary<string, object?>();
-                var currents = new Dictionary<string, object?>();
-                var description = "";
-
-                description = string.Join(", ", entry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => $"\"{p.Metadata.Name}\": \"{p.OriginalValue} -> {p.CurrentValue}\""));
-                //foreach (var property in entry.Properties)
-                //{
-                //    switch (entry.State)
-                //    {
-                //        case EntityState.Added:
-                //            description += $"{property.Metadata.Name}: null -> {property.CurrentValue};";
-                //            break;
-                //        case EntityState.Deleted:
-                //            description += $"{property.Metadata.Name}: {property.OriginalValue} -> null;";
-                //            break;
-                //        case EntityState.Modified:
-                //            description += $"{property.Metadata.Name}: {property.OriginalValue} -> {property.CurrentValue};";
-                //            break;
-                //        default: break;
-
-                //    }
-                //}
-
-                EntityEntry<ContentEpisode> episodeEntry = null;
+                if (!entry.Reference(c => c.OTT).EntityEntry.Properties.Any(p => p.IsModified))
+                {
+                    entry.Reference(c => c.OTT).IsModified = false;
+                }
 
                 if (entity.Episode != null)
                 {
-                    var episode = await DbContext.Set<ContentEpisode>().FirstOrDefaultAsync(c => c.Id == entity.Id);
-                    episodeEntry = episode != null ? DbContext.Entry(episode) : null;
-                    if (episodeEntry != null)
-                    {
-                        episodeEntry.CurrentValues.SetValues(entity.Episode);
-                        episodeEntry.Property(c => c.RunsCount).IsModified = false;
-                        if (episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
-                        {
-                            var descriptionEpisode = string.Join(", ", episodeEntry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => $"\"{p.Metadata.Name}\": \"{p.OriginalValue} -> {p.CurrentValue}\""));
-                            description += (", \"Episode\": { " + descriptionEpisode + " }");
-                        }
-                    }
-
+                    await _episodeStore.UpdateAsync(entity.Episode);
                 }
+                var changedProperties = entity.ChangedProperties.Where(p => GetPropertyValue(originalProps[p]) != GetPropertyValue(currentProps[p]));
 
-                //if (!entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue))
-                //{
-                //    entry.State = EntityState.Unchanged;
-                //}
-                //if (!episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
-                //{
-                //    episodeEntry.State = EntityState.Unchanged;
-                //}
-                var audit =
-                   new Audit.Audit
-                   {
-                       CurrentValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.CurrentValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()), Formatting.Indented))),
-                       OriginalValues = JsonConvert.SerializeObject(entry.Properties.Where(p => (p.CurrentValue != p.OriginalValue && p.IsModified) || (entity.ChangedProperties.Any() && p.Metadata.Name == nameof(Content.SerializedProperties)))
-                       .ToDictionary(a => a.Metadata.Name, a => a.Metadata.Name != nameof(Content.SerializedProperties) ? a.OriginalValue : JsonConvert.SerializeObject(entity.ChangedProperties.ToDictionary(p => p, p => JsonConvert.DeserializeObject<JObject>(a.OriginalValue.ToString())[p]), Formatting.Indented))),
-                       Database = DbContext.Database.GetDbConnection().Database,
-                       Schema = _storeOptions.Schema,
-                       App = "HD.Station",
-                       Table = nameof(Content),
-                       KeyValues = JsonConvert.SerializeObject(new Dictionary<string, object>() { { nameof(Content.Id), entity.Id } }),
-                       User = HttpContext?.User?.GetName(),
-                       State = EntityState.Modified.DisplayValue(),
-                       DateTime = DateTimeOffset.Now
-                   };
-
-                if (entry.Properties.Any(p => p.Metadata.Name != nameof(Content.ModifiedUser) && p.IsModified && p.CurrentValue != p.OriginalValue)
-                    || (episodeEntry != null && episodeEntry.Properties.Any(p => p.CurrentValue != p.OriginalValue && p.IsModified))
-                    )
+                if (changedProperties.Any())
                 {
-                    if (_logger.IsEnabled(LogLevel.Debug))
+                    var auditContextAccessor = ServiceProvider.GetService<IAuditContextAccessor>();
+
+                    if (auditContextAccessor?.AuditContext != null)
                     {
-                        _logger.LogDebug("[ContentStore][Update] Data changed MediaAssets.Content {Id} {Date} {Data}", entity.Id, DateTimeOffset.Now,
-                           string.Join(", ", entry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => p.Metadata.Name)));
-                        if (episodeEntry != null)
-                        {
-                            _logger.LogDebug("[ContentStore][Update] Data changed MediaAssets.ContentEpisode {Id} {Date} {Data}", entity.Id, DateTimeOffset.Now,
-                               string.Join(", ", episodeEntry.Properties.Where(p => p.CurrentValue != p.OriginalValue && p.IsModified).Select(p => p.Metadata.Name)));
-                        }
+
+                        var originalValues = changedProperties.ToDictionary(p => p, p => GetPropertyValue(originalProps[p]));
+                        var currentValues = changedProperties.ToDictionary(p => p, p => GetPropertyValue(currentProps[p]));
+                        auditContextAccessor.AuditContext?.AuditEntries.Add(new DataAudit(
+                            HttpContext.User.GetName(),
+                            DateTimeOffset.UtcNow,
+                            "Properties Modified",
+                            DbContext.Database.GetDbConnection().Database,
+                            "MediaAssets",
+                            "Content",
+                            JsonConvert.SerializeObject(new { entity.Id }),
+                            JsonConvert.SerializeObject(new { OriginalValues = originalValues, CurrentValues = currentValues }),
+                            auditContextAccessor.AuditContext?.AccessRecord?.TraceId
+                        ));
                     }
-                    await DbContext.SaveChangesAsync();
+                    var changes = changedProperties.ToDictionary(p => p, p => (object)currentProps[p]);
+                    await UpdatePropertiesAsync(entity.Id, changes);
                 }
 
-                if (entity.ChangedProperties.Any())
-                {
-                    var descriptionProperties = string.Join("; ", entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()).Select(p => $"{p.Key}: {p.Value}"));
-                    description += ("; SerializedProperties: { " + descriptionProperties + " }");
-                    await UpdatePropertiesAsync(entity.Id, entity.ChangedProperties.ToDictionary(p => p, p => props[p].ToObject<object>()));
-                }
-
-
-                //var contentLog = new ContentLog
-                //{
-                //    ContentId= entity.Id,
-                //    Name = "Modified",
-                //    Description = "{" + description + "}",
-                //    CreatedDate = DateTimeOffset.Now,
-                //    User = entity.ModifiedUser
-                //};
-
-
-                //await DbContext.AddAsync(contentLog);
                 await DbContext.SaveChangesAsync();
-
-
 
                 return OperationResult.Success;
             }
@@ -372,6 +312,23 @@ namespace HD.Station.Contents.SqlServer.Stores
             {
                 return OperationResult.Failed(ex);
             }
+        }
+
+        private string GetPropertyValue(object value)
+        {
+            if (value == null)
+            {
+                return null;
+            }
+            if (value.ToString().ToLower() == "true")
+            {
+                return "True";
+            }
+            else if (value.ToString().ToLower() == "false")
+            {
+                return "False";
+            }
+            return JsonConvert.SerializeObject(value);
         }
 
         public async Task<OperationResult> UpdateIncludeCodeAsync(Content content)
@@ -891,6 +848,8 @@ namespace HD.Station.Contents.SqlServer.Stores
                 return OperationResult.Failed(ex);
             }
         }
+
+
         public async Task<IQueryable<Content>> GetContentsOfCurrentUserForComponentAsync(string user)
         {
             var contents = DbContext.Set<Content>().Where(c => c.CreatedUser == user);
