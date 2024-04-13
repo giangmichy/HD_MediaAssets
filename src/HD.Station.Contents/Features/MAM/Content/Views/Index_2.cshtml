@@ -470,7 +470,10 @@
         return "";
     }
     function RenderDateTimeEpisode(data, key) {
-        var properties = JSON.parse(data.SerializedProperties);
+        if (data.ContentEpisode == null || data.ContentEpisode == undefined) {
+            return "";
+        }
+        var properties = JSON.parse(data.ContentEpisode.SerializedProperties);
         var value = properties[key];
         if (value != undefined && value != null && value != "") {
             var date = new Date(value);

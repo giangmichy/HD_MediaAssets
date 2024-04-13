@@ -8,6 +8,7 @@ using Newtonsoft.Json.Linq;
 
 namespace HD.Station.Contents.Data
 {
+    [JsonObject]
     public class ContentEpisode: Entity, IIdentifiable<Guid>, IIndexAccessible
     {
         public Guid Id { get; set; }
