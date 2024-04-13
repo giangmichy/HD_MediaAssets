@@ -2955,11 +2955,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties
                          };
-                var vmTitle = vm.ToList().Select(c =>
-                {
-                    c.TitleVI = c.Properties["TitleVI"]?.ToString() ?? "";
-                    return c;
-                });
+                //var vmTitle = vm.ToList().Select(c =>
+                //{
+                //    c.TitleVI = c.Properties["TitleVI"]?.ToString() ?? "";
+                //    return c;
+                //});
                 if (request.Filters.Count > 0)
                 {
                     request.Filters.ExcludeMember("SubjectsName");
@@ -2970,7 +2970,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     request.Filters.ExcludeMember("Episode_Origin");
                 }
 
-                var dataSourceResult = await vmTitle.ToDataSourceResultAsync(request);
+                var dataSourceResult = await vm.ToDataSourceResultAsync(request);
 
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
                 {

@@ -434,7 +434,7 @@
             value.forEach(item => {
                 var option = optionData[key].find(t => t.Value == item)
                 if (option != null && option != undefined) {
-                    text = text.concat(te);
+                    text = text.concat(option.Value)
                 }
             });
             return text;
