@@ -12,6 +12,7 @@ namespace HD.Station.Contents.Models
         public string? SearchText { get; set; } // from AssetFilter
         public bool WholeWord { get; set; } // from AssetFilter
         public bool Prefix { get; set; } // from AssetFilter
+        public string? TitleVI {  get; set; }
         public DateTimeOffset? CreatedDate { get; set; }
         public DateTimeOffset? BroadcastDate { get; set; }
         public DateTimeOffset? StartDate { get; set; }

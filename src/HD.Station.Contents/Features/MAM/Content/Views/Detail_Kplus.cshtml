@@ -50,9 +50,9 @@
         var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
         var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync(metadataName, Model.Content ?? new Content(), culture, mode);
 
-        if (_contentOptionsSnapshot.Value.MetadataProfileSupport)
+        if (_contentOptionsSnapshot.Value.MetadataProfileSupport && metadataName == "MAM.Content")
         {
-                            <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault(),contentTypeId=Model.ContentTypeId})'><i class="icon icon-layout"></i></a>
+            <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault(),contentTypeId=Model.ContentTypeId})'><i class="icon icon-layout"></i></a>
 
         }
 
@@ -128,10 +128,9 @@
                 <button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
             }
             <button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
+            <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline hidden-xs"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
             @if (metadataName == "MAM.Content")
-            {
-                <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline hidden-xs"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
-
+            {                
                 <button @disableRead id="btnOpenMetadata" type="button" data-id="@Model.Id" class="btn btn-success-outline hidden-xs">
                     <span class="icon icon-menu"></span>@Localizer["Metadata"]
                 </button>

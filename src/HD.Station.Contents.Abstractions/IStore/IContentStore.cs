@@ -73,6 +73,7 @@ namespace HD.Station.Contents.Stores
         Task<Content> SetRunCountAsync(Guid id, int count, DateTimeOffset? dateTime);
 
         Task<IQueryable<Content>> FilterRequestMaterialStatusAsync(IQueryable<Content> query, string material = null);
+        Task<IQueryable<Content>> FilterTitleVIAsync(IQueryable<Content> query, string title = null);
         Task<IQueryable<Content>> FilterPropertyAsync(IQueryable<Content> query, string propertyName, string propertyValue = null, bool exactly = true, bool includeNullValue = false);
         Task<OperationResult> UpdateMaterialStatusAsync(Content content, string state);
         [Obsolete("Consider using UpdatePropertiesAsync(Guid contentId, IDictionary<string, object> parameters)", false)]

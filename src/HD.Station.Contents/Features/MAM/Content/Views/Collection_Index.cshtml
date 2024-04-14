@@ -421,7 +421,12 @@
             value.forEach(item => {
                 var option = optionData[key].find(t => t.Value == item)
                 if (option != null && option != undefined) {
-                    text += option.Text
+                    if (text == "") {
+                        text = option.Text;
+                    }
+                    else {
+                        text = text.concat(", ", option.Text)
+                    }
                 }
             });
             return text;
@@ -1282,72 +1287,7 @@
                 },
                 hidden: true,
                 order: 4
-            },
-
-            {
-                field: "DurationStr", title: "@Localizer["Duration"]", width: 100, minScreenWidth: 992, minResizableWidth: 100,
-                headerAttributes: {
-                    style: "text-align: center"
-                },
-                attributes: {
-                    style: "text-align: center"
-                },
-                filterable: {
-                    cell: {
-                        showOperators: false,
-                        operator: "contains",
-                        suggestionOperator: "contains",
-                        inputWidth: "100%",
-                        delay: 1000,
-                        template: function (e) {
-                            e.element.addClass("k-textbox")
-                        }
-                    }
-                },
-                order: 5
-            },            
-            {
-                field: "MaterialStatus", title: "@Localizer["Material Status"]",
-                width: 200, minResizableWidth: 50,
-                template: (stateProviderExistBol) ? `#= RenderMaterialStatus(MaterialStatus) #` : "",
-                headerAttributes: {
-                    style: "text-align: center"
-                },
-                attributes: {
-                    style: "text-align: center"
-                },
-                filterable: (stateProviderExistBol) ? {
-                    cell: {
-                        showOperators: false,
-                        operator: "eq",
-                        inputWidth: "100%",
-                        delay: 1000,
-                        template: function (e) {
-                            materialStatusFilter = e.element.kendoComboBox({
-                                dataTextField: "Description",
-                                dataValueField: "Name",
-                                valuePrimitive: true,
-                                dataSource: {
-                                    data: materialStatusFilters,
-                                    schema: {
-                                        model: {
-                                            fields: {
-                                                Name: { type: "string" },
-                                                Description: { type: "string" },
-                                                Contextual: { type: "string" }
-                                            }
-                                        }
-                                    }
-                                },
-                                //template: '<span class="k-state-default text-#:data.Contextual#">#:data.Description#</span>'
-                                template: `#= RenderMaterialStatus(data.Name) #`
-                            }).data("kendoComboBox");
-                        }
-                    }
-                } : false,
-                hidden: !(stateProviderExistBol),
-                order: 7
-            },
+            },          
             {
                 field: "Archived", title: "@Localizer["Archived"]",
                 template: '#= Archived ? \'<div class="label label-success"><span class="icon icon-check"></span></div>\' :\'\' #',
@@ -1415,7 +1355,6 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            //e.element.addClass("k-textbox");
                             programmeGroupFilter = e.element.kendoComboBox({
                                 dataTextField: "Name",
                                 dataValueField: "Id",
@@ -1532,18 +1471,7 @@
                 filterable: false,
                 type: "date",
                 order: 11
-            },
-            {
-                field: "BroadcastDate", title: "@Localizer["Broadcast Date"]", format: "{0: dd-MM-yyyy}", width: 120, minResizableWidth: 120, minScreenWidth: 992,
-                headerAttributes: {
-                    style: "text-align: center"
-                },
-                attributes: {
-                    style: "text-align: center"
-                },
-                filterable: false,
-                order: 12
-            },
+            },            
             {
                 field: "CreatedUser", title: "@Localizer["Created User"]", width: 200, minResizableWidth: 150, headerAttributes: {
                     style: "padding-left: 30px"
@@ -1667,7 +1595,7 @@
                                     style: "text-align: center"
                                 },
                                 attributes: {
-                                    style: "text-align: center;padding: 0px 1px !important"
+                                    style: "text-align: center;padding: 0px !important"
                                 },
                                 locked: item.Locked,
                                 order: !!item.Order ? item.Order : 100,
@@ -1731,6 +1659,8 @@
                             groupIds.push(request.filter.filters[i].value);
                         } else if (request.filter.filters[i].field == "MaterialStatus") {
                             filter.MaterialStatus = request.filter.filters[i].value;
+                        } else if (request.filter.filters[i].field == "TitleVI") {
+                            filter.TitleVI = request.filter.filters[i].value;
                         }
                     }
                 }

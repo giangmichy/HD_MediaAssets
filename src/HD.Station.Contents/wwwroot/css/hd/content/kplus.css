@@ -24,7 +24,10 @@
 #AdvanceFilterModel .form-group {
     margin-left: 2px;
 }
-
+/*kendo grid*/
+#asset-grid table{
+    min-width: 100% !important;
+}
 #asset-grid .k-grid.grid-sm .k-grid-header .k-filter-row th .k-picker-wrap,
 .k-grid.grid-sm .k-grid-header .k-filter-row th .k-numeric-wrap,
 .k-grid.grid-sm .k-grid-header .k-filter-row th .k-dropdown-wrap,

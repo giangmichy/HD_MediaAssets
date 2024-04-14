@@ -434,13 +434,18 @@
             value.forEach(item => {
                 var option = optionData[key].find(t => t.Value == item)
                 if (option != null && option != undefined) {
-                    text = text.concat(option.Value)
+                    if (text == "") {
+                        text = option.Text;
+                    }
+                    else {
+                        text = text.concat(", ", option.Text)
+                    }
                 }
             });
             return text;
         }
         return "";
-    }
+    } 
     function RenderOptionMetadata(data, key) {
         var properties = JSON.parse(data.SerializedProperties);
         var value = properties[key];
@@ -1205,7 +1210,7 @@
                 sortable: false,
                 locked: true,
                 order: 1
-            },
+            },            
             {
                 field: "Code", title: "@Localizer["Code"]", width: 160, minResizableWidth: 100, headerAttributes: {
                     style: "padding-left: 20px"
@@ -1227,28 +1232,7 @@
                 locked: true,
                 order: 2
             },
-            {
-                field: "Name", title: "@Localizer["Name"]", width: window.mobileAndTabletCheck() ? 280 : 500, minResizableWidth: 150, headerAttributes: {
-                    style: "padding-left: 10px"
-                },
-                attributes: {
-                    style: "padding-left: 10px"
-                },
-                filterable: {
-                    cell: {
-                        showOperators: false,
-                        operator: "contains",
-                        suggestionOperator: "contains",
-                        inputWidth: "100%",
-                        delay: 1000,
-                        template: function (e) {
-                            e.element.addClass("k-textbox")
-                        }
-                    }
-                },
-                locked: true,
-                order: 3
-            },
+            
             {
                 field: "TitleVI", title: "@Localizer["Title VN"]",
                 minResizableWidth: 150,
@@ -1268,7 +1252,7 @@
                         template: function (e) {
                             e.element.addClass("k-textbox")
                         }
-                    }
+                    },
                 },
                 template: `#=RenderExtendDefault(data,'TitleVI')#`,
                 locked: true,
@@ -1330,6 +1314,27 @@
                 order: 6
             },
             {
+                field: "Name", title: "@Localizer["Name"]", width: window.mobileAndTabletCheck() ? 280 : 500, minResizableWidth: 150, headerAttributes: {
+                    style: "padding-left: 10px"
+                },
+                attributes: {
+                    style: "padding-left: 10px"
+                },
+                filterable: {
+                    cell: {
+                        showOperators: false,
+                        operator: "contains",
+                        suggestionOperator: "contains",
+                        inputWidth: "100%",
+                        delay: 1000,
+                        template: function (e) {
+                            e.element.addClass("k-textbox")
+                        }
+                    }
+                },
+                order: 7
+            },
+            {
                 field: "MaterialStatus", title: "@Localizer["Material Status"]",
                 width: 200, minResizableWidth: 50,
                 template: (stateProviderExistBol) ? `#= RenderMaterialStatus(MaterialStatus) #` : "",
@@ -1369,7 +1374,7 @@
                     }
                 } : false,
                 hidden: !(stateProviderExistBol),
-                order: 7
+                order: 8
             },
             {
                 field: "Archived", title: "@Localizer["Archived"]",
@@ -1382,8 +1387,46 @@
                     style: "text-align: center"
                 },
                 filterable: false,
-                order: 8,
+                order: 9,
                 hidden: true
+            },
+            {
+                field: "ProgrammeGroupName", title: "@Localizer["Programme group"]", width: 200, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "padding-left: 10px; text-align: center"
+                },
+                attributes: {
+                    style: "padding-left: 20px"
+                },
+                filterable: {
+                    cell: {
+                        showOperators: false,
+                        operator: "eq",
+                        inputWidth: "100%",
+                        delay: 1000,
+                        template: function (e) {
+                            programmeGroupFilter = e.element.kendoComboBox({
+                                dataTextField: "Name",
+                                dataValueField: "Id",
+                                valuePrimitive: true,
+                                dataSource: {
+                                    transport: {
+                                        read: {
+                                            dataType: "json",
+                                            url: "@Url.Action("GetAllProgrammeGroup")",
+                                            data: function () {
+                                                return { channelId: $("#channelFilter").val() };
+                                            }
+                                        }
+                                    },
+                                    filter: { field: "Disabled", operator: "eq", value: false }
+                                },
+                                filter: "contains"
+                            }).data("kendoComboBox");
+                        }
+                    }
+                },
+                order: 10
             },
             {
                 field: "ProgrammeName", title: "@Localizer["Programme"]", width: 200, minResizableWidth: 200, headerAttributes: {
@@ -1421,7 +1464,7 @@
                         }
                     }
                 },
-                order: 9
+                order: 10
             },
             {
                 field: "SubjectsName", title: "@Localizer["Subject"]", width: 100,
@@ -1614,6 +1657,9 @@
                                 sortable: false,
                                 hidden: Boolean(item.Hidden)
                             }
+                            if (item.Style != undefined && item.Style != null) {
+                                obj.attributes.style = item.Style;
+                            }
                         }
                         gridColumns.push(obj);
                     }
@@ -1661,6 +1707,8 @@
                             groupIds.push(request.filter.filters[i].value);
                         } else if (request.filter.filters[i].field == "MaterialStatus") {
                             filter.MaterialStatus = request.filter.filters[i].value;
+                        } else if (request.filter.filters[i].field == "TitleVI") {
+                            filter.TitleVI = request.filter.filters[i].value;
                         }
                     }
                 }

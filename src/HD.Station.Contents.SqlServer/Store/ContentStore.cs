@@ -729,6 +729,21 @@ namespace HD.Station.Contents.SqlServer.Stores
                 ;
             return data;
         }
+        public async Task<IQueryable<Content>> FilterTitleVIAsync(IQueryable<Content> query, string title = null)
+        {
+            var data = query
+                .Where(s =>
+                    string.IsNullOrEmpty(title) || (
+                    ContentDbFunctions.IsJson(s.SerializedProperties)
+                &&
+                !string.IsNullOrEmpty(
+                    ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.TitleVI")
+                )
+                && (string.IsNullOrEmpty(title) || (ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.TitleVI").Contains(title)))
+                ))
+                ;
+            return data;
+        }
 
         public async Task<IQueryable<Content>> FilterPropertyAsync(IQueryable<Content> query, string propertyName, string propertyValue = null,
              bool exactly = true, bool includeNullValue = false)

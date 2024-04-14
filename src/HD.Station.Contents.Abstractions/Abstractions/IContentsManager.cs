@@ -38,6 +38,7 @@ namespace HD.Station.Contents {
         List<Activity> GetActivitiesIdFromProviders(Guid[] providers);
         Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, params Guid[] censorshipProviders);
         Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, Guid[] assetTypeIds=null, params Guid[] censorshipProviders);
+        Task<IQueryable<Content>> GetQueryByFilterProfileWithTitleAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string title = "null", string materialStatus = null, params Guid[] censorshipProviders);
 
 
         IQueryable<Content> QueryByGroups(IEnumerable<Guid> groupIds);

@@ -2968,6 +2968,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     request.Filters.ExcludeMember("MaterialStatus");
                     request.Filters.ExcludeMember("GroupName");
                     request.Filters.ExcludeMember("Episode_Origin");
+                    request.Filters.ExcludeMember("TitleVI");
                 }
 
                 var dataSourceResult = await vm.ToDataSourceResultAsync(request);
@@ -3021,7 +3022,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                             {
                                                 if (i.Value != null)
                                                 {
-                                                    c.Properties.Add($"Episode_{i.Key}", i.Value.ToString());
+                                                    c.Properties.Add($"Episode_{i.Key}", i.Value);
                                                 }
                                             }
                                         }
