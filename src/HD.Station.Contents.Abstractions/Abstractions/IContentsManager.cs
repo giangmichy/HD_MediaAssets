@@ -38,7 +38,6 @@ namespace HD.Station.Contents {
         List<Activity> GetActivitiesIdFromProviders(Guid[] providers);
         Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, params Guid[] censorshipProviders);
         Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, Guid[] assetTypeIds=null, params Guid[] censorshipProviders);
-        Task<IQueryable<Content>> GetQueryByFilterProfileWithTitleAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string title = "null", string materialStatus = null, params Guid[] censorshipProviders);
 
 
         IQueryable<Content> QueryByGroups(IEnumerable<Guid> groupIds);
@@ -83,7 +82,7 @@ namespace HD.Station.Contents {
         public static Task<(OperationResult State, Content Value)> CreateAsync(this IContentsManager manager, Content content)
             => manager.CreateAsync(content, new ContentCreateOptions());
 
-        public static IDictionary<Guid, IEnumerable<Guid>> GetAuthorizedResources(this IContentsManager manager, IEnumerable<Activity> activities, string claimPerfix)
+        public static IDictionary<Guid, IEnumerable<Guid>?> GetAuthorizedResources(this IContentsManager manager, IEnumerable<Activity> activities, string claimPerfix)
         {
             try
             {
@@ -91,21 +90,43 @@ namespace HD.Station.Contents {
                 if(claimsPrincipal.IsAdministrator() || claimsPrincipal.IsGod())
                 {
                     //only administrator or god have dict with IEnumarable<Guid> is empty, other users must have one or more assinged claims
-                    return activities.ToDictionary(a => a.Id, a => new Guid[] { } as IEnumerable<Guid>);
+                    return activities.ToDictionary(a => a.Id, a => default(IEnumerable<Guid>?));
                 }
                 return activities.Where(a => claimsPrincipal.HasClaim(c => c.Type.Equals(claimPerfix +"#"+ a.Key, StringComparison.OrdinalIgnoreCase)))
                     .ToDictionary(a => a.Id, a => claimsPrincipal.FindAll(c => c.Type.Equals(claimPerfix + "#" + a.Key, StringComparison.OrdinalIgnoreCase)).GetGuidValues().Where(id => id!=Guid.Empty).Distinct())
                     .Where(kvp => kvp.Value.Any())
-                    .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                    .ToDictionary(kvp => kvp.Key, kvp => (IEnumerable<Guid>?) kvp.Value);
             }
             catch (Exception ex)
             {
                 throw;
             }
         }
-        public static IDictionary<Guid, IEnumerable<Guid>> GetActivityProgrammes(this IContentsManager manager, IEnumerable<Activity> activities)
+        public static IDictionary<Guid, IEnumerable<Guid>?> GetActivityProgrammes(this IContentsManager manager, IEnumerable<Activity> activities)
             => manager.GetAuthorizedResources(activities, "hd:station:resource:programme");
-        public static IDictionary<Guid, IEnumerable<Guid>> GetActivityGroups(this IContentsManager manager, IEnumerable<Activity> activities)
+        public static IDictionary<Guid, IEnumerable<Guid>?> GetActivityGroups(this IContentsManager manager, IEnumerable<Activity> activities)
             => manager.GetAuthorizedResources(activities, "hd:station:resource:group");
+
+        public static List<Activity> GetAuthorizedActivities(this IContentsManager manager, IEnumerable<Activity> activities)
+        {
+            try
+            {
+                var claimsPrincipal = manager.User;
+                if (claimsPrincipal.IsAdministrator() || claimsPrincipal.IsGod())
+                {
+                    //only administrator or god have dict with IEnumarable<Guid> is empty, other users must have one or more assinged claims
+                    return activities.ToList();
+                }
+                return activities.Where(a =>
+                    claimsPrincipal.HasClaim(c => c.Type.Equals("hd:station:resource:programme#" + a.Key, StringComparison.OrdinalIgnoreCase))
+                    && claimsPrincipal.HasClaim(c => c.Type.Equals("hd:station:resource:group#" + a.Key, StringComparison.OrdinalIgnoreCase))
+                    ).ToList()
+                    ;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
     }
 }

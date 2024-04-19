@@ -364,7 +364,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             }
             return query;
         }
-        public IQueryable<Content> FilterByApproval(IQueryable<Content> query, IDictionary<Guid, IEnumerable<Guid>> activityProgrammes, IDictionary<Guid, IEnumerable<Guid>> activityGroups, IEnumerable<ApprovalStatus> statuses, string user = null)
+        public IQueryable<Content> FilterByApproval(IQueryable<Content> query, IDictionary<Guid, IEnumerable<Guid>?> activityProgrammes, IDictionary<Guid, IEnumerable<Guid>?> activityGroups, IEnumerable<ApprovalStatus> statuses, string user = null)
         {
             var taskStates = statuses.SelectMany(s => s == ApprovalStatus.Accepted ? new TaskState[] { TaskState.Succeeded }
                 : s == ApprovalStatus.Rejected ? new TaskState[] { TaskState.Failed }
@@ -376,14 +376,15 @@ namespace HD.Station.Contents.SqlServer.Stores
 
             var activityIds = activityProgrammes.Where(kvp => activityGroups.Keys.Contains(kvp.Key))
                 .Select(kvp => kvp.Key);
+            query = query.Where(c => activityIds.Any());
 
             foreach (var activityId in activityIds)
             {
-                var pIds = activityProgrammes[activityId].ToArray();
-                var gIds = activityGroups[activityId].ToArray();
+                var pIds = activityProgrammes[activityId]?.ToArray();
+                var gIds = activityGroups[activityId]?.ToArray();
                 //only administrator or god have dict with IEnumarable<Guid> is empty, other users must have one or more assinged claims. See IContentManager for more information
-                var anyPId = !pIds.Any();
-                var anyGId = !gIds.Any();
+                var anyPId = pIds==null;
+                var anyGId = pIds==null;
 
                 var approvals = DbContext.Set<ContentApproval>().Where(ca => ca.ActivityId == activityId
                     && taskStates.Contains(ca.State)
@@ -607,36 +608,17 @@ namespace HD.Station.Contents.SqlServer.Stores
                             || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Description)), filterConvert)
                             || EF.Functions.Like(c.Description, filterText)
                             || EF.Functions.Like(c.Code, filterText)
-                            || EF.Functions.Like(c.CreatedUser, filterText)
-                            || (c.Episode != null && (EF.Functions.Like(c.Episode.ShortSummaryEN, filterText)
-                                || EF.Functions.Like(c.Episode.ShortSummaryVI, filterText)
-                                || EF.Functions.Like(c.Episode.SubtitleEN, filterText)
-                                || EF.Functions.Like(c.Episode.SubtitleVI, filterText)
-                                || EF.Functions.Like(c.Episode.SummaryEN, filterText)
-                                || EF.Functions.Like(c.Episode.SummaryVI, filterText)
-                                || EF.Functions.Like(c.Episode.TitleEN, filterText)
-                                || EF.Functions.Like(c.Episode.TitleVI, filterText)
-                                ))
+                            || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
                         select c;
             }
             else
             {
-                var filterText = filterModel.SearchText;
+                var filterText = (!notFilter) ? $"%{filterModel.SearchText.Replace(' ', '%')}%" : null;
                 query = DbContext.Set<Content>().Include(a => a.Episode).Where(c => notFilter
-                || c.Name.Contains(filterText)
-                || c.Description.Contains(filterText)
-                || c.Code.Contains(filterText)
-                || c.CreatedUser.Contains(filterText)
-                || (c.Episode != null && (c.Episode.ShortSummaryEN.Contains(filterText)
-                    || c.Episode.ShortSummaryVI.Contains(filterText)
-                    || c.Episode.SubtitleEN.Contains(filterText)
-                    || c.Episode.SubtitleVI.Contains(filterText)
-                    || c.Episode.SummaryEN.Contains(filterText)
-                    || c.Episode.SummaryVI.Contains(filterText)
-                    || c.Episode.TitleEN.Contains(filterText)
-                    || c.Episode.TitleVI.Contains(filterText)
-                    )
-                    )
+                || EF.Functions.Like(c.Name, filterText)
+                || EF.Functions.Like(c.Description, filterText)
+                || EF.Functions.Like(c.Code, filterText)
+                || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
                 );
             }
             if (!string.IsNullOrEmpty(materialStatus))
@@ -729,22 +711,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 ;
             return data;
         }
-        public async Task<IQueryable<Content>> FilterTitleVIAsync(IQueryable<Content> query, string title = null)
-        {
-            var data = query
-                .Where(s =>
-                    string.IsNullOrEmpty(title) || (
-                    ContentDbFunctions.IsJson(s.SerializedProperties)
-                &&
-                !string.IsNullOrEmpty(
-                    ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.TitleVI")
-                )
-                && (string.IsNullOrEmpty(title) || (ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.TitleVI").Contains(title)))
-                ))
-                ;
-            return data;
-        }
-
+        
         public async Task<IQueryable<Content>> FilterPropertyAsync(IQueryable<Content> query, string propertyName, string propertyValue = null,
              bool exactly = true, bool includeNullValue = false)
         {

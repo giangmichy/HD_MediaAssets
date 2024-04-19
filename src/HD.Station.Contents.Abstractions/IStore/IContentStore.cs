@@ -40,7 +40,7 @@ namespace HD.Station.Contents.Stores
         /// <param name="statuses">Approve status to filter</param>
         /// <param name="user"></param>
         /// <returns></returns>
-        IQueryable<Content> FilterByApproval(IQueryable<Content> query, IDictionary<Guid, IEnumerable<Guid>> activityProgrammes, IDictionary<Guid, IEnumerable<Guid>> activityGroups, IEnumerable<ApprovalStatus> statuses, string user = null);
+        IQueryable<Content> FilterByApproval(IQueryable<Content> query, IDictionary<Guid, IEnumerable<Guid>?> activityProgrammes, IDictionary<Guid, IEnumerable<Guid>?> activityGroups, IEnumerable<ApprovalStatus> statuses, string user = null);
 
         IQueryable<Content> FilterByActivity(IQueryable<Content> query, IEnumerable<Guid> activitiesId, IEnumerable<TaskState> statuses, string user = null);
 
@@ -73,7 +73,6 @@ namespace HD.Station.Contents.Stores
         Task<Content> SetRunCountAsync(Guid id, int count, DateTimeOffset? dateTime);
 
         Task<IQueryable<Content>> FilterRequestMaterialStatusAsync(IQueryable<Content> query, string material = null);
-        Task<IQueryable<Content>> FilterTitleVIAsync(IQueryable<Content> query, string title = null);
         Task<IQueryable<Content>> FilterPropertyAsync(IQueryable<Content> query, string propertyName, string propertyValue = null, bool exactly = true, bool includeNullValue = false);
         Task<OperationResult> UpdateMaterialStatusAsync(Content content, string state);
         [Obsolete("Consider using UpdatePropertiesAsync(Guid contentId, IDictionary<string, object> parameters)", false)]

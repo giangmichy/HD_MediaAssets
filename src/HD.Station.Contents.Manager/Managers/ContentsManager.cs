@@ -586,6 +586,7 @@ namespace HD.Station.Contents.Manager
                     break;
                 case ContentFilterProfile.ApprovalPendingByUser:
                     activities = GetActivitiesIdFromProviders(providers);
+                    activities = this.GetAuthorizedActivities(activities);
                     var activityProgrammes = this.GetActivityProgrammes(activities);
                     var activityGroups = this.GetActivityGroups(activities);
                     contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null);
@@ -628,92 +629,6 @@ namespace HD.Station.Contents.Manager
             return contents;
         }
         public Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, params Guid[] providers) => GetQueryByFilterProfileAsync(filterProfile, filterModel, materialStatus, null, providers);
-        public async Task<IQueryable<Content>> GetQueryByFilterProfileWithTitleAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, string title = null, params Guid[] providers)
-        {
-            IQueryable<Content> contents
-                = (filterModel != null && !string.IsNullOrEmpty(filterModel.SearchText)) ? await _contentStore.FilterByTextAsync(filterModel, materialStatus) : await _contentStore.QueryWithMaterialStatusAsync(materialStatus);
-            if (!string.IsNullOrEmpty(title))
-            {
-                contents = await _contentStore.FilterTitleVIAsync(contents, title);
-            }
-            if (filterProfile != ContentFilterProfile.ApprovalPendingByUser && User.Identity.IsAuthenticated)
-            {
-                contents = await contents.AuthorizeAsync(ResourceAuthorization, ContentOperations.Read);
-            }
-
-            if (filterProfile != ContentFilterProfile.DeletePending)
-            {
-                contents = contents.Where(c => c.Status != MediaStatus.Removed && c.Status != MediaStatus.Purged);
-            }
-            switch (filterProfile)
-            {
-                case ContentFilterProfile.HasFiles:
-                    var assetTypes = new List<Guid>();
-
-                    assetTypes.AddRange(_options.AssetTypes.Production ?? new Guid[] { });
-                    assetTypes.AddRange(_options.AssetTypes.Broadcast ?? new Guid[] { });
-                    assetTypes.AddRange(_options.AssetTypes.Temporary ?? new Guid[] { });
-                    assetTypes.AddRange(_options.AssetTypes.Distribution ?? new Guid[] { });
-                    assetTypes.Add(_options.AssetTypes.Docs);
-
-                    contents = _contentStore.FilterByAssetType(contents, assetTypes.Where(t => t != Guid.Empty).Distinct().ToArray(), null);
-                    break;
-                case ContentFilterProfile.HasWebFile:
-                    contents = _contentStore.FilterByAssetType(contents, new Guid[] { _options.AssetTypes.Web });
-                    break;
-                case ContentFilterProfile.NoFile:
-                    contents = _contentStore.FilterNonAsset(contents);
-                    break;
-                case ContentFilterProfile.MyContent:
-                    contents = _contentStore.FilterByAuthor(contents, _currentUserAccessor.ClaimsPrincipal.GetName());
-                    break;
-                case ContentFilterProfile.ApprovalPending:
-                    var activities = GetActivitiesIdFromProviders(providers);
-                    contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending });
-                    break;
-                case ContentFilterProfile.ApprovalPendingByUser:
-                    activities = GetActivitiesIdFromProviders(providers);
-                    var activityProgrammes = this.GetActivityProgrammes(activities);
-                    var activityGroups = this.GetActivityGroups(activities);
-                    contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null);
-                    break;
-                case ContentFilterProfile.UploadPending:
-                    var activities2 = new List<Activity>();
-                    var uploadActivities = _options?.Workflow?.UploadActivities;
-                    if (uploadActivities != null && uploadActivities.Length > 0)
-                    {
-                        activities2 = uploadActivities.ToList();
-                    }
-                    else
-                    {
-                        activities2 = GetActivitiesIdFromProviders(_options.Workflow.UploadProviders);
-                    }
-                    contents = _contentStore.FilterByActivity(contents, activities2.Select(a => a.Id).ToList(), new TaskState[] { TaskState.Pending });
-                    foreach (var requirement in activities2.Select(a => new WorkflowAuthorizationRequirement { Name = a.Key }))
-                    {
-                        contents = await contents.AuthorizeAsync(ResourceAuthorization, requirement);
-                    }
-                    break;
-                case ContentFilterProfile.Approved:
-                    var activities3 = GetActivitiesIdFromProviders(providers);
-                    contents = _contentStore.FilterByApproval(contents, activities3.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Accepted, ApprovalStatus.Rejected }, _currentUserAccessor.ClaimsPrincipal.GetName());
-                    break;
-                case ContentFilterProfile.Accepted:
-                    var activities4 = GetActivitiesIdFromProviders(providers);
-                    contents = _contentStore.FilterByApproval(contents, activities4.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Accepted }, _currentUserAccessor.ClaimsPrincipal.GetName());
-                    break;
-                case ContentFilterProfile.Rejected:
-                    var activities5 = GetActivitiesIdFromProviders(providers);
-                    contents = _contentStore.FilterByApproval(contents, activities5.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Rejected }, _currentUserAccessor.ClaimsPrincipal.GetName());
-                    break;
-                case ContentFilterProfile.DeletePending:
-                    contents = contents.Where(c => c.Status == MediaStatus.Removed);
-                    break;
-                default:
-                    break;
-            }
-            return contents;
-        }
         public async Task<bool> IsContentApprovedAsync(Guid id)
         {
             var approvals = await _contentStore.GetApprovalStatesByProvidersAsync(id, _options.Workflow?.MediaCensorProviders ?? new Guid[] { });

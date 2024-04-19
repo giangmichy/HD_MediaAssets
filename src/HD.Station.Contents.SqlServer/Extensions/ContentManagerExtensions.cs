@@ -12,7 +12,7 @@ namespace HD.Station.Contents.SqlServer
     {
         public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
         {
-            var contents = await manager.GetQueryByFilterProfileWithTitleAsync(model.FilterProfile, model.ToFulltextFilterModel(), model.MaterialStatus, model.TitleVI, censorshipProviders);
+            var contents = await manager.GetQueryByFilterProfileAsync(model.FilterProfile, model.ToFulltextFilterModel(), model.MaterialStatus, censorshipProviders);
             if (contents == null)
             {
                 return null;
