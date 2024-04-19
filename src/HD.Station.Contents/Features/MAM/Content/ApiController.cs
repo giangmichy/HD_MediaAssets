@@ -789,6 +789,34 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetProgrammmeGroupNameAsync(Guid contentId)
+        {
+            var (status,content) = await _contentsManager.ReadByIdAsync(contentId);
+            if (status.Succeeded)
+            {
+                if (content!= null)
+                {
+                    var programmeId=content.ProgrammeId;
+                    var programme= await _programmeStore.ReadByIdAsync(programmeId);
+                    if (programme != null && programme.ProgrammeGroupId.HasValue)
+                    {
+                        var programmeGroupName = (await _programmeGroupStore.FindAllAsync(m => m.Id == programme.ProgrammeGroupId.Value));
 
+                        if (programmeGroupName.Any())
+                        {
+                            return Content(programmeGroupName.FirstOrDefault().Name);
+                        }
+
+                        
+
+                    }
+
+                }
+            }
+            return Content("");
+        }
     }
 }

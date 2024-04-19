@@ -160,6 +160,7 @@ namespace HD.Station.Contents.Data
             {
                 entity.ToTable("ContentEpisode", "MediaAssets");
 
+                entity.ToTable(tb => tb.HasTrigger("Tg_ContentEpisodeSyncVod"));
                 entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
 
                 entity.Property(e => e.ContentSeriesId)
