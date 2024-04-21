@@ -44,114 +44,126 @@
         margin-top: 10px;
     }
 </style>
-<div class="container-flex">
-    <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
-        <div class="container-vertical-flex">
-            <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
-                @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
-                new ViewDataDictionary(ViewData)
-                {
-                { "playerOptions" ,
-                new {
-                plugins = new string[]{
-                "starttimecontainer",
-                "timerail",
-                "safetyframe",
-                "visualizer",
-                "playbackrate",
-                "fullscreen",
-                "volume",
-                "durationcontainer",
-                "sensitiveobject",
-                "caption"
-                },
-                spectrum = new { render = false},
-                layers=1,
-                poster=_assetOptionsSnapshot.Value?.Player?.Poster,
-                mode = "",
-                sensitive = new {displayButton = sensitiveEnable, disabled = false}
-                }
-                },
-                })
-            </div>
-            <div class="flex flex-0" style="">
+<div class="modal-dialog w-full h-100">
+	<div class="preview-modal-content modal-content container-vertical-flex">
+		<div class="modal-header flex-0">
+			<button type="button" class="close" data-dismiss="modal">&times;</button>
+			<h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
+		</div>
+		<div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 120px)">
+			<div class="container-flex">
+				<div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
+					<div class="container-vertical-flex">
+						<div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
+							new ViewDataDictionary(ViewData)
+							{
+							{ "playerOptions" ,
+							new {
+							plugins = new string[]{
+							"starttimecontainer",
+							"timerail",
+							"safetyframe",
+							"visualizer",
+							"playbackrate",
+							"fullscreen",
+							"volume",
+							"durationcontainer",
+							"sensitiveobject",
+							"caption"
+							},
+							spectrum = new { render = false},
+							layers=1,
+							poster=_assetOptionsSnapshot.Value?.Player?.Poster,
+							mode = "",
+							sensitive = new {displayButton = sensitiveEnable, disabled = false}
+							}
+							},
+							})
+						</div>
+						<div class="flex flex-0" style="">
 
-                <form id="subTitleFormx">
-                    <div class="hidden-sm hidden-xs">
-                        <div id="timeTrim">
-                            <div class="col-md-4" style="width: calc(100% - 100px);">                                  
-                                <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
-                            </div>
-                            <div class="p-a-0">
-                                <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
-                                    <span class="icon icon-cancel"></span>
-                                    @Localizer["Cancel"]
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            @{
-                if (!sensitiveEnable)
-                {
-                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                        <div id="comment-items" class="panel h-100">
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                            </ul>
-                            <div class="tab-content" style="height: calc(100% - 40px);">
-                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                    <div id="comment-items" class="panel h-100">
-                                    </div>
-                                </div>
-                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                    <div id="sensitive-items" class="panel h-100">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-            }
-        </div>
-    </div>
+							<form id="subTitleFormx">
+								<div class="hidden-sm hidden-xs">
+									<div id="timeTrim">
+										<div class="col-md-4" style="width: calc(100% - 100px);">                                  
+											<textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+										</div>
+										<div class="p-a-0">
+											<button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+												<span class="icon icon-cancel"></span>
+												@Localizer["Cancel"]
+											</button>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+						@{
+							if (!sensitiveEnable)
+							{
+								<div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+									<div id="comment-items" class="panel h-100">
+									</div>
+								</div>
+							}
+							else
+							{
+								<div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+									<div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+										<ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+											<li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+											<li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+										</ul>
+										<div class="tab-content" style="height: calc(100% - 40px);">
+											<div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+												<div id="comment-items" class="panel h-100">
+												</div>
+											</div>
+											<div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+												<div id="sensitive-items" class="panel h-100">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							}
+						}
+					</div>
+				</div>
 
-    <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
-        <div class="container-vertical-flex">
-            <div class="flex flex-1 listview-Container">
-                <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
-                    <div class="panel-heading">
-                        <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
-                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
-                                    data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
-                                <span class="icon icon-layout"></span>
-                            </button>
-                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
-                                    data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
-                                <span class="icon icon-menu"></span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div id="listView"></div>
-                <div id="pager" class="k-pager-wrap"></div>
-            </div>
-            <div id="approveDiv" class="flex flex-0">
-            </div>
-        </div>
+				<div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
+					<div class="container-vertical-flex">
+						<div class="flex flex-1 listview-Container">
+							<div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+								<div class="panel-heading">
+									<div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+										<button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+												data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+											<span class="icon icon-layout"></span>
+										</button>
+										<button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+												data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+											<span class="icon icon-menu"></span>
+										</button>
+									</div>
+								</div>
+							</div>
+							<div id="listView"></div>
+							<div id="pager" class="k-pager-wrap"></div>
+						</div>
+						<div id="approveDiv" class="flex flex-0">
+						</div>
+					</div>
 
-    </div>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer flex-0">
+			<button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+		</div>
+	</div>
 </div>
-
 
 <ul id="gridLowresContextMenu">
     <li class="text-primary" data-action="downloadHighres">

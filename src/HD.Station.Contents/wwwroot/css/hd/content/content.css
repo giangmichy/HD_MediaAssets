@@ -58,9 +58,7 @@
 }
 
 @media only screen and (max-width: 992px) {
-    #upload-btn, #ingest-btn {
-        display: none;
-    }
+
 }
 
 @media only screen and (max-width: 768px) {
@@ -74,6 +72,9 @@
 
     .modal-dialog {
         margin: 0 !important;
+    }
+    .preview-modal-content{
+        height: 100%;
     }
 }
 

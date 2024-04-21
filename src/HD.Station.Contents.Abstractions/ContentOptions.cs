@@ -23,7 +23,6 @@ namespace HD.Station.Contents
         public bool UseFulltext { get; set; }
 
         public UIOptions ContentUIOptions { get; set; } = new UIOptions();
-        public UIOptions ContentUIOptions_2 { get; set; } = new UIOptions();
        
         public SecurityOptions SecurityOptions { get; set; } = new SecurityOptions();
 
@@ -47,9 +46,12 @@ namespace HD.Station.Contents
         public IDictionary<string, ContentColumnModel> ContentColumns { get; set; }
         public IDictionary<string, ContentColumnModel> ContainerColumns { get; set; }
         public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
+        public string[] MobileButtons { get; set; } = new string[] { "preview-btn" };
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
         public string? KplusChannelDefault { get; set; } = null;
         public bool AutoLoadPreview { get; set; } = false;
+        public bool IsMobileEnabledBtn(string btnName) => MobileButtons?.Contains(btnName)??false;
+        public string GetBtnClass(string btnName, bool isMobile) => (!isMobile || IsMobileEnabledBtn(btnName)) ? "" : "hidden";
     }
 
     public class ContentClone

@@ -146,20 +146,10 @@
 </style>
 
 <div id="previewWindow" class="modal fade col-sm-12 p-a-0" role="dialog">
-    <div class="modal-dialog w-full h-100">
-        <div class="modal-content container-vertical-flex">
-            <div class="modal-header flex-0">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
-            </div>
-            <div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 120px)">
-                @(await Html.PartialAsync("PreviewAndApprove"))
-            </div>
-            <div class="modal-footer flex-0">
-                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
-            </div>
-        </div>
-    </div>
+	@{
+		if (MobileDetector.IsMobileRequest(Context.Request)) { await Html.RenderPartialAsync("PreviewAndApproveMobile"); }
+		else { await Html.RenderPartialAsync("PreviewAndApprove"); }
+	}
 </div>
 <div id="deleteModal" class="modal fade col-sm-offset-2 col-sm-8 col-md-6 col-md-offset-3 p-a-0" role="dialog">
     <div class="modal-dialog w-full">
@@ -1718,7 +1708,7 @@
         });
 
         $(window).keyup(function (event) {
-            if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body")) {
+			if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length == 0) {
                 let keycode = event.keyCode;
                 var valid =
                     (keycode > 47 && keycode < 58) || // number keys

@@ -1,8 +1,12 @@
 ﻿@inject HD.Station.Metadata.V2.IMetadataProvider _metadataProvider
+@using HD.Station.Contents
+@inject Microsoft.Extensions.Options.IOptions<HD.Station.Contents.ContentOptions> _options
 @{
     var model = (ViewBag.Filter as HD.Station.Contents.Models.AdvanceFilterModel) ?? new HD.Station.Contents.Models.AdvanceFilterModel();
     var mode = HD.Station.ComponentModel.FormMode.Edit;
     var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+	var uiOptions = _options.Value.ContentUIOptions;
+	var isMobile = MobileDetector.IsMobileRequest(Context.Request);
 }
 
 <form id="filterForm" class="form-horizontal form-sm" style="display: flex; max-width: 1000px;">
@@ -15,7 +19,7 @@
     }
     <div >
         <button type="submit" style="display: none"></button>
-        <button id="btn-advanced-search" type="button" title="" class="btn btn-sm btn-primary-outline icon-search">@Localizer["Advance"]</button>
+		<button id="btn-advanced-search" type="button" title="" class="btn btn-sm btn-primary-outline icon-search @uiOptions.GetBtnClass("btn-advanced-search", isMobile)">@Localizer["Advance"]</button>
         <button id="btn-clear-advanced-search" type="button" title="" class="btn btn-sm btn-warning-outline" style="display:none">
             <span class="icon icon-cancel"></span>
             @Localizer["Clear advanced search"]

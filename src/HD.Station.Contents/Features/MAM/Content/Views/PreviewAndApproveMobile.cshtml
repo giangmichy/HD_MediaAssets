@@ -1,721 +1,2405 @@
-﻿@inject HD.Station.MediaAssets.IMediaAssetService _mamService
-@model PreviewAndApproveViewModel
+﻿@using HD.Station.MediaAssets
+@using HD.Station.MediaAssets.Models
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<AssetOptions> _assetOptionsSnapshot
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<ContentOptions> _optionsSnapshot
 @{
-    var lstAsset = Model.AssetVMs;
-    var lstPreviewUrl = new List<string>();
-    var previewObj = new PreviewViewModel();
-    if (lstAsset.Count > 0)
-    {
-        foreach (var temp in lstAsset)
-        {
-            lstPreviewUrl.AddRange(await _mamService.LstPreviewUrlAsync(temp.Id));
-        }
-        //var vM = await _mamService.GetMediaAssetAsync(lstAsset[0].Id);
-        previewObj = new PreviewViewModel
-        {
-            LstPreviewUrl = lstPreviewUrl
-            //MarkIn = vM.MarkIn,
-            //MarkOut = vM.MarkOut
-        };
-    }
+	var supportedStreamOriginAssetTypeIds = _assetOptionsSnapshot.Value.SupportedStreamOriginAssetTypes ?? Enumerable.Empty<Guid>();
+	var assetTypeImageIds = _assetOptionsSnapshot.Value?.AssetTypes?.ImageTypes ?? Array.Empty<Guid>();
+	string[] imageMimeTypes = { "image/jpg", "image/jpeg", "image/pjpeg", "image/gif", "image/x-png", "image/png" };
+	string[] imageFileExtensions = { "jpg", "png", "gif", "jpeg" };
+	var pdfAssetTypeId = _assetOptionsSnapshot.Value?.AssetTypes?.Pdf ?? Guid.Empty;
+	string pdfMimeType = "application/pdf";
+	string pdfFileExtension = "pdf";
+	var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
+	var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
+	var sensitiveEnable = _optionsSnapshot.Value.IsEnabledSensitiveSceneDetect;
+	var autoLoad = _optionsSnapshot.Value.ContentUIOptions.AutoLoadPreview;
 }
 <head>
-    <script type="text/javascript" src="~/lib/asset/subTitle.js"></script>
-    <script type="text/javascript" src="~/lib/asset/timecode.js"></script>
-    <script type="text/javascript" src="~/lib/asset/mediaelement.js"></script>
-    <script type="text/javascript" src="~/lib/asset/audioVisualizer.js"></script>
-    <script type="text/javascript" src="~/lib/asset/mediaelement-and-player.js"></script>
 
-    <link rel="stylesheet" href="~/css/asset/subtitle.css">
-    <link rel="stylesheet" href="~/css/asset/player.css">
-    <link rel="stylesheet" href="~/css/asset/mediaelementplayer.css">
-    <link rel="stylesheet" href="~/css/asset/audioVisualizer.css">
-    <link rel="stylesheet" href="~/css/hd/content/previewPlayer.css">
-
-    @{
-        Layout = null;
-    }
+	@{
+		Layout = null;
+	}
 
 </head>
+<style>
+	.player-flex .container-flex, .player-flex .container-vertical-flex {
+		height: 100%;
+		flex-wrap: nowrap;
+	}
 
-<div class="" style="height: 100%">
-    <div class="container-flex">
-        <div class="flex flex-2">
-            <div class="panel panel-default panel-flex" style="border:none;">
-                <div class="panel-body" style="padding:0;border:none;">
-                    <div class="container-vertical-flex">
-                        <div class="flex flex-0" style="margin-top:0px;" id="previewPlace">
-                            <div class="fields ui-corner-bottom" style="background-color:#1a1c22;">
-                                <div class="media-infor-content" style="width: 100%;">
+	.player-flex.flex-0 {
+		flex-basis: auto;
+	}
 
-                                </div>
-                                <div id="player0" class="mejs-container mejs-video" style="height:300px; margin: auto;text-align:center;">
+	.player-flex .flex-0 {
+		flex: 0;
+	}
 
-                                </div>
-                                <script>
-                                    var width = window.innerWidth;
-                                    var height = window.innerHeight;
-                                    if (height > 900) {
+	.player-flex .flex-1 {
+		flex: 1 auto !important;
+	}
 
-                                        $("#player0").height(450);
-                                    }
-                                </script>
+	.player-flex .flex:not(:first-child) {
+		margin-top: 10px;
+	}
+</style>
+<div class="modal-dialog w-full h-100">
+	<div class="modal-content h-100">
+		<div class="modal-header flex-0">
+			<button type="button" class="close" data-dismiss="modal">&times;</button>
+			<h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
+		</div>
+		<div id="previewModal" class="modal-body flex-1" style="    height: calc(100% - 85px);
+    overflow: auto;
+    padding: 0;">
+			<div class="container-flex">
+				<div class="col-lg-6 col-md-7" style="    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 99; padding: 10px 0;">
+					<div class="container-vertical-flex">
+						<div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
+																new ViewDataDictionary(ViewData)
+							{
+							{ "playerOptions" ,
+							new {
+							plugins = new string[]{
+								"timerail",
+								"playbackrate",
+								"fullscreen",
+								"volume",
+							},
+							timerail = new {displayCurrentTime = true},
+							spectrum = new { render = false},
+							layers=1,
+							poster=_assetOptionsSnapshot.Value?.Player?.Poster,
+							mode = "",
+							sensitive = new {displayButton = sensitiveEnable, disabled = false}
+							}
+							},
+							})
+						</div>
+						<div class="flex flex-0" style="">
 
-                                <br />
+							<form id="subTitleFormx">
+								<div class="hidden-sm hidden-xs">
+									<div id="timeTrim">
+										<div class="col-md-4" style="width: calc(100% - 100px);">
+											<textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+										</div>
+										<div class="p-a-0">
+											<button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+												<span class="icon icon-cancel"></span>
+												@Localizer["Cancel"]
+											</button>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+						@{
+							if (!sensitiveEnable)
+							{
+								<div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+									<div id="comment-items" class="panel h-100">
+									</div>
+								</div>
+							}
+							else
+							{
+								<div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+									<div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+										<ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+											<li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+											<li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+										</ul>
+										<div class="tab-content" style="height: calc(100% - 40px);">
+											<div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+												<div id="comment-items" class="panel h-100">
+												</div>
+											</div>
+											<div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+												<div id="sensitive-items" class="panel h-100">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							}
+						}
+					</div>
+				</div>
 
-                                <form id="subTitleFormx">
-                                    <div class="row">
-                                        <div id="status"></div>
-                                        <div class="controls">
-                                            <select type="text" class="navbar-form-control" id="videoSpeedSelect">
-                                                <option value="1"> X1 </option>
-                                                <option value="4">X4</option>
-                                                <option value="8"> X8 </option>
-                                                <option value="16">X16</option>
-                                            </select>
-                                            <button type="button" title="@Localizer["play"]" class="btn btn-default-outline" id="ppBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-play "></i>
-                                                </span>
-                                            </button>
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["play as MarkIn, MarkOut"]" id="playBackBtn" style="margin-right: 25px">
-                                                <span class="icon">
-                                                    <i class="icon icon-eye"></i>
-                                                </span>
-                                            </button>
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["to start"]" id="firstBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-to-start "></i>
-                                                </span>
-                                            </button>
+				<div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
+					<div class="container-vertical-flex">
+						<div class="flex flex-1 listview-Container">
+							<div id="listView"></div>
+						</div>
+						<div id="approveDiv" class="flex flex-0">
+						</div>
+					</div>
 
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["fast backward"]" id="ffbwBtn">
-                                                <span class="icon icon-stack">
-                                                    <i class="icon-fast-backward icon-stack-1x" style="left: -0.125em"></i>
-                                                    <i class="icon-fast-backward icon-stack-1x" style="left: 0.3em"></i>
-                                                </span>
-
-                                            </button>
-
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["backward"]" id="prevBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-fast-backward "></i>
-                                                </span>
-                                            </button>
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["forward"]" id="fwdBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-fast-forward "></i>
-                                                </span>
-                                            </button>
-
-                                            <button type="button" class="btn btn-default-outline" title="@Localizer["fast forward"]" id="fffwBtn">
-                                                <span class="icon icon-stack">
-                                                    <i class="icon-fast-forward icon-stack-1x" style="left: -0.125em"></i>
-                                                    <i class="icon-fast-forward icon-stack-1x" style="left: 0.3em"></i>
-                                                </span>
-                                            </button>
-                                            <button type="button" class="btn btn-default-outline" title="mark in" id="markInBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-left-open"></i>
-                                                </span>
-                                            </button>
-                                            <button type="button" class="btn btn-default-outline" title="mark out" id="markOutBtn">
-                                                <span class="icon">
-                                                    <i class="icon icon-right-open"></i>
-                                                </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="row commentBox">
-                                        <div id="timeTrim">
-                                            <div class="row">
-                                                <div class="col-md-4">
-                                                    <div id="timeCodeInput">
-                                                        <input id="startTimeTrim" disabled="disabled" value="00:00:00:00" converter="timeConverter" />
-                                                        <span> : </span>
-                                                        <input id="endTimeTrim" disabled="disabled" value="00:00:00:00" converter="timeConverter" />
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <textarea id="txtComment"></textarea>
-                                                </div>
-                                                <div class="col-md-1">
-                                                    <button type="button" class="btn btn-default-outline" title="@Localizer["Add Scene"]" id="btnAddScene">
-                                                        <span class="icon">
-                                                            <i class="icon icon-plus"></i>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                                <div class="col-md-1">
-                                                    <button type="button" class="btn btn-warning-outline" title="@Localizer["Update Scene"]" id="btnUpdateScene">
-                                                        <span class="icon">
-                                                            <i class="icon icon-floppy"></i>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                                <div class="col-md-1">
-                                                    <button type="button" class="btn btn-danger-outline" title="@Localizer["Delete Scene"]" id="btnDeleteScene">
-                                                        <span class="icon">
-                                                            <i class="icon icon-action-delete"></i>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="flex flex-1" style="margin-top:10px;">
-                            <div class="container-vertical-flex">
-                                <div class="flex flex-1">
-                                    <div id="gridScene"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="flex flex-2" style="margin-left:10px;">
-            <div class="container-vertical-flex">
-                <div class="flex flex-1" style="margin-top:0px;">
-                    <div id="grid"></div>
-                </div>
-                <div class="flex flex-0">
-                    <div class="panel panel-default" style="border:none;">
-                        <div class="panel-body" id="approveDiv" style="padding:0px;border:none;">
-                            @await Component.InvokeAsync("HD.Workflow.WebComponents.Censorship", new { id = Model.WorkflowId, providers = Model.ProviderId, layout = "" })
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer flex-0">
+			<button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+		</div>
+	</div>
 </div>
 
-<ul id="gridLowresContextMenu">
-    <li>
-        @Localizer["Set Active"]
-    </li>
-    <li class="k-separator"></li>
-    <li>
-        @Localizer["Delete"]
-    </li>
-</ul>
 
+<ul id="gridLowresContextMenu">
+	<li class="text-primary" data-action="downloadHighres">
+		@Localizer["Download highres"]
+	</li>
+	<li class="text-primary" data-action="downloadLowres">
+		@Localizer["Download lowres"]
+	</li>
+	<li class="text-primary" data-action="copyUnc">
+		@Localizer["Copy UNC path"]
+	</li>
+	<li class="text-primary" data-action="activate">
+		@Localizer["Set Active"]
+	</li>
+	<li class="text-primary" data-action="delete">
+		@Localizer["Delete"]
+	</li>
+
+	<li class="text-success" data-action="acceptAssets">
+		@Localizer["Accept"]
+	</li>
+	<li class="text-danger" data-action="rejectAssets">
+		@Localizer["Reject"]
+	</li>
+
+</ul>
+<div id="pdfViewModal" class="modal fade" role="dialog">
+	<div class="modal-dialog" style="width:90%;height:90%;">
+		<div class="modal-content container-vertical-flex">
+			<div class="modal-header">
+				<button type="button" class="close" data-target="#pdfViewModal" data-action="close">&times;</button>
+				<h4 class="modal-title"></h4>
+			</div>
+			<div class="modal-body flex-1">
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-target="#pdfViewModal" data-action="close">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
 <script id="activated-template" type="text/x-kendo-template">
-    #if(activated == true){#
-    <div class="label label-success"><span class="icon icon-check"></span></div>
-    #}else{#
-    <div class="label label-danger"><span class="icon icon-minus"></span></div>
-    #}#
+	#if(activated == true){#
+	<div class="label label-success"><span class="icon icon-check"></span></div>
+	#}else{#
+	<div class="label label-danger"><span class="icon icon-minus"></span></div>
+	#}#
+</script>
+<script id="status-template" type="text/x-kendo-template">
+	#if(approvalState == 1){#
+	<div class="label label-info"><span class="icon icon-minus"></span></div>
+	#}else if(approvalState == 2){#
+	<div class="label label-success"><span class="icon icon-check"></span></div>
+	#}else if(approvalState == 3){#
+	<div class="label label-danger"><span class="icon icon-block"></span></div>
+	#}#
 </script>
 <script id="timecode-template" type="text/x-kendo-template">
-    #if(timecode >=0){#
-        <span>#=convertTimeToStringDot(timecode/1000)#</span>
-    #}#
+	#if(timecode >=0){#
+	<span>#=convertTimeToStringDot(timecode/1000)#</span>
+	#}#
+</script>
+<script id="imagePreview-template" type="text/x-kendo-template">
+	# var streamImage = "@Url.Action("Thumbnail", new { id = Guid.Empty, area = "MediaAssets", controller = "Asset" })"; #
+	<img id="imagePreview" class="h-100" style="object-fit: contain;position: absolute;width: 100%;" src="#= streamImage.replace('@Guid.Empty', Id) #" alt="#: Name #" onerror="this.alt = '';" />
 </script>
 <script>
-    $("#gridLowresContextMenu").kendoContextMenu({
-        orientation: "vertical",
-        target: "#grid",
-        animation: {
-            open: { effects: "fadeIn" },
-            duration: 500
-        },
-        select: selectContextMenu
-    });
+	document.oncontextmenu = function (evt) { if (evt.target.offsetParent.id=="player0Controls") return false; };
 
-    var lstAssets = @Json.Serialize(lstAsset);
-    if (lstAssets.length > 0) {
-        _assetId = lstAssets[0].Id;
-        console.log(_assetId);
-    }
-    var previewObj = @Json.Serialize(previewObj);
+	window.mobileCheck = window.mobileCheck || function () {
+		let check = false;
+		(function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+		return check;
+	};
+	window.mobileAndTabletCheck = window.mobileAndTabletCheck || function () {
+		let check = false;
+		(function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+		return check;
+	};
+	const SupportedTypes = '@(string.Join(",", supportedStreamOriginAssetTypeIds))'.split(",");
+	const AssetTypeImageIds = '@(string.Join(",", assetTypeImageIds))'.split(",");
+	const PDFMIMETYPES = '@pdfMimeType';
+	const PDF_FILEEXTENSION = "@pdfFileExtension";
+	const AssetTypePdfId = '@pdfAssetTypeId';
+	const ImageMimeTypes = '@(string.Join(",", imageMimeTypes))'.split(",");
+	const ImageFileExtension = '@(string.Join(",", imageFileExtensions))'.split(",");
+	function isSupportedType(assetType) {
+		return SupportedTypes.includes(assetType);
+	}
+	function isImageFile(asset) {
+		var checkMimeType = (asset.MimeType != undefined && asset.MimeType != null && ImageMimeTypes.includes(asset.MimeType));
+		var checkFileExtension = (asset.FileExtension != undefined && asset.FileExtension != null && ImageFileExtension.includes(asset.FileExtension));
+		if (checkMimeType || checkFileExtension) {
+			return true;
+		}
+		if (AssetTypeImageIds.includes(asset.AssetTypeId)) {
+			return true;
+		}
+		return false;
+	}
+	function isPdfFile(asset) {
+		var checkMimeType = (asset.MimeType != undefined && asset.MimeType != null && PDFMIMETYPES === asset.MimeType);
+		var checkFileExtension = (asset.FileExtension != undefined && asset.FileExtension != null && PDF_FILEEXTENSION === asset.FileExtension);
+		if (checkMimeType || checkFileExtension) {
+			return true;
+		}
+		if (AssetTypePdfId === asset.AssetTypeId) {
+			return true;
+		}
+		return false;
+	}
+	function humanFileSize(bytes, si = false) {
+		var thresh = si ? 1000 : 1024;
+		if (Math.abs(bytes) < thresh) {
+			return bytes + ' B';
+		}
+		var units = si
+			? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+			: ['KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+		var u = -1;
+		do {
+			bytes /= thresh;
+			++u;
+		} while (Math.abs(bytes) >= thresh && u < units.length - 1);
+		return bytes.toFixed(1) + ' ' + units[u];
+	}
+	define("previewAndApprove", ["jquery", "player0", "kendo.grid.min", "kendo.all.min", "asset/jquery.fileDownload"], function ($, player) {
+		var controls = player.GetControls();
+		var _contentId = null;
+		var _assetId = null;
+		var _assetTypeId = null;
+		var _sceneId = null;
+		var scenes = [];
+		var sensitiveObject = [];
+		$(player.GetPlayer()).on('startTimeTrim', function () {
+			var sceneEditting = $(".caption-edit:visible");
+			var sceneCommentEditting = $(".comment-edit:visible");
+			var repComment = $("#comment-Blank:visible");
+			if (sceneEditting.length === 0 && sceneCommentEditting.length === 0 && repComment.length === 0) {
+				$("#txtComment").show();
+				$("#btn-AddCaption-Cancel").show();
+			} else {
+				if ($("#imagePreview").length == 0) {
+					$("#txtComment").hide();
+				}
+				$("#txtComment").val("");
+				$("#btn-AddCaption-Cancel").hide();
+				sceneEditting.focus();
+				sceneCommentEditting.focus();
+				repComment.focus();
+			}
+		});
 
-    _basePath = "";
-    _translator = {};
-    _subItems = [];
+		$(player.GetPlayer()).on('endTimeTrim', function () {
+			var sceneEditting = $(".caption-edit:visible");
+			var sceneCommentEditting = $(".comment-edit:visible");
+			var repComment = $("#comment-Blank:visible");
+			if (sceneEditting.length === 0 && sceneCommentEditting.length === 0 && repComment.length === 0) {
+				$("#txtComment").show();
+				$("#btn-AddCaption-Cancel").show();
+			} else {
+				if ($("#imagePreview").length == 0) {
+					$("#txtComment").hide();
+				}
+				$("#txtComment").val("");
+				$("#btn-AddCaption-Cancel").hide();
+				sceneEditting.focus();
+				sceneCommentEditting.focus();
+				repComment.focus();
+			}
+		});
 
-    var videoPath;
-    if (previewObj.LstPreviewUrl !== null) {
-        if (previewObj.LstPreviewUrl[0] !== undefined)
-            videoPath = previewObj.LstPreviewUrl[0];
-        else {
-            videoPath = "Videos/TVC/placeHolder.mp4";
-        }
-    } else {
-        videoPath = "Videos/TVC/placeHolder.mp4";
-    }
-    _playerOptions = {
-        "safetyFrame": false, "currentTime": false, "initVisualizer": false, "hiddenVuMeter": true, "hiddenSpectrum": true,
-        "originUrl": "/origin/",
-        "tempUrl": "/temp/",
-        "startTime": "00:00:00.00", "endTime": "00:56:37.21",
-        "startTimeOffset": "00:00:00.00", "endTimeOffset": "00:56:37.21",
-        "src": videoPath
-    };
+		$("#btn-AddCaption-Cancel").on('click', function () {
+			var txtComment = $("#txtComment").val().trim();
+			if (txtComment.length === 0) {
+				$(this).hide();
+				if ($("#imagePreview").length == 0) {
+					$("#txtComment").hide();
+				}
+				$("#txtComment").val("");
+			} else {
+				if (confirm("@Localizer["Are you sure cancel comment?"]")) {
+					ResetComment();
+				}
+			}
+		});
 
-    loadPlayer(_playerOptions);
-    hdplayer.addType = 1;
-    initControlButtons();
+		$("#txtComment").on('keypress', function (e) {
+			var text = $(this).val().trim();
+			if (text.length > 0) {
+				if (e.which == 13 && !e.shiftKey) {
+					AddScene();
+				}
+			}
+		});
 
-    $("#grid").kendoGrid({
-        dataSource: {
-            type: "aspnetmvc-ajax",
-            transport: {
-                read: {
-                    type: "GET",
-                    url: 'MAM/Content/GetAllAssetForContent',
-                    dataType: 'json',
-                    data: { contentId: "@Model.ContentId" }
-                }
-            },
-            schema: {
-                model: {
-                    id: 'Id',
-                    fields: {
-                        Name: { type: "string" },
-                        Path: { type: "string" },
-                        UploadedDate: { type: "date" },
-                        IsActivated: {type:"bool"}
-                    }
-                }
-            },
-            pageSize: 5
-        },
-        height: 550,
-        scrollable: true,
-        sortable: true,
-        filterable: true,
-        pageable: {
-            input: true,
-            numeric: false
-        },
-        columns: [
-            { field: "Name", title: "@Localizer["Name"]" },
-            { field: "Path", title: "@Localizer["Path"]" },
-            { field: "UploadedDate", title: "@Localizer["Uploaded Date"]", format: "{0:yyyy-MM-dd}" },
-            {
-                field: "IsActivated", title: "@Localizer["Active"]", template: function (dataItem) {
-                    return kendo.template($("#activated-template").html())({ activated: dataItem.IsActivated });
-                } },
-        ]
-    });
+		///////////////////////////ListView Asset
+		var assetDataSource = new kendo.data.DataSource({
+			transport: {
+				read: {
+					url: "MAM/Content/GetAllAssetForContent",
+					dataType: "json",
+					data:
+					{
+						contentId: _contentId
+					},
+				}
+			},
+			schema: {
+				model: {
+					id: "Id",
+					fields: {
+						Id: {},
+						Name: { type: "string" },
+						AssetLocator: {},
+						AssetType: {},
+						AssetTypeId: {},
+						AssetTypeName: { type: "string" },
+						ContentId: {},
+						FileName: {},
+						FileType: {},
+						IsActivated: { type: "bool" },
+						PackageSize: {},
+						Path: { type: "string" },
+						Status: {},
+						ApprovalState: {},
+						UploadedDate: { type: "date" },
+						UploadedUser: {},
+						HasAuthorizerApprovalAssets: { type: "bool" },
+						SupportApprovalMultiAsset: { type: "bool" },
+					}
+				}
+			},
+			pageSize: 20
+		});
 
-    $("#btnAddScene").click(function () {
-        var markInVal = convertStringToMs($("#startTimeTrim").val());
-        var markOutVal = convertStringToMs($("#endTimeTrim").val());
-        var commentText = $("#txtComment").val();
+		assetDataSource.bind("error", function () {
+			assetDataSource.data([]);
+		})
 
-        if (markOutVal <= markInVal)
-            alert("@Localizer["Mark out value must be greater than Mark in value!"]")
-        else {
-            var vM = {
-                AssetId: _assetId,
-                Markin: markInVal,
-                Markout: markOutVal,
-                Text: commentText
-            };
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/AddScene",
-                data: { viewModel: vM },
-                async: true,
-                success: function (msg) {
-                    console.log(msg);
-                    if (msg.Succeeded) {
-                        alert("@Localizer["Add scene successfully!"]");
-                        initGridScene(_assetId);
-                        ResetComment();
-                    } else {
-                        alert(msg.Exception);
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
 
-        }
+		InitAssetGrid();
 
-    });
-    $("#btnUpdateScene").click(function () {
-        var markInVal = convertStringToMs($("#startTimeTrim").val());
-        var markOutVal = convertStringToMs($("#endTimeTrim").val());
-        var commentText = $("#txtComment").val();
+		function InitAssetList() {
+			Reset();
+			DestroyAssetGrid();
+			$("#pager").kendoPager({
+				dataSource: assetDataSource,
+				autoBind: false
+			});
 
-        if (markOutVal <= markInVal)
-            alert("@Localizer["Mark out value must be greater than Mark in value!"]")
-        else {
-            var vM = {
-                AssetId: _assetId,
-                Markin: markInVal,
-                Markout: markOutVal,
-                Text: commentText,
-                SceneId:_sceneId
-            };
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/UpdateScene",
-                data: { viewModel: vM },
-                async: true,
-                success: function (msg) {
-                    console.log(msg);
-                    if (msg.Succeeded) {
-                        alert("@Localizer["Update scene successfully!"]");
-                        initGridScene(_assetId);
-                        ResetComment();
-                    } else {
-                        alert(msg.Exception);
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
+			$("#listView").kendoListView({
+				dataSource: assetDataSource,
+				autoBind: false,
+				template: kendo.template($("#assetTemplate").html()),
+				selectable: "multiple",
+				dataBound: function (e) {
+					try {
+						var items = this.dataSource.data();
+						if (items.length > 0 && '@autoLoad' == 'True') {
+							var listView = e.sender;
+							var firstItem = listView.element.children().first();
+							listView.select(firstItem);
+							//e.sender.select(listView.element[0]);
+							_assetId = items[0].Id;
+							AccessMedia();
+						}
+					} catch (e) {
+						console.log(e);
+					}
+				}
+			}).data("kendoListView");
+			InitAssetListEvent();
+		}
 
-        }
+		function expandAsset(asset) {
+			var template = kendo.template($("#imagePreview-template").html());
+			var parent = $("#player0");
+			parent.children().hide();
+			var elementObj = template(asset);
+			parent.append($(elementObj));
+			$("#txtComment").show();
+		}
+		$("#pdfViewModal").find("button[data-action=close]").click(function () {
+			$("#pdfViewModal").modal('hide');
+		});
+		function viewPdf(asset) {
+			try {
+				var id = asset.Id
+				var streamUrl = `@Url.Action("Stream", new { id = Guid.Empty, area = "MediaAssets", controller = "Asset" }).Replace(Guid.Empty.ToString(), "${id}")`;
+				var pdfStreamObj = $('<object class="w-full h-100" data="' + streamUrl + '" type="application/pdf""></object>');
+				$("#pdfViewModal").find(".modal-body").empty();
+				$("#pdfViewModal").find(".modal-title").text(asset.Name);
+				$("#pdfViewModal").find(".modal-body").append(pdfStreamObj);
+				$("#pdfViewModal").modal('show');
+			} catch (e) {
+				console.log(e);
+			}
+		}
+		$("#pdfViewModal").unbind("show.bs.modal");
+		$("#pdfViewModal").unbind("hidden.bs.modal");
+		$("#pdfViewModal").on("show.bs.modal", function (e) {
+			e.stopImmediatePropagation();
+		}).on('hidden.bs.modal', function (e) {
+			e.stopImmediatePropagation();
+		});
+		function AccessMedia() {
+			$("#imagePreview").remove();
+			var parent = $("#player0");
+			parent.children().show();
+			var assetItem = assetDataSource.data().find(a => a.Id === _assetId);
+			if (assetItem != null || assetItem != undefined) {
+				_assetTypeId = assetItem.AssetTypeId;
+				_assetMimeType = assetItem.MimeType;
+				if (isImageFile(assetItem)) {
+					expandAsset(assetItem);
+					player.LoadSrc();
+				} else if (isPdfFile(assetItem)) {
+					viewPdf(assetItem);
+					player.LoadSrc();
+				} else {
+					if (assetItem.HasLowres || false) {
+						player.LoadSrc(`@Url.Action("StreamPreview", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`);
+					} else if (isSupportedType(_assetTypeId)) {
+						player.LoadSrc(`@Url.Action("Stream", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`);
+					} else {
+						if (notification && typeof (notification.error) != "undefined") {
+							notification.error("@Localizer["Lowres not found!"]");
+						} else {
+							alert("@Localizer["Lowres not found!"]");
+						}
+					}
+				}
+			} else {
+				console.log("Asset not found => Id:" + _assetId);
+			}
+			LoadSensitive();
+			RefreshScenesOfAsset();
+			ResetComment();
+		}
 
-    });
-    $("#btnDeleteScene").click(function () {
-        if (confirm("@Localizer["Are you sure to delete this scene?"]")) {
-        var markInVal = convertStringToMs($("#startTimeTrim").val());
-        var markOutVal = convertStringToMs($("#endTimeTrim").val());
-        var commentText = $("#txtComment").val();
+		function InitAssetListEvent() {
+			$("#gridLowresContextMenu").kendoContextMenu({
+				orientation: "vertical",
+				target: "#listView",
+				filter: ".media-Asset",
+				animation: {
+					open: { effects: "fadeIn" },
+					duration: 500
+				},
+				select: selectContextMenu,
+				open: function (e) {
+					var ctrl = e.event.ctrlKey;
+					var grid = $("#listView").data("kendoListView");
+					if (ctrl) {
+						$(e.target).addClass("k-state-selected");
+					} else {
+						if (!$(e.target).hasClass("k-state-selected")) {
+							$("div.media-Asset", grid.content).removeClass("k-state-selected");
+							grid.select(".k-state-selected");
+						}
+						var idx = $(e.target).closest("div.media-Asset").index();
+						grid.select(`div.media-Asset:eq(${idx})`);
 
-            var vM = {
-                AssetId: _assetId,
-                Markin: markInVal,
-                Markout: markOutVal,
-                Text: commentText,
-                SceneId:_sceneId
-            };
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/DeleteScene",
-                data: { viewModel: vM },
-                async: true,
-                success: function (msg) {
-                    console.log(msg);
-                    if (msg.Succeeded) {
-                        alert("@Localizer["Delete scene successed!"]");
-                        initGridScene(_assetId);
-                        ResetComment();
-                    } else {
-                        alert(msg.Exception);
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-        }
-    });
-    function ResetComment() {
-        $("#startTimeTrim").val("00:00:00:00");
-        $("#endTimeTrim").val("00:00:00:00");
-        $("#txtComment").val('');
-    }
-    var _assetId;
-    var _assetTypeId;
-    var _sceneId;
+					}
 
-    function selectContextMenu(e) {
+					var selected = grid.select();
 
-        switch ($(e.item)[0].textContent.trim()) {
-            case "@Localizer["Set Active"]":
-                SetActive();
-                break;
-            case "@Localizer["Delete"]":
-                DeleteAsset();
-                break;
-        }
-    }
-    function SetActive() {
-        var activeAsset = {
-            ContentId: "@Model.ContentId",
-            AssetTypeId: _assetTypeId,
-            ActiveAssetId: _assetId
-        };
-        $.ajax({
-            type: "POST",
-            url: "MAM/Content/SetAssetActive",
-            data: { contentActiveAsset: activeAsset },
-            async: true,
-            success: function (msg) {
-                console.log(msg);
-                $('#grid').data('kendoGrid').dataSource.read();
-            },
-            error: function (XMLHttpRequest, textStatus, errorThrown) {
-                alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-            }
-        });
-    }
-    function DeleteAsset() {
-        if (confirm("@Localizer["Are you sure to delete this item?"]")) {
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/DeleteAsset",
-                data: { id: _assetId },
-                async: true,
-                success: function (msg) {
-                    if (msg > 0) {
-                        alert("@Localizer["Deleted!"]");
-                        $('#grid').data('kendoGrid').dataSource.read();
-                    } else {
-                        alert("@Localizer["Something went wrong! Please try again!"]");
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-        }
-    }
-    $("#grid").on("mousedown", "tr[role='row']", function (e) {
-        if (e.which === 1) {
-            $("#grid tbody tr").removeClass("k-state-selected");
-            $(this).toggleClass("k-state-selected");
-            var gridData = $("#grid").data('kendoGrid');
+					var selectedIds = [];
+					try {
+						var hasRejectedAsset = false;
+						var hasApprovedAsset = false;
+						var hasAuthorizer = false;
+						var noSupport = false
+						for (var i = 0; i < selected.length; i++) {
+							var dataItem = grid.dataItem(selected[i]);
+							selectedIds.push(dataItem.Id);
 
-            var selectedRowData = gridData.dataItem($(event.target).closest("tr"));
-            var id = selectedRowData.id;
-            _assetId = selectedRowData.Id;
-            console.log(_assetId);
-            $.ajax({
-                type: "POST",
-                url: "MAM/Content/GetLstPreviewObj",
-                data: {assetId:id},
-                async: true,
-                success: function (msg) {
-                    console.log(msg);
-                    if (msg.LstPreviewUrl !== null) {
-                        if (msg.LstPreviewUrl[0] !== undefined)
-                            videoPath = msg.LstPreviewUrl[0];
-                        else {
-                            videoPath = "Videos/TVC/placeHolder.mp4";
-                            alert('@Localizer["Lowres not found!"]');
-                        }
-                    } else {
-                        videoPath = "Videos/TVC/placeHolder.mp4";
-                        alert('@Localizer["Lowres not found!"]');
-                    }
-                    _playerOptions = {
-                        "safetyFrame": false, "currentTime": false, "initVisualizer": false, "hiddenVuMeter": true, "hiddenSpectrum": true,
-                        "originUrl": "/origin/",
-                        "tempUrl": "/temp/",
-                        "startTime": "00:00:00.00", "endTime": "00:56:37.21",
-                        "startTimeOffset": "00:00:00.00", "endTimeOffset": "00:56:37.21",
-                        "src": videoPath
-                    };
+							if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
+								hasApprovedAsset = true;
+							} else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)) {
+								hasRejectedAsset = true;
+							}
 
-                    _subItems = [];
-                    loadPlayer(_playerOptions);
-                    if (msg.MarkOut > msg.MarkIn) {
-                        $("#playBackBtn").click();
-                    } else {
-                        hdplayer.play();
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
-            initGridScene(id);
-        } else if (e.which === 3) {
-            $("#grid tbody tr").removeClass("k-state-selected");
-            $(this).toggleClass("k-state-selected");
-            var gridData = $("#grid").data('kendoGrid');
+							if (dataItem.HasAuthorizerApprovalAssets) {
+								hasAuthorizer = true;
+							}
+							if (!dataItem.SupportApprovalMultiAsset) {
+								noSupport = true
+							}
+						}
 
-            var selectedRowData = gridData.dataItem($(event.target).closest("tr"));
-            _assetId = selectedRowData.Id;
-            _assetTypeId = selectedRowData.AssetTypeId;
-        }
-    });
-    initGridScene(_assetId);
-    function initGridScene(assetId) {
-        $("#gridScene").kendoGrid({
-        dataSource: {
-            type: "aspnetmvc-ajax",
-            transport: {
-                read: {
-                    type: "GET",
-                    url: 'MAM/Content/GetScenes',
-                    dataType: 'json',
-                    data: { assetId: assetId }
-                }
-            },
-            schema: {
-                model: {
-                    id: 'Id',
-                    fields: {
-                        StartOffset: { type: "number" },
-                        Duration: { type: " number" },
-                        Text: { type: "string" },
-                        CommentBy: { type: "string" },
-                        CommentAt: { type: "date" },
-                        LastEditBy: { type: "string" },
-                        LastEditAt: { type: "date" }
-                    }
-                }
-            },
-            pageSize: 5
-        },
-        scrollable: true,
-        sortable: true,
-        filterable: false,
-        pageable: {
-            input: true,
-            numeric: false
-        },
-        columns: [
-            {
-                field: "StartOffset", title: "@Localizer["StartOffset"]", width: 100, template: function (dataItem) {
-                    return kendo.template($("#timecode-template").html())({ timecode: dataItem.StartOffset });
-                } },
-            {
-                field: "Duration", title: "@Localizer["Duration"]", width: 100, template: function (dataItem) {
-                    return kendo.template($("#timecode-template").html())({ timecode: dataItem.Duration });
-                } },
-            { field: "Text", title: "@Localizer["Text"]", width: 200 },
-            { field: "CommentBy", title: "@Localizer["Comment By"]", width: 100 },
-            { field: "CommentAt", title: "@Localizer["Comment At"]", width: 100, format: "{0: yyyy-MM-dd}" },
-            { field: "LastEditBy", title: "@Localizer["Last Edit By"]", width: 100 },
-            { field: "LastEditAt", title: "@Localizer["Last Edit At"]", width: 100, format: "{0: yyyy-MM-dd}" }
-        ]
-        });
-        initGridSceneRowClick();
-    }
-    function initGridSceneRowClick() {
-        $("#gridScene").on("mousedown", "tr[role='row']", function (e) {
-        if (e.which === 1) {
-            $("#gridScene tbody tr").removeClass("k-state-selected");
-            $(this).toggleClass("k-state-selected");
-            var gridData = $("#gridScene").data('kendoGrid');
+						if (!hasAuthorizer || noSupport) {
+							$("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+							$("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+						}
+						else {
+							$("#gridLowresContextMenu [data-action='acceptAssets']").show();
+							$("#gridLowresContextMenu [data-action='rejectAssets']").show();
+						}
 
-            var selectedRowData = gridData.dataItem($(event.target).closest("tr"));
-            var id = selectedRowData.id;
-            _sceneId = selectedRowData.SceneId;
-            console.log(selectedRowData);
-            $("#startTimeTrim").val(convertTimeToStringDot(selectedRowData.StartOffset / 1000));
-            $("#endTimeTrim").val(convertTimeToStringDot((selectedRowData.StartOffset + selectedRowData.Duration) / 1000));
-            $("#txtComment").val(selectedRowData.Text);
-            $("#playBackBtn").click();
+						if (hasApprovedAsset) {
+							//hide
+							$("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+						} else if (hasRejectedAsset) {
+							//show
+							$("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+						}
+					} catch (e) {
+						console.log(e);
+					}
+					console.log("selectedIds: ", selectedIds);
 
-        }
-    });
-    }
+				}
+			});
 
-    formSubmit();
-    function formSubmit() {
-        $("#approveDiv form").submit(function (event) {
-            event.preventDefault();
-            var that = this;
-            var dataObj = $(that).serialize();
-            var val = $("button[type=submit][clicked=true]").val();
-            console.log($("button[type=submit][clicked=true]"));
-            console.log(val);
-            dataObj += "&State=" + val;
-            console.log(dataObj);
-            $.ajax({
-                url: 'workflow/api/state',
-                type: 'post',
-                dataType: 'html',   //expect return data as html from server
-                data: dataObj,
-                success: function (response, textStatus, jqXHR) {
-                    console.log(response);
-                    var newUrl = "workflow/api/" + '@Model.ContentId' + "/Censorship?layout=&Providers=" + '@Model.ProviderId';
-                    $('#approveDiv').load(newUrl, function () {
-                        formSubmit();
-                    });   //select the id and put the response in the html
-                    document.getElementById('workflowIframe').contentWindow.location.reload();
+			$("#listView").on("mousedown", ".media-Asset", function (e) {
+				if (!e.shiftKey && !e.ctrlKey) {
+					if (e.which === 1) {
+						$("#listView .media-Asset").removeClass("k-state-selected");
+						$(this).toggleClass("k-state-selected");
+						_assetId = $(this).attr("id");
+						AccessMedia();
+					}
+					else if (e.which === 3) {
+						$("#listView .media-Asset").removeClass("k-state-selected");
+						$(this).toggleClass("k-state-selected");
+						var idSelectItem = $(this).attr("id");
+						if (_assetId != idSelectItem) {
+							_assetId = idSelectItem;
+							AccessMedia();
+						}
+					}
+				}
+				console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
 
-                },
-                error: function (jqXHR, textStatus, errorThrown) {
-                    console.log('error(s):' + textStatus, errorThrown);
-                }
-            });
+			});
+		}
 
-        });
-    }
-    function getFileNameFromPath(path) {
-        path = path.replace(/\\/g, "/").replace(/\/\//g, "/");
-        var arr = path.split("/");
-        var fileName = path;
-        if (arr.length > 0) {
-            fileName = arr[arr.length - 1];
-        }
-        return fileName;
-    }
+		function DestroyAssetList() {
+			var listView = $("#listView").data("kendoListView");
+			if (listView) {
+				listView.destroy();
+				$("#listView").html("");
+				$("#listView").removeClass(function (index, css) {
+					return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
+				});
+			}
+			var pager = $("#pager").data("kendoPager");
+			if (pager) {
+				pager.destroy();
+				$("#pager").html("");
+				$("#pager").removeClass(function (index, css) {
+					return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
+				});
+			}
+		}
 
-    function mobilecheck() {
-        return false;
-    }
+		function InitAssetGrid() {
+			Reset();
+			DestroyAssetGrid();
+			$("#listView").kendoGrid({
+				dataSource: assetDataSource,
+				autoBind: false,
+				pageSize: 5,
+				height: 550,
+				resizable: true,
+				scrollable: true,
+				sortable: true,
+				filterable: true,
+				selectable: "multiple",
+				mobile: "true",
+				pageable: {
+					input: true,
+					numeric: false
+				},
+				//dataBound: onDataBound,
+				persistSelection: true,
+				columns: [
+					//{ selectable: true, width: "50px" },
+					{ field: "Id", width: 200, hidden: true },
+					{ field: "Name", width: 200, minResizableWidth: 150, title: "@Localizer["Name"]" },
+					{ field: "AssetTypeName", width: 80, minResizableWidth: 80, title: "@Localizer["Asset Type"]" },
+					{ field: "PackageSize", hidden: true, width: 80, minResizableWidth: 80, title: "@Localizer["Size"]", template: '#= humanFileSize(PackageSize) #' },
+					{ field: "DurationString", hidden: true, width: 80, minResizableWidth: 80, title: "@Localizer["Duration"]" },
+					{ field: "UploadedDate", hidden: true, width: 100, minScreenWidth: 992, minResizableWidth: 100, title: "@Localizer["Uploaded Date"]", format: "{0:yyyy-MM-dd HH:mm:ss}" },
+					{
+						field: "IsActivated", hidden: true, width: 50, minResizableWidth: 50, title: "@Localizer["Active"]", template: function (dataItem) {
+							return kendo.template($("#activated-template").html())({ activated: dataItem.IsActivated });
+						}
+					},
+					{
+						field: "ApprovalState", hidden: true, width: 50, minResizableWidth: 50, title: "@Localizer["State"]", template: function (dataItem) {
+							return kendo.template($("#status-template").html())({ approvalState: dataItem.ApprovalState });
+						}
+					},
+				],
+				dataBound: function (e) {
+					try {
+						var items = this.dataSource.data();
+						if (items.length > 0 && '@autoLoad' == 'True') {
+							e.sender.select("tr:eq(0)");
+							_assetId = items[0].Id;
+							AccessMedia();
+						}
+					} catch (e) {
+						console.log(e);
+					}
+				}
+			}).data("kendoGrid");
 
-    _disConvertSubToHtml = true;
-    _allSubItems = [{ "itemId": "21652", "startTime": "00:12:23.07", "endTime": "00:16:48.18", "type": 1, "text": "", "startTimeFloat": 743.28, "subIndex": 0, "fullName": "Lê Văn Thành", "subtitleId": "154", "userId": 1 }, { "itemId": "21653", "startTime": "00:20:13.13", "endTime": "00:22:37.15", "type": 1, "text": "comment", "startTimeFloat": 1213.52, "subIndex": 0, "fullName": "Lê Văn Thành", "subtitleId": "154", "userId": 1 }];
-    _subItems = _allSubItems;
+			InitAssetGridEvent();
+		}
+		var checkedIds = {};
 
-    _eventType = { "enabledSubtitle": false, "enabledQc": true, "enabledSecondaryEvent": false };
-    function checkCookies() {
-        return false;
-    }
+		function onDataBound(e) {
+			var grid = e.sender;
+			var rows = grid.tbody.find("[role='row']");
 
-    function checkEnabledVu(that) {
-        var checked = $(that).attr("checked");
-        if (typeof checked != "undefined" && (checked === "checked" || checked === true)) {
-            if (typeof hdplayer != "undefined" && typeof hdplayer.audioVisual != "undefined") {
-                hdplayer.audioVisual.options.vuDisabled = false;
-                $(".vu_meter").css("visibility", "visible");
-            }
-            $.cookie("vu_meter_disabled", "false", { 'expires': 14 });
-        } else {
-            if (typeof hdplayer != "undefined" && typeof hdplayer.audioVisual != "undefined") {
-                hdplayer.audioVisual.options.vuDisabled = true;
-                hdplayer.audioVisual.clearVu();
-            }
-            $.cookie("vu_meter_disabled", "true", { 'expires': 14 });
-            $(".vu_meter").css("visibility", "hidden");
-        }
-    }
+			rows.unbind("click");
+			rows.on("click", onClick)
 
-    function checkEnabledSpectrum(that) {
-        var checked = $(that).attr("checked");
-        if (typeof checked != "undefined" && (checked == "checked" || checked === true)) {
-            if (typeof hdplayer != "undefined" && typeof hdplayer.audioVisual != "undefined") {
-                hdplayer.audioVisual.options.drumDisabled = false;
-                $("#fft").css("visibility", "visible");
-            }
-            $.cookie("spectrum_disabled", "false", { 'expires': 14 });
-        } else {
-            if (typeof hdplayer != "undefined" && typeof hdplayer.audioVisual != "undefined") {
-                hdplayer.audioVisual.options.drumDisabled = true;
-                hdplayer.audioVisual.clearDrum();
-            }
-            $.cookie("spectrum_disabled", "true", { 'expires': 14 });
-            $("#fft").css("visibility", "hidden");
-        }
-    }
+		};
 
-    function initFormControl() {
-        checkCookies();
-        $("#enabledVuMeter").change(function () { checkEnabledVu(this) });
-        $("#enabledSpectrum").change(function () {
-            var that = this;
-            checkEnabledSpectrum(that);
-        });
-        $("#videoSpeedSelect").change(function () {
-            hdplayer.play();
-            hdplayer.rate(parseInt($(this).val()));
-            _rate = $(this).val();
-        });
+		function onClick(e) {
+			if ($(e.target).hasClass("k-checkbox")) {
+				return;
+			}
+			var row = $(e.target).closest("tr");
+			var checkbox = $(row).find(".k-checkbox");
 
-    }
-    if (!window.mobilecheck()) {
-        initFormControl();
-    }
+			checkbox.click();
+		};
+		function InitAssetGridEvent() {
+			$("#gridLowresContextMenu").kendoContextMenu({
+				orientation: "vertical",
+				target: "#listView",
+				filter: "tbody tr",
+				animation: {
+					open: { effects: "fadeIn" },
+					duration: 500
+				},
+				select: selectContextMenu,
+				open: function (e) {
+					var ctrl = e.event.ctrlKey;
+					var grid = $("#listView").data("kendoGrid");
+					if (ctrl) {
+						$(e.target).addClass("k-state-selected");
+					} else {
+						if (!$(e.target).hasClass("k-state-selected")) {
+							$("tr", grid.content).removeClass("k-state-selected");
+							grid.select(".k-state-selected");
+						}
+						var idx = $(e.target).closest("tr").index();
+						grid.select(`tr:eq(${idx})`);
 
+					}
+
+					var selected = grid.select();
+					var selectedIds = [];
+					try {
+						var hasRejectedAsset = false;
+						var hasApprovedAsset = false;
+						var hasAuthorizer = false;
+						for (var i = 0; i < selected.length; i++) {
+							var dataItem = grid.dataItem(selected[i]);
+							selectedIds.push(dataItem.Id);
+
+							if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Accepted)) {
+								hasApprovedAsset = true;
+							} else if (dataItem.ApprovalState != undefined && dataItem.ApprovalState == @Json.Serialize(ApprovalStatus.Rejected)) {
+								hasRejectedAsset = true;
+							}
+
+							if (dataItem.HasAuthorizerApprovalAssets) {
+								hasAuthorizer = true;
+							}
+							if (!dataItem.SupportApprovalMultiAsset) {
+								noSupport = true
+							}
+						}
+
+						if (!hasAuthorizer || noSupport) {
+							$("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+							$("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+						}
+						else {
+							$("#gridLowresContextMenu [data-action='acceptAssets']").show();
+							$("#gridLowresContextMenu [data-action='rejectAssets']").show();
+						}
+
+						if (hasApprovedAsset) {
+							//hide
+							$("#gridLowresContextMenu [data-action='acceptAssets']").hide();
+						} else if (hasRejectedAsset) {
+							//show
+							$("#gridLowresContextMenu [data-action='rejectAssets']").hide();
+						}
+						//else{
+						//    $("#gridLowresContextMenu [data-action='acceptAssets']").show();
+						//    $("#gridLowresContextMenu [data-action='rejectAssets']").show();
+						//}
+
+					} catch (e) {
+						console.log(e);
+					}
+					console.log("selectedIds: ", selectedIds);
+				}
+
+			});
+			$("#listView").on("mousedown", "tr[role='row']", function (e) {
+				if (!e.shiftKey && !e.ctrlKey) {
+					if (e.which === 1) {
+						$("#listView tbody tr").removeClass("k-state-selected");
+						$(this).toggleClass("k-state-selected");
+						var gridData = $("#listView").data('kendoGrid');
+
+						var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+						_assetId = selectedRowData.Id;
+						AccessMedia();
+					}
+					else if (e.which === 3) {
+						$("#listView tbody tr").removeClass("k-state-selected");
+						$(this).toggleClass("k-state-selected");
+						var gridData = $("#listView").data('kendoGrid');
+
+						var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
+						if (_assetId != selectedRowData.Id) {
+							_assetId = selectedRowData.Id;
+							AccessMedia();
+						}
+					}
+
+
+
+				}
+			});
+
+
+		}
+
+		function DestroyAssetGrid() {
+			var grid = $("#listView").data("kendoGrid");
+			if (grid) {
+				grid.destroy();
+				$("#listView").html("");
+				$("#listView").removeClass(function (index, css) {
+					return (css.match(/(^|\s)k-\S+/g) || []).join(' ');
+				});
+			}
+		}
+
+		function AddScene() {
+			var markInVal = convertStringToMs($("#startTimeTrim").val());
+			var markOutVal = convertStringToMs($("#endTimeTrim").val());
+			var commentText = $("#txtComment").val().trim();
+			var imgPreview = $("#imagePreview");
+			if (markOutVal <= markInVal && imgPreview.length == 0)
+				alert("@Localizer["Mark out value must be greater than Mark in value!"]");
+			else if (commentText === null || commentText === '') {
+				alert("@Localizer["Comment text cannot be null!"]");
+			}
+			else {
+				var vM = {
+					AssetId: _assetId,
+					Markin: markInVal,
+					Markout: markOutVal,
+					Text: commentText
+				};
+				$.ajax({
+					type: "POST",
+					//url: "MAM/Content/AddScene",
+					url: "@Url.Action("AddCaption", new { area = "MAM", controller = "Content" })",
+					data: { viewModel: vM },
+					async: true,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (notification && typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Add scene successfully!"]");
+							} else {
+								alert("@Localizer["Add scene successfully!"]");
+							}
+							//RefreshSceneGrid();
+							ResetComment();
+							RefreshScenesOfAsset();
+						} else {
+							alert("@Localizer["Error"]" + ": " + msg.Exception);
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+						alert("@Localizer["A network error occur, try again or review your network connection!"]");
+					}
+				});
+
+			}
+
+		}
+		function UpdateScene(sceneId, text) {
+			var markInVal = convertStringToMs($("#startTimeTrim").val());
+			var markOutVal = convertStringToMs($("#endTimeTrim").val());
+			if (sceneId == null || sceneId == undefined) {
+				sceneId = _sceneId;
+			}
+			var imgPreview = $("#imagePreview");
+			if (markOutVal <= markInVal && imgPreview.length == 0)
+				alert("@Localizer["Mark out value must be greater than Mark in value!"]");
+			else if (text === null || text === '') {
+				alert("@Localizer["Comment text cannot be null!"]");
+			} else {
+				var vM = {
+					AssetId: _assetId,
+					Markin: markInVal,
+					Markout: markOutVal,
+					Text: text,
+					SceneId: sceneId
+				};
+				$.ajax({
+					type: "POST",
+					//url: "MAM/Content/UpdateScene",
+					url: "@Url.Action("UpdateCaption", new { area = "MAM", controller = "Content" })",
+					data: { viewModel: vM },
+					async: true,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (notification && typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Update scene successfully!"]");
+							} else {
+								alert("@Localizer["Update scene successfully!"]");
+							}
+							//RefreshSceneGrid();
+							ResetComment();
+							RefreshScenesOfAsset();
+						} else {
+							alert("@Localizer["Error"]" + ": " + msg.Exception);
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+						alert("@Localizer["A network error occur, try again or review your network connection!"]");
+					}
+				});
+
+			}
+
+		}
+
+		function UpdateComment(commentId, text) {
+			$.ajax({
+				type: "POST",
+				//url: "MAM/Content/UpdateScene",
+				url: "@Url.Action("UpdateSceneComment", new { area = "MAM", controller = "Content" })",
+				data: {
+					sceneCommentId: commentId,
+					text: text
+				},
+				async: true,
+				success: function (msg) {
+					console.log(msg);
+					if (msg.Succeeded) {
+						if (notification && typeof (notification.success) != "undefined") {
+							notification.success("@Localizer["Update comment successfully!"]");
+						} else {
+							alert("@Localizer["Update comment successfully!"]");
+						}
+						//RefreshSceneGrid();
+						ResetComment();
+						RefreshScenesOfAsset();
+					} else {
+						alert("@Localizer["Error"]" + ": " + msg.Exception);
+					}
+				},
+				error: function (XMLHttpRequest, textStatus, errorThrown) {
+					console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					alert("@Localizer["A network error occur, try again or review your network connection!"]");
+				}
+			});
+		}
+
+		function DeleteScene(sceneId) {
+			var markInVal = convertStringToMs($("#startTimeTrim").val());
+			var markOutVal = convertStringToMs($("#endTimeTrim").val());
+			var commentText = $("#txtComment").val();
+			if (sceneId == null || sceneId == undefined) {
+				sceneId = _sceneId;
+			}
+			var vM = {
+				AssetId: _assetId,
+				Markin: markInVal,
+				Markout: markOutVal,
+				Text: commentText,
+				SceneId: sceneId
+			};
+			$.ajax({
+				type: "POST",
+				//url: "MAM/Content/DeleteScene",
+				url: "@Url.Action("DeleteCaption", new { area = "MAM", controller = "Content" })",
+				data: { viewModel: vM },
+				async: true,
+				success: function (msg) {
+					console.log(msg);
+					if (msg.Succeeded) {
+						if (notification && typeof (notification.success) != "undefined") {
+							notification.success("@Localizer["Delete scene successfully!"]");
+						} else {
+							alert("@Localizer["Delete scene successfully!"]");
+						}
+						//RefreshSceneGrid();
+						ResetComment();
+						RefreshScenesOfAsset();
+					} else {
+						alert("@Localizer["Error"]" + ": " + msg.Exception);
+					}
+				},
+				error: function (XMLHttpRequest, textStatus, errorThrown) {
+					console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					alert("@Localizer["A network error occur, try again or review your network connection!"]");
+				}
+			});
+		}
+
+		function ResetComment() {
+			controls.resetMark();
+			_sceneId = null;
+			$("#startTimeTrim").val("00:00:00:00");
+			$("#endTimeTrim").val("00:00:00:00");
+			$("#txtComment").val('');
+			if ($("#imagePreview").length == 0) {
+				$("#txtComment").hide();
+			}
+			$("#btn-AddCaption-Cancel").hide();
+		}
+
+
+		function selectContextMenu(e) {
+			var action = $(e.item).data("action");
+			switch (action) {
+				case "downloadHighres":
+					downloadHighres();
+					break;
+				case "downloadLowres":
+					downloadLowres();
+					break;
+				case "activate":
+					SetActive();
+					break;
+				case "delete":
+					DeleteAsset();
+					break;
+				case "copyUnc":
+					CopyUnc();
+					break;
+				case "acceptAssets":
+					AcceptAssets();
+					break;
+				case "rejectAssets":
+					RejectAssets();
+					break;
+				default:
+					break;
+			}
+		}
+
+		var downloadingIds = [];
+		function downloadHighres() {
+			var url = `@Url.Action("DownloadHighres", new { area = "MediaAssets", controller = "Asset", id = Guid.Empty, json = true }).Replace(Guid.Empty.ToString(), "${_assetId}")`;
+			$.fileDownload(url,
+				{// handle by callback
+					//successCallback: function (url, id) {
+					//    console.log("Start download", url);
+					//    if (id) {
+					//        downloadingIds.push(id);
+					//    }
+					//},
+					//failCallback: function (result, responseHtml, url, error) {
+					//    console.log("Download failed", result, responseHtml, url, error);
+
+					//}
+				}
+			)
+				.done(function (url, id) { // handle by promise
+					downloadingIds.push(id);
+					console.log("downloadingIds", downloadingIds);
+				})
+				.fail(function (result, responseHtml, url, error) {
+					var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
+					if (notification && typeof (notification.error) != "undefined") {
+						notification.error("@Localizer["Failed to download file"]. " + message);
+					} else {
+						alert("@Localizer["Failed to download file"]. " + message);
+					}
+				});
+		}
+		function downloadLowres() {
+			var url = `@Url.Action("DownloadLowres", new { area = "MediaAssets", controller = "Asset", id = Guid.Empty, json = true }).Replace(Guid.Empty.ToString(), "${_assetId}")`;
+			$.fileDownload(url,
+				{
+				}
+			)
+				.done(function (url, id) { // handle by promise
+					downloadingIds.push(id);
+					console.log("downloadingIds", downloadingIds);
+				})
+				.fail(function (result, responseHtml, url, error) {
+					var message = result && result.Message ? result.Message : "@Localizer["An error occurred while processing your request"]";
+					if (notification && typeof (notification.error) != "undefined") {
+						notification.error("@Localizer["Failed to download file"]. " + message);
+					} else {
+						alert("@Localizer["Failed to download file"]. " + message);
+					}
+				});
+		}
+
+		function CopyUnc() {
+			$.ajax({
+				type: "GET",
+				url: `@Url.Action("GetUncPaths", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`,
+				data: { id: _assetId },
+				async: true,
+				success: function (rs) {
+					console.log(rs);
+					if (rs.Succeeded) {
+						var paths = rs.Data;
+						if (paths && paths.length) {
+							CopyToClipboard(paths[0]);
+						} else {
+							if (notification && typeof (notification.error) != "undefined") {
+								notification.error("@Localizer["UNC path not found"]");
+							} else {
+								alert(`@Localizer["UNC path not found"]`);
+							}
+						}
+					} else {
+						alert(`@Localizer["Cannot get UNC path of asset"] ${rs.Messsage | ""}`);
+					}
+				},
+				error: function (XMLHttpRequest, textStatus, errorThrown) {
+					alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+				}
+			});
+		}
+
+		function CopyToClipboard(data) {
+			let copyFrom = document.createElement("textarea");
+			document.body.appendChild(copyFrom);
+			copyFrom.textContent = data;
+			copyFrom.select();
+			document.execCommand("copy");
+			copyFrom.remove();
+			console.log("Copied", data);
+			if (notification && typeof (notification.show) != "undefined") {
+				notification.show(`@Localizer["{0} copied!", Localizer["UNC path"]]`);
+			}
+		}
+
+		function SetActive() {
+			var activeAsset = {
+				ContentId: _contentId,
+				AssetTypeId: _assetTypeId,
+				ActiveAssetId: _assetId
+			};
+			$.ajax({
+				type: "POST",
+				url: "MAM/Content/SetAssetActive",
+				data: { contentActiveAsset: activeAsset },
+				async: true,
+				success: function (msg) {
+					console.log(msg);
+					if (msg.Succeeded) {
+						if (typeof (notification.success) != "undefined") {
+							notification.success("@Localizer["Set asset active successfully!"]");
+						} else {
+							alert(`@Localizer["Set asset active successfully!"]`);
+						}
+						Reset();
+					} else {
+						alert("@Localizer["Something went wrong! Please try again!"]");
+					}
+				},
+				error: function (XMLHttpRequest, textStatus, errorThrown) {
+					alert('@Localizer["Fail! Please try again!"]')
+					console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+				}
+			});
+		}
+		function DeleteAsset() {
+			if (confirm("@Localizer["Are you sure to delete this item?"]")) {
+				$.ajax({
+					type: "POST",
+					url: "MAM/Content/DeleteFile",
+					data: { assetId: _assetId },
+					async: true,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Asset Deleted!"]");
+							} else {
+								alert("@Localizer["Asset Deleted!"]");
+							}
+							Reset();
+						} else {
+							alert("@Localizer["Something went wrong! Please try again!"]");
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						alert('@Localizer["Fail! Please try again!"]')
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					}
+				});
+			}
+		}
+
+		function AcceptAssets() {
+			if (confirm("@Localizer["Are you sure to accept this items?"]")) {
+				var formData = new FormData;
+				var grid = $("#listView").data("kendoGrid");
+				if (grid) {
+
+				} else {
+					grid = $("#listView").data("kendoListView");
+				}
+				var selectedRows = grid.select();
+				var arrAssetId = [];
+				selectedRows.each(function (index, row) {
+					var selectedItem = grid.dataItem(row);
+					arrAssetId.push(selectedItem.Id);
+					//dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+				});
+
+				for (var i = 0; i < arrAssetId.length; i++) {
+					formData.append('assetIds[]', arrAssetId[i]);
+				}
+				formData.append('state', '@ApprovalStatus.Accepted');
+				$.ajax({
+					type: "POST",
+					url: "MAM/Content/UpdateStateAssets",
+					data: formData,
+					async: true,
+					contentType: false,
+					processData: false,
+					cache: false,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Assets Accepted!"]");
+							} else {
+								alert("@Localizer["Assets Accepted!"]");
+							}
+							Reset();
+						} else {
+							alert("@Localizer["Something went wrong! Please try again!"]");
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						alert('@Localizer["Fail! Please try again!"]')
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					}
+				});
+			}
+		}
+		function RejectAssets() {
+			if (confirm("@Localizer["Are you sure to reject this items?"]")) {
+				var formData = new FormData;
+				var grid = $("#listView").data("kendoGrid");
+				if (grid) {
+
+				} else {
+					grid = $("#listView").data("kendoListView");
+				}
+				var selectedRows = grid.select();
+				var arrAssetId = [];
+				selectedRows.each(function (index, row) {
+					var selectedItem = grid.dataItem(row);
+					arrAssetId.push(selectedItem.Id);
+					//dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+				});
+
+				for (var i = 0; i < arrAssetId.length; i++) {
+					formData.append('assetIds[]', arrAssetId[i]);
+				}
+				formData.append('state', '@ApprovalStatus.Rejected');
+				$.ajax({
+					type: "POST",
+					url: "MAM/Content/UpdateStateAssets",
+					data: formData,
+					async: true,
+					contentType: false,
+					processData: false,
+					cache: false,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Assets Rejected!"]");
+							} else {
+								alert("@Localizer["Assets Rejected!"]");
+							}
+							Reset();
+						} else {
+							alert("@Localizer["Something went wrong! Please try again!"]");
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						alert('@Localizer["Fail! Please try again!"]')
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					}
+				});
+			}
+		}
+
+		function formSubmit() {
+			console.log("Init form submit event", $("#approveDiv form"));
+			$("#approveDiv form").submit(function (event) {
+				event.preventDefault();
+
+				var hasSp = '@hassupportedApprovalMultiAsset';
+				if (hasSp == 'true' || hasSp == 'True') {
+					var checkSupported = true;
+					var grid = $("#listView").data("kendoGrid");
+					if (grid) {
+					}
+					else {
+						grid = $("#listView").data("kendoListView");
+					}
+
+					var selectedRows = grid.select();
+					var arrAssetId = [];
+					selectedRows.each(function (index, row) {
+						var selectedItem = grid.dataItem(row);
+						console.log(index + " - " + selectedItem.Id);
+						if (!selectedItem.SupportApprovalMultiAsset) {
+							checkSupported = false;
+						}
+						arrAssetId.push(selectedItem.Id);
+						//dataObj += "&AssetIds["+index+"]=" + selectedItem.Id;
+					});
+					if (!checkSupported) {
+						alert("@Localizer["Has asset not supported approval multiple asset!"]");
+						return false;
+					}
+
+					dataObj += "&AssetIds=" + JSON.stringify(arrAssetId);
+				}
+				if (!confirm("@Localizer["Censorship confirm message"]")) {
+					return false;
+				}
+				var that = this;
+				var dataObj = $(that).serialize();
+				var val = $("button[type=submit][clicked=true]").val();
+				console.log($("button[type=submit][clicked=true]"));
+				console.log(val);
+
+
+				dataObj += "&State=" + val;
+
+
+
+
+
+				console.log(dataObj);
+				//return false;
+				$.ajax({
+					url: 'workflow/api/state',
+					type: 'post',
+					dataType: 'html',   //expect return data as html from server
+					data: dataObj,
+					success: function (response, textStatus, jqXHR) {
+						console.log(response);
+						$.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
+							function (html) {
+								$("#approveDiv").html(html);
+								formSubmit();
+							}
+						);
+						setTimeout(function () {
+							var grid = $(".k-grid").data('kendoGrid');
+							if (grid) {
+								grid.dataSource.read();
+							} else {
+								var listview = $("#listView").data("kendoListView");
+								if (listview) {
+									listview.dataSource.read();
+								}
+							}
+						}, 300);
+					},
+					error: function (jqXHR, textStatus, errorThrown) {
+						console.log('error(s):' + textStatus, errorThrown);
+					}
+				});
+
+			});
+		}
+
+		////////////////////////////Scene comment layout
+		function GetAllSceneOfAsset() {
+			scenes.length = 0;
+			$("#comment-items").empty();
+			$.ajax({
+				async: false,
+				url: '@Html.Raw(Url.Action("GetAllScenesOfAsset"))',
+				data: { assetId: _assetId },
+				success: function (result) {
+					if (result.Succeeded) {
+						scenes = result.Data;
+					} else {
+						scenes.length = 0;
+						console.log(result);
+					}
+					RenderSceneOfAsset();
+				},
+				error: function (error) {
+					// notify the data source that the request failed
+					alert("Errors: " + error);
+				}
+			});
+		}
+
+		function RenderSceneOfAsset() {
+			for (var i = 0; i < scenes.length; i++) {
+				RenderOneScene(scenes[i]);
+			}
+		}
+
+		function RenderOneScene(data) {
+			var commentLayout = $("#comment-items");
+			var sceneId = data.Id;
+			var oneScene = $("<div class='oneScene' id=" + sceneId + "></div>");
+			commentLayout.append(oneScene);
+			var listComment = data.SceneComment || [];
+			var listCaption = data.SceneCaptions || [];
+			for (var i = 0; i < listCaption.length; i++) {
+				RenderSceneCaption(listCaption[i], sceneId);
+			}
+			for (var i = 0; i < listComment.length; i++) {
+				if (listCaption.length == 0 && i == 0) {
+					RenderSceneCommentTypeCaption(listComment[i], sceneId);
+				} else {
+					RenderSceneComment(listComment[i], sceneId);
+				}
+			}
+		}
+
+		function RenderSceneComment(model, parentElementId) {
+			var template = kendo.template($("#commentTemplate").html());
+			var parent = $("#" + parentElementId + "");
+			var caption = parent.find(".caption");
+			if (caption.length > 0) {
+				var captionMediaBody = $(caption.find(".media-body")[0]);
+				if (captionMediaBody.length > 0) {
+					var elementObj = template(model);
+					captionMediaBody.append($(elementObj));
+				}
+			}
+		}
+
+		function RenderSceneCaption(model, parentElementId) {
+			var template = kendo.template($("#captionTemplate").html());
+			var parent = $("#" + parentElementId + "");
+			var elementObj = template(model);
+			parent.append($(elementObj));
+		}
+
+		function RenderSceneCommentTypeCaption(model, parentElementId) {
+
+		}
+
+		function SubmitCommentOfScene(sceneId, comment) {
+			var vM = {
+				SceneId: sceneId,
+				Text: comment
+			};
+			$.ajax({
+				type: "POST",
+				url: "@Url.Action("AddSceneComment", new { area = "MAM", controller = "Content" })",
+				data: { viewModel: vM },
+				async: true,
+				success: function (msg) {
+					console.log(msg);
+					if (msg.Succeeded) {
+						if (typeof (notification.success) != "undefined") {
+							notification.success("@Localizer["Add comment successfully!"]");
+						} else {
+							alert("@Localizer["Add comment successfully!"]");
+						}
+						RefreshScenesOfAsset();
+					} else {
+						alert("@Localizer["Error"]" + ": " + msg.Exception);
+					}
+				},
+				error: function (XMLHttpRequest, textStatus, errorThrown) {
+					console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+					alert("@Localizer["A network error occur, try again or review your network connection!"]");
+				}
+			});
+		}
+
+		function DeleteCommentOfScene(sceneCommentId) {
+			console.log(sceneCommentId);
+			var r = confirm("@Localizer["Do you want delete comment"] ?");
+			if (r == true) {
+				$.ajax({
+					type: "POST",
+					url: "@Url.Action("DeleteSceneComment", new { area = "MAM", controller = "Content" })",
+					data: { id: sceneCommentId },
+					async: true,
+					success: function (msg) {
+						console.log(msg);
+						if (msg.Succeeded) {
+							if (typeof (notification.success) != "undefined") {
+								notification.success("@Localizer["Delete scene successfully!"]");
+							} else {
+								alert("@Localizer["Delete scene successfully!"]");
+							}
+							RefreshScenesOfAsset();
+						} else {
+							alert("@Localizer["Error"]" + ": " + msg.Exception);
+						}
+					},
+					error: function (XMLHttpRequest, textStatus, errorThrown) {
+						console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+						alert("@Localizer["A network error occur, try again or review your network connection!"]");
+					}
+				});
+			}
+		}
+
+		function BindEventCommentLayout() {
+			var imagePreview = $("#imagePreview");
+			$(`button[name=btn-comment-rep]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					var parent = $(this).closest('.oneScene');
+					if (!parent.find("#blank").length) {
+						$("#blank").remove();
+						var template = $("#commentBlank").html();
+						parent.append($(template));
+						$(`button[name=btn-comment-submit]`).bind('click', function () {
+							var parent = $(this).closest('.oneScene');
+							var text = $(this).closest("#blank").find("textarea").val();
+							var sceneId = parent.attr("id");
+							SubmitCommentOfScene(sceneId, text);
+						});
+						$("#blank #comment-Blank").bind('keypress', function (e) {
+							var parent = $(this).closest('.oneScene');
+							var text = $(this).val().trim();
+							if (text.length > 0) {
+								var sceneId = parent.attr("id");
+								if (e.which == 13 && !e.shiftKey) {
+									SubmitCommentOfScene(sceneId, text);
+									console.log(text + ":" + sceneId);
+								}
+							}
+						});
+						$("#btn-repComment-cancel").bind('click', function () {
+							var repText = $("#comment-Blank");
+							if (repText.val().trim().length != 0) {
+								if (confirm("@Localizer["Are you sure cancel comment?"]")) {
+									$("#blank").remove();
+								}
+							} else {
+								$("#blank").remove();
+							}
+						});
+					}
+					$("#blank").find("textarea").focus();
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					}
+					sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+			$(`button[name=btn-comment-submit]`).bind('click', function () {
+				var parent = $(this).closest('.oneScene');
+				var text = $(this).closest("#blank").find("textarea").val();
+				var sceneId = parent.attr("id");
+				SubmitCommentOfScene(sceneId, text);
+			});
+
+			$("#blank #comment-Blank").bind('keypress', function (e) {
+				var parent = $(this).closest('.oneScene');
+				var text = $(this).val().trim();
+				if (text.length > 0) {
+					var sceneId = parent.attr("id");
+					if (e.which == 13 && !e.shiftKey) {
+						SubmitCommentOfScene(sceneId, text);
+						console.log(text + ":" + sceneId);
+					}
+				}
+			});
+
+			$(`button[name=btn-comment-del]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					var parent = $(this).closest('.comment');
+					var sceneCommentId = parent.attr("id");
+					DeleteCommentOfScene(sceneCommentId);
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					} sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+			$(`button[name=btn-caption-del]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					var parent = $(this).closest('.oneScene');
+					var sceneId = parent.attr("id");
+					if (confirm("@Localizer["Are you sure to delete this scene?"]")) {
+						DeleteScene(sceneId);
+					}
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					}
+					sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+			$(`button[name=btn-caption-view]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					ResetComment();
+					_sceneId = $(this).closest(".oneScene").attr("id");
+					var text = $(this).closest(".oneScene").find(".content")[0].innerHTML;
+					var scene = scenes.find(a => a.Id === _sceneId);
+					$("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+					$("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+					controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+					controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+					controls.playBack();
+					if ($("#imagePreview").length == 0) {
+						$("#txtComment").hide();
+					}
+					$("#txtComment").val("");
+					$("#btn-AddCaption-Cancel").hide();
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					}
+					sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+			$(".oneScene .caption .details").bind("dblclick", function (e) {
+				_sceneId = $(this).closest(".oneScene").attr("id");
+				var text = $(this).find(".content")[0].innerHTML;
+				var scene = scenes.find(a => a.Id === _sceneId);
+				$("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+				$("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+				controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+				controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+				controls.playBack();
+			});
+
+
+			$(`textarea[name=caption-edit]`).bind('keypress', function (e) {
+				var sceneElement = $(this).closest('.oneScene');
+				var parent = $(this).closest('.caption');
+				var sceneId = sceneElement.attr("id");
+				if (e.which == 13 && !e.shiftKey) {
+					var text = $(this).val();
+					UpdateScene(sceneId, text);
+				}
+			});
+
+			$(`button[name=btn-caption-edit]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				console.log(sceneAdd);
+				console.log(sceneEditting);
+				console.log(sceneCommentEditting);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					var parent = $(this).closest(".caption");
+					parent.find(`button[name=btn-caption-view]`).click();
+					var currentText = parent.find(".content")[0];
+					$(currentText).hide();
+					var textarea = parent.find(".caption-edit");
+					textarea.show();
+					textarea.val(currentText.innerHTML);
+					$(parent.find(`button[name=btn-editC-cancel]`)[0]).show();
+					parent.find(`button[name=btn-edit-timecode]`).show();
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					}
+					sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+
+			$(`textarea[name=comment-edit]`).bind('keypress', function (e) {
+				var sceneElement = $(this).closest('.oneScene');
+				var parent = $(this).closest('.comment');
+				var sceneCommentId = parent.attr("id");
+				if (e.which == 13 && !e.shiftKey) {
+					var text = $(this).val();
+					UpdateComment(sceneCommentId, text);
+				}
+			});
+
+			$(`button[name=btn-comment-edit]`).bind('click', function () {
+				var sceneAdd = $("#txtComment:visible");
+				var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+				var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+				if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+					var sceneElement = $(this).closest(".oneScene");
+					var parent = $(this).closest(".comment");
+					var currentText = parent.find(".content")[0];
+					$(currentText).hide();
+					var textarea = parent.find(`textarea[name=comment-edit]`);
+					textarea.show();
+					textarea.val(currentText.innerHTML);
+					parent.find(`button[name='${"btn-editC-cancel"}']`).show();
+				} else {
+					if (typeof (notification.warning) != "undefined") {
+						notification.warning("@Localizer["Incompleted comment!"]");
+					} else {
+						alert("@Localizer["Warning : Incompleted comment!"]");
+					}
+					sceneAdd.focus();
+					sceneEditting.focus();
+					sceneCommentEditting.focus();
+				}
+			});
+
+			$(`button[name=btn-editC-cancel]`).bind('click', function () {
+				if (confirm("@Localizer["Are you sure cancel comment?"]")) {
+					var parentCaption = $(this).closest(".caption");
+					var parentComment = $(this).closest(".comment");
+
+					var textareaCaption = parentCaption.find(`textarea[name=caption-edit]`);
+					var textCaptionCurrent = parentCaption.find(".content");
+					textareaCaption.hide();
+					parentCaption.find(`button[name=btn-edit-timecode]`).hide();
+					textCaptionCurrent.show();
+
+					var textareaComment = parentComment.find(`textarea[name=comment-edit]`);
+					var textCommentCurrent = parentComment.find(".content");
+					textareaComment.hide();
+					textCommentCurrent.show();
+
+					$(this).hide();
+				}
+			});
+
+			$(`button[name=btn-edit-timecode]`).bind('click', function () {
+				var sceneElement = $(this).closest('.oneScene');
+				var parent = $(this).closest('.caption');
+				var sceneId = sceneElement.attr("id");
+				var text = parent.find(`textarea[name=caption-edit]`).val();
+				UpdateScene(sceneId, text);
+			});
+
+			$("#btn-repComment-cancel").bind('click', function () {
+				var repText = $("#comment-Blank");
+				if (repText.val().trim().length != 0) {
+					if (confirm("@Localizer["Are you sure cancel comment?"]")) {
+						$("#blank").remove();
+					}
+				} else {
+					$("#blank").remove();
+				}
+			});
+		}
+
+		function RefreshScenesOfAsset() {
+			$("#blank").remove();
+			GetAllSceneOfAsset();
+			BindEventCommentLayout();
+			try {
+				let videoPlayer = player.GetPlayer();
+				var listCap = [];
+				for (var i = 0; i < scenes.length; i++) {
+					var sc = {
+						Duration: scenes[i].Duration,
+						Text: "",
+						StartOffset: scenes[i].StartOffset
+					}
+					if (scenes[i].SceneCaptions.length > 0) {
+						sc.Text = scenes[i].SceneCaptions[0].Text || "";
+					}
+					listCap.push(sc);
+				}
+				videoPlayer.setCaptionsData(listCap);
+				//console.log(listCap);
+			} catch (e) {
+				console.log(e);
+			}
+		}
+
+		////////////////////////////Scene comment layout
+		///////////////////////////Sensitive object layout
+		function LoadSensitive() {
+			if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect" == "True") {
+				console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+				$.ajax({
+					async: false,
+					url: `@Url.Action("GetSensitiveObjectDetect", "Assets", new { area = "MediaAssets" })`,
+					type: "GET",
+					data: { assetId: _assetId },
+					success: function (data) {
+						if (data != null) {
+							data.sort((a, b) => a.StartOffset - b.StartOffset);
+							sensitiveObject.length = 0;
+							sensitiveObject = data;
+						}
+					}
+				})
+
+				if (sensitiveObject.length > 0) {
+					if ($("#sensitive-items").data("kendoListView")) {
+						$("#sensitive-items").html("");
+						$("#sensitive-items").data("kendoListView").destroy();
+					}
+					$("#sensitive-items").kendoListView({
+						dataSource: sensitiveObject,
+						selectable: true,
+						template: kendo.template($("#sensitiveTemplate").html()),
+						pageable: true,
+						dataBound: function (e) {
+							var data = e.sender.dataSource.view();
+							let videoPlayer = player.GetPlayer();
+							videoPlayer.setSensitiveSceneData(data);
+						},
+						change: function (e) {
+							var list = $("#sensitive-items").data("kendoListView");
+							var selectedRows = this.select();
+							if (selectedRows.length > 0) {
+								var selectedRowData = list.dataItem(selectedRows[0]);
+								LoadSensitiveScene(selectedRowData);
+							}
+						}
+					}).data("kendoListView");
+				}
+			}
+		}
+		function LoadSensitiveScene(scene) {
+			controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+			controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+			controls.playBack();
+			$("#txtComment").hide();
+			$("#txtComment").val("");
+			$("#btn-AddCaption-Cancel").hide();
+		}
+		///////////////////////////End - Sensitive object layout
+		////////////////////////////Listview Asset
+		$(".oneScene .caption .details").on("dblclick", function (e) {
+			_sceneId = $(this).closest(".oneScene").attr("id");
+			var text = $(this).find(".content")[0].innerHTML;
+			var scene = scenes.find(a => a.Id === _sceneId);
+			$("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+			$("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+			controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+			controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+			controls.playBack();
+		});
+
+		function Reset() {
+			_assetId = null;
+			_assetTypeId = null;
+			$("#comment-items").empty();
+			$("#sensitive-items").empty();
+			assetDataSource.data([]);
+			player.CleanSrc();
+			ResetComment();
+			assetDataSource.transport.options.read.data = { contentId: _contentId };
+			assetDataSource.read();
+			RefreshScenesOfAsset();
+		}
+
+		return {
+			LoadContent: function (contentId) {
+				$("#imagePreview").remove();
+				var parent = $("#player0");
+				parent.children().show();
+
+				_contentId = contentId;
+				$("#approveDiv").html("@Localizer["Loading"]...");
+				Reset();
+				//_assetGrid.dataSource.transport.options.read.data = { contentId: _contentId };
+				//_assetGrid.dataSource.read();
+				//_assetGrid.refresh();
+				$.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
+					function (html) {
+						$("#approveDiv").html(html);
+						formSubmit();
+					}
+				);
+			},
+			GetPlayer: function () { return player; }
+		}
+	});
+
+
+
+	function RenderTimeComment(dt) {
+		var now = new Date();
+		var t = new Date(dt);
+		var day = ("0" + t.getDate()).slice(-2);
+		var month = ("0" + (t.getMonth() + 1)).slice(-2);
+		var year = t.getFullYear();
+		var hour = ("0" + t.getHours()).slice(-2);
+		var minutes = ("0" + t.getMinutes()).slice(-2);
+		var second = ("0" + t.getSeconds()).slice(-2);
+		var timeStamp = now.getTime() - t.getTime();
+		var oneHour = 1000 * 3600;
+		var oneMinute = 1000 * 60;
+		var oneDay = 1000 * 3600 * 24;
+		var oneWeek = 1000 * 3600 * 24 * 7;
+		var oHm = Math.round(timeStamp / oneHour);
+		var oHmd = Math.round(timeStamp / oneMinute);
+		var oHd = Math.round(timeStamp / oneDay);
+		var oW = Math.round(timeStamp / oneWeek);
+		var result = 0;
+		switch (true) {
+			case (0 <= oHmd && oHmd < 1): {
+				result = "@Localizer["just now"]";
+			}
+				break;
+			case (1 <= oHmd && oHmd < 60): {
+				result = oHmd + " @Localizer["minutes ago"]";
+			}
+				break;
+			case (1 <= oHm && oHm < 24): {
+				result = oHm + " @Localizer["hours ago"]";
+			}
+				break;
+			case (1 <= oHd && oHd < 7): {
+				result = oHd + " @Localizer["days ago"]";
+			}
+				break;
+			case (1 <= oW && oW < 4): {
+				result = oW + " @Localizer["weeks ago"]";
+			}
+				break;
+			default: {
+				result = hour + ":" + minutes + ":" + second + " " + day + "/" + month + "/" + year;
+			} break;
+		}
+		return result;
+	}
+	function RenderDetailsTime(dt) {
+		try {
+			if (dt != null) {
+				var t = new Date(dt);
+				var day = ("0" + t.getDate()).slice(-2);
+				var month = ("0" + (t.getMonth() + 1)).slice(-2);
+				var year = t.getFullYear();
+				var hour = ("0" + t.getHours()).slice(-2);
+				var minutes = ("0" + t.getMinutes()).slice(-2);
+				var second = ("0" + t.getSeconds()).slice(-2);
+				return "" + hour + ":" + minutes + ":" + second + " " + day + "/" + month + "/" + year;
+			}
+			return "";
+		} catch (e) {
+			console.log(e);
+			return "";
+		}
+	}
+
+	function RenderHistory(data) {
+		var rs = "";
+		if (data.LastEditAt != null && data.LastEditAt != undefined) {
+			rs += ("@Localizer["Last at"]: " + RenderDetailsTime(data.LastEditAt));
+		}
+		if (data.LastEditBy != null && data.LastEditBy != undefined) {
+			rs += (" @Localizer["by"] " + data.LastEditBy);
+		}
+		return rs;
+	}
+	function renderTimeSince(date) {
+		var now = new Date();
+		var t = new Date(date);
+		var _day = t.getDay();
+		var day = ("0" + t.getDate()).slice(-2);
+		var month = ("0" + (t.getMonth() + 1)).slice(-2);
+		var year = t.getFullYear();
+		var hour = ("0" + t.getHours()).slice(-2);
+		var minutes = ("0" + t.getMinutes()).slice(-2);
+		var second = ("0" + t.getSeconds()).slice(-2);
+		var timeStamp = now.getTime() - t.getTime();
+		var oneHour = 1000 * 3600;
+		var oneMinute = 1000 * 60;
+		var oneDay = 1000 * 3600 * 24;
+		var oneWeek = 1000 * 3600 * 24 * 7;
+		var oHm = Math.round(timeStamp / oneHour);
+		var oHmd = Math.round(timeStamp / oneMinute);
+		var oHd = Math.round(timeStamp / oneDay);
+		var oW = Math.round(timeStamp / oneWeek);
+		var result = 0;
+		var day_name = "";
+		var listDay = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+		switch (true) {
+			case (0 <= oHmd && oHmd < 1): {
+				result = "@Localizer["just now"]";
+			}
+				break;
+			case (1 <= oHmd && oHmd < 60): {
+				result = "@Localizer["about"] " + oHmd + " @Localizer["minutes ago"]";
+			}
+				break;
+			case (1 <= oHm && oHm < 24): {
+				result = "@Localizer["about"] " + oHm + " @Localizer["hours ago"]";
+			}
+				break;
+			case (1 <= oHd && oHd < 7): {
+				result = "@Localizer["about"] " + oHd + " @Localizer["days ago"]";
+			}
+				break;
+			case (1 <= oW && oW < 4): {
+				result = "@Localizer["about"] " + oW + " @Localizer["weeks ago"]";
+			}
+				break;
+			default: {
+				result = hour + ":" + minutes + " " + day + "/" + month + "/" + year;
+			} break;
+		}
+		return result;
+	}
 </script>
+<script type="text/x-kendo-template" id="commentTemplate">
+	# var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
+	<div class="comment media pull-right" id="#: Id #">
+		<div class="media-left">
+			<img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 50px;height: 50px;object-fit: cover;border-radius: 5px;position:relative">
+		</div>
+		<div class="media-body">
+			<div class="details" style="background: rgb(240,242,245);padding: 10px;border-radius: 10px;">
+				<p class="text-muted">
+					<strong>#: CommentBy #</strong>
+					<span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
+					# if(LastEditAt!=null && LastEditAt!=undefined){#
+					<span title="#: RenderHistory(data) #" class="text-muted icon icon-bookmark pull-right">@Localizer["Edited"]</span>
+					#}#
+				</p>
+				<p class="content" style="margin: 5px 0px;">#: Text #</p>
+				<textarea placeholder="@Localizer["Type comment ..."]" class="comment-edit comment-input" name="comment-edit" style="display:none"></textarea>
+			</div>
+			<div class="comment-action">
+				<button class="btn btn-comment btn-comment-rep text-muted" name="btn-comment-rep">
+					<span class="icon icon-reply" style="transform: scale(-1);"></span> @Localizer["Reply"]
+				</button>
+				<button class="btn btn-comment text-danger btn-comment-del pull-right" name="btn-comment-del">
+					<span class="icon icon-trash"></span> @Localizer["Delete"]
+				</button>
+				<button class="btn btn-comment text-primary btn-comment-edit pull-right" name="btn-comment-edit">
+					<span class="icon icon-pencil"></span> @Localizer["Edit"]
+				</button>
+				<button class="btn btn-comment text-warning btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
+					<span class="icon icon-cancel"></span> @Localizer["Cancel"]
+				</button>
+			</div>
+		</div>
+	</div>
+</script>
+<script type="text/x-kendo-template" id="captionTemplate">
+	# var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
+	<div class="caption media" id="#: Id #">
+		<div class="media-left">
+			<img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 50px;height: 50px;object-fit: cover;position:relative;border-radius: 5px;top:10px">
+		</div>
+		<div class="media-body">
+			<div class="details" style="padding: 10px;">
+				<p class="text-muted">
+					<strong>#: CommentBy #</strong>
+					<span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
+					# if(LastEditAt!=null && LastEditAt!=undefined){#
+					<span title="#: RenderHistory(data) #" class="pull-right icon icon-bookmark">@Localizer["Edited"]</span>
+					#}#
+				</p>
+				<p class="content" style="margin: 5px 0px;">#: Text #</p>
+				<textarea placeholder="@Localizer["Type comment ..."]" class="caption-edit comment-input" name="caption-edit" style="display:none"></textarea>
+			</div>
+			<div class="comment-action">
+				<button class="btn btn-comment btn-comment-rep text-muted" name="btn-comment-rep">
+					<span class="icon icon-reply" style="transform: scale(-1);"></span> @Localizer["Reply"]
+				</button>
+				<button class="btn btn-comment text-info btn-caption-view" name="btn-caption-view">
+					<span class="icon icon-eye"></span> @Localizer["View"]
+				</button>
+				<button class="btn btn-comment text-danger btn-caption-del pull-right" name="btn-caption-del">
+					<span class="icon icon-trash"></span> @Localizer["Delete"]
+				</button>
+				<button class="btn btn-comment text-primary btn-caption-edit pull-right" name="btn-caption-edit">
+					<span class="icon icon-pencil"></span> @Localizer["Edit"]
+				</button>
+				<button class="btn btn-comment text-success btn-edit-timecode pull-right" name="btn-edit-timecode" style="display:none">
+					<span class="icon icon-flag"></span> @Localizer["Remark"]
+				</button>
+				<button class="btn btn-comment text-warning btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
+					<span class="icon icon-cancel"></span> @Localizer["Cancel"]
+				</button>
+			</div>
+		</div>
+	</div>
+</script>
+<script type="text/x-kendo-template" id="sensitiveTemplate">
+	<div class="sensitive-object" id="#= Id#">
+		<div class="details">
+			<strong class="content" style="margin: 5px 0px;">#: Text #</strong>
+			<p class="text-muted">#: Description #</p>
+		</div>
+	</div>
+</script>
+<script type="text/x-kendo-template" id="action-template">
+	<div class='text-center'>
+		<button class='add-comment btn btn-sm btn-warning-outline' title='@Localizer["Add comment in this scene"]'><span class='icon icon-plus'></span></button>
+	</div>
+</script>
+<script type="text/x-kendo-template" id="commentBlank">
+	<div class="comment media pull-right" id="blank">
+		<div class="media-left">
+
+		</div>
+		<div class="media-body">
+			<div class="details" style="margin-left: 50px;">
+				<textarea placeholder="@Localizer["Type comment ..."]" class="comment-input" id="comment-Blank"></textarea>
+			</div>
+			<div class="comment-action">
+				<button class="btn btn-comment text-warning btn-repComment-cancel pull-right" id="btn-repComment-cancel">
+					<span class="icon icon-cancel"></span> @Localizer["Cancel"]
+				</button>
+			</div>
+		</div>
+	</div>
+</script>
+<script type="text/x-kendo-template" id="assetTemplate">
+	<div class="media-Asset flex-item" title="#: Name #" id="#: Id #">
+		# var url = "@Url.Action("Thumbnail", new { id = Guid.Empty, area = "MediaAssets", controller = "Asset" })"; #
+		<div class="img-container">
+			<img src="#= url.replace('@Guid.Empty', Id) #" alt="#: Name # thumbnail" onerror="this.alt = '';" />
+			<p>#: DurationString #</p>
+		</div>
+
+		<span class="text-primary icon icon-video asset-type">
+			#: AssetTypeName #
+		</span>
+		# if(IsActivated){#
+		<span class="text-success icon icon-ok-circled asset-active"></span>
+		# }#
+		# if(ApprovalState == 2){#
+		<span class="text-success icon icon-ok-circled asset-state"></span>
+		# }#
+		<h5>#: Name #</h5>
+		<h6 class="text-muted m-t-0 m-b-0" title="#= kendo.toString(kendo.parseDate(UploadedDate), 'dd/MM/yyyy HH:mm z')#">#= renderTimeSince(UploadedDate) #</h6>
+	</div>
+</script>
+<style>
+	.listview-Container {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid #dad8d8;
+		border-radius: 5px;
+	}
+
+		.listview-Container .k-listview {
+			flex: 1;
+			overflow-y: scroll;
+		}
+
+		.listview-Container .k-grid {
+			flex: 1;
+		}
+
+	#listView {
+		background: transparent;
+		border-color: transparent;
+		height: auto !important;
+	}
+
+	#pager {
+		color: inherit;
+		background: transparent;
+		border-color: transparent;
+	}
+
+	.k-pager-wrap .k-link {
+		background: transparent;
+	}
+</style>
+<style>
+	.media, .media-body {
+		overflow: unset;
+	}
+
+	.comment-input {
+		width: 100%;
+		border-radius: 10px;
+		padding: 5px;
+	}
+
+	.btn-comment {
+		padding: 0px;
+		background: transparent;
+		margin: 3px 10px;
+	}
+
+	.time-comment::before {
+		content: "•";
+		margin: 0 10px;
+	}
+
+	.comment-action {
+		padding: 0px 10px;
+	}
+
+	.media-body .caption-edit, #comment-Blank {
+		color: #51586a !important;
+	}
+</style>
+<style>
+	.listview-Container {
+		overflow: hidden;
+	}
+
+	.k-state-selected > h5 {
+		color: #FFF !important;
+	}
+</style>
+<style>
+	#listView .media-Asset {
+		width: 25%;
+	}
+
+	.media-Asset {
+		float: left;
+		position: relative;
+		max-width: 140px;
+		min-width: 110px;
+		margin: 0 0 10px 0;
+		padding: 5px;
+		align-self: flex-start;
+	}
+
+		.media-Asset > div.img-container {
+			padding-top: 56.25%; /* 16:9 Aspect Ratio */
+			position: relative;
+			width: 100%;
+		}
+
+		.media-Asset img {
+			box-sizing: border-box;
+			position: absolute;
+			top: 0;
+			left: 0;
+			bottom: 0;
+			right: 0;
+			width: 100%;
+			height: 100%;
+			display: inline-block;
+			background-size: 100% 100%;
+			background-repeat: no-repeat;
+			font-size: 2em;
+		}
+
+		.media-Asset .icon-folder {
+			font-size: 63px;
+			position: absolute;
+			top: 0;
+			text-align: center;
+			width: 100%;
+		}
+
+		.media-Asset h5 {
+			margin: 0;
+			padding: 5px 5px 0 5px;
+			overflow: hidden;
+			line-height: 1.4em;
+			font-size: .9em;
+			font-weight: normal;
+			text-transform: uppercase;
+			text-overflow: ellipsis;
+		}
+
+		.media-Asset h6 {
+			margin: 0;
+			padding: 5px 5px 0 5px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.media-Asset p {
+			display: none;
+		}
+
+		.media-Asset:hover p {
+			display: block;
+			position: absolute;
+			width: 100%;
+			height: 100%;
+			line-height: 71px;
+			top: 0;
+			padding: 0;
+			vertical-align: middle;
+			text-align: center;
+			color: #fff;
+			background-color: rgba(0,0,0,0.75);
+			transition: background .2s linear, color .2s linear;
+			-moz-transition: background .2s linear, color .2s linear;
+			-webkit-transition: background .2s linear, color .2s linear;
+			-o-transition: background .2s linear, color .2s linear;
+		}
+
+		.media-Asset .asset-type, .media-Asset .asset-active {
+			position: absolute;
+			top: 5px;
+			white-space: nowrap;
+			font-size: 15px;
+			font-weight: 700;
+			padding-right: 5px;
+			background: rgba(250, 250, 250, 0.7);
+			text-shadow: #fff 2px 1px 7px;
+		}
+
+		.media-Asset .asset-active {
+			right: 5px;
+			padding-right: 0;
+		}
+
+
+
+		.media-Asset .asset-state {
+			right: 5px;
+			padding-right: 0;
+		}
+</style>
+<style>
+	#censorship_accordion {
+		margin-bottom: 0;
+	}
+
+	#approveDiv {
+		margin-top: 0;
+	}
+
+	#censorship_accordion.panel-group .panel:first-child {
+		margin-top: 10px;
+	}
+</style>
+@*sensitive tab style*@
+<style>
+	#sensitiveTab {
+		padding: 0 !important;
+	}
+
+	#sensitive-items .k-state-selected {
+		color: black;
+		.content, .text-muted
+
+	{
+		color: black !important;
+	}
+
+	}
+
+	.sensitive-object {
+		display: flex;
+		flex-direction: row;
+	}
+
+		.sensitive-object:hover {
+			background-color: #1CA8DD;
+		}
+
+		.sensitive-object:hover {
+			.content, .text-muted
+
+	{
+		color: black !important;
+	}
+
+	}
+
+	.sensitive-object .details {
+		display: flex;
+		flex-direction: row;
+		align-items: baseline;
+		padding-left: 10px;
+	}
+
+	.sensitive-object > .details > .content {
+		width: 120px;
+	}
+
+	.sensitive-items {
+		box-shadow: none;
+	}
+
+	.sensitive-action {
+		margin-left: auto;
+	}
+
+	.pane-content {
+		overflow: hidden;
+	}
+
+	.tab-content {
+		overflow: auto;
+	}
+
+	.modal-content .nav-tabs {
+		background-color: white;
+		color: #51586a !important;
+	}
+
+		.modal-content .nav-tabs li.active {
+			a, a:hover, a:focus
+
+	{
+		background-color: white;
+		color: #51586a !important;
+	}
+
+	}
+</style>
