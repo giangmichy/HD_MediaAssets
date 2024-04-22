@@ -1902,8 +1902,8 @@
 				$(this).find('video')[0].pause();
 			}
 		})
-			.on("show.bs.modal", function (e) {
-
+			.on("shown.bs.modal", function (e) {
+				document.activeElement.blur();
 				if ($(window).height() < 760) {
 					$("#playerContainer").height(300);
 				} else {

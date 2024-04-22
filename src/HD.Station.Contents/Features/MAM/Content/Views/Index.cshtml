@@ -84,7 +84,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                <!option @selected value="@option.Value">@option.Text</!option>
+										<!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -107,10 +107,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                            <span class="k-icon k-i-file-excel"></span>
-                            @Localizer["Export to excel"]
-                        </button>
+								<button id="export-excel-btn" class="pull-right btn-sm k-button">
+									<span class="k-icon k-i-file-excel"></span>
+									@Localizer["Export to excel"]
+								</button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -246,9 +246,9 @@
         {
             foreach (var template in templates)
             {
-                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                </li>
+						<li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+							<span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+						</li>
             }
         }
     }
@@ -1706,7 +1706,7 @@
             event.preventDefault();
             $("#asset-grid").data("kendoGrid").dataSource.read();
         });
-
+		
         $(window).keyup(function (event) {
 			if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length == 0) {
                 let keycode = event.keyCode;
@@ -1759,7 +1759,9 @@
                 $(this).find('video')[0].pause();
             }
         })
-        .on("show.bs.modal", function (e) {
+        .on("shown.bs.modal", function (e) {
+			console.log("shown.bs.modal", document.activeElement);
+			document.activeElement.blur();
             if ($(window).height() < 760) {
                 $("#playerContainer").height(300);
             } else {
