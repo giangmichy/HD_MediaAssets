@@ -33,7 +33,9 @@ using HD.Station.Security.Data;
 using HD.Station.WebComponents.Upload;
 using HD.Workflow;
 using HD.Workflow.Core;
+using Kendo.Mvc;
 using Kendo.Mvc.Extensions;
+using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
@@ -935,7 +937,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
 
-                var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
+                var contents = (await _contentManager.QueryAsync(model, null,metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
 
 
@@ -2911,9 +2913,34 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             try
             {
-                await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
-
-                var contents = (await _contentManager.QueryAsync(model, metadataProvider, FILTER_METADATA,
+                DataSourceRequest re = new DataSourceRequest();
+                re.Filters = new List<IFilterDescriptor>();
+                if (request.Filters.Count > 0)
+                {
+                    request.Filters.ExcludeMember("SubjectsName");
+                    request.Filters.ExcludeMember("ProgrammeName");
+                    request.Filters.ExcludeMember("ProgrammeGroupName");
+                    request.Filters.ExcludeMember("MaterialStatus");
+                    request.Filters.ExcludeMember("GroupName");
+                    request.Filters.ExcludeMember("Episode_Origin");
+                    if (Options?.ContentUIOptions?.ContentColumns != null)
+                    {
+                        foreach (var item in Options.ContentUIOptions.ContentColumns)
+                        {
+                            if (item.Value != null && (item.Value.Searchable ?? false))
+                            {
+                                var distor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == item.Key).FirstOrDefault();
+                                if (distor != null)
+                                {
+                                    re.Filters.Add(distor);
+                                }
+                                request.Filters.ExcludeMember(item.Value.FieldName ?? item.Key);
+                            }
+                        }
+                    }
+                }
+                await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);                
+                var contents = (await _contentManager.QueryAsync(model, re, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
                
 
@@ -2955,21 +2982,25 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties
                          };
-                //var vmTitle = vm.ToList().Select(c =>
+                //Exclude filter in kendo datasource
+                //if (request.Filters.Count > 0)
                 //{
-                //    c.TitleVI = c.Properties["TitleVI"]?.ToString() ?? "";
-                //    return c;
-                //});
-                if (request.Filters.Count > 0)
-                {
-                    request.Filters.ExcludeMember("SubjectsName");
-                    request.Filters.ExcludeMember("ProgrammeName");
-                    request.Filters.ExcludeMember("ProgrammeGroupName");
-                    request.Filters.ExcludeMember("MaterialStatus");
-                    request.Filters.ExcludeMember("GroupName");
-                    request.Filters.ExcludeMember("Episode_Origin");
-                    request.Filters.ExcludeMember("TitleVI");
-                }
+                //    if (Options?.ContentUIOptions?.ContentColumns != null)
+                //    {
+                //        foreach (var item in Options.ContentUIOptions.ContentColumns)
+                //        {
+                //            if (item.Value != null && (item.Value.Searchable ?? false))
+                //            {
+                //                var distor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == item.Key).FirstOrDefault();
+                //                if(distor != null)
+                //                {
+                //                    re.Filters.Add(distor);
+                //                }
+                //                request.Filters.ExcludeMember(item.Value.FieldName ?? item.Key);
+                //            }
+                //        }
+                //    }
+                //}
 
                 var dataSourceResult = await vm.ToDataSourceResultAsync(request);
 
@@ -3581,7 +3612,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
-                            Style = item.Value.Style
+                            Style = item.Value.Style,
+                            Searchable = item.Value.Searchable
                         });
                     }
                 }
@@ -3745,7 +3777,8 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
-                            Style = item.Value.Style
+                            Style = item.Value.Style,
+                            Searchable = item.Value.Searchable
                         });
                     }
                 }
@@ -3908,7 +3941,8 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
                             ContentField = item.Value.ContentField,
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
-                            Style = item.Value.Style
+                            Style = item.Value.Style,
+                            Searchable = item.Value.Searchable
                         });
                     }
                 }

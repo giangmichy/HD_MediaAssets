@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
+using HD.Station.Contents.Data;
 using HD.Station.Contents.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -108,7 +109,7 @@ namespace HD.Station.Contents
 
         private static Expression MakeSearch(Expression left, string searchTerm)
         {
-            searchTerm = "%" + searchTerm + "%";
+            searchTerm = $"%{searchTerm.Replace(' ', '%')}%";//"%" + searchTerm + "%";
             var functions = Expression.Property(null, typeof(EF).GetProperty(nameof(EF.Functions)));
             var like = typeof(DbFunctionsExtensions).GetMethod(nameof(DbFunctionsExtensions.Like), new Type[] { functions.Type, typeof(string), typeof(string) });
 
@@ -143,6 +144,11 @@ namespace HD.Station.Contents
             var itemParameter = Expression.Parameter(typeof(T));
 
             var left = propertyName.Split('.').Aggregate((Expression)itemParameter, Expression.Property);
+
+            //var itemParameter2 = Expression.Parameter(typeof(ContentEpisode));
+            //var left1 = propertyName.Split('.').Aggregate((Expression)itemParameter2, Expression.Property);
+            //var left2 = ContentDbFunctions.JsonValue(ContentEpisode.SerializedProperties, $"lax $.{propertyName}");
+
             var body = MakeSearch(left, searchTerm);
 
             var lambda = Expression.Lambda<Func<T, bool>>(body, itemParameter);

@@ -15,5 +15,6 @@ namespace HD.Station.Contents
         public bool ContentField { get; set; } = true;
         public int? Order { get; set; }
         public string Style { get; set; }
+        public bool? Searchable { get; set; }
     }
 }

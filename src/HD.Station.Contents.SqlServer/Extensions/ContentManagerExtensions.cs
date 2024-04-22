@@ -1,22 +1,74 @@
 ﻿using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Models;
 using HD.Station.Metadata.V2;
+using Kendo.Mvc.Infrastructure.Implementation;
+using Kendo.Mvc.UI;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 
 namespace HD.Station.Contents.SqlServer
 {
     public static class ContentManagerExtensions
     {
-        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
+        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, DataSourceRequest? request, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
         {
             var contents = await manager.GetQueryByFilterProfileAsync(model.FilterProfile, model.ToFulltextFilterModel(), model.MaterialStatus, censorshipProviders);
             if (contents == null)
             {
                 return null;
             }
+            if(request != null && request.Filters != null && request.Filters.Count > 0)
+            {
+                foreach (var pro in request.Filters.SelectMemberDescriptors())
+                {
+                    var proName = pro.Member ?? "";
+                    var proValue = pro.Value.ToString() ?? "";
+                    var filterText = $"%{proValue.Replace(' ', '%')}%";
+                    var checkEpisode = proName.IndexOf("_");
+                    if (checkEpisode >= 0)
+                    {
+                        proName  = proName.Split('_')[1];
+                        Type epi = typeof(ContentEpisode);
+                        if(epi.GetProperty(proName) != null)
+                        {
+                            contents = contents.Search($"Episode.{proName}", proValue);
+                        }
+                        else
+                        {
+                            //Search in properties of episode
+                            var episodes = contentsDbContext.ContentEpisodes.Where(e => e.SerializedProperties.Contains(proName) && e.SerializedProperties.Contains(proValue) && contents.Select(c => c.Id).Contains(e.Id));
+                            if (episodes.Any())
+                            {
+                                var episodeIds = episodes.Where(c => EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.{proName}"), filterText)).Select(e => e.Id).ToList();
+                                contents = contents.Where(c => episodeIds.Contains(c.Id));
+                            }
+                            else
+                            {
+                                contents = null;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        Type cont = typeof(Content);
+                        PropertyInfo property = typeof(Content).GetProperties().Where(p => p.Name == proName).FirstOrDefault();
+                        if (cont.GetProperty(proName) != null)
+                        {
+                            contents = contents.Where(c => EF.Functions.Like(EF.Property<string>(c, proName), filterText));
+                        }
+                        else
+                        {
+                            contents = contents.Where(c => EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.{proName}"), filterText));
+                        }
+                    }
+                }
+            }
+            var episode = from c in contents
+                          select c.Episode;
             if (model.CreatedDate.HasValue)
             {
                 contents = contents.Where(a => a.CreatedDate.Date == model.CreatedDate.Value.Date);
@@ -72,6 +124,10 @@ namespace HD.Station.Contents.SqlServer
                 {
                     var episodeIds = episodes.ToList().Where(e => e.Properties["Origin"].ToString() == origin).Select(e => e.Id);
                     contents = contents.Where(c => episodeIds.Contains(c.Id));
+                }
+                else
+                {
+                    contents = null;
                 }
             }
             #region Tested

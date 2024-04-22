@@ -1554,6 +1554,25 @@
                         if (item.Style != undefined && item.Style != null) {
                             column.attributes.style = item.Style;
                         }
+                        if (item.Searchable != undefined && item.Searchable != null) {
+                            if (item.Searchable) {
+                                column.filterable = {
+                                    cell: {
+                                        showOperators: false,
+                                        operator: "contains",
+                                        suggestionOperator: "contains",
+                                        inputWidth: "100%",
+                                        delay: 1000,
+                                        template: function (e) {
+                                            e.element.addClass("k-textbox")
+                                        }
+                                    }
+                                };
+                            }
+                            else {
+                                column.filterable = false;
+                            }
+                        }
                     } else {
                         console.log(`${item.FieldName} - Column obj unavailable in this source`);
                         var obj;
@@ -1604,8 +1623,27 @@
                                 sortable: false,
                                 hidden: Boolean(item.Hidden)
                             }
-                            if (item.Style != undefined && item.Style != null) {
-                                obj.attributes.style = item.Style;
+                        }
+                        if (item.Style != undefined && item.Style != null) {
+                            obj.attributes.style = item.Style;
+                        }
+                        if (item.Searchable != undefined && item.Searchable != null) {
+                            if (item.Searchable) {
+                                obj.filterable = {
+                                    cell: {
+                                        showOperators: false,
+                                        operator: "contains",
+                                        suggestionOperator: "contains",
+                                        inputWidth: "100%",
+                                        delay: 1000,
+                                        template: function (e) {
+                                            e.element.addClass("k-textbox")
+                                        }
+                                    }
+                                };
+                            }
+                            else {
+                                obj.filterable = false;
                             }
                         }
                         gridColumns.push(obj);
