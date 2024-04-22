@@ -219,8 +219,9 @@ namespace HD.Workflow.Extensions.Notification
                             {
                                 var url = routes.Count == 4 ? _urlHelper?.Action(routes["action"].ToString(), routes["controller"].ToString(), new { area = routes["area"], id = routes["id"] }) : null;
                                 var mailSubject = _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name];
-                                var mailContent = url != null ? _localizer["{1} <a href='{4}'>\"{0}\"</a> by {2}, at {3}", content.Name, noticeEvent.Name, sender, DateTimeOffset.Now, url] :
-                                    _localizer["{1} \"{0}\" by {2}, at {3}", content.Name, noticeEvent.Name, sender, DateTimeOffset.Now]
+                                var mailContent = url != null ? _localizer["{1} <a href='{4}'>\"{0}\"</a> by {2} with comment \"{3}\", at {4}",
+                                    content.Name, noticeEvent.Name, sender, data.Note, DateTimeOffset.Now, url] :
+                                    _localizer["{1} \"{0}\" by {2} with comment \"{3}\", at {4}", content.Name, noticeEvent.Name, sender, data.Note, DateTimeOffset.Now]
                                     ;
                                 var mail = new Mail
                                 {
@@ -309,7 +310,7 @@ namespace HD.Workflow.Extensions.Notification
                                                 {
                                                     User = notice.Sender,
                                                     IPAddress = options.GetOptionAsString("RemoteIpAddress"),
-                                                    Description = notice.Event.Description,
+                                                    Description = data.Note,
                                                     Event = notice.Event.Name,
                                                     Time = notice.CreatedDate,
                                                     Url = (options.GetOptionAsString("BasePath") ?? "") + url

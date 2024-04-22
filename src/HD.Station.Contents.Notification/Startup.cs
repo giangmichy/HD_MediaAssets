@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using HD.Station.Notification;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace HD.Station.Contents.Notification
 {
@@ -11,6 +13,8 @@ namespace HD.Station.Contents.Notification
             services.AddContentNotificationServives()
                 .AddWorkflowNotificationServices()
                 ;
+
+            services.TryAddScoped<IRazorViewToStringRenderer, RazorViewToStringRenderer>();
         }
     }
 
@@ -22,6 +26,7 @@ namespace HD.Station.Contents.Notification
             services.AddContentNotificationServives_V2()
                 .AddWorkflowNotificationServices()
                 ;
+            services.TryAddScoped<IRazorViewToStringRenderer, RazorViewToStringRenderer>();
         }
     }
 }
