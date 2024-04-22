@@ -9,6 +9,7 @@ namespace HD.Workflow.Extensions.Notification
 	public class EmailTemplateModel
 	{
 		public string Event { get; set; }
+        public string ContentName { get; set; }
 		public string User { get; set; }
 		public string Description { get; set; }
 		public string IPAddress { get; set; }

@@ -312,6 +312,7 @@ namespace HD.Workflow.Extensions.Notification
                                                     IPAddress = options.GetOptionAsString("RemoteIpAddress"),
                                                     Description = data.Note,
                                                     Event = notice.Event.Name,
+                                                    ContentName = content.Code + " - "+content.Name,
                                                     Time = notice.CreatedDate,
                                                     Url = (options.GetOptionAsString("BasePath") ?? "") + url
                                                 });
