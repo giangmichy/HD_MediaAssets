@@ -1963,11 +1963,10 @@
 <script id="responsive-column-template" type="text/x-kendo-template">
     <div class="media">
         <div class="media-left">
-            <img class="media-object" width="80" style="margin-top: 5px;" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+            <img class="media-object" width="60" style="margin-top: 5px;" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
         </div>
         <div class="media-body">
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
-            <p class="text-primary"><em> #=data.CreatedUser# </em></p>
             <p class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
         </div> <!-- end media-body -->

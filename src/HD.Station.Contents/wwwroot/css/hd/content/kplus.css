@@ -41,6 +41,9 @@
 .grid-sm .k-filtercell input {
     height: 20px !important;
 }
+/*#asset-grid .k-pager-input {
+    float: none;
+}*/
 /*detai content*/
 #detailContainer .panel-heading {
     padding: 3px 15px;
@@ -98,42 +101,4 @@ textarea {
 }
 .field-validation-error{
     float: left;
-}
-@media only screen and (max-width: 600px) {
-    .media .media-left {
-        position: relative;
-    }
-    .media .media-object {
-        height: 40px;
-        object-fit: cover;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        margin: auto;
-    }
-    .media .media-body {
-        padding-left: 60px;
-    }
-    .media .media-body p{
-        margin: 0;
-    }
-    .media .media-body .text-wrap{
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2; 
-        -webkit-box-orient: vertical;
-    }
-
-    .form-group:has(.checkbox){
-        display: flex;
-        align-items: center;
-    }
-    .form-group:has(.checkbox) .control-label{
-        margin-bottom: 0;
-    }
-
-    #filterForm .fieldset-container .form-group{
-        width: 50%;
-    }
 }

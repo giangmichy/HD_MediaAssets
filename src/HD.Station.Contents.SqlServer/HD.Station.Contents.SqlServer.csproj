@@ -4,7 +4,6 @@
     <TargetFrameworks>$(APP_TARGET_FRAMEWORKS)</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.SqlServer" Version="$(STATION_REF_VERSION)" />

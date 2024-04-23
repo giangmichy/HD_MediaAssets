@@ -5,8 +5,6 @@ using System.Threading.Tasks;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Models;
 using HD.Station.Metadata.V2;
-using Kendo.Mvc.Infrastructure.Implementation;
-using Kendo.Mvc.UI;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 
@@ -14,28 +12,39 @@ namespace HD.Station.Contents.SqlServer
 {
     public static class ContentManagerExtensions
     {
-        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, DataSourceRequest? request, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
+        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, List<RequestFilterModel>? request, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
         {
             var contents = await manager.GetQueryByFilterProfileAsync(model.FilterProfile, model.ToFulltextFilterModel(), model.MaterialStatus, censorshipProviders);
             if (contents == null)
             {
                 return null;
             }
-            if(request != null && request.Filters != null && request.Filters.Count > 0)
+            if(request != null && request.Count > 0)
             {
-                foreach (var pro in request.Filters.SelectMemberDescriptors())
+                foreach (var pro in request)
                 {
-                    var proName = pro.Member ?? "";
-                    var proValue = pro.Value.ToString() ?? "";
+                    var proName = pro.PropertyName ?? "";
+                    var proValue = pro.PropertyValue?.ToString() ?? "";
                     var filterText = $"%{proValue.Replace(' ', '%')}%";
                     var checkEpisode = proName.IndexOf("_");
                     if (checkEpisode >= 0)
                     {
                         proName  = proName.Split('_')[1];
                         Type epi = typeof(ContentEpisode);
-                        if(epi.GetProperty(proName) != null)
+                        var property = epi.GetProperty(proName);
+                        if (property != null)
                         {
-                            contents = contents.Search($"Episode.{proName}", proValue);
+                            if (typeof(string).IsAssignableFrom(property.PropertyType))
+                            {
+                                if (!string.IsNullOrEmpty(proValue))
+                                {
+                                    contents = contents.Search($"Episode.{proName}", proValue);
+                                }
+                            }
+                            else
+                            {
+                                contents = contents.Where(ExpressionUtils.BuildPredicate<Content>($"Episode.{proName}", "==", proValue));
+                            }
                         }
                         else
                         {

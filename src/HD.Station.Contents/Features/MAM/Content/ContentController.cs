@@ -2913,8 +2913,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             try
             {
-                DataSourceRequest re = new DataSourceRequest();
-                re.Filters = new List<IFilterDescriptor>();
+                var requestModel = new List<RequestFilterModel>();
                 if (request.Filters.Count > 0)
                 {
                     request.Filters.ExcludeMember("SubjectsName");
@@ -2932,7 +2931,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 var distor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == item.Key).FirstOrDefault();
                                 if (distor != null)
                                 {
-                                    re.Filters.Add(distor);
+                                    requestModel.Add(new RequestFilterModel{ PropertyName = distor.Member, PropertyValue = distor.Value?.ToString()??""});
                                 }
                                 request.Filters.ExcludeMember(item.Value.FieldName ?? item.Key);
                             }
@@ -2940,7 +2939,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     }
                 }
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);                
-                var contents = (await _contentManager.QueryAsync(model, re, metadataProvider, FILTER_METADATA,
+                var contents = (await _contentManager.QueryAsync(model, requestModel, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
                
 
