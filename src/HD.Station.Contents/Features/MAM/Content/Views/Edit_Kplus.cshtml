@@ -687,8 +687,8 @@
             channelChange(this.value);
         })
         function channelChange(channelId) {
-            var programmeGroupId = $('select[name="ProgrammeGroupId"] option[selected="selected"]').val();
-            var programmeId = $('select[name="ProgrammeId"] option[selected="selected"]').val();
+            var programmeGroupId = $('select[name="ProgrammeGroupId"] option[selected="selected"]').val().toUpperCase();
+            var programmeId = $('select[name="ProgrammeId"] option[selected="selected"]').val().toUpperCase();
             $.ajax({
                 type: "GET",
                 url: "MAM/Content/GetAllProgramme",

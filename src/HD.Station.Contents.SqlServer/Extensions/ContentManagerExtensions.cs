@@ -75,9 +75,7 @@ namespace HD.Station.Contents.SqlServer
                         }
                     }
                 }
-            }
-            var episode = from c in contents
-                          select c.Episode;
+            }            
             if (model.CreatedDate.HasValue)
             {
                 contents = contents.Where(a => a.CreatedDate.Date == model.CreatedDate.Value.Date);

@@ -143,12 +143,7 @@ namespace HD.Station.Contents
 
             var itemParameter = Expression.Parameter(typeof(T));
 
-            var left = propertyName.Split('.').Aggregate((Expression)itemParameter, Expression.Property);
-
-            //var itemParameter2 = Expression.Parameter(typeof(ContentEpisode));
-            //var left1 = propertyName.Split('.').Aggregate((Expression)itemParameter2, Expression.Property);
-            //var left2 = ContentDbFunctions.JsonValue(ContentEpisode.SerializedProperties, $"lax $.{propertyName}");
-
+            var left = propertyName.Split('.').Aggregate((Expression)itemParameter, Expression.Property);          
             var body = MakeSearch(left, searchTerm);
 
             var lambda = Expression.Lambda<Func<T, bool>>(body, itemParameter);
