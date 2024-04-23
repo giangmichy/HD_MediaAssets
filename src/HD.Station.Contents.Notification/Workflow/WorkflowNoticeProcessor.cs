@@ -218,7 +218,8 @@ namespace HD.Workflow.Extensions.Notification
                             if (mailTarget != null)
                             {
                                 var url = routes.Count == 4 ? _urlHelper?.Action(routes["action"].ToString(), routes["controller"].ToString(), new { area = routes["area"], id = routes["id"] }) : null;
-                                var mailSubject = _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name];
+                                var desc = !string.IsNullOrEmpty(noticeEvent.Description) ? noticeEvent.Description : noticeEvent.Name;
+                                var mailSubject = _localizer["{0} - \"{1}\" by {2}", desc, content.Name, senderName];
                                 var mailContent = url != null ? _localizer["{1} <a href='{4}'>\"{0}\"</a> by {2} with comment \"{3}\", at {4}",
                                     content.Name, noticeEvent.Name, sender, data.Note, DateTimeOffset.Now, url] :
                                     _localizer["{1} \"{0}\" by {2} with comment \"{3}\", at {4}", content.Name, noticeEvent.Name, sender, data.Note, DateTimeOffset.Now]
@@ -308,11 +309,11 @@ namespace HD.Workflow.Extensions.Notification
                                             {
                                                 mail.Content = await _renderer.RenderViewToStringAsync("/Features/Workflow/Shared/Templates/WorkflowEvent.cshtml", new EmailTemplateModel
                                                 {
-                                                    User = notice.Sender,
+                                                    User = sender,
                                                     IPAddress = options.GetOptionAsString("RemoteIpAddress"),
                                                     Description = data.Note,
                                                     Event = notice.Event.Name,
-                                                    ContentName = content.Code + " - "+content.Name,
+                                                    ContentName = content.Code + " - " + content.Name,
                                                     Time = notice.CreatedDate,
                                                     Url = (options.GetOptionAsString("BasePath") ?? "") + url
                                                 });
