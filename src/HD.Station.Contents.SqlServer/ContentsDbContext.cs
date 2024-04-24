@@ -558,6 +558,7 @@ namespace HD.Station.Contents.Data
             modelBuilder.Entity<ProgrammeGroup>(entity =>
             {
                 entity.ToTable(nameof(ProgrammeGroup), AssetSchema);
+                entity.ToTable(tb => tb.HasTrigger("Tg_ProgrammeGroupSyncVod_Delete"));
             });
 
             modelBuilder.HasDbFunction(() => ContentDbFunctions.JsonValue(default(string), default(string)));
