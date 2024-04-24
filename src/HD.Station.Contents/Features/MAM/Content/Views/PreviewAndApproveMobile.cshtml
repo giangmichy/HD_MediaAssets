@@ -105,31 +105,31 @@
 						@{
 							if (!sensitiveEnable)
 							{
-								<div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-									<div id="comment-items" class="panel h-100">
-									</div>
-								</div>
-							}
-							else
-							{
-								<div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-									<div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-										<ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-											<li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-											<li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-										</ul>
-										<div class="tab-content" style="height: calc(100% - 40px);">
-											<div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+											<div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
 												<div id="comment-items" class="panel h-100">
 												</div>
 											</div>
-											<div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-												<div id="sensitive-items" class="panel h-100">
+							}
+							else
+							{
+											<div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+												<div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+													<ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+														<li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+														<li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+													</ul>
+													<div class="tab-content" style="height: calc(100% - 40px);">
+														<div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+															<div id="comment-items" class="panel h-100">
+															</div>
+														</div>
+														<div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+															<div id="sensitive-items" class="panel h-100">
+															</div>
+														</div>
+													</div>
 												</div>
 											</div>
-										</div>
-									</div>
-								</div>
 							}
 						}
 					</div>
@@ -634,8 +634,8 @@
 				columns: [
 					//{ selectable: true, width: "50px" },
 					{ field: "Id", width: 200, hidden: true },
-					{ field: "Name", width: 200, minResizableWidth: 150, title: "@Localizer["Name"]" },
-					{ field: "AssetTypeName", width: 80, minResizableWidth: 80, title: "@Localizer["Asset Type"]" },
+					{ field: "Name", width: 200, minResizableWidth: 150, title: "@Localizer["Name"]", sortable: false, filterable: false },
+					{ field: "AssetTypeName", width: 80, minResizableWidth: 80, title: "@Localizer["Asset Type"]", sortable: false, filterable: false },
 					{ field: "PackageSize", hidden: true, width: 80, minResizableWidth: 80, title: "@Localizer["Size"]", template: '#= humanFileSize(PackageSize) #' },
 					{ field: "DurationString", hidden: true, width: 80, minResizableWidth: 80, title: "@Localizer["Duration"]" },
 					{ field: "UploadedDate", hidden: true, width: 100, minScreenWidth: 992, minResizableWidth: 100, title: "@Localizer["Uploaded Date"]", format: "{0:yyyy-MM-dd HH:mm:ss}" },
@@ -1348,6 +1348,13 @@
 					}
 				});
 
+			});
+
+			$("#approveDiv form textarea").focus(function (evt) {
+				$("#listView").hide();
+			})
+			.blur(function (evt) {
+				setTimeout(function () { $("#listView").show(); }, 200);
 			});
 		}
 

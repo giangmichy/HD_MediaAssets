@@ -39,6 +39,7 @@
     <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.KendoDiagramContextFactory" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.Invoker" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.WebComponents.Management" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification" Version="$(STATION_REF_VERSION)" />

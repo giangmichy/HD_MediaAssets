@@ -21,7 +21,7 @@ namespace HD.Station.Contents.SqlServer.Stores
         public override Task<(OperationResult State, ContentLog Value)> AddAsync(ContentLog entity)
         {
             entity.CreatedDate = DateTimeOffset.Now;
-            entity.User = HttpContext.User?.GetName() ?? "";
+            entity.User = entity.User ?? HttpContext.User?.GetName() ?? "";
             return base.AddAsync(entity);
         }
 

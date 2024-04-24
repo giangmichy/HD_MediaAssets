@@ -1,4 +1,7 @@
-﻿@inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
+﻿@using System.Text.RegularExpressions
+@using HD.Station
+@inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot
+@inject ITheme Theme
 
 @{
     ViewBag.Title = Localizer["MAM"].Value;
@@ -14,12 +17,12 @@
 }
 @model ContentDetailViewModel
 @{
-    var contentId = "";
-    if (Model != null)
-    {
-        contentId = Model.Id.ToString();
-    }
-    var fullSearch = ViewBag.UseFullTextSearch != null ? (bool)ViewBag.UseFullTextSearch : false;
+	var contentId = "";
+	if (Model != null)
+	{
+		contentId = Model.Id.ToString();
+	}
+	var fullSearch = ViewBag.UseFullTextSearch != null ? (bool)ViewBag.UseFullTextSearch : false;
     var contentLogModalView = ViewBag.ContentLogModalView != null ? (bool)ViewBag.ContentLogModalView : false;
     var contentColumns = ViewBag.ContentColumns != null ? (List<ContentColumnModel>)ViewBag.ContentColumns : new List<ContentColumnModel>(); new List<ContentColumnModel>();
 
@@ -39,15 +42,16 @@
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
 }
 @{
-    var assembly = Assembly.GetEntryAssembly();
-    FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
-    var version = fvi.ProductVersion;
+	var assembly = Assembly.GetExecutingAssembly();
+	var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+	version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
     var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
-
+	var theme = Theme.Name ?? "toolkit-inverse";
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
 <link rel="stylesheet" href="~/css/hd/content/kplus.css">
+<link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
 <script type="text/javascript" src="~/lib/asset/timecode.js"></script>
 <style>
     @@media only screen and (max-width: 600px) {
@@ -89,7 +93,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-												<!option @selected value="@option.Value">@option.Text</!option>
+																													<!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -113,10 +117,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-										<button id="export-excel-btn" class="pull-right btn-sm k-button">
-											<span class="k-icon k-i-file-excel"></span>
-											@Localizer["Export to excel"]
-										</button>
+																											<button id="export-excel-btn" class="pull-right btn-sm k-button">
+																												<span class="k-icon k-i-file-excel"></span>
+																												@Localizer["Export to excel"]
+																											</button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -250,9 +254,9 @@
         {
             foreach (var template in templates)
             {
-								<li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-									<span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-								</li>
+																									<li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+																										<span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+																									</li>
             }
         }
     }
@@ -1704,6 +1708,36 @@
                 grid.hideColumn(gridColumnsHidden[c]);
             }
         }
+
+		function loadWfStates() {
+			var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow"})";
+			var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
+			var ids = [];
+			$(".wf-container").each(function () {
+				let that = this;
+				if (!that.innerHTML) {
+					let contentId = $(that).data("id");
+					ids.push(contentId);
+				}
+			})
+			if (ids.length > 0) {
+				$.ajax({
+					type: "POST",
+					global: false,
+					url: url,
+					data: { ids: ids, activityIds: activityIds },
+					success: function (data) {
+						if (Object.keys(data).length > 0) {
+							var template = kendo.template($("#wfStateTemplate").html());
+							for (let id in data) {
+								$(`.wf-container[data-id='${id}']`).html(template(data[id]));
+							}
+						}
+					}
+				});
+			}
+		}
+
         MAM.init({
             settings: {
                 selectFirstRow: false,
@@ -1796,9 +1830,13 @@
             gridBound: function (e) {
                 GridColumnHidding();
                 markjs();
-                if (window.mobileCheck() && !"@contentId") {
-                    $("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
-                }
+				console.log("dataBound mobileCheck", window.mobileCheck());
+                if (window.mobileCheck()) {
+					loadWfStates();
+					if (!"@contentId") {
+						$("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
+					}
+				}
                 $("#selectAllContent").unbind('change');
                 $("#selectAllContent").bind('change', function () {
                     var checked = $(this).is(':checked');
@@ -1825,6 +1863,8 @@
                 initExportContentToExcel();
             });
         }
+
+
         const markjs = function () {
             var instance = new Mark("#asset-grid");
             var searhTextVal = getSearchText();
@@ -2154,6 +2194,23 @@
                 }
             });
     }
+
+	function activityStateToClass(state) {
+		switch (state) {
+			case 0:
+				return "badge-default";
+			case 1:
+				return "badge-primary";
+			case 2:
+				return "badge-warning";
+			case 3:
+				return "badge-success";
+			case 4:
+				return "badge-danger";
+			default:
+				return "badge-default";
+		}
+	}
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -2170,8 +2227,21 @@
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
             <p class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
+			<span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
     </div>
+</script>
+
+<script id="wfStateTemplate" type="text/x-kendo-template">
+	# for (var key in data) { var a = data[key]; #
+			<span title="#=a.UserName#" style="font-size: 11px;
+			display: flex;
+			align-items: center;
+			margin-right: 3px;
+			" class="badge badge-pill #=activityStateToClass(a.State)#">
+					#=a.Description#
+				</span>
+	# } #
 </script>
 
 <style>
