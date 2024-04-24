@@ -366,7 +366,9 @@ namespace HD.Station.Contents.Manager
 
         public bool CheckContentHasFile(Guid contentId)
         {
-            return _contentActiveAssetStore.Query().Any(a => a.ContentId == contentId);
+            var assetTypeBroadcastIds = _options.AssetTypes.Broadcast ?? new Guid[] { };
+            
+            return _contentActiveAssetStore.Query().Any(a => a.ContentId == contentId && assetTypeBroadcastIds.Contains(a.AssetTypeId));
         }
 
         public async Task<IQueryable<Content>> GetContentsWithoutFileAsync()
@@ -834,7 +836,7 @@ namespace HD.Station.Contents.Manager
                         op.OperationSucceeded();
                         return (op);
                     }
-                    return OperationResult.Failed(null, "Has error when add ContentRunlog");
+                    return OperationResult.Failed(null, rs.State.Message);
                 }
                 else
                 {
