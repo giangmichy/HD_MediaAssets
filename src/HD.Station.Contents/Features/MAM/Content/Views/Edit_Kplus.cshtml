@@ -145,19 +145,16 @@
                         return;
                     }
                     console.log("ProgrammeId" + data.ProgrammeId);
-                    if ($("#Name").attr("auto-data") == "true") {
+                    if ($("#Name").attr("auto-data") == "true" && ($("#Name").val() == "" || $("#Name").val() == null)) {
                         $("#Name").val(data.Name);
                     }
                     var propertiesObject = JSON.parse(data.SerializedProperties);
-                    if (propertiesObject == null) {
-                        $('#Episode_ADDLSubGenres').data("kendoMultiSelect").value(-1);
-                    }
                     //get value from properties of content
                     handlePropertiesObjec(propertiesObject, "content");
                     //get value from properties of content episode
                     if (data.Episode != null) {
                         console.log("Get Episode");
-                        if ($("#Episode_YearProduction").attr("auto-data") == "true") {
+                        if ($("#Episode_YearProduction").attr("auto-data") == "true" && ($("#Episode_YearProduction").val() == "" || $("#Episode_YearProduction").val() == null)) {
                             $("#Episode_YearProduction").val(data.Episode.YearProduction)
                         }
                         $("#Episode_YearProduction").val(data.Episode.YearProduction)
@@ -180,8 +177,8 @@
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
                     if ($('#' + nameAttr).length) {
-                        console.log($('#' + nameAttr));
-                        if ($('#' + nameAttr).attr("auto-data") == "true") {
+                        console.log($('#' + nameAttr)); 
+                        if ($('#' + nameAttr).attr("auto-data") == "true" && ($('#' + nameAttr).val() == "" || $('#' + nameAttr).val() == null)) {
                             $('#' + nameAttr).val(data[attr]);
                             let type = $('#' + nameAttr).attr("type");
                             let inputDisplay = $('#' + nameAttr + "Display");
@@ -660,11 +657,21 @@
                     $("fieldset[name='Episode']").show();
                     $(".vod").show();
                     gridWidget.resize();
+                    var titleVI = $("#TitleVI").val();
+                    var titleEN = $("#Name").val();
+                    if (titleVI != null && titleVI != "") {
+                        $("#Episode_TitleVI").val(titleVI);
+                    }
+                    if (titleEN != null && titleEN != "") {
+                        $("#Episode_TitleEN").val(titleEN);
+                    }
+                    $("[vod-required]").attr("required", "required");
                 }
                 else {
                     $("fieldset[name='Episode']").hide();
                     $(".vod").hide();
                     gridWidget.resize();
+                    $("[vod-required]").removeAttr("required");
                 }
             });
         }
@@ -687,8 +694,9 @@
             channelChange(this.value);
         })
         function channelChange(channelId) {
-            var programmeGroupId = $('select[name="ProgrammeGroupId"] option[selected="selected"]').val().toUpperCase();
-            var programmeId = $('select[name="ProgrammeId"] option[selected="selected"]').val().toUpperCase();
+            var programmeGroupId = $('select[name="ProgrammeGroupId"] option[selected="selected"]').val();
+            var programmeId = $('select[name="ProgrammeId"] option[selected="selected"]').val();
+            console.log("Programme id ----", programmeId);
             $.ajax({
                 type: "GET",
                 url: "MAM/Content/GetAllProgramme",
@@ -705,7 +713,10 @@
                                 .attr("value", e.Id.toUpperCase())
                                 .text(e.Name));
                     });
-                    $(`select[name="ProgrammeId"] option[value=${programmeId}]`).attr('selected', 'selected');
+                    if (programmeId !== undefined) {
+                        programmeId = programmeId.toUpperCase();
+                        $(`select[name="ProgrammeId"] option[value=${programmeId}]`).attr('selected', 'selected');
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -728,34 +739,36 @@
                                 .attr("value", e.Id.toUpperCase())
                                 .text(e.Name));
                     });
-
-                    $(`select[name="ProgrammeGroupId"] option[value=${programmeGroupId}]`).attr('selected', 'selected');
+                    if (programmeGroupId !== undefined) {
+                        programmeGroupId = programmeGroupId.toUpperCase();
+                        $(`select[name="ProgrammeGroupId"] option[value=${programmeGroupId}]`).attr('selected', 'selected');
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
-            if (programmeGroupId == undefined) {
+            if (programmeGroupId === undefined) {
                 $("#ProgrammeId").attr("disabled", "disabled");
                 $('select[name="ProgrammeGroupId"] option').first().attr('selected', 'selected');
             }
-            if (programmeId == undefined) {
+            if (programmeId === undefined) {
                 $('select[name="ProgrammeId"] option').first().attr('selected', 'selected');
             }
             
         }
         //Check start date and end date conditon
-        $("input[name='EndDate']").on("click", function () {
-            $(this).attr('min', $("#contentEditForm input[name='StartDate']").val());
+        $("input[name='Episode.EndTime']").on("click", function () {
+            $(this).attr('min', $("#contentEditForm input[name='Episode.StartTime']").val());
         });
-        $("input[name='StartDate']").on("click", function () {
-            $(this).attr('max', $("#contentEditForm input[name='EndDate']").val());
+        $("input[name='Episode.StartTime']").on("click", function () {
+            $(this).attr('max', $("#contentEditForm input[name='Episode.EndTime']").val());
         });
-        $("input[name='StartDateDisplay']").change(function () {
-            $("#contentEditForm input[name='EndDate']").attr('min', $(this).val());
+        $("input[name='Episode.StartTimeDisplay']").change(function () {
+            $("#contentEditForm input[name='Episode.EndTime']").attr('min', $(this).val());
         });
-        $("input[name='EndDateDisplay']").change(function () {
-            $("#contentEditForm input[name='StartDate']").attr('max', $(this).val());
+        $("input[name='Episode.EndTimeDisplay']").change(function () {
+            $("#contentEditForm input[name='Episode.StartTime']").attr('max', $(this).val());
         });
         // Validate ContentTypes
         function onChangeSelectContentTypes() {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Models;
@@ -25,7 +26,8 @@ namespace HD.Station.Contents.SqlServer
                 {
                     var proName = pro.PropertyName ?? "";
                     var proValue = pro.PropertyValue?.ToString() ?? "";
-                    var filterText = $"%{proValue.Replace(' ', '%')}%";
+                    //var filterText = $"%{proValue.Replace(' ', '%')}%";
+                    var filterText = $"%{Regex.Replace(proValue, @"\W+", "%")}%";
                     var checkEpisode = proName.IndexOf("_");
                     if (checkEpisode >= 0)
                     {

@@ -414,35 +414,45 @@
         }
     }
     function RenderMultiOptionMetadata(data, key) {
-        var properties = JSON.parse(data.SerializedProperties);
-        var value = properties[key];
-        if (value != undefined && value != null && value.length > 0) {
-            var text = "";
-            value.forEach(item => {
-                var option = optionData[key].find(t => t.Value == item)
-                if (option != null && option != undefined) {
-                    if (text == "") {
-                        text = option.Text;
+        try {
+            var properties = JSON.parse(data.SerializedProperties);
+            var value = properties[key];
+            if (value != undefined && value != null && value.length > 0) {
+                var text = "";
+                value.forEach(item => {
+                    var option = optionData[key].find(t => t.Value == item)
+                    if (option != null && option != undefined) {
+                        if (text == "") {
+                            text = option.Text;
+                        }
+                        else {
+                            text = text.concat(", ", option.Text)
+                        }
                     }
-                    else {
-                        text = text.concat(", ", option.Text)
-                    }
-                }
-            });
-            return text;
+                });
+                return text;
+            }
+            return "";
         }
-        return "";
+        catch (e) {
+            return "";
+        }
     }
     function RenderOptionMetadata(data, key) {
-        var properties = JSON.parse(data.SerializedProperties);
-        var value = properties[key];
-        if (value != undefined && value != null) {
-            var option = optionData[key].find(t => t.Value == value);
-            if (option != null && option != undefined) {
-                return option.Text;
+        try {
+            var properties = JSON.parse(data.SerializedProperties);
+            var value = properties[key];
+            if (value != undefined && value != null) {
+                var option = optionData[key].find(t => t.Value == value);
+                if (option != null && option != undefined) {
+                    return option.Text;
+                }
             }
+            return "";
         }
-        return "";
+        catch (e) {
+            return "";
+        }
     }
     function RenderDateTime(data, key) {     
         var properties = JSON.parse(data.SerializedProperties);
@@ -1212,7 +1222,16 @@
                         suggestionOperator: "contains",
                         inputWidth: "100%",
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1234,7 +1253,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1258,7 +1286,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1526,7 +1563,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1558,6 +1604,7 @@
             }
         ];
         var gridColumnsHidden = [];
+        var lastValue = "";
         GridColumnSetting();
         function GridColumnSetting() {
             console.log(contentColumns);
@@ -1603,7 +1650,16 @@
                                         inputWidth: "100%",
                                         delay: 1000,
                                         template: function (e) {
-                                            e.element.addClass("k-textbox")
+                                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                                if (ev.keyCode === 13) {
+                                                    setTimeout(function () {
+                                                        if (lastValue === ev.target.value) {
+                                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                                        }
+                                                        lastValue = ev.target.value;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }
                                 };
@@ -1675,7 +1731,16 @@
                                         inputWidth: "100%",
                                         delay: 1000,
                                         template: function (e) {
-                                            e.element.addClass("k-textbox")
+                                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                                if (ev.keyCode === 13) {
+                                                    setTimeout(function () {
+                                                        if (lastValue === ev.target.value) {
+                                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                                        }
+                                                        lastValue = ev.target.value;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }
                                 };
@@ -1806,6 +1871,9 @@
                     if (!checked) {
                         e.sender.clearSelection();
                     }
+                });
+                $("#asset-grid .k-textbox").focus(function () {
+                    lastValue = $(this).val();
                 });
             },
             gridBinding: function (e) {

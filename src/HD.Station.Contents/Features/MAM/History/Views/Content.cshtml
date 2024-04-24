@@ -1,9 +1,14 @@
-﻿@model HistoryContentViewModel
+﻿@using HD.DynamicObject
+@inject IConfiguration Configuration
+@using Microsoft.Extensions.Configuration
+
+@model HistoryContentViewModel
 @{
     var layout = ViewBag.Layout != null ? (string)ViewBag.Layout : "_Layout";
+    bool contentLogModalView = Configuration.GetSection("HD:Station:MediaAssets:ContentUIOptions").GetValue<bool>("ContentLogModalView");
     var message = ViewBag.Notice as NoticeModel;
-    ViewData["Title"] = Localizer["Content Log - {0}",Model.ContentName];
-    var downloadStatusDic = ViewBag.DownloadStatusDic != null ? (Dictionary<int, DownloadStatusContextual>)ViewBag.DownloadStatusDic: new Dictionary<int, DownloadStatusContextual>().DefaultIfEmpty();
+    ViewData["Title"] = Localizer["Content Log - {0}", Model.ContentName];
+    var downloadStatusDic = ViewBag.DownloadStatusDic != null ? (Dictionary<int, DownloadStatusContextual>)ViewBag.DownloadStatusDic : new Dictionary<int, DownloadStatusContextual>().DefaultIfEmpty();
     var selectedHistoryType = (ViewBag.SelectedHistoryType != null) ? (ContentHistoryType)ViewBag.SelectedHistoryType : ContentHistoryType.ContentLog;
 }
 @{
@@ -36,25 +41,26 @@
         color: #000;
         white-space: pre;
     }
-    #comparePanel ins {
-        background: #e6ffe6;
-    }
 
-    #comparePanel del {
-        background: #ffe6e6;
-    }
+        #comparePanel ins {
+            background: #e6ffe6;
+        }
+
+        #comparePanel del {
+            background: #ffe6e6;
+        }
 </style>
 @{
     if (selectedHistoryType.Equals(ContentHistoryType.Audit))
     {
-       <style>
-           #gridLogContent{
-               width:60%;
-           }
-       </style>
+        <style>
+            #gridLogContent {
+                width: 60%;
+            }
+        </style>
     }
 }
-@if (layout.Equals("_ModalLayout"))
+@if (contentLogModalView && contentLogModalView != null || layout.Equals("_ModalLayout"))
 {
     Layout = null;
     <div class="modal-dialog modal-lg" style="width:90%;height:90%">
@@ -90,7 +96,7 @@
                                 <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
                             }
                             @{
-                                foreach (var item in Model.ContentHistoryType.Where(a=>a.Text!=selectedHistoryType.DisplayValue()))
+                                foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
                                 {
                                     <option value="@item.Value">@Localizer[item.Text]</option>
                                 }
@@ -99,78 +105,67 @@
                     </div>
                 </div>
                 <div id="gridLogContent-Container" class="grid-container">
-                    @(
-                    Html.Kendo()
-                .Grid(mockList)
-                .Name("gridLogContent")
-                .Columns(columns =>
-                {
-                    foreach (var property in properties)
-                    {
-                        if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                    @(Html.Kendo()
+                        .Grid(mockList)
+                        .Name("gridLogContent")
+                        .Columns(columns =>
                         {
-                            var attr = property.GetCustomAttribute<GridDisplayAttribute>();
-                            var name = attr.Name ?? property.Name;
-                            var bound = columns.Bound(name)
-                                               .Sortable(attr.Sortable)
-                                               .Filterable(attr.Filterable)
-                                               .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
-                                               .Width(attr.Width)
-                                               .Groupable(attr.Groupable);
-                            if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                            foreach (var property in properties)
                             {
-                                bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                                if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                                {
+                                    var attr = property.GetCustomAttribute<GridDisplayAttribute>();
+                                    var name = attr.Name ?? property.Name;
+                                    var bound = columns.Bound(name)
+                                    .Sortable(attr.Sortable)
+                                    .Filterable(attr.Filterable)
+                                    .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
+                                    .Width(attr.Width)
+                                    .Groupable(attr.Groupable);
+                                    if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                                    {
+                                        bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                                    }
+                                    else if (name.Equals(nameof(HistoryContentModel.Description)))
+                                    {
+                                        bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
+                                    }
+                                }
                             }
-                            else if (name.Equals(nameof(HistoryContentModel.Description)))
-                            {
-                                bound.ClientTemplate("#=RenderContentHistoryDescription(data)#");
-                            }
-                        }
-                    }
-                      var details = string.Format("<button class='btn btn-sm btn-info-outline showDetail' onclick='showDetails(this)' title='{0}'><span class='icon icon-action-detail'></span>{0}</button>",
-               Localizer["Details"].Value);
+                            var details = string.Format("<button class='btn btn-sm btn-info-outline showDetail' onclick='showDetails(this)' title='{0}'><span class='icon icon-action-detail'></span>{0}</button>",
+                            Localizer["Details"].Value);
+                            var btnTemplate = "<div class='btn-group'>" + details + "</div>";
 
-             
-                var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
-                //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
+                        })
+                        .Events(events => events.Change("gridLogContent_OnRowSelect"))
+                        .NoRecords(x => x.Template(Localizer["No records found"].Value))
+                        .HtmlAttributes(new { @class = "k-grid-dynamic " })
+                        .Scrollable(scroll => scroll
+                        .Enabled(true)
+                        )
+                        .Pageable(pageable => pageable
+                        .Refresh(true)
+                        .PageSizes(new int[] { 50, 100, 150 })
+                        .ButtonCount(5)
+                        )
+                        .Selectable(selectable => selectable
+                        .Mode(GridSelectionMode.Multiple)
+                        )
+                        .Filterable()
+                        .Sortable()
+                        .Groupable(groupable)
+                        .ColumnMenu(true)
+                        .Resizable(config => { config.Columns(true); })
+                        .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .PageSize(50)
+                        .Sort(s => s.Add("DateTime").Descending())
+                        .Read(read => read.Action("Read", "History", new { Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
+                        )
+                        .Deferred()
+                        )
 
-               @* columns
-                .Template(btnTemplate)
-                .HtmlAttributes(new { @class = "action-col" })
-                .Width(150)
-                .Title(" ");*@
-                    @*columns.Command(command => command.Custom(Localizer["View Detail"].Value).Click("showDetails")).Width(180);*@
-                })
-            .Events(events => events.Change("gridLogContent_OnRowSelect"))
-            .NoRecords(x => x.Template(Localizer["No records found"].Value))
-            .HtmlAttributes(new { @class = "k-grid-dynamic h-100" })
-            .Scrollable(scroll => scroll
-                .Enabled(true)
-            )
-            .Pageable(pageable => pageable
-                .Refresh(true)
-                .PageSizes(new int[] { 50, 100, 150 })
-                .ButtonCount(5)
-            )
-            .Selectable(selectable => selectable
-                .Mode(GridSelectionMode.Multiple)
-            )
-            .Filterable()
-            .Sortable()
-            .Groupable(groupable)
-            .ColumnMenu(true)
-            .Resizable(config => { config.Columns(true); })
-            .DataSource(dataSource => dataSource
-                .Ajax()
-                .PageSize(50)
-                .Sort(s => s.Add("DateTime").Descending())
-                .Read(read => read.Action("Read","History",new {id=Model.ContentId, contentHistoryType=selectedHistoryType}))
-            )
-            .Deferred()
-            )
-                  
-
-                    <div id="gridLogContent-CompareView"  class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
+                    <div id="gridLogContent-CompareView" class="@(selectedHistoryType.Equals(ContentHistoryType.Audit)?"":"hidden") container-vertical-flex">
                         <div class="flex-0">
                             <span id="compareStatus" style="margin-top: 5px;"></span>
                         </div>
@@ -221,7 +216,7 @@ else
                     foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
                     {
                         <option value="@item.Value">@Localizer[item.Text]</option>
-                    } 
+                    }
                 }
             </select>
         </div>
@@ -239,11 +234,11 @@ else
                         var attr = property.GetCustomAttribute<GridDisplayAttribute>();
                         var name = attr.Name ?? property.Name;
                         var bound = columns.Bound(name)
-                                           .Sortable(attr.Sortable)
-                                           .Filterable(attr.Filterable)
-                                           .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
-                                           .Width(attr.Width)
-                                           .Groupable(attr.Groupable);
+                        .Sortable(attr.Sortable)
+                        .Filterable(attr.Filterable)
+                        .Title(attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value)
+                        .Width(attr.Width)
+                        .Groupable(attr.Groupable);
                         if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) || typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
                         {
                             bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
@@ -255,32 +250,32 @@ else
                     }
                 }
                 var details = string.Format("<button class='btn btn-sm btn-info-outline showDetail' onclick='showDetails(this)' title='{0}'><span class='icon icon-action-detail'></span>{0}</button>",
-               Localizer["Details"].Value);
+                Localizer["Details"].Value);
 
-             
-                var btnTemplate = "<div class='btn-group'>"  + details + "</div>";
+
+                var btnTemplate = "<div class='btn-group'>" + details + "</div>";
                 //columns.Command(command => command.Custom("").IconClass("icon icon-action-detail").Click("showDetails")).Width(180);
 
-               @* columns
-                .Template(btnTemplate)
-                .HtmlAttributes(new { @class = "action-col" })
-                .Width(150)
-                .Title(" ");*@
+                @* columns
+    .Template(btnTemplate)
+    .HtmlAttributes(new { @class = "action-col" })
+    .Width(150)
+    .Title(" ");*@
 
             })
             .Events(events => events.Change("gridLogContent_OnRowSelect"))
             .NoRecords(x => x.Template(Localizer["No records found"].Value))
             .HtmlAttributes(new { @class = "k-grid-dynamic " })
             .Scrollable(scroll => scroll
-                .Enabled(true)
+            .Enabled(true)
             )
             .Pageable(pageable => pageable
-                .Refresh(true)
-                .PageSizes(new int[] { 50, 100, 150 })
-                .ButtonCount(5)
+            .Refresh(true)
+            .PageSizes(new int[] { 50, 100, 150 })
+            .ButtonCount(5)
             )
             .Selectable(selectable => selectable
-                .Mode(GridSelectionMode.Multiple)
+            .Mode(GridSelectionMode.Multiple)
             )
             .Filterable()
             .Sortable()
@@ -288,10 +283,10 @@ else
             .ColumnMenu(true)
             .Resizable(config => { config.Columns(true); })
             .DataSource(dataSource => dataSource
-                .Ajax()
-                .PageSize(50)
-                .Sort(s => s.Add("DateTime").Descending())
-                .Read(read => read.Action("Read","History",new {Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
+            .Ajax()
+            .PageSize(50)
+            .Sort(s => s.Add("DateTime").Descending())
+            .Read(read => read.Action("Read", "History", new { Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
             )
             .Deferred()
             )
@@ -373,9 +368,9 @@ else
 <script>
     var downloadStatusDic = @Html.Raw(Json.Serialize(downloadStatusDic));
     function RenderContentHistoryDescription(data) {
-        @*var listHistoryFilterType = @Html.Raw(Json.Serialize(Model.ContentHistoryType));*@
-        //console.log(listHistoryFilterType);
-        try {
+    @*var listHistoryFilterType = @Html.Raw(Json.Serialize(Model.ContentHistoryType));*@
+            //console.log(listHistoryFilterType);
+            try {
             if (!($("#swDescriptionViewType").is(":checked"))) {
                 var currentHistoryType = $("#contentHistoryType").val();
                 switch (currentHistoryType) {
@@ -424,9 +419,9 @@ else
         }
         return data.Description;
     }
-    require(["jquery", 'kendo.grid.min','kendo.all.min', 'kendo.aspnetmvc.min',"luxon"], function ($) {
+    require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.aspnetmvc.min', "luxon"], function ($) {
         // put deferred grid javascript inside require
-        @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
+    @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
         InitEventGrid();
         function InitEventGrid() {
             var getData = function () {
@@ -573,11 +568,11 @@ else
         //    var wnd = $("#Details").data("kendoWindow");
 
         //    wnd.content(detailsTemplate(dataItem));
-           
+
         //    wnd.center().open();
         //}
 
-        
+
 
     });
 
