@@ -32,6 +32,8 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         public virtual AssetDownload AssetDownload { get; set; }
         [Hidden]
         public virtual Data.AssetDeleted AssetDeleted { get; set; }
+        [Hidden]
+        public virtual ContentRunLogs ContentRunLogs { get; set; }
     }
 
     public class DownloadStatusContextual

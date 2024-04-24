@@ -1727,18 +1727,21 @@
             e.preventDefault();
             var item = MAM.getSelectedItem();
             var id = item.Id;
-            var url = '@Url.Action("Content", "History",new { id = "Jid", layout = "Jlayout" })';
+            var url = '@Url.Action("Content", "History", new { id = "Jid", layout = "Jlayout" })';
             url = url.replace("Jid", id);
-            if ('@contentLogModalView.ToString().ToLower()' === 'true') {
-                url = url.replace("Jlayout", "_ModalLayout");
-                $("#contentHistoryModal").empty();
-                $("#contentHistoryModal").load(url);
-                $("#contentHistoryModal").modal('show');
-            } else {
-                url = url.replace("Jlayout", "");
-                var win = window.open(url);
-                win.focus();
-            }
+            // if ('@contentLogModalView.ToString().ToLower()' === 'true') {
+            //     url = url.replace("Jlayout", "_ModalLayout");
+            //     $("#contentHistoryModal").empty();
+            //     $("#contentHistoryModal").load(url);
+            //     $("#contentHistoryModal").modal('show');
+            // } else {
+            //     url = url.replace("Jlayout", "");
+            //     var win = window.open(url);
+            //     win.focus();
+            // }
+            url = url.replace("Jlayout", "");
+            var win = window.open(url);
+            win.focus();
         })
 
         //Refresh grid when close workflow modal

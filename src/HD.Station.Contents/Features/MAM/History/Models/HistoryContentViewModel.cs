@@ -25,7 +25,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         public string ContentName { get; set; }
         public string FilterText { get; set; }
         public List<SelectListItem> ContentHistoryType { get; set; } = EnumUtil.GetValues<ContentHistoryType>()
-            .Where(a=>a.HasCustomAttribute<DisplayAttribute>())
+            .Where(a => a.HasCustomAttribute<DisplayAttribute>())
             .Select(a => new SelectListItem() { Text = a.GetDisplayName(), Value = a.IntValue().ToString() })
             .ToList();
         public Guid Id { get; set; }
@@ -44,5 +44,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         //ContentDelete = 3,
         [Display(Name = "Asset deleted")]
         AssetDeleted = 3,
+        [Display(Name = "Content RunLog")]
+        ContentRunLogs = 4,
     }
 }

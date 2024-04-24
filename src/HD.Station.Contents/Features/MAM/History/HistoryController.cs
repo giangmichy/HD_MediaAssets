@@ -1,24 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Dynamic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using HD.Station.Audit;
+﻿using HD.Station.Audit;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Features.MAM.History.Models;
-using HD.Station.Contents.Features.MAM.Shared;
-using HD.Station.Contents.Models;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.Security;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Localization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -35,6 +23,7 @@ namespace HD.Station.Contents.Features.MAM.History
         private AssetManager AssetManager { get; set; }
         private IContentDeletedManager ContentDeletedManager { get; set; }
         private IContentLogManager ContentLogManager { get; set; }
+        private IContentRunLogsManager ContentRunLogsManager { get; set; }
         private IAssetDeletedManager AssetDeletedManager { get; set; }
         private AssetDownloadManager AssetDownloadManager { get; set; }
         private IAuditManager AuditManager { get; set; }
@@ -46,6 +35,7 @@ namespace HD.Station.Contents.Features.MAM.History
             , AssetManager assetManager
             , IContentDeletedManager contentDeletedManager
             , IContentLogManager contentLogManager
+            , IContentRunLogsManager contentRunLogsManager
             , IAssetDeletedManager assetDeletedManager
             , AssetDownloadManager assetDownloadManager
             , IAuditManager auditManager
@@ -57,6 +47,7 @@ namespace HD.Station.Contents.Features.MAM.History
             AssetManager = assetManager;
             ContentDeletedManager = contentDeletedManager;
             ContentLogManager = contentLogManager;
+            ContentRunLogsManager = contentRunLogsManager;
             AssetDeletedManager = assetDeletedManager;
             AssetDownloadManager = assetDownloadManager;
             AuditManager = auditManager;
@@ -248,6 +239,21 @@ namespace HD.Station.Contents.Features.MAM.History
                                 AssetDeleted = a
                             })
                             .ToList();
+                    }
+                    break;
+                case ContentHistoryType.ContentRunLogs:
+                    {
+                        result = (await ContentRunLogsManager.QueryAsync(filterText))
+                               .Where(a => a.ContentId.Equals(id))
+                               .Select(a => new HistoryContentModel()
+                               {
+                                   Action = a.Issuer ?? "",
+                                   Description = a.Channel,
+                                   DateTime = a.DateTime,
+                                   User = a.Content.ModifiedUser ?? "",
+                                   ContentRunLogs = a
+                               })
+                               .ToList();
                     }
                     break;
             }

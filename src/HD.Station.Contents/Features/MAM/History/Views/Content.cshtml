@@ -190,7 +190,7 @@ else
 {
     Layout = layout;
     <div class="hr-divider">
-        <h3 class="hr-divider-content hr-divider-heading">@Model.ContentName</h3>
+        <h3 class="hr-divider-content hr-divider-heading" style="margin-block: 10px">@Model.ContentName</h3>
     </div>
     <div notice-for="message"></div>
     <div class="flextable table-actions">
@@ -337,6 +337,12 @@ else
     @*ContentLog*@
     #=Description#
 </script>
+
+<script id="ContentHistoryContentRunLogsDescription" type="text/x-kendo-template">
+    @*ContentLog*@
+    #=Description#
+</script>
+
 <script id="ContentHistoryAssetDownloadDescription" type="text/x-kendo-template">
     @*AssetDownload*@
     #var status = data.AssetDownload.Status;#
@@ -403,6 +409,13 @@ else
                         return result;
                     }
                         break;
+                    case "5": {
+                        var template = kendo.template($("#ContentHistoryContentRunLogsDescription").html());
+                        var result = template(data);
+                        return result;
+                    }
+                        break;
+
                 }
             }
         } catch (e) {

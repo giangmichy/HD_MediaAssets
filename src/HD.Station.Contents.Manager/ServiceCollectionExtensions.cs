@@ -35,6 +35,7 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IContentDeletedManager, ContentDeletedManager>();
             //Content log
             builder.Services.AddScoped<IContentLogManager, ContentLogManager>();
+            builder.Services.AddScoped<IContentRunLogsManager, ContentRunLogsManager>();
 
             return builder;
         }
