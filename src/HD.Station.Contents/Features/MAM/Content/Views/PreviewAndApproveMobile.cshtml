@@ -1354,7 +1354,11 @@
 				$("#listView").hide();
 			})
 			.blur(function (evt) {
-				setTimeout(function () { $("#listView").show(); }, 200);
+                setTimeout(function () {
+                    if (!$("#approveDiv form textarea").is(':focus')) {
+                        setTimeout(function () { $("#listView").show(); }, 200);
+                    }
+                }, 0);
 			});
 		}
 

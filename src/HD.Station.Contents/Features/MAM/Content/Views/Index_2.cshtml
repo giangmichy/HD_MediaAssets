@@ -2024,8 +2024,15 @@
         $("#logContent").click(function (e) {
             e.preventDefault();
             var item = MAM.getSelectedItem();
-            var id = item.Id;
-            var url = '@Url.Action("Content", "History",new { id = "Jid", layout = "Jlayout" })';
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
+            }
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("Content", "History", new { id = "Jid", layout = "Jlayout" })';
             url = url.replace("Jid", id);
             if ('@contentLogModalView.ToString().ToLower()' === 'true') {
                 url = url.replace("Jlayout", "_ModalLayout");
@@ -2037,7 +2044,8 @@
                 var win = window.open(url);
                 win.focus();
             }
-        })
+            }
+        });
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
             var grid = $(".k-grid").data('kendoGrid');

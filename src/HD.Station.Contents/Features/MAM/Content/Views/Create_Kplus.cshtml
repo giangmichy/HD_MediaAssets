@@ -10,7 +10,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-            <span id="notification" style="display:none;"></span>
+                <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -94,8 +94,6 @@
 
                 if (typeof response == 'object') {
                     try {
-                        console.log("bound", bound);
-
                         if (typeof bound != "undefined" && bound && typeof bound.showResult == "function") {
                             console.log("bound.showResult", bound.showResult);
                             bound.showResult(response);
@@ -475,14 +473,16 @@
                     console.log(nameAttr + ":" + data[attr]);
                     //Map Summary_VI width Description
                     if (contentCreateForm) {
-
-                        if (nameAttr == "Summary_VI") {
-                            $("#contentCreateForm").find("#Description").val(data[attr])
+                        var description = $("#contentCreateForm").find("#Description");
+                        if (nameAttr == "Summary_VI" && (description.val() == "" || description.val() == null)) {
+                            description.val(data[attr]);
                         }
 
                     }
                     if ($('#' + nameAttr).length) {
-                        if ($('#' + nameAttr).attr("auto-data") == "true" && ($('#' + nameAttr).val() == "" || $('#' + nameAttr).val() == null)) {
+                        if ($('#' + nameAttr).attr("auto-data") == "true"
+                            && ($('#' + nameAttr).val() == "" || $('#' + nameAttr).val() == null || nameAttr == "Episode_VODDownload"))
+                            {
                             $('#' + nameAttr).val(data[attr]);
                             let type = $('#' + nameAttr).attr("type");
                             let inputDisplay = $('#' + nameAttr + "Display");
@@ -514,8 +514,8 @@
 
                             }
                             if (type === "checkbox") {
-                                console.log("checkbox");
-                                $('#' + nameAttr).prop('checked', data[attr]);
+                                let boolValue = (/true/i).test(data[attr]);
+                                $('#' + nameAttr).prop('checked', boolValue);
                             }
                             if ($('#' + nameAttr).attr("multiple") == "multiple") {
                                 console.log("isSelct");

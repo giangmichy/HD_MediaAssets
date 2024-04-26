@@ -171,14 +171,18 @@
         function handlePropertiesObjec(data, mode) {
             let _preAttr = mode == "episode" ? "Episode_" : "";
             for (var attr in data) {
-                console.log(attr + ":" + data[attr]);
                 let value = data[attr];
                 if (data[attr] != null) {
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
+                    var description = $("#Description");
+                    if (nameAttr == "Summary_VI" && (description.val() == "" || description.val() == null)) {
+                        description.val(data[attr]);
+                    }
                     if ($('#' + nameAttr).length) {
                         console.log($('#' + nameAttr)); 
-                        if ($('#' + nameAttr).attr("auto-data") == "true" && ($('#' + nameAttr).val() == "" || $('#' + nameAttr).val() == null)) {
+                        if ($('#' + nameAttr).attr("auto-data") == "true"
+                        && ($('#' + nameAttr).val() == "" || $('#' + nameAttr).val() == null || nameAttr == "Episode_VODDownload")) {
                             $('#' + nameAttr).val(data[attr]);
                             let type = $('#' + nameAttr).attr("type");
                             let inputDisplay = $('#' + nameAttr + "Display");
@@ -204,8 +208,8 @@
                                 })
                             }
                             if (type === "checkbox") {
-                                console.log("checkbox");
-                                $('#' + nameAttr).prop('checked', data[attr]);
+                                let boolValue = (/true/i).test(data[attr]);
+                                $('#' + nameAttr).prop('checked', boolValue);
                             }
                             if ($('#' + nameAttr).attr("multiple") == "multiple") {
                                 console.log("isSelct");

@@ -2832,24 +2832,18 @@ namespace HD.Station.Contents.Features.MAM.Contents
             try
             {
                 var contentTypeId = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Name.Equals("MAM.ContentCollection")).Value.Id;
-                //var collectionId = (await _contentEpisodeManager.QueryAsync()).Where(m => m.Id == Guid.Parse("F3D75EFD-B0B6-4CCE-808E-D0B034C18285"));
-                //var collectionIds = (await _contentEpisodeManager.QueryAsync()).AsEnumerable()
-                //    .Where(m => (m.Properties.ContainsKey("ContainerId") && Guid.Parse(m.Properties["ContainerId"].ToString() == "" ? Guid.Empty.ToString() : m.Properties["ContainerId"].ToString()) == id))
-                //    .Select(m => m.Id);
-                var collections = (await _contentEpisodeManager.QueryAsync())//.AsEnumerable()
-                    .Where(m => m.SerializedProperties.Contains("ContainerId") && m.SerializedProperties.Contains(id.ToString().ToUpper()))//&& m.SerializedProperties.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase)
-                    .ToList();
-                var collectionIds = collections.Where(m => m.Properties.ContainsKey("ContainerId") && Guid.Parse(m.Properties["ContainerId"].ToString() == "" ? Guid.Empty.ToString() : m.Properties["ContainerId"].ToString()) == id).Select(m => m.Id);
+                var collectionIds = (await _contentEpisodeManager.QueryAsync())
+                    .Where(c => !string.IsNullOrEmpty(
+                    ContentDbFunctions.JsonValue(c.SerializedProperties, "lax $.ContainerId"))
+                    && ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.ContainerId") == id.ToString());
                 if (collectionIds.Any())
                 {
                     var collectionList = (await _contentManager.QueryAsync())
-                        .Where(m => m.ContentTypeId == contentTypeId && collectionIds.Contains(m.Id) && m.Status != MediaStatus.Removed)
+                        .Where(m => m.ContentTypeId == contentTypeId && collectionIds.Select(c => c.Id).Contains(m.Id) && m.Status != MediaStatus.Removed)
                         .OrderByDescending(m => m.CreatedDate)
                         .Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() });
                     return Json(collectionList);
                 }
-
-
                 return Json(new List<SelectList>());
             }
             catch(Exception ex) {
