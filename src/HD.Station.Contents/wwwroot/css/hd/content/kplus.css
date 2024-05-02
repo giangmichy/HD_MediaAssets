@@ -38,12 +38,15 @@
 #asset-grid .k-grid-content-locked td, #asset-grid .k-grid-content td{
     height: 20px !important;
 }
+#asset-grid th, #asset-grid td{
+    overflow: visible;
+}
 .grid-sm .k-filtercell input {
     height: 20px !important;
 }
-/*#asset-grid .k-pager-input {
+#asset-grid .k-pager-input {
     float: none;
-}*/
+}
 /*detai content*/
 #detailContainer .panel-heading {
     padding: 3px 15px;
@@ -101,4 +104,27 @@ textarea {
 }
 .field-validation-error{
     float: left;
+}
+.hide-scroll{
+    overflow: hidden !important;
+}
+
+.image-container {
+    position: relative;
+    list-style-type: none;
+}
+.large {
+    position: absolute;
+    left: -9999px;
+}
+.large img{
+    position: absolute;
+    width: 150px;
+    height: 100px;
+    border-radius: 4px;
+    box-shadow: 1px 1px 3px 3px rgba(127, 127, 127, 0.15);
+}
+.image-container:hover .large {
+    left: -30px;
+    top: -100px;
 }
