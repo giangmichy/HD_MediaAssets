@@ -169,6 +169,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                 )
                             ;
                         }
+                        result.OrderByDescending(a => a.DateTime);
                     }
                     break;
                 case ContentHistoryType.ContentLog:
@@ -182,7 +183,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     DateTime = a.CreatedDate,
                                     User = a.User ?? "",
                                     ContentLog = a
-                                })
+                                }).OrderByDescending(a => a.DateTime)
                                 .ToList();
                     }
                     break;
@@ -206,7 +207,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                         DateTime = a.CreatedDate,
                                         User = a.UserName,
                                         AssetDownload = a
-                                    })
+                                    }).OrderByDescending(a => a.DateTime)
                                     .ToList();
                         }
                     }
@@ -237,7 +238,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                 DateTime = a.RemovedDate,
                                 User = a.RemovedUser,
                                 AssetDeleted = a
-                            })
+                            }).OrderByDescending (a => a.DateTime)
                             .ToList();
                     }
                     break;
@@ -252,7 +253,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                    DateTime = a.DateTime,
                                    User = a.Content.ModifiedUser ?? "",
                                    ContentRunLogs = a
-                               })
+                               }).OrderByDescending(a => a.DateTime)
                                .ToList();
                     }
                     break;
