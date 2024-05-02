@@ -55,8 +55,8 @@ namespace HD.Workflow.Extensions.Notification
                             ContentId = contentId,
                             Name = resource.ActivityDescription ?? (resource.ActivityName ?? ""),
                             Description = $"{resource.StateName} - {resource.Note ?? ""}",
-                            User = resource.UserName ?? "",
-                            CreatedDate = DateTimeOffset.Now
+                            User = resource.Parameters.GetOption<string>("$User") ?? resource.UserName,
+                            CreatedDate = resource.CreatedAt
                         });
                     }
                 }
