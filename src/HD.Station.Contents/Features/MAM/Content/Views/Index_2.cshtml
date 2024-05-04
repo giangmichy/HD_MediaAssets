@@ -40,7 +40,6 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
-    var metadataOptions = _contentOptionsSnapshot.Value.ContentUIOptions?.MetadataOptions;
 }
 @{
 	var assembly = Assembly.GetExecutingAssembly();
@@ -94,7 +93,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                                                                                                                <!option @selected value="@option.Value">@option.Text</!option>
+                                                                                                                                            <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -119,10 +118,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                    <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                        <span class="k-icon k-i-file-excel"></span>
-                        @Localizer["Export to excel"]
-                    </button>
+                                <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                                    <span class="k-icon k-i-file-excel"></span>
+                                    @Localizer["Export to excel"]
+                                </button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -256,9 +255,9 @@
         {
             foreach (var template in templates)
             {
-                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                </li>
+                            <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                                <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                            </li>
             }
         }
     }
@@ -357,7 +356,7 @@
     console.log(materialForAsset);
     var materialStatus = null;
     var materialStatusFilters = null;
-    var optionData =@Json.Serialize(metadataOptions);
+    var optionData = {};
     if (stateProviderExistBol) {
         materialStatus = @Html.Raw(Json.Serialize(materialStatus));
         materialStatusFilters = @Html.Raw(Json.Serialize(materialStatusFilter));
@@ -429,19 +428,30 @@
             var properties = JSON.parse(data.SerializedProperties);
             var value = properties[key];
             if (value != undefined && value != null && value.length > 0) {
-                var text = "";
-                value.forEach(item => {
-                    var option = optionData[key].find(t => t.Value == item)
-                    if (option != null && option != undefined) {
-                        if (text == "") {
-                            text = option.Text;
+                if (optionData[key] != undefined) {
+                    var text = "";
+                    value.forEach(item => {
+                        var option = optionData[key].find(t => t.Value == item)
+                        if (option != null && option != undefined) {
+                            if (text == "") {
+                                text = option.Text;
+                            }
+                            else {
+                                text = text.concat(", ", option.Text)
+                            }
                         }
-                        else {
-                            text = text.concat(", ", option.Text)
+                        else{
+                            if (text == "") {
+                                text = item;
+                            }
+                            else {
+                                text = text.concat(", ", item)
+                            }
                         }
-                    }
-                });
-                return text;
+                    });
+                    return text;
+                }
+                return value;
             }
             return "";
         }
@@ -449,15 +459,19 @@
             return "";
         }
     }
+
     function RenderOptionMetadata(data, key) {
         try {
             var properties = JSON.parse(data.SerializedProperties);
             var value = properties[key];
             if (value != undefined && value != null) {
-                var option = optionData[key].find(t => t.Value == value);
-                if (option != null && option != undefined) {
-                    return option.Text;
+                if (optionData[key] != undefined){
+                    var option = optionData[key].find(t => t.Value == value);
+                    if (option != null && option != undefined) {
+                        return option.Text;
+                    }
                 }
+                return value;
             }
             return "";
         }
@@ -1638,10 +1652,13 @@
         var lastValue = "";
         GridColumnSetting();
         function GridColumnSetting() {
-            console.log(contentColumns);
+            console.log("content column",contentColumns);
             try {
                 for (c in contentColumns) {
                     var item = contentColumns[c];
+                    if (item.MetadataOptions != null){
+                        optionData[item.FieldName] = item.MetadataOptions;
+                    }
                     if (item.Hidden != undefined && item.Hidden != null) {
                         if (Boolean(item.Hidden)) {
                             gridColumnsHidden.push(item.FieldName);

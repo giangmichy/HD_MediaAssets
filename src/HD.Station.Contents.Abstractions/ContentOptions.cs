@@ -46,7 +46,6 @@ namespace HD.Station.Contents
         public IDictionary<string, ContentColumnModel> ContentColumns { get; set; }
         public IDictionary<string, ContentColumnModel> ContainerColumns { get; set; }
         public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
-        public IDictionary<string, List<MetadataOption>> MetadataOptions { get; set; }
         public string[] MobileButtons { get; set; } = new string[] { "preview-btn" };
         public string[] MobileActivityStateIds { get; set; } = new string[] { };
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();

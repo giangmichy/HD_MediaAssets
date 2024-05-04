@@ -36,7 +36,6 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
-    var metadataOptions = _contentOptionsSnapshot.Value.ContentUIOptions?.MetadataOptions;
 }
 @{
     var assembly = Assembly.GetEntryAssembly();
@@ -347,7 +346,7 @@
     console.log(materialForAsset);
     var materialStatus = null;
     var materialStatusFilters = null;
-    var optionData = @Json.Serialize(metadataOptions);
+    var optionData = {};
     if (stateProviderExistBol) {
         materialStatus = @Html.Raw(Json.Serialize(materialStatus));
         materialStatusFilters = @Html.Raw(Json.Serialize(materialStatusFilter));
@@ -419,19 +418,30 @@
             var properties = JSON.parse(data.SerializedProperties);
             var value = properties[key];
             if (value != undefined && value != null && value.length > 0) {
-                var text = "";
-                value.forEach(item => {
-                    var option = optionData[key].find(t => t.Value == item)
-                    if (option != null && option != undefined) {
-                        if (text == "") {
-                            text = option.Text;
+                if (optionData[key] != undefined) {
+                    var text = "";
+                    value.forEach(item => {
+                        var option = optionData[key].find(t => t.Value == item)
+                        if (option != null && option != undefined) {
+                            if (text == "") {
+                                text = option.Text;
+                            }
+                            else {
+                                text = text.concat(", ", option.Text)
+                            }
                         }
                         else {
-                            text = text.concat(", ", option.Text)
+                            if (text == "") {
+                                text = item;
+                            }
+                            else {
+                                text = text.concat(", ", item)
+                            }
                         }
-                    }
-                });
-                return text;
+                    });
+                    return text;
+                }
+                return value;
             }
             return "";
         }
@@ -439,15 +449,19 @@
             return "";
         }
     }
+
     function RenderOptionMetadata(data, key) {
         try {
             var properties = JSON.parse(data.SerializedProperties);
             var value = properties[key];
             if (value != undefined && value != null) {
-                var option = optionData[key].find(t => t.Value == value);
-                if (option != null && option != undefined) {
-                    return option.Text;
+                if (optionData[key] != undefined) {
+                    var option = optionData[key].find(t => t.Value == value);
+                    if (option != null && option != undefined) {
+                        return option.Text;
+                    }
                 }
+                return value;
             }
             return "";
         }
@@ -1573,6 +1587,9 @@
             try {
                 for (c in contentColumns) {                  
                     var item = contentColumns[c];
+                    if (item.MetadataOptions != null) {
+                        optionData[item.FieldName] = item.MetadataOptions;
+                    }
                     if (item.Hidden != undefined && item.Hidden != null) {
                         if (Boolean(item.Hidden)) {
                             gridColumnsHidden.push(item.FieldName);

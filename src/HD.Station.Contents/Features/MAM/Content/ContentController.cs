@@ -3606,7 +3606,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
                             Style = item.Value.Style,
-                            Searchable = item.Value.Searchable
+                            Searchable = item.Value.Searchable,
+                            MetadataOptions = item.Value.MetadataOptions
                         });
                     }
                 }
@@ -3771,7 +3772,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
                             Style = item.Value.Style,
-                            Searchable = item.Value.Searchable
+                            Searchable = item.Value.Searchable,
+                            MetadataOptions = item.Value.MetadataOptions
                         });
                     }
                 }
@@ -3935,7 +3937,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Hidden = item.Value.Hidden,
                             Order = item.Value.Order,
                             Style = item.Value.Style,
-                            Searchable = item.Value.Searchable
+                            Searchable = item.Value.Searchable,
+                            MetadataOptions = item.Value.MetadataOptions
                         });
                     }
                 }

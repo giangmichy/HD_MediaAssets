@@ -16,5 +16,6 @@ namespace HD.Station.Contents
         public int? Order { get; set; }
         public string Style { get; set; }
         public bool? Searchable { get; set; }
+        public List<MetadataOption> MetadataOptions { get; set; }
     }
 }
