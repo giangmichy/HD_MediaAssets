@@ -37,6 +37,7 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
+    var metadataOptions = _contentOptionsSnapshot.Value.ContentUIOptions?.MetadataOptions;
 }
 @{
     var assembly = Assembly.GetEntryAssembly();
@@ -346,7 +347,7 @@
     console.log(materialForAsset);
     var materialStatus = null;
     var materialStatusFilters = null;
-    var optionData = {};
+    var optionData = @Json.Serialize(metadataOptions);
     if (stateProviderExistBol) {
         materialStatus = @Html.Raw(Json.Serialize(materialStatus));
         materialStatusFilters = @Html.Raw(Json.Serialize(materialStatusFilter));
@@ -1611,9 +1612,6 @@
             try {
                 for (c in contentColumns) {
                     var item = contentColumns[c];
-                    if (item.Formatter == "RenderOptionMetadata" || item.Formatter == "RenderMultiOptionMetadata") {
-                        getOptionData(item.FieldName)
-                    }
                     if (item.Hidden != undefined && item.Hidden != null) {
                         if (Boolean(item.Hidden)) {
                             gridColumnsHidden.push(item.FieldName);
@@ -2211,28 +2209,7 @@
     }
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
-    }
-    function getOptionData(fieldName) {
-        var fieldsetName = "Content";
-        var field = fieldName;
-        if (fieldName.indexOf('_') >= 0) {
-            arr = fieldName.split("_");
-            fieldsetName = arr[0];
-            field = arr[1];
-        }
-        $.ajax(
-            {
-                type: 'GET',
-                dataType: "json",
-                url: "MAM/Content/GetOptionByFieldName?metadataName=" + "@metadataName" + "&fieldsetName=" + fieldsetName + "&fieldName=" + field,
-                success: function (data) {
-                    optionData[fieldName] = data;
-                },
-                error: function (data) {
-                    console.log("Can't load option data of " + fieldName, data.Message);
-                }
-            });
-    }
+    }    
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
