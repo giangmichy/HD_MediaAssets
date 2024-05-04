@@ -3706,8 +3706,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpGet]
         public async Task<IActionResult> Container_IndexAsync([FromServices] IChannelManager channelManager,
-[FromServices] IContentStore store,
-Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+            [FromServices] IContentStore store,
+            Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
         {
             contentTypeId = contentTypeId ?? Guid.Parse("970f95a4-0a0d-43f4-b22b-04a846c5281d");
             ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
@@ -3870,8 +3870,8 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
         }
         [HttpGet]
         public async Task<IActionResult> Collection_IndexAsync([FromServices] IChannelManager channelManager,
-[FromServices] IContentStore store,
-Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+            [FromServices] IContentStore store,
+            Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
         {
             contentTypeId = contentTypeId ?? Guid.Parse("1693ffab-1d16-4821-9f89-33b948cc8b6a");
             ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
@@ -4033,6 +4033,131 @@ Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, G
 
         }
 
+        #endregion
+        #region change workflow
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> ChangeWorkflowAsync([FromServices] IChannelManager channelManager, [FromServices] IWorkflowDiagramStore diagramStore, Guid contentId)
+        {
+            ViewData["PathBase"] = $"{Request.PathBase}";
+            try
+            {
+                ViewBag.ContentId = contentId;
+                var (state, content)= await _contentManager.GetByIdAsync(contentId);
+                var channelId = Guid.Parse(content["ChannelId"]?.ToString() ?? Guid.Empty.ToString());
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+
+                var channels = new List<SelectListItem>();
+                var progammeGroups = new List<SelectListItem>();
+                var progammes = new List<SelectListItem>();
+                //fill by group
+                if (_contentOptionsSnapshot.Value.Workflow.FilterGroup)
+                {
+                    //channel
+                    if (channelId != Guid.Empty)
+                    {
+                        channels = channelManager.GetAvailableChannelAsync()
+                        .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = content["ChannelId"].ToString() == c.Id.ToString() ? true : false })
+                        .OrderBy(c => c.Text).ToList();
+                    }
+                    //group by channel
+                    var group = await _programmeGroupManager.QueryAsync();
+                    if (channelId != Guid.Empty)
+                    {
+                        var programmeGroupsId = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId) && p.ProgrammeGroupId != null).Select(p => p.ProgrammeGroupId);
+                        group = group.Where(m => programmeGroupsId.Contains(m.Id));
+
+                    }
+                    progammeGroups = group.Select(
+                        pg => new SelectListItem
+                        {
+                            Value = pg.Id.ToString(),
+                            Text = pg.Name,
+                            Selected = pg.Id == content.Programme.ProgrammeGroupId ? true : false
+                        })
+                        .ToList();
+                    //progamme by group
+                    if ((content.Programme?.ProgrammeGroupId ?? Guid.Empty) != Guid.Empty)
+                    {
+                        query = query.Where(p => p.ProgrammeGroupId == content.Programme.ProgrammeGroupId);
+                    }
+                }                
+                progammes = query.Select(pg => new SelectListItem { Value = pg.Id.ToString(), Text = pg.Name, Selected = pg.Id == content.ProgrammeId ? true : false }).ToList();
+                //workflow
+                var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(content.ProgrammeId)).OrderBy(a => a.Name);
+                var diagram = await diagramStore.GetWorkflowDiagramByExternalIdAsync(contentId);
+                var wfSelectItems = new List<SelectListItem>();
+                if (wfIds.Count() > 0)
+                {
+                    foreach (var temp in wfIds)
+                    {
+                        if (temp.Id == diagram.Id)
+                        {
+                            wfSelectItems.Add(new SelectListItem
+                            {
+                                Value = temp.Id.ToString(),
+                                Text = temp.Name,
+                                Selected = true
+                            });
+                        }
+                        else
+                        {
+                            wfSelectItems.Add(new SelectListItem
+                            {
+                                Value = temp.Id.ToString(),
+                                Text = temp.Name
+                            });
+                        }
+                    }
+                }
+                return View(new WorkflowChangeViewModel {Channels = channels, ProgrammeGroups = progammeGroups, Programmes = progammes, Workflows = wfSelectItems });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }          
+        }
+        [HttpPost]
+        [Permission("Index")]
+        public async Task<IActionResult> ChangeWorkflowAsync(Content model,
+            [FromServices] IMetadataProvider metadataProvider)
+        {
+            try
+            {
+                var formData = HttpContext.Request.Form;
+                var workflowId = Guid.Parse(formData["WorkflowId"].ToString());
+                var (state, content) = await _contentManager.GetByIdAsync(model.Id);
+                if (state.Succeeded)
+                {
+                    content.ProgrammeId = model.ProgrammeId;
+                    var result = await _contentManager.UpdateAsync(content);
+                    if (result.Succeeded)
+                    {
+                        var workflow = await _workflowService.WorkflowChangeAsync(model.Id, workflowId);
+                        return Json(new UpdateContentJsonResult()
+                        {
+                            Id = content.Id,
+                            Succeeded = true,
+                            Message = "Update workflow",
+                            DebugMessage = "Success"
+                        });
+                    }
+                }
+                return Json(new UpdateContentJsonResult()
+                {
+                    Succeeded = false,
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new UpdateContentJsonResult()
+                {
+                    Succeeded = false,
+                    Message = ex.Message,
+                    DebugMessage = ex.Message,
+                });
+            }
+        }
         #endregion
     }
 }

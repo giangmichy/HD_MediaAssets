@@ -17,12 +17,12 @@
 }
 @model ContentDetailViewModel
 @{
-	var contentId = "";
-	if (Model != null)
-	{
-		contentId = Model.Id.ToString();
-	}
-	var fullSearch = ViewBag.UseFullTextSearch != null ? (bool)ViewBag.UseFullTextSearch : false;
+    var contentId = "";
+    if (Model != null)
+    {
+        contentId = Model.Id.ToString();
+    }
+    var fullSearch = ViewBag.UseFullTextSearch != null ? (bool)ViewBag.UseFullTextSearch : false;
     var contentLogModalView = ViewBag.ContentLogModalView != null ? (bool)ViewBag.ContentLogModalView : false;
     var contentColumns = ViewBag.ContentColumns != null ? (List<ContentColumnModel>)ViewBag.ContentColumns : new List<ContentColumnModel>(); new List<ContentColumnModel>();
 
@@ -101,6 +101,7 @@
                 }
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
                 <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
+                <a id="workflowContent" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Workflow changes"]</a>
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">
@@ -255,9 +256,9 @@
         {
             foreach (var template in templates)
             {
-                                                                                                                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                                                                                                                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                                                                                                                </li>
+                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                </li>
             }
         }
     }
@@ -270,6 +271,8 @@
 <div id="contentEpisodeModal" class="modal fade" tabindex="-1" role="dialog">
 </div>
 <div id="contentHistoryModal" class="modal fade" role="dialog">
+</div>
+<div id="contentWorkflowModal" class="modal fade" role="dialog">
 </div>
 
 <span id="notification" style="display:none;"></span>
@@ -2047,6 +2050,24 @@
                 }
             }
         });
+        $("#workflowContent").click(function (e) {
+            e.preventDefault();
+            var item = MAM.getSelectedItem();
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
+            }
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("ChangeWorkflow", "Content", new { contentId = "Jid" })';
+                url = url.replace("Jid", id);
+                $("#contentWorkflowModal").empty();
+                $("#contentWorkflowModal").load(url);
+                $("#contentWorkflowModal").modal('show');
+            }
+        });
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
             var grid = $(".k-grid").data('kendoGrid');
@@ -2258,7 +2279,7 @@
     }
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
-    }
+    }    
 	function activityStateToClass(state) {
 		switch (state) {
 			case 0:

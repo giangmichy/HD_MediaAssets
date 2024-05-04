@@ -38,7 +38,7 @@
 #asset-grid .k-grid-content-locked td, #asset-grid .k-grid-content td{
     height: 20px !important;
 }
-#asset-grid th, #asset-grid td{
+#asset-grid .image-container {
     overflow: visible;
 }
 .grid-sm .k-filtercell input {

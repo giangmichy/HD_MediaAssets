@@ -94,6 +94,7 @@ namespace HD.Station.Contents
         public Activity[] UploadActivities { get; set; } = new Activity[] { };
         public string MediaCensorProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
         public string UploadProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
+        public bool FilterGroup {  get; set; } = false;
     }
 
     public class SecurityOptions
