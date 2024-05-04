@@ -39,6 +39,7 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
+    var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
 }
 @{
 	var assembly = Assembly.GetExecutingAssembly();
@@ -96,6 +97,10 @@
                     </select>
                 }
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs">@Localizer["History"]</a>
+                @if (wfButton)
+                {
+                    <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Workflow changes"]</a>
+                }
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">
@@ -269,6 +274,8 @@
 </div>
 <div id="contentHistoryModal" class="modal fade" role="dialog">
 
+</div>
+<div id="contentWorkflowModal" class="modal fade" role="dialog">
 </div>
 
 <span id="notification" style="display:none;"></span>
@@ -1787,7 +1794,26 @@
                     win.focus();
                 }
             }
-        });        
+        });
+        $("#workflowContent").click(function (e) {
+            console.log("Change active");
+            e.preventDefault();
+            var item = MAM.getSelectedItem();
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
+            }
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("ChangeWorkflow", "Content", new { contentId = "Jid" })';
+                url = url.replace("Jid", id);
+                $("#contentWorkflowModal").empty();
+                $("#contentWorkflowModal").load(url);
+                $("#contentWorkflowModal").modal('show');
+            }
+        });
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
             var grid = $(".k-grid").data('kendoGrid');
