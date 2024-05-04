@@ -142,19 +142,18 @@
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
-
         $('select[name="Episode.CollectionId"]').prop("selectedIndex", 0);
+
         $('select[name="Episode.ContainerId"]')
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
-
         $('select[name="Episode.ContainerId"]').prop("selectedIndex", 0);
+
         $('select[name="ProgrammeGroupId"]')
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
-
         $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
 
         $('select[name="ProgrammeId"]').change(function () {
@@ -410,32 +409,7 @@
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
-            });
-            //auto select programme group when select programme
-            if (programmeId == null || programmeId == "") {
-                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-            }
-            else {
-                $.ajax({
-                    type: "GET",
-                    url: "MAM/Content/GetAllProgrammeGroup",
-                    data: { programmeId: programmeId },
-                    async: true,
-                    success: function (data) {
-                        console.log("data", data);
-                        if (data.length > 0) {
-                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
-                        }
-                        else {
-                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-                        }
-
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-            }
+            });           
         }
         $("#submit-btn").on('click', function (e) {
             let value = $('input[name="Duration"]').val();
@@ -579,34 +553,18 @@
             });
         }
 
-        //auto select programme and programme when select channel
+        //auto select programme and programme group when select channel
         channelChange($('select[name="ChannelId"] option:first').val());
         $('select[name="ChannelId"]').change(function () {
             channelChange(this.value);
         })
         function channelChange(channelId) {
-            $.ajax({
-                type: "GET",
-                url: "MAM/Content/GetAllProgramme",
-                data: { channelId: channelId },
-                success: function (data) {
-                    console.log(data);
-                    $('select[name="ProgrammeId"]').empty();
-                    $('select[name="ProgrammeId"]')
-                        .append($("<option></option>")
-                            .attr("value", "")
-                            .text('@Localizer["Select Programme"]'));
-                    $.each(data, function (i, e) {
-                        $('select[name="ProgrammeId"]')
-                            .append($("<option></option>")
-                                .attr("value", e.Id.toUpperCase())
-                                .text(e.Name));
-                    });
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                }
-            });
+            $('select[name="ProgrammeId"]').empty();
+            $('select[name="ProgrammeId"]')
+                .append($("<option></option>")
+                    .attr("value", "")
+                    .text('@Localizer["Select Programme"]'));
+            $("#ProgrammeId").attr("disabled", "disabled");
             $.ajax({
                 type: "GET",
                 url: "MAM/Content/GetAllProgrammeGroup",

@@ -53,13 +53,37 @@
             .prepend($("<option></option>")
                 .attr("value", "")
                 .text('@Localizer["Select a item"]'));
+        //load all container by programme for content dont have vod
         if ($('select[name="Episode.ContainerId"] option[selected="selected"]').val() == undefined) {
-            $('select[name="Episode.ContainerId"] option').first().attr('selected', 'selected');
+            $.ajax({
+                type: "Get",
+                url: "MAM/Content/GetContentByProgramme",
+                data: { programmeId: $('select[name="ProgrammeId"]').val() },
+                async: true,
+                success: function (data) {
+                    var containerId = $('select[name="Episode.ContainerId"] option[selected="selected"]').val();
+                    console.log(data);
+                    $('select[name="Episode.ContainerId"]').empty();
+                    $('select[name="Episode.ContainerId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="Episode.ContainerId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value.toUpperCase())
+                                .text(e.Text));
+                    });
+                    if (containerId !== undefined) {
+                        containerId = containerId.toUpperCase();
+                        $(`select[name="Episode.ContainerId"] option[value=${containerId}]`).attr('selected', 'selected');
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
         }
-        //$("#ProgrammeId").attr("disabled", "disabled");
-
-
-
         //init Episode_ADDLSubgenre multiselect
 
         $(document).ready(function () {
@@ -420,34 +444,8 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
-            //auto select programme group when select programme
-            if (programmeId == null || programmeId == "") {
-                $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-            }
-            else {
-                $.ajax({
-                    type: "GET",
-                    url: "MAM/Content/GetAllProgrammeGroup",
-                    data: { programmeId: programmeId },
-                    async: true,
-                    success: function (data) {
-                        console.log("data", data);
-                        if (data.length > 0) {
-                            $('select[name="ProgrammeGroupId"]').val(data[0].Id.toUpperCase());
-                        }
-                        else {
-                            $('select[name="ProgrammeGroupId"]').prop("selectedIndex", 0);
-                        }
-
-                    },
-                    error: function (XMLHttpRequest, textStatus, errorThrown) {
-                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
-                    }
-                });
-            }
+            
         }
-
-
     })
 
     require(['content/detailKplus'], function (assetDetailModule) {
@@ -604,7 +602,7 @@
     require(["jquery"], function ($) {
         var contentTypeData = [];
 
-        //auto select programme and program when select container
+        //auto select collection when select container
         $('select[name="Episode.Container"]').change(function () {
             $.ajax({
                 type: "Get",
@@ -692,7 +690,7 @@
             })
         }
         
-        //auto select programme and programme when select channel
+        //auto select programme and programme group when select channel
         channelChange($('select[name="ChannelId"] option[selected="selected"]').val());
         $('select[name="ChannelId"]').change(function () {
             channelChange(this.value);
@@ -700,7 +698,6 @@
         function channelChange(channelId) {
             var programmeGroupId = $('select[name="ProgrammeGroupId"] option[selected="selected"]').val();
             var programmeId = $('select[name="ProgrammeId"] option[selected="selected"]').val();
-            console.log("Programme id ----", programmeId);
             $.ajax({
                 type: "GET",
                 url: "MAM/Content/GetAllProgramme",
