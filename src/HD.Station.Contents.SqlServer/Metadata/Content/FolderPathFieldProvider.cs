@@ -9,10 +9,8 @@ namespace HD.Station.Contents.Metadata
 {
     public class FolderPathFieldProvider : FieldProvider<Content>
     {
-        private IProgrammeManager _programmeManager;
-        public FolderPathFieldProvider(IProgrammeManager programmeManager)
+        public FolderPathFieldProvider()
         {
-            _programmeManager = programmeManager;
         }
 
         public override string ReferencedFieldName => "Content.FolderPath";
@@ -25,12 +23,9 @@ namespace HD.Station.Contents.Metadata
         {
             try
             {
-                var programme = await _programmeManager.GetByIdAsync(model.ProgrammeId);
-                if (programme.EditItem != null)
-                {
-                    return new StringValues($"{model.CreatedDate.ToString("yyyy_MM")}/{model.Code}");
-                }
-                return new StringValues("");
+
+                return new StringValues($"{model.CreatedDate.ToString("yyyy_MM")}/{model.Code}");
+
             }
             catch (Exception)
             {
