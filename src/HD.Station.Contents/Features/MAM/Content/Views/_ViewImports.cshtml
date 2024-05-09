@@ -1,6 +1,7 @@
 ﻿@using HD.Station.Contents
 @using HD.Station.Contents.Data
 @using HD.Station.Contents.Features.MAM.Shared
+@using HD.Station.Security
 @using Kendo.Mvc.UI
 @using Microsoft.AspNetCore.Mvc.Localization
 @using HD.Station.Contents.Features.MAM.Contents.Models
@@ -20,4 +21,5 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 @inject HD.Station.Metadata.V2.IMetadataProvider _metadataProvider
+@inject IResourceAuthorizationService AuthorizationService
 @using Microsoft.AspNetCore.Builder

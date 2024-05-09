@@ -2,11 +2,22 @@
 @{
     var contentId = ViewBag.contentId;
     var pathBase = ViewData["PathBase"];
+    var disableEdit = (bool)ViewBag.IsEditable ? "" : "disabled";
 }
 <style>
-    .form-control{
+    #contentWorkflowModal .form-control {
         height: 35px !important;
     }
+
+    .date-placeholder, .datetime-placeholder {
+        position: absolute;
+        top: 0;
+        width: calc(100% - 80px);
+        letter-spacing: 1px;
+        border-style: none;
+        border-radius: 4px 0 0 4px;
+    }
+
 </style>
 <div class="modal-dialog modal-lg" style="width:50%;height:90%">
     <div class="modal-content h-100" style="display:flex;flex-direction:column">
@@ -18,7 +29,7 @@
         <div notice-for="message"></div>      
         <form id="workflowChange" action="/MAM/Content/ChangeWorkflow" method="post">
             <input hidden name="Id" value="@contentId" />
-            <div id="gridLogContent-Container" class="grid-container">
+            <div class="grid-container">
             @if(Model.Channels.Any()){
                 <div class="form-group col-md-12 col-sm-6">
                     <div class="col-lg-4 col-md-4 col-sm-3">
@@ -82,7 +93,7 @@
                         <label class="control-label">@Localizer["Workflow"]</label>
                     </div>
                     <div class="col-lg-8 col-md-8 col-sm-9">
-                        <select class="form-control" name="WorkflowId">
+                        <select class="form-control" name="WorkflowWf">
                             @foreach(var workflow in Model.Workflows){
                                 if(workflow.Selected){
                                     <option value="@workflow.Value" selected>@workflow.Text</option>
@@ -98,7 +109,7 @@
         </div>
         </form>     
         <div class="modal-footer">
-            <button id="submit-wf" type="button" class="btn btn-warning-outline"><span class="icon icon-action-edit"></span>@Localizer["Change"]</button>
+            <button id="submit-wf" type="button" class="btn btn-warning-outline" @disableEdit><span class="icon icon-action-edit"></span>@Localizer["Change"]</button>
             <button id="btn-Close" type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
         </div>
     </div>
@@ -120,7 +131,7 @@
                     .attr("value", "")
                     .text('@Localizer["Select Programme"]'));
             $('#workflowChange select[name="ProgrammeId"]').attr("disabled", "disabled");
-            $('select[name="WorkflowId"]').attr("disabled", "disabled");
+            $('select[name="WorkflowWf"]').attr("disabled", "disabled");
             $.ajax({
                 type: "GET",
                 url: "MAM/Content/GetAllProgrammeGroup",
@@ -167,7 +178,7 @@
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
-                    $('select[name="WorkflowId"]').attr("disabled", "disabled");
+                    $('select[name="WorkflowWf"]').attr("disabled", "disabled");
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -183,14 +194,14 @@
                 async: true,
                 success: function (data) {
                     console.log(data);
-                    $('select[name="WorkflowId"]').empty();
+                    $('select[name="WorkflowWf"]').empty();
                     $.each(data, function (i, e) {
-                        $('select[name="WorkflowId"]')
+                        $('select[name="WorkflowWf"]')
                             .append($("<option></option>")
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
-                    $('select[name="WorkflowId"]').removeAttr('disabled');
+                    $('select[name="WorkflowWf"]').removeAttr('disabled');
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);

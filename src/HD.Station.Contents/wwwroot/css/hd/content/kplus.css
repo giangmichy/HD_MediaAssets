@@ -10,6 +10,11 @@
     height: 20px !important;
     padding: 2px 10px !important;
 }
+.hide-link{
+    cursor: wait;
+    pointer-events: none;
+    opacity: 0.5;
+}
 /*list content*/
 #asset-grid table tr {
     height: 20px !important;
@@ -108,7 +113,7 @@ textarea {
 .hide-scroll{
     overflow: hidden !important;
 }
-
+/*popup thumbnail*/
 .image-container {
     position: relative;
     list-style-type: none;

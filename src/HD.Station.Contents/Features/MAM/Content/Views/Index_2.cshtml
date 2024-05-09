@@ -48,6 +48,7 @@
     version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
     var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
     var theme = Theme.Name ?? "toolkit-inverse";
+    var authorWorkflowChange = await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
@@ -79,7 +80,10 @@
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
                 <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
-                <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change Workflow"]</a>
+                @if (authorWorkflowChange)
+                {
+                    <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change workflow"]</a>
+                }
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">

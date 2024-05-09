@@ -3105,7 +3105,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     ViewBag.ADDLSubgenre = new Guid[0];
                     JToken addSubgenreVal;
-                    if (content.Episode != null)
+                    if (content != null && content.Episode != null)
                     {
                         content.Episode.Properties.TryGetValue("ADDLSubGenres", out addSubgenreVal);
                         if (addSubgenreVal != null)
@@ -4039,7 +4039,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
         #endregion
         #region change workflow
         [HttpGet]
-        [Permission("Index")]
         public async Task<IActionResult> ChangeWorkflowAsync([FromServices] IChannelManager channelManager, [FromServices] IWorkflowDiagramStore diagramStore, Guid contentId)
         {
             ViewData["PathBase"] = $"{Request.PathBase}";
@@ -4094,7 +4093,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     foreach (var temp in wfIds)
                     {
-                        if (temp.Id == diagram.Id)
+                        if (diagram != null && temp.Id == diagram.Id)
                         {
                             wfSelectItems.Add(new SelectListItem
                             {
@@ -4113,6 +4112,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         }
                     }
                 }
+                var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
+                ViewBag.IsEditable = content != null && editAuthorization.Succeeded;
                 return View(new WorkflowChangeViewModel {Channels = channels, ProgrammeGroups = progammeGroups, Programmes = progammes, Workflows = wfSelectItems });
             }
             catch (Exception ex)
@@ -4121,22 +4122,34 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }          
         }
         [HttpPost]
-        [Permission("Index")]
         public async Task<IActionResult> ChangeWorkflowAsync(Content model,
-            [FromServices] IMetadataProvider metadataProvider)
+            [FromServices] IContentLogStore contentLogStore)
         {
             try
             {
                 var formData = HttpContext.Request.Form;
-                var workflowId = Guid.Parse(formData["WorkflowId"].ToString());
+                var workflowId = formData["WorkflowWf"].ToString();
+                var channelId = formData["ChannelWf"].ToString();
                 var (state, content) = await _contentManager.GetByIdAsync(model.Id);
-                if (state.Succeeded)
+                if (state.Succeeded && !string.IsNullOrEmpty(workflowId) && content != null)
                 {
                     content.ProgrammeId = model.ProgrammeId;
+                    if (!string.IsNullOrEmpty(channelId))
+                    {
+                        content["ChannelId"] = channelId;
+                    }
                     var result = await _contentManager.UpdateAsync(content);
                     if (result.Succeeded)
                     {
-                        var workflow = await _workflowService.WorkflowChangeAsync(model.Id, workflowId);
+                        var wfState = await _workflowService.WorkflowChangeAsync(model.Id, Guid.Parse(workflowId));
+                        await contentLogStore.AddAsync(new ContentLog
+                        {
+                            ContentId = model.Id,
+                            Name = _localizer["Workflow change"],
+                            Description = $"{_localizer[wfState?.State.ToString()??"Null state"]} - {wfState?.Message??""}",
+                            User = User.GetName(),
+                            CreatedDate = DateTimeOffset.Now
+                        });
                         return Json(new UpdateContentJsonResult()
                         {
                             Id = content.Id,
@@ -4145,10 +4158,19 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             DebugMessage = "Success"
                         });
                     }
+                    else
+                    {
+                        return Json(new UpdateContentJsonResult()
+                        {
+                            Succeeded = false,
+                            Message = "Can't update content"
+                        });
+                    }
                 }
                 return Json(new UpdateContentJsonResult()
                 {
                     Succeeded = false,
+                    Message = "Can't get content or workflow id"
                 });
             }
             catch (Exception ex)
@@ -4157,7 +4179,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     Succeeded = false,
                     Message = ex.Message,
-                    DebugMessage = ex.Message,
                 });
             }
         }
