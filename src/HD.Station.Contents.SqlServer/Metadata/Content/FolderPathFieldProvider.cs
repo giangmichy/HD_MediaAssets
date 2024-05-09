@@ -28,7 +28,7 @@ namespace HD.Station.Contents.Metadata
                 var programme = await _programmeManager.GetByIdAsync(model.ProgrammeId);
                 if (programme.EditItem != null)
                 {
-                    return new StringValues($"{programme.EditItem.Code}/{model.CreatedDate.ToString("yyyy_MM")}");
+                    return new StringValues($"{model.CreatedDate.ToString("yyyy_MM")}/{model.Code}");
                 }
                 return new StringValues("");
             }
