@@ -280,7 +280,7 @@
                 }
             });
 
-            if (!$("#contentDetailForm [name=Workflow]").val()) {
+            if (!$("#contentDetailForm [name=Workflow]").val() || $("#contentDetailForm [name=Workflow]").length == 0) {
                     @*$("#preview-btn").attr("disabled", true);
                     $("#preview-btn").attr("title", "@Localizer["This content has invalid workflow attached!"]");*@
                     $("#viewWorkflow-btn").attr("disabled", true);

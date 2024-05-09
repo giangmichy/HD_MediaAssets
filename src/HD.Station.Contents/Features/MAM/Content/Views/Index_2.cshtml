@@ -40,43 +40,21 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
+    var isMobile = MobileDetector.IsMobileRequest(Context.Request);
 }
 @{
-	var assembly = Assembly.GetExecutingAssembly();
-	var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
-	version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
+    var assembly = Assembly.GetExecutingAssembly();
+    var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+    version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
     var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
-	var theme = Theme.Name ?? "toolkit-inverse";
+    var theme = Theme.Name ?? "toolkit-inverse";
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
 <link rel="stylesheet" href="~/css/hd/content/kplus.css">
 <link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
 <script type="text/javascript" src="~/lib/asset/timecode.js"></script>
-<style>
-    @@media only screen and (max-width: 600px) {
-
-        #contentDetailForm .form-group {
-            width: 100% !important;
-        }
-    }
-
-    .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
-    .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-        bottom: 0;
-        cursor: pointer;
-        height: auto;
-        left: calc(100% - 43px);
-        position: absolute;
-        right: 0;
-        top: 4px;
-        width: 16px;
-    }
-    .has-error {
-        display : inline-block;
-    }
-
-</style>
+<link rel="stylesheet" href="~/css/hd/content/content-history.css?@version" />
 
 <div class="container-vertical-flex" id="rootDiv">
     <div id="detailContainer" class="flex flex-0" style="display: block;">
@@ -98,9 +76,10 @@
                         }
                     </select>
                 }
+                <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
                 <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
-                <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Workflow changes"]</a>
+                <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change Workflow"]</a>
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">
@@ -169,8 +148,8 @@
     </div>
 </div>
 <div id="viewWorkflowWindow" class="modal fade col-lg-12" role="dialog" data-backdrop="true">
-    <div class="modal-dialog w-full">
-        <div class="modal-content col-md-12 col-lg-10 col-lg-offset-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h4 class="modal-title">@Localizer["View Workflow"]</h4>
@@ -728,7 +707,7 @@
             $("#viewWfModal").load(url);
             $("#viewWfModal").height(window.innerHeight - 200);
             $("#viewWorkflowWindow").modal("show");
-
+            $(".k-animation-container").show();
             $("#viewWorkflowWindow .modal-header .modal-title").html("@Localizer["View Workflow"] - " + contentName);
         }
 
@@ -2042,7 +2021,7 @@
         })
 
 
-        $("#logContent").click(function (e) {
+        $("#logContent, #showLogModal").click(function (e) {
             e.preventDefault();
             var item = MAM.getSelectedItem();
             var id = "";
@@ -2091,6 +2070,7 @@
             if (grid) {
                 grid.dataSource.read();
             }
+            $(".k-animation-container").hide();
         })
 
         var player = previewModal.GetPlayer();
