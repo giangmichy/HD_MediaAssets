@@ -276,10 +276,10 @@ namespace HD.Workflow.Extensions
                 var isLockForBooking = activity.Parameters.GetOption<bool>("IsLockForBooking");
 
 
-                if (replace && assetId != Guid.Empty && assetTypeId != Guid.Empty && store != null && externalId != Guid.Empty)
+                if (replace && assetId != Guid.Empty && assetTypeId != Guid.Empty && store != null && externalId != Guid.Empty && activity.State == TaskState.Succeeded)
                 {
                     var others = (await store.FindAllAsync(a => a.ContentId == externalId && a.AssetTypeId == assetTypeId && a.Status != MediaStatus.Removed && a.Id != assetId))
-                        .Select(a => { a.Status = MediaStatus.Removed; return a; });
+                        .Select(a => { a.Status = MediaStatus.Removed; a.UploadedDate = DateTimeOffset.Now; return a; });
                     var (state, count) = await store.UpdateRangeAsync(others);
                     if (state.Succeeded)
                     {
