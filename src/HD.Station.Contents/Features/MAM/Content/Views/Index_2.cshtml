@@ -2,6 +2,7 @@
 @using HD.Station
 @inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot
 @inject ITheme Theme
+<script type="module" src="lib/module/pop-out.js"></script>
 
 @{
     ViewBag.Title = Localizer["MAM"].Value;
@@ -1208,10 +1209,8 @@
                 },
                 attributes: { "class": "image-container" },
                 template: `
-                        <img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
-                        <span class="large">
-                              <img src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
-		                </span>
+                        <pop-out><img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+                        </pop-out>                       
                         `,
                 //height: '48px',
                 filterable: false,

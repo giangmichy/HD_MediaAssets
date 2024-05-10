@@ -114,22 +114,6 @@ textarea {
     overflow: hidden !important;
 }
 /*popup thumbnail*/
-.image-container {
-    position: relative;
-    list-style-type: none;
-}
-.large {
-    position: absolute;
-    left: -9999px;
-}
-.large img{
-    position: absolute;
-    width: 150px;
-    height: 100px;
-    border-radius: 4px;
-    box-shadow: 1px 1px 3px 3px rgba(127, 127, 127, 0.15);
-}
-.image-container:hover .large {
-    left: -30px;
-    top: -100px;
+.pop-out{
+    height: 20px !important;
 }
