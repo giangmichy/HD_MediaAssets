@@ -15,7 +15,7 @@
 {
     Layout = layout;
     <section class="h-100">
-        <div class="col-lg-3 h-100">
+        @* <div class="col-lg-3 h-100">
             <div class="panel panel-default h-100" style="padding: 0px 20px;display: flex;flex-direction: column;">
                 <div class="hr-divider ">
                     <h3 class="hr-divider-content hr-divider-heading">
@@ -42,19 +42,19 @@
                 <div id="users-container" class="" style="overflow:scroll;flex-grow:1">
                 </div>
             </div>
-        </div>
-        <div class="col-lg-9 h-100" style="display:flex;flex-direction: column;">
+        </div> *@
+        <div class="col-lg-12 h-100" style="display:flex;flex-direction: column;">
             <div style="display:flex">
                 <div class="panel panel-default col-lg-6" style="padding:10px">
                     <div class="col-lg-12">
                         <div class="form-group">
                             <h4 for="slProgramme" class="col-lg-6" style="margin:5px 0px;padding:0px">@Localizer["Programme"] : </h4>
                             <select id="slProgramme" class="form-control form-sm col-lg-6" style="margin-bottom:10px;">
-                                <option value="">@Localizer["Select programme ..."]</option>
+                                @* <option value="">@Localizer["Select programme ..."]</option>
                                 @foreach (var item in programmes as IEnumerable<Programme>)
                                 {
                                     <option value="@item.Id">@item.Name</option>
-                                }
+                                } *@
                             </select>
                         </div>
                     </div>
@@ -398,71 +398,7 @@ else
                 }
             }
         });
-        function RenderUser(response) {
-            var users = response.Data.Users;
-            var showMore = response.Data.ShowMore;
-            if (users.length > 0) {
-                for (var i = 0; i < users.length; i++) {
-                    if (users[i] != null) {
-                        var template = kendo.template($("#userTemplate").html());
-                        var elementObj = template(users[i]);
-                        var showMoreBtn = $("#btnShowMoreUserContainer");
-                        if (showMoreBtn.length > 0) {
-                            $(elementObj).insertBefore(showMoreBtn);
-                        } else {
-                            userContainerElement.append(elementObj);
-                        }
-                    }
-                }
-            }
-            var userItemElementIn = userContainerElement.find("[name=userItem]");
 
-            userItemElementIn.unbind('click');
-            userItemElementIn.bind('click',function (e) {
-                    var userName = $(this).data('username');
-                    var userId = $(this).data('id');
-                    console.log(userName);
-                    var userIndex = userSelected.findIndex(i => i.UserName === userName);
-                    console.log(userIndex);
-                    if (e.ctrlKey) {
-                        if (userIndex > -1) {
-                            //remove all - only selected
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").removeClass("k-state-selected");
-                            userSelected = userSelected.filter(function (el) { return el.UserName != userName; });
-                        } else {
-                            //push arr
-                            userSelected.push(new UserItem(userId, userName));
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                        }
-                        RefreshDataContent();
-                    } else {
-                        if (userSelected.length === 1 && userSelected[0].Id == userId) {
-                            userContainerElement.find(".userItem").removeClass("k-state-selected");
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                        } else {
-                            if (userSelected.length === 1 && userSelected[0].Id === userCurr.Id) {
-                                $(".userItem").removeClass("k-state-selected");
-                            }
-                            userSelected.length = 0;
-                            userSelected.push(new UserItem(userId, userName));
-                            userContainerElement.find(".userItem").removeClass("k-state-selected");
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                            RefreshDataContent();
-                        }
-                    }
-                });
-                if (!showMore) {
-                    $("#btnShowMoreUserContainer").remove();
-                } else {
-                    if ($("#btnShowMoreUser").length == 0) {
-                        userContainerElement.append("<div id='btnShowMoreUserContainer' class='text-center'><button class='btn btn-sm btn-default' id='btnShowMoreUser'>@Localizer["Show more"]</button></div>");
-                        $("#btnShowMoreUser").click(function () {
-                            RefreshDataUser();
-                        });
-                    }
-                }
-                userLastPage = response.Data.Users;
-        }
         function RefreshDataUser(filterUser) {
             $.ajax({
                 url: `@Url.Action("GetUsersForMaterialStatistical")`,
@@ -524,23 +460,6 @@ else
             RefreshDataUser();
         });
 
-        btnClearFilterUser.click(function () {
-            slGroup.val("");
-            try {
-                slGroup.data('kendoDropDownList').value("");
-            } catch (e) {
-                console.log(e);
-            }
-            groupId = "";
-            SetDefaultUsersPaging();
-            iptFilterUser.val("");
-            if (userSelected.length <= 0) {
-                userContainerElement.empty();
-            } else {
-                userContainerElement.find(".userItem").not(".k-state-selected").remove();
-            }
-            RefreshDataUser();
-        });
 
         require(["jquery", "js/kendo/kendoDropDownTree"], function ($, KendoDropDownTree) {
             var groupDataSource = new kendo.data.TreeListDataSource({
