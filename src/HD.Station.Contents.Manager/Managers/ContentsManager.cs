@@ -836,7 +836,7 @@ namespace HD.Station.Contents.Manager
                         op.OperationSucceeded();
                         return (op);
                     }
-                    return OperationResult.Failed(null, rs.State.Message);
+                    return OperationResult.Failed(null, "Has error when add ContentRunlog");
                 }
                 else
                 {
