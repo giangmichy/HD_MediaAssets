@@ -1341,7 +1341,10 @@
 									listview.dataSource.read();
 								}
 							}
-                            ScrollTop();
+                            if ($('.panel-warning').length > 0) {
+                                console.log("Scroll warning");
+                                $('#previewModal').scrollTop($('.panel-warning').position().top);
+                            }
 						}, 300);
                         var obj = JSON.parse(response);
                         if (obj.State == 3) {
@@ -1376,7 +1379,10 @@
                     }
                 }, 0);
 			});
-            ScrollTop();
+            if ($('.panel-warning').length > 0) {
+                console.log("Scroll warning");
+                $('#previewModal').scrollTop($('.panel-warning').position().top);
+            }
 		}
 
 		////////////////////////////Scene comment layout
