@@ -110,7 +110,6 @@
                 </div>
             </div>
             <div id="gridContent" class="" style="flex-grow:1">
-
             </div>
         </div>
     </section>
@@ -174,9 +173,9 @@ else
 </script>
 <script>
     var materialStatus = @Html.Raw(Json.Serialize(materialStatus));
-    var materialStatusDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a=>a.Name,a=>Localizer[string.IsNullOrEmpty(a.Description)?a.Name:a.Description].Value)));
-    var materialStatusContextualDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a=>a.Name,a=>a.Contextual)));
-    var manageContentFileUrl = '@Url.Action("Index","Assets",new { Area = "MediaAssets", ContentId = "$ContentId" })';
+    var materialStatusDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a => a.Name, a => Localizer[string.IsNullOrEmpty(a.Description) ? a.Name : a.Description].Value)));
+    var materialStatusContextualDict = @Html.Raw(Json.Serialize((materialStatus).ToDictionary(a => a.Name, a => a.Contextual)));
+    var manageContentFileUrl = '@Url.Action("Index", "Assets", new { Area = "MediaAssets", ContentId = "$ContentId" })';
     var contentMaterialAction = @Json.Serialize(contentMaterialAction);
     function TranslateMaterialStatusDescription(status) {
         console.log(materialStatusDict);
@@ -305,7 +304,7 @@ else
                     accuracy: "complementary",
                     ignoreJoiners: true,
                     ignorePunctuation: ":;.,-–—‒_(){}[]!'\"+=".split(""),
-                    exclude: [".ignore-mark", ".k-grid-header" ,".k-grid-header a"]
+                    exclude: [".ignore-mark", ".k-grid-header", ".k-grid-header a"]
                 });
                 if (searhTextVal.trim().indexOf('"') < 0) {
                     instance.mark(searhTextVal.trim().replace(/[\"]+/gi, ""), {
@@ -314,7 +313,7 @@ else
                         className: "text-primary bg-warning",
                         accuracy: "exactly",
                         ignorePunctuation: ":;.,-–—‒_(){}[]!'\"+=".split(""),
-                        exclude: [".ignore-mark", ".k-grid-header" ,".k-grid-header a"]
+                        exclude: [".ignore-mark", ".k-grid-header", ".k-grid-header a"]
                     });
                 }
             }
@@ -418,50 +417,50 @@ else
             var userItemElementIn = userContainerElement.find("[name=userItem]");
 
             userItemElementIn.unbind('click');
-            userItemElementIn.bind('click',function (e) {
-                    var userName = $(this).data('username');
-                    var userId = $(this).data('id');
-                    console.log(userName);
-                    var userIndex = userSelected.findIndex(i => i.UserName === userName);
-                    console.log(userIndex);
-                    if (e.ctrlKey) {
-                        if (userIndex > -1) {
-                            //remove all - only selected
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").removeClass("k-state-selected");
-                            userSelected = userSelected.filter(function (el) { return el.UserName != userName; });
-                        } else {
-                            //push arr
-                            userSelected.push(new UserItem(userId, userName));
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                        }
-                        RefreshDataContent();
+            userItemElementIn.bind('click', function (e) {
+                var userName = $(this).data('username');
+                var userId = $(this).data('id');
+                console.log(userName);
+                var userIndex = userSelected.findIndex(i => i.UserName === userName);
+                console.log(userIndex);
+                if (e.ctrlKey) {
+                    if (userIndex > -1) {
+                        //remove all - only selected
+                        userContainerElement.find(".userItem[data-id=" + userId + "]").removeClass("k-state-selected");
+                        userSelected = userSelected.filter(function (el) { return el.UserName != userName; });
                     } else {
-                        if (userSelected.length === 1 && userSelected[0].Id == userId) {
-                            userContainerElement.find(".userItem").removeClass("k-state-selected");
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                        } else {
-                            if (userSelected.length === 1 && userSelected[0].Id === userCurr.Id) {
-                                $(".userItem").removeClass("k-state-selected");
-                            }
-                            userSelected.length = 0;
-                            userSelected.push(new UserItem(userId, userName));
-                            userContainerElement.find(".userItem").removeClass("k-state-selected");
-                            userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
-                            RefreshDataContent();
-                        }
+                        //push arr
+                        userSelected.push(new UserItem(userId, userName));
+                        userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
                     }
-                });
-                if (!showMore) {
-                    $("#btnShowMoreUserContainer").remove();
+                    RefreshDataContent();
                 } else {
-                    if ($("#btnShowMoreUser").length == 0) {
-                        userContainerElement.append("<div id='btnShowMoreUserContainer' class='text-center'><button class='btn btn-sm btn-default' id='btnShowMoreUser'>@Localizer["Show more"]</button></div>");
-                        $("#btnShowMoreUser").click(function () {
-                            RefreshDataUser();
-                        });
+                    if (userSelected.length === 1 && userSelected[0].Id == userId) {
+                        userContainerElement.find(".userItem").removeClass("k-state-selected");
+                        userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                    } else {
+                        if (userSelected.length === 1 && userSelected[0].Id === userCurr.Id) {
+                            $(".userItem").removeClass("k-state-selected");
+                        }
+                        userSelected.length = 0;
+                        userSelected.push(new UserItem(userId, userName));
+                        userContainerElement.find(".userItem").removeClass("k-state-selected");
+                        userContainerElement.find(".userItem[data-id=" + userId + "]").addClass("k-state-selected");
+                        RefreshDataContent();
                     }
                 }
-                userLastPage = response.Data.Users;
+            });
+            if (!showMore) {
+                $("#btnShowMoreUserContainer").remove();
+            } else {
+                if ($("#btnShowMoreUser").length == 0) {
+                    userContainerElement.append("<div id='btnShowMoreUserContainer' class='text-center'><button class='btn btn-sm btn-default' id='btnShowMoreUser'>@Localizer["Show more"]</button></div>");
+                    $("#btnShowMoreUser").click(function () {
+                        RefreshDataUser();
+                    });
+                }
+            }
+            userLastPage = response.Data.Users;
         }
         function RefreshDataUser(filterUser) {
             $.ajax({
@@ -544,35 +543,35 @@ else
 
         require(["jquery", "js/kendo/kendoDropDownTree"], function ($, KendoDropDownTree) {
             var groupDataSource = new kendo.data.TreeListDataSource({
-            type: "json",
-            serverFiltering: true,
-            transport: {
-                read: {
-                    url: '@Url.Action("GetGroupsForMaterialStatistical")',
-                },
-                parameterMap: function (data, type) {
-                    var text = data && data.filter && data.filter.filters
-                        && data.filter.filters[0] ? data.filter.filters[0].value : "";
-                    return {
-                        filterText: text
-                    };
-                }
-            },
-            schema: {
-                model: {
-                    id: "Id",
-                    parentId: "ParentId",
-                    fields: {
-                        ParentId: { field: "ParentId", nullable: true },
-                        Name: { field: "Name" },
+                type: "json",
+                serverFiltering: true,
+                transport: {
+                    read: {
+                        url: '@Url.Action("GetGroupsForMaterialStatistical")',
                     },
-                    expanded: true
+                    parameterMap: function (data, type) {
+                        var text = data && data.filter && data.filter.filters
+                            && data.filter.filters[0] ? data.filter.filters[0].value : "";
+                        return {
+                            filterText: text
+                        };
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "Id",
+                        parentId: "ParentId",
+                        fields: {
+                            ParentId: { field: "ParentId", nullable: true },
+                            Name: { field: "Name" },
+                        },
+                        expanded: true
+                    }
+                },
+                requestStart: function (e) {
+                },
+                requestEnd: function (e) {
                 }
-            },
-            requestStart: function (e) {
-            },
-            requestEnd: function (e) {
-            }
             });
             var groupDropdownTree = new KendoDropDownTree(slGroup, {
                 dataSource: groupDataSource,
@@ -621,14 +620,14 @@ else
                             Id: { type: "string" },
                             Code: { type: "string" },
                             Name: { type: "string" },
-                            Archived: { type:"boolean"},
+                            Archived: { type: "boolean" },
                             ProgrammeId: { type: "string" },
                             ProgrammeName: { type: "string" },
                             CreatedDate: { type: "date" },
                             CreatedUser: { type: "string" },
                             MaterialStatus: { type: "string" },
-                            MaterialStatusLastModified: { type : "date" },
-                            MaterialStatusModifiedUser: { type : "string" },
+                            MaterialStatusLastModified: { type: "date" },
+                            MaterialStatusModifiedUser: { type: "string" },
                         }
                     },
                     data: "Contents.Result.Data",
@@ -647,7 +646,7 @@ else
             resizable: true,
             pageable: {
                 refresh: true,
-                pageSizes: [20,50,100],
+                pageSizes: [20, 50, 100],
                 buttonCount: 5,
                 messages: {
                     display: "{0} - {1} " + '@Localizer["of"]' + " {2} " + '@Localizer["items"]', //{0} is the index of the first record on the page, {1} - index of the last record on the page, {2} is the total amount of records
@@ -667,64 +666,64 @@ else
                 noRecords: '@Localizer["There is no data on current page"]'
             },
             columns: [
-            {
-                field: "Name",
-                title: "Name",
-                width: 500
-            },
-            {
-                field: "CreatedDate",
-                title: "@Localizer["Created Date"]",
-                format: "{0:dd-MM-yyyy HH:mm:ss}",
-                sortable:true
-            },
-            {
-                field: "ProgrammeName",
-                title: "@Localizer["Programme Name"]",
-            },
-            {
-                field: "CreatedUser",
-                title: "@Localizer["Created User"]",
+                {
+                    field: "Name",
+                    title: "Name",
+                    width: 500
                 },
-            {
-                field: "Archived", title: "@Localizer["Archived"]",
-                template: '#= Archived ? \'<div class="label label-success"><span class="icon icon-check"></span></div>\' :\'\' #',
-                width: 120, minScreenWidth: 992, minResizableWidth: 60,
-                headerAttributes: {
-                    style: "text-align: center"
+                {
+                    field: "CreatedDate",
+                    title: "@Localizer["Created Date"]",
+                    format: "{0:dd-MM-yyyy HH:mm:ss}",
+                    sortable: true
                 },
-                attributes: {
-                    style: "text-align: center"
+                {
+                    field: "ProgrammeName",
+                    title: "@Localizer["Programme Name"]",
                 },
-                sortable: true
-            },
-            {
-                field: "MaterialStatus",
-                title: "@Localizer["Material Status"]",
-                template: `#= RenderMaterialStatus(MaterialStatus) #`,
-            },
-            {
-                field: "MaterialStatusModifiedUser",
-                title: "@Localizer["Material Status Modified User"]",
-                hidden: true
-            },
-            {
-                field: "MaterialStatusLastModified",
-                title: "@Localizer["Material Status Last Modified"]",
-                format: "{0:dd-MM-yyyy HH:mm:ss}",
-                hidden: true,
-                sortable:true
-            },
-            {
-                title: "@Localizer["Action"]",
-                attributes: {
-					"class": "action-col",
-				},
-                template: "<div class='btn-group'>" +
-                    "<a href=" + manageContentFileUrl.replace("$ContentId", "#=data.Id#")+" name='btn-ViewContent' data-id='#=data.Id#' class='btn btn-sm btn-primary-outline' title='@Localizer["Manage Files"]'><span class='icon icon-list'></span>@Localizer["Manage Files"]</button>" +
-					"</div>",
-				width: 150
-            }
+                {
+                    field: "CreatedUser",
+                    title: "@Localizer["Created User"]",
+                },
+                {
+                    field: "Archived", title: "@Localizer["Archived"]",
+                    template: '#= Archived ? \'<div class="label label-success"><span class="icon icon-check"></span></div>\' :\'\' #',
+                    width: 120, minScreenWidth: 992, minResizableWidth: 60,
+                    headerAttributes: {
+                        style: "text-align: center"
+                    },
+                    attributes: {
+                        style: "text-align: center"
+                    },
+                    sortable: true
+                },
+                {
+                    field: "MaterialStatus",
+                    title: "@Localizer["Material Status"]",
+                    template: `#= RenderMaterialStatus(MaterialStatus) #`,
+                },
+                {
+                    field: "MaterialStatusModifiedUser",
+                    title: "@Localizer["Material Status Modified User"]",
+                    hidden: true
+                },
+                {
+                    field: "MaterialStatusLastModified",
+                    title: "@Localizer["Material Status Last Modified"]",
+                    format: "{0:dd-MM-yyyy HH:mm:ss}",
+                    hidden: true,
+                    sortable: true
+                },
+                {
+                    title: "@Localizer["Action"]",
+                    attributes: {
+                        "class": "action-col",
+                    },
+                    template: "<div class='btn-group'>" +
+                        "<a href=" + manageContentFileUrl.replace("$ContentId", "#=data.Id#") + " name='btn-ViewContent' data-id='#=data.Id#' class='btn btn-sm btn-primary-outline' title='@Localizer["Manage Files"]'><span class='icon icon-list'></span>@Localizer["Manage Files"]</button>" +
+                        "</div>",
+                    width: 150
+                }
             ],
             dataBound: function () {
                 gridContentBound();
@@ -791,32 +790,32 @@ else
         });
         function InitEventActionContent() {
             $("#contentGridContextMenu").removeClass("hidden");
-        // set request
+            // set request
         }
 
-        function requestformaterialConfirm(id,state) {
+        function requestformaterialConfirm(id, state) {
             $("#requestConfirmModal").modal("show");
             $("#requestConfirmModal").find("[name=materialDes]").text(TranslateMaterialStatusDescription(state));
             $("#requestConfirmBtn").attr("data-id", id);
-             $("#requestConfirmBtn").attr("data-state",state);
+            $("#requestConfirmBtn").attr("data-state", state);
         }
         $("#requestConfirmBtn").click(function () {
             var id = $(this).attr("data-id");
             var state = $(this).attr("data-state");
-              requestMaterial(id, state);
-            })
+            requestMaterial(id, state);
+        })
         // set request
         function requestMaterial(itemId, state) {
             $.ajax({
                 type: 'POST',
-                url: `@Url.Action("RequestForMaterial","ContentMaterial")`,
+                url: `@Url.Action("RequestForMaterial", "ContentMaterial")`,
                 data: {
                     id: itemId,
-                    state:state
-            },
-            success: function (response) {
-                console.log("response from request:");
-                console.log(response);
+                    state: state
+                },
+                success: function (response) {
+                    console.log("response from request:");
+                    console.log(response);
                     if (response.Succeeded) {
                         var data = response.data;
 
@@ -825,13 +824,13 @@ else
                         if (grid) {
                             grid.dataSource.read();
                         }
-                        @*if (data.length != itemIds.length) {
+    @*if (data.length != itemIds.length) {
                             notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
-                        } else {
+                            } else {
                             notification.success("@Localizer["Success"]");
-                        }*@
+                            }*@
 
-                    } else {
+                        } else {
                         notification.error("@Localizer["Failed"] " + response.Message);
                     }
                 },

@@ -81,7 +81,8 @@
                     </div>
                 </div>
                 <div id="gridLogContent-Container" class="grid-container">
-                    @(Html.Kendo()
+                    @(
+                        Html.Kendo()
                         .Grid(mockList)
                         .Name("gridLogContent")
                         .Columns(columns =>
@@ -285,6 +286,10 @@ else
     @*ContentRunLogs*@
     #=Description#
 </script>
+<script id="ContentHistoryContentLogDescriptionObject" type="text/x-kendo-template">
+    @*ContentRunLogs*@
+    #:Description#
+</script>
 
 <script id="ContentHistoryContentRunLogsDescription" type="text/x-kendo-template">
     @*ContentLog*@
@@ -349,21 +354,37 @@ else
     var downloadStatusDic = @Html.Raw(Json.Serialize(downloadStatusDic));
     function RenderContentHistoryDescription(data) {
     @*var listHistoryFilterType = @Html.Raw(Json.Serialize(Model.ContentHistoryType));*@
-            //console.log(listHistoryFilterType);
-            try {
+                //console.log(listHistoryFilterType);
+                try {
             if (!($("#swDescriptionViewType").is(":checked"))) {
                 var currentHistoryType = $("#contentHistoryType").val();
+
                 switch (currentHistoryType) {
-                    //case "0": {
-                    //    var template = kendo.template($("#ContentHistoryAuditDescription").html());
-                    //    var result = template(data);
-                    //    return result;
-                    //}
-                    //    break;
+                    case "0": {
+                        //    var template = kendo.template($("#ContentHistoryAuditDescription").html());
+                        //    var result = template(data);
+                        //    return result;
+                        try {
+                            var dataDes = JSON.parse(data.Description);
+                            var title = dataDes.title;
+                            console.log("data title:" + title);
+                            // var template = kendo.template($("#ContentHistoryContentLogDescriptionObject").html());
+                            // var result = template(title);
+                            return title;
+                        } catch (e) {
+
+                            return data.Description;
+                        }
+                        
+                    }
+                        break;
                     case "1": {
+
+
                         var template = kendo.template($("#ContentHistoryContentLogDescription").html());
                         var result = template(data);
                         return result;
+
                     }
                         break;
                     case "2": {
@@ -393,11 +414,24 @@ else
 
                 }
             }
+
+
         } catch (e) {
             console.log(e);
             return data.Description;
         }
-        return data.Description;
+        // try {
+        //     var dataDes = JSON.parse(data.Description);
+        //     var title = dataDes.title;
+        //     console.log("data title:" + title);
+        //     // var template = kendo.template($("#ContentHistoryContentLogDescriptionObject").html());
+        //     // var result = template(title);
+        //     return title;
+        // } catch (e) {
+
+            return data.Description;
+        //}
+       
     }
     require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.aspnetmvc.min', "luxon"], function ($) {
         // put deferred grid javascript inside require
@@ -405,7 +439,7 @@ else
         InitEventGrid();
         function InitEventGrid() {
             var getData = function () {
-                console.log("ContentHistoryType: ",$("#contentHistoryType").val());
+                console.log("ContentHistoryType: ", $("#contentHistoryType").val());
                 return {
                     contentHistoryType: $("#contentHistoryType").val(),
                     filterText: $("#filterText").val()
@@ -497,9 +531,16 @@ else
                         year: 'numeric',
                         timeZoneName: 'short'
                     });
-
-                    console.log(` @Localizer["Action"]: ${item.Action} \n @Localizer["Description"]: ${item.Description} \n @Localizer["DateTime"]: ${formattedDateTime} \n @Localizer["User"]: ${item.User}`);
-                    alert(` @Localizer["Action"]: ${item.Action} \n @Localizer["Description"]: ${item.Description} \n @Localizer["DateTime"]: ${formattedDateTime} \n @Localizer["User"]: ${item.User} \n`);
+                    try {
+                        var dataDes = JSON.parse(item.Description);
+                        var title = dataDes.title;
+                        alert(` @Localizer["Action"]: ${item.Action} \n @Localizer["Description"]: ${title} \n @Localizer["DateTime"]: ${formattedDateTime} \n @Localizer["User"]: ${item.User} \n`);
+                        // var template = kendo.template($("#ContentHistoryContentLogDescriptionObject").html());
+                        // var result = template(title);
+                    } catch (e) {
+                        console.log(` @Localizer["Action"]: ${item.Action} \n @Localizer["Description"]: ${item.Description} \n @Localizer["DateTime"]: ${formattedDateTime} \n @Localizer["User"]: ${item.User}`);
+                        alert(` @Localizer["Action"]: ${item.Action} \n @Localizer["Description"]: ${item.Description} \n @Localizer["DateTime"]: ${formattedDateTime} \n @Localizer["User"]: ${item.User} \n`);
+                    }
                 });
             }
         }
