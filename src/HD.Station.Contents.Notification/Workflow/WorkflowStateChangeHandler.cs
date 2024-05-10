@@ -53,10 +53,10 @@ namespace HD.Workflow.Extensions.Notification
                         await _contentLogStore.AddAsync(new HD.Station.Contents.Data.ContentLog
                         {
                             ContentId = contentId,
-                            Name = resource.ActivityDescription,
+                            Name = resource.ActivityDescription ?? (resource.ActivityName ?? ""),
                             Description = $"{resource.StateName} - {resource.Note ?? ""}",
-                            User = resource.UserName,
-                            CreatedDate = DateTimeOffset.Now
+                            User = resource.Parameters.GetOption<string>("$User") ?? resource.UserName,
+                            CreatedDate = resource.CreatedAt
                         });
                     }
                 }

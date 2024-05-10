@@ -16,7 +16,7 @@
                 	alert(_localizer["Internal Server Error"]);
                     break;
                 case 404: // Not Found
-                	alert(_localizer["Not Found"]);
+                	//alert(_localizer["Not Found"]);
                     break;
                 case 403: // unauthenticaion
                 	alert(_localizer["Not have perrmission"]);

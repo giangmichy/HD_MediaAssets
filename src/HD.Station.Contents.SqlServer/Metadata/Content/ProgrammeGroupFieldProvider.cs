@@ -13,10 +13,12 @@ namespace HD.Station.Contents.Metadata
     public class ProgrammeGroupFieldProvider : FieldProvider<Content>
     {
         private readonly IProgrammeGroupManager _programmeGroupManager;
+        private readonly IProgrammeManager _programmeManager;
 
-        public ProgrammeGroupFieldProvider(IProgrammeGroupManager programmeGroupManager)
+        public ProgrammeGroupFieldProvider(IProgrammeGroupManager programmeGroupManager, IProgrammeManager programmeManager)
         {
             _programmeGroupManager = programmeGroupManager;
+            _programmeManager = programmeManager;
         }
 
         public override string ReferencedFieldName => "Content.ProgrammeGroupId";
@@ -33,12 +35,19 @@ namespace HD.Station.Contents.Metadata
             var operation = mode == FormMode.Create ? ContentOperations.Create
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
-            var wfIds = (await _programmeGroupManager.QueryAsync()).OrderBy(a => a.Name);
+            var channelId = model["ChannelId"];
+            var wfIds = (await _programmeGroupManager.QueryAsync());
+            if (channelId != null)
+            {
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+                var programmeGroupsId = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == Guid.Parse(channelId.ToString())) && p.ProgrammeGroupId != null).Select(p => p.ProgrammeGroupId);
+                wfIds = wfIds.Where(m => programmeGroupsId.Contains(m.Id));
+            }
             IEnumerable<ValueOption> wfSelectItems = null;
             
             if (wfIds.Any())
             {
-                wfSelectItems = wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
+                wfSelectItems = wfIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).OrderBy(a => a.Text).ToList();
             }
             return wfSelectItems;
         }

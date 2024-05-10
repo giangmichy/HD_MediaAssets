@@ -18,7 +18,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         [GridDisplay(Template = "HH:mm:ss dd/MM/yyyy zz", Width = 200)]
         public DateTimeOffset? DateTime { get; set; }
         [GridDisplay(Width = 200)]
-        public string User { get; set; }
+        public string? User { get; set; }
 
         [Hidden]
         public virtual ContentLog ContentLog { get; set; }

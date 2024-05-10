@@ -37,6 +37,7 @@ using Juice.EF;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Text.RegularExpressions;
 
 namespace HD.Station.Contents.SqlServer.Stores
 {
@@ -600,7 +601,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             if (Options.UseFulltext)
             {
                 var filterConvert = (!notFilter) ? filterModel.ToFullTextCondition() : "";
-                var filterText = (!notFilter) ? $"%{filterModel.SearchText.Replace(' ', '%')}%" : null;
+                var filterText = (!notFilter) ? $"%{Regex.Replace(filterModel.SearchText, @"\W+", "%")}%" : null;
                 query = from c in DbContext.Set<Content>().Include(a => a.Episode)
                         where notFilter
                             || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Name)), filterConvert)
@@ -613,7 +614,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             }
             else
             {
-                var filterText = (!notFilter) ? $"%{filterModel.SearchText.Replace(' ', '%')}%" : null;
+                var filterText = (!notFilter) ? $"%{Regex.Replace(filterModel.SearchText, @"\W+", "%")}%" : null;
                 query = DbContext.Set<Content>().Include(a => a.Episode).Where(c => notFilter
                 || EF.Functions.Like(c.Name, filterText)
                 || EF.Functions.Like(c.Description, filterText)

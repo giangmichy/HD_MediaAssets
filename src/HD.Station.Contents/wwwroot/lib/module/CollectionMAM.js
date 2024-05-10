@@ -104,7 +104,8 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
                     pageSize: 50,
                     refresh: true,
                     pageSizes: [25, 50, 100],
-                    buttonCount: 5
+                    buttonCount: 5,
+                    input: true
                 },
                 settings: {
                     selectFirstRow: _this.configs.settings.selectFirstRow,

@@ -1,0 +1,242 @@
+﻿@model WorkflowChangeViewModel
+@{
+    var contentId = ViewBag.contentId;
+    var pathBase = ViewData["PathBase"];
+    var disableEdit = (bool)ViewBag.IsEditable ? "" : "disabled";
+}
+<style>
+    #contentWorkflowModal .form-control {
+        height: 35px !important;
+    }
+
+    .date-placeholder, .datetime-placeholder {
+        position: absolute;
+        top: 0;
+        width: calc(100% - 80px);
+        letter-spacing: 1px;
+        border-style: none;
+        border-radius: 4px 0 0 4px;
+    }
+
+</style>
+<div class="modal-dialog modal-lg" style="width:50%;height:90%">
+    <div class="modal-content h-100" style="display:flex;flex-direction:column">
+        <div class="modal-header" style="padding-top: 14px;">
+            <button type="button" class="close" data-dismiss="modal">&times;</button>
+            <h4 class="modal-title text-center">@Localizer["Workflow Changes"]</h4>
+        </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;flex:1">
+        <div notice-for="message"></div>      
+        <form id="workflowChange" action="/MAM/Content/ChangeWorkflow" method="post">
+            <input hidden name="Id" value="@contentId" />
+            <div class="grid-container">
+            @if(Model.Channels.Any()){
+                <div class="form-group col-md-12 col-sm-6">
+                    <div class="col-lg-4 col-md-4 col-sm-3">
+                        <label class="control-label">@Localizer["Channel"]</label>
+                    </div>
+                    <div class="col-lg-8 col-md-8 col-sm-9">
+                        <select class="form-control" name="ChannelWf">
+                            @foreach(var channel in Model.Channels){
+                                if(channel.Selected){
+                                    <option value="@channel.Value" selected>@channel.Text</option>
+                                }
+                                else{
+                                    <option value="@channel.Value">@channel.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+            @if(Model.ProgrammeGroups.Any()){
+                <div class="form-group col-md-12 col-sm-6">
+                    <div class="col-lg-4 col-md-4 col-sm-3">
+                        <label class="control-label">@Localizer["Programme group"]</label>
+                    </div>
+                    <div class="col-lg-8 col-md-8 col-sm-9">
+                        <select class="form-control" name="ProgrammeGroupWf">
+                            @foreach(var progroup in Model.ProgrammeGroups){
+                                if(progroup.Selected){
+                                    <option value="@progroup.Value" selected>@progroup.Text</option>
+                                }
+                                else{
+                                    <option value="@progroup.Value">@progroup.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+            @if(Model.Programmes.Any()){
+                <div class="form-group col-md-12 col-sm-6">
+                    <div class="col-lg-4 col-md-4 col-sm-3">
+                        <label class="control-label">@Localizer["Programme"]</label>
+                    </div>
+                    <div class="col-lg-8 col-md-8 col-sm-9">
+                        <select class="form-control" name="ProgrammeId">
+                            @foreach(var programme in Model.Programmes){
+                                if(programme.Selected){
+                                    <option value="@programme.Value" selected>@programme.Text</option>
+                                }
+                                else{
+                                    <option value="@programme.Value">@programme.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+            @if(Model.Workflows.Any()){
+                <div class="form-group col-md-12 col-sm-6">
+                    <div class="col-lg-4 col-md-4 col-sm-3">
+                        <label class="control-label">@Localizer["Workflow"]</label>
+                    </div>
+                    <div class="col-lg-8 col-md-8 col-sm-9">
+                        <select class="form-control" name="WorkflowWf">
+                            @foreach(var workflow in Model.Workflows){
+                                if(workflow.Selected){
+                                    <option value="@workflow.Value" selected>@workflow.Text</option>
+                                }
+                                else{
+                                    <option value="@workflow.Value">@workflow.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+        </div>
+        </form>     
+        <div class="modal-footer">
+            <button id="submit-wf" type="button" class="btn btn-warning-outline" @disableEdit><span class="icon icon-action-edit"></span>@Localizer["Change"]</button>
+            <button id="btn-Close" type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+        </div>
+    </div>
+</div>
+<script>
+        $("#submit-wf").on('click', function (e) {
+            console.log('submit form');
+            $('#workflowChange').submit();
+        });
+        $('select[name="ChannelWf"]').change(function () {
+            channelChange(this.value);
+        })
+        function channelChange(ChannelId) {
+            var ProgrammeGroupId = $('select[name="ProgrammeGroupWf"] option[selected="selected"]').val();
+            var ProgrammeId = $('#workflowChange select[name="ProgrammeId"] option[selected="selected"]').val();
+            $('#workflowChange select[name="ProgrammeId"]').empty();
+            $('#workflowChange select[name="ProgrammeId"]')
+                .append($("<option></option>")
+                    .attr("value", "")
+                    .text('@Localizer["Select Programme"]'));
+            $('#workflowChange select[name="ProgrammeId"]').attr("disabled", "disabled");
+            $('select[name="WorkflowWf"]').attr("disabled", "disabled");
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgrammeGroup",
+                data: { ChannelId: ChannelId },
+                async: true,
+                success: function (data) {
+                    $('select[name="ProgrammeGroupWf"]').empty();
+                    $('select[name="ProgrammeGroupWf"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeGroupWf"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                    if (ProgrammeGroupId !== undefined) {
+                        ProgrammeGroupId = ProgrammeGroupId.toUpperCase();
+                        $(`select[name="ProgrammeGroupWf"] option[value=${ProgrammeGroupId}]`).attr('selected', 'selected');
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        }
+        $('select[name="ProgrammeGroupWf"]').change(function () {
+            $('#workflowChange select[name="ProgrammeId"]').removeAttr('disabled');
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetAuthorizedProgrammeByGroup",
+                data: { ProgrammeGroupId: this.value, ChannelId: $('select[name="ChannelWf"]').val() },
+                async: true,
+                success: function (data) {
+                    $('#workflowChange select[name="ProgrammeId"]').empty();
+                    $('#workflowChange select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('#workflowChange select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+                    $('select[name="WorkflowWf"]').attr("disabled", "disabled");
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        })
+        $('#workflowChange select[name="ProgrammeId"]').change(function () {
+            var ProgrammeId = this.value;
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetEditWorkflowListItem",
+                data: { ProgrammeId: ProgrammeId },
+                async: true,
+                success: function (data) {
+                    console.log(data);
+                    $('select[name="WorkflowWf"]').empty();
+                    $.each(data, function (i, e) {
+                        $('select[name="WorkflowWf"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+                    $('select[name="WorkflowWf"]').removeAttr('disabled');
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        })
+    require(['module/manager'], function (manager) {
+        manager.common.submitForm.init({
+            formId: 'workflowChange',
+            responseCallback: function (response) {
+                $("#contentWorkflowModal").modal('hide');
+                if (typeof response == 'object') {
+                    if (response.Succeeded) {
+                        notification.show(response.Message);
+
+                        var id = response.Id;
+
+                        $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + response.Id, function () {
+                            $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
+                        });
+                        var grid = $(".k-grid").data('kendoGrid');
+                        if (grid) {
+                            if (id) {
+                                grid.options.settings.dataItemId = id;
+                                grid.options.settings.loadDetails = true;
+                            }
+                            grid.dataSource.read();
+                        }
+
+                    }
+                    else {
+                        alert(response.Message);
+                    }
+                }
+            }
+        });
+    });
+</script>

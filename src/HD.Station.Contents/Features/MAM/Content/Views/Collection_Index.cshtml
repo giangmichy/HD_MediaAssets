@@ -62,7 +62,7 @@
         <div class="panel panel-flex panel-default panel-sm">
             <div class="panel-heading panel-sm" style="font-weight:bold">
                 <label class="pull-left heading-item" style="margin-top: 5px;">
-                    @Localizer["Content Management"]
+                    @Localizer["Collection Management"]
                 </label>
                 @if (channels.Count != 1)
                 {
@@ -90,15 +90,15 @@
         </div>
     </div>
     <div class="flex flex-1">
-        <div class="panel panel-default panel-sm">
+        <div class="panel panel-default panel-sm hide-scroll">
             <div class="panel-heading panel-sm" id="panel-filter-partial" style="min-height: 45px; height: 45px;">
                 @{
                     if (allowExportContentToExcel)
                     {
-                                                                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                                                                            <span class="k-icon k-i-file-excel"></span>
-                                                                            @Localizer["Export to excel"]
-                                                                        </button>
+                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                            <span class="k-icon k-i-file-excel"></span>
+                            @Localizer["Export to excel"]
+                        </button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -414,35 +414,60 @@
         }
     }
     function RenderMultiOptionMetadata(data, key) {
-        var properties = JSON.parse(data.SerializedProperties);
-        var value = properties[key];
-        if (value != undefined && value != null && value.length > 0) {
-            var text = "";
-            value.forEach(item => {
-                var option = optionData[key].find(t => t.Value == item)
-                if (option != null && option != undefined) {
-                    if (text == "") {
-                        text = option.Text;
-                    }
-                    else {
-                        text = text.concat(", ", option.Text)
+        try {
+            var properties = JSON.parse(data.SerializedProperties);
+            var value = properties[key];
+            if (value != undefined && value != null && value.length > 0) {
+                if (optionData[key] != undefined) {
+                    var text = "";
+                    value.forEach(item => {
+                        var option = optionData[key].find(t => t.Value == item)
+                        if (option != null && option != undefined) {
+                            if (text == "") {
+                                text = option.Text;
+                            }
+                            else {
+                                text = text.concat(", ", option.Text)
+                            }
+                        }
+                        else {
+                            if (text == "") {
+                                text = item;
+                            }
+                            else {
+                                text = text.concat(", ", item)
+                            }
+                        }
+                    });
+                    return text;
+                }
+                return value;
+            }
+            return "";
+        }
+        catch (e) {
+            return "";
+        }
+    }
+
+    function RenderOptionMetadata(data, key) {
+        try {
+            var properties = JSON.parse(data.SerializedProperties);
+            var value = properties[key];
+            if (value != undefined && value != null) {
+                if (optionData[key] != undefined) {
+                    var option = optionData[key].find(t => t.Value == value);
+                    if (option != null && option != undefined) {
+                        return option.Text;
                     }
                 }
-            });
-            return text;
-        }
-        return "";
-    }
-    function RenderOptionMetadata(data, key){
-        var properties = JSON.parse(data.SerializedProperties);
-        var value = properties[key];
-        if (value != undefined && value != null) {
-            var option = optionData[key].find(t => t.Value == value);
-            if (option != null && option != undefined){
-                return option.Text;
+                return value;
             }
+            return "";
         }
-        return "";
+        catch (e) {
+            return "";
+        }
     }
     function RenderDateTime(data, key) {
         var properties = JSON.parse(data.SerializedProperties);
@@ -1211,7 +1236,16 @@
                         suggestionOperator: "contains",
                         inputWidth: "100%",
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1236,7 +1270,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1260,7 +1303,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1413,7 +1465,7 @@
                     }
                 },
                 order: 9,
-                template: "#= RenderOptionMetadata(data,'Episode_Origin')#"
+                template: "#= RenderExtendDefault(data,'Episode_Origin')#"
             },
             {
                 field: "SubjectsName", title: "@Localizer["Subject"]", width: 100,
@@ -1487,7 +1539,16 @@
                         inputWidth: "100%",
                         delay: 1000,
                         template: function (e) {
-                            e.element.addClass("k-textbox")
+                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                if (ev.keyCode === 13) {
+                                    setTimeout(function () {
+                                        if (lastValue === ev.target.value) {
+                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                        }
+                                        lastValue = ev.target.value;
+                                    });
+                                }
+                            });
                         }
                     }
                 },
@@ -1519,14 +1580,15 @@
             }
         ];
         var gridColumnsHidden = [];
+        var lastValue = "";
         GridColumnSetting();
         function GridColumnSetting() {
             console.log(contentColumns);
             try {
                 for (c in contentColumns) {                  
                     var item = contentColumns[c];
-                    if (item.Formatter == "RenderOptionMetadata" || item.Formatter == "RenderMultiOptionMetadata") {
-                        getOptionData(item.FieldName)
+                    if (item.MetadataOptions != null) {
+                        optionData[item.FieldName] = item.MetadataOptions;
                     }
                     if (item.Hidden != undefined && item.Hidden != null) {
                         if (Boolean(item.Hidden)) {
@@ -1564,7 +1626,16 @@
                                         inputWidth: "100%",
                                         delay: 1000,
                                         template: function (e) {
-                                            e.element.addClass("k-textbox")
+                                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                                if (ev.keyCode === 13) {
+                                                    setTimeout(function () {
+                                                        if (lastValue === ev.target.value) {
+                                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                                        }
+                                                        lastValue = ev.target.value;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }
                                 };
@@ -1637,7 +1708,16 @@
                                         inputWidth: "100%",
                                         delay: 1000,
                                         template: function (e) {
-                                            e.element.addClass("k-textbox")
+                                            e.element.addClass("k-textbox").keydown(function (ev) {
+                                                if (ev.keyCode === 13) {
+                                                    setTimeout(function () {
+                                                        if (lastValue === ev.target.value) {
+                                                            $("#asset-grid").data("kendoGrid").dataSource.read();
+                                                        }
+                                                        lastValue = ev.target.value;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }
                                 };
@@ -1768,6 +1848,9 @@
                         e.sender.clearSelection();
                     }
                 });
+                $("#asset-grid .k-textbox").focus(function () {
+                    lastValue = $(this).val();
+                });
             },
             gridBinding: function (e) {
                 record = 0;
@@ -1872,20 +1955,28 @@
         $("#logContent").click(function (e) {
             e.preventDefault();
             var item = MAM.getSelectedItem();
-            var id = item.Id;
-            var url = '@Url.Action("Content", "History",new { id = "Jid", layout = "Jlayout" })';
-            url = url.replace("Jid", id);
-            if ('@contentLogModalView.ToString().ToLower()' === 'true') {
-                url = url.replace("Jlayout", "_ModalLayout");
-                $("#contentHistoryModal").empty();
-                $("#contentHistoryModal").load(url);
-                $("#contentHistoryModal").modal('show');
-            } else {
-                url = url.replace("Jlayout", "");
-                var win = window.open(url);
-                win.focus();
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
             }
-        })
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("Content", "History", new { id = "Jid", layout = "Jlayout" })';
+                url = url.replace("Jid", id);
+                if ('@contentLogModalView.ToString().ToLower()' === 'true') {
+                    url = url.replace("Jlayout", "_ModalLayout");
+                    $("#contentHistoryModal").empty();
+                    $("#contentHistoryModal").load(url);
+                    $("#contentHistoryModal").modal('show');
+                } else {
+                    url = url.replace("Jlayout", "");
+                    var win = window.open(url);
+                    win.focus();
+                }
+            }
+        });
         
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
@@ -2096,28 +2187,7 @@
     }
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
-    }
-    function getOptionData(fieldName) {
-        var fieldsetName = "Content";
-        var field = fieldName;
-        if (fieldName.indexOf('_') >= 0) {
-            arr = fieldName.split("_");
-            fieldsetName = arr[0];
-            field = arr[1];
-        }
-        $.ajax(
-            {
-                type: 'GET',
-                dataType: "json",
-                url: "MAM/Content/GetOptionByFieldName?metadataName=" + "@metadataName" + "&fieldsetName=" + fieldsetName + "&fieldName=" + field,
-                success: function (data) {
-                    optionData[fieldName] = data;
-                },
-                error: function (data) {
-                    console.log("Can't load option data of " + fieldName, data.Message);
-                }
-            });
-    }
+    }  
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {

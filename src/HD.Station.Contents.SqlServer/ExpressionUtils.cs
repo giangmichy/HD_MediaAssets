@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.SqlServer;
 using Microsoft.EntityFrameworkCore;
@@ -109,7 +110,7 @@ namespace HD.Station.Contents
 
         private static Expression MakeSearch(Expression left, string searchTerm)
         {
-            searchTerm = $"%{searchTerm.Replace(' ', '%')}%";//"%" + searchTerm + "%";
+            searchTerm = $"%{Regex.Replace(searchTerm, @"\W+", "%")}%";
             var functions = Expression.Property(null, typeof(EF).GetProperty(nameof(EF.Functions)));
             var like = typeof(DbFunctionsExtensions).GetMethod(nameof(DbFunctionsExtensions.Like), new Type[] { functions.Type, typeof(string), typeof(string) });
 

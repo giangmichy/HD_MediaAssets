@@ -141,7 +141,7 @@ a:hover {
     .media .media-object {
         height: 40px;
         width: 60px;
-        object-fit: cover;
+        object-fit: fill;
         position: absolute;
         top: 0;
         bottom: 0;
@@ -179,5 +179,17 @@ a:hover {
     }
     #filterForm .fieldset-container .form-group{
         width: 50%;
+    }
+    .k-notification-wrap {
+        max-width: 300px !important;
+        white-space: normal;
+    }
+    #asset-grid .k-pager-input {
+        display: none;
+        width: 0;
+    }
+    .k-pager-nav:has(.k-i-arrow-60-right) {
+        margin-left: 5.6em;
+        border-radius: 4px 0 0 4px;
     }
 }

@@ -47,11 +47,13 @@ namespace HD.Station.Contents
         public IDictionary<string, ContentColumnModel> ContainerColumns { get; set; }
         public IDictionary<string, ContentColumnModel> CollectionColumns { get; set; }
         public string[] MobileButtons { get; set; } = new string[] { "preview-btn" };
+        public string[] MobileActivityStateIds { get; set; } = new string[] { };
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
         public string? KplusChannelDefault { get; set; } = null;
         public bool AutoLoadPreview { get; set; } = false;
         public bool IsMobileEnabledBtn(string btnName) => MobileButtons?.Contains(btnName)??false;
         public string GetBtnClass(string btnName, bool isMobile) => (!isMobile || IsMobileEnabledBtn(btnName)) ? "" : "hidden";
+        public bool ChangeWorkflowButton { get; set; } = false;
     }
 
     public class ContentClone
@@ -92,6 +94,7 @@ namespace HD.Station.Contents
         public Activity[] UploadActivities { get; set; } = new Activity[] { };
         public string MediaCensorProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
         public string UploadProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
+        public bool FilterGroup {  get; set; } = false;
     }
 
     public class SecurityOptions

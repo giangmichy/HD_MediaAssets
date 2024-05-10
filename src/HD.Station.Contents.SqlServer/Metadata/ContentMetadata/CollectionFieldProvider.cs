@@ -15,12 +15,14 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
     public class CollectionFieldProvider : FieldProvider<ContentEpisode>
     {
         private readonly IContentsManager _contentsManager;
+        private readonly IContentEpisodeManager _contentEpisodeManager;
         private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
         private ContentOptions Options => _contentOptionsSnapshot.Value;
 
-        public CollectionFieldProvider(IContentsManager contentsManager, IOptionsSnapshot<ContentOptions> contentOptionsSnapshot)
+        public CollectionFieldProvider(IContentsManager contentsManager, IContentEpisodeManager contentEpisodeManager, IOptionsSnapshot<ContentOptions> contentOptionsSnapshot)
         {
             _contentsManager = contentsManager;
+            _contentEpisodeManager = contentEpisodeManager;
             _contentOptionsSnapshot = contentOptionsSnapshot;
         }
 
@@ -35,12 +37,14 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
 
         public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, ContentEpisode model, string culture, FormMode mode)
         {
+            var containerId = "";
             var programmeId = Guid.Empty;
             if (model != null)
             {
+                containerId = model["ContainerId"]?.ToString() ?? "";
                 var (state, content) = await _contentsManager.GetByIdAsync(model.Id);
                 if (state.Succeeded)
-                {
+                {                  
                     programmeId = content.ProgrammeId;
                 }
             }
@@ -49,17 +53,17 @@ namespace HD.Station.Contents.SqlServer.Metadata.ContentMetadata
                 : ContentOperations.Read;
 
             var contentTypeId = Options.ContentTypes.DicValue != null && Options.ContentTypes.DicValue.ContainsKey("MAM.ContentCollection") ? Options.ContentTypes.DicValue["MAM.ContentCollection"].Id : null;
-
+            var collectionIds = (await _contentEpisodeManager.QueryAsync())
+                    .Where(c => !string.IsNullOrEmpty(
+                    ContentDbFunctions.JsonValue(c.SerializedProperties, "lax $.ContainerId"))
+                    && ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.ContainerId") == containerId);
             var cTIds = (await _contentsManager.QueryAsync())
-                .Where(m => m.ContentTypeId == contentTypeId && (mode != FormMode.Create && m.ProgrammeId == programmeId) && m.Status != MediaStatus.Removed)
+                .Where(m => m.ContentTypeId == contentTypeId && (mode != FormMode.Create && m.ProgrammeId == programmeId)&& collectionIds.Select(c => c.Id).Contains(m.Id) && m.Status != MediaStatus.Removed)
                 .OrderByDescending(a => a.CreatedDate);
             IEnumerable<ValueOption> wfSelectItems = null;
             if (cTIds.Any())
             {
                 wfSelectItems = cTIds.Select(a => new ValueOption { Value = a.Id.ToString(), Text = a.Name }).ToList();
-
-
-
             }
 
             if (wfSelectItems != null)

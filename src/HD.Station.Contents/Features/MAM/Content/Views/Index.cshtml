@@ -1,4 +1,8 @@
-﻿@{
+﻿@using System.Text.RegularExpressions
+@using HD.Station
+@inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot
+@inject ITheme Theme
+@{
     ViewBag.Title = Localizer["MAM"].Value;
     if (ViewBag.Layout != null && !string.IsNullOrEmpty(ViewBag.Layout))
     {
@@ -35,39 +39,19 @@
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
+    var isMobile = MobileDetector.IsMobileRequest(Context.Request);
+    var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
 }
 @{
-    var assembly = Assembly.GetEntryAssembly();
-    FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
-    var version = fvi.ProductVersion;
+    var assembly = Assembly.GetExecutingAssembly();
+    var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+    version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
+    var theme = Theme.Name ?? "toolkit-inverse";
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
-<script type="text/javascript" src="~/lib/asset/timecode.js"></script>
-<style>
-    @@media only screen and (max-width: 600px) {
-
-        #contentDetailForm .form-group {
-            width: 100% !important;
-        }
-    }
-
-    .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
-    .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-        bottom: 0;
-        cursor: pointer;
-        height: auto;
-        left: calc(100% - 43px);
-        position: absolute;
-        right: 0;
-        top: 4px;
-        width: 16px;
-    }
-    .has-error {
-        display : inline-block;
-    }
-
-</style>
+<link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
+<link rel="stylesheet" href="~/css/hd/content/content-history.css?@version" />
 
 <div class="container-vertical-flex" id="rootDiv">
     <div id="detailContainer" class="flex flex-0" style="display: block;">
@@ -89,7 +73,12 @@
                         }
                     </select>
                 }
+                <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs">@Localizer["History"]</a>
+                @if (wfButton)
+                {
+                    <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change Workflow"]</a>
+                }
             </div>
             <div class="panel-body p-l-0 p-r-0">
                 <div id="advanced-search-partial" class="" style="display:none">
@@ -159,8 +148,8 @@
     </div>
 </div>
 <div id="viewWorkflowWindow" class="modal fade col-lg-12" role="dialog" data-backdrop="true">
-    <div class="modal-dialog w-full">
-        <div class="modal-content col-md-12 col-lg-10 col-lg-offset-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h4 class="modal-title">@Localizer["View Workflow"]</h4>
@@ -263,6 +252,8 @@
 </div>
 <div id="contentHistoryModal" class="modal fade" role="dialog">
 
+</div>
+<div id="contentWorkflowModal" class="modal fade" role="dialog">
 </div>
 
 <span id="notification" style="display:none;"></span>
@@ -624,7 +615,7 @@
             $("#viewWfModal").load(url);
             $("#viewWfModal").height(window.innerHeight - 200);
             $("#viewWorkflowWindow").modal("show");
-
+            $(".k-animation-container").show();
             $("#viewWorkflowWindow .modal-header .modal-title").html("@Localizer["View Workflow"] - " + contentName);
         }
 
@@ -1525,6 +1516,37 @@
                 grid.hideColumn(gridColumnsHidden[c]);
             }
         }
+
+
+		function loadWfStates() {
+			var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow" })";
+			var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
+			var ids = [];
+			$(".wf-container").each(function () {
+				let that = this;
+				if (!that.innerHTML) {
+					let contentId = $(that).data("id");
+					ids.push(contentId);
+				}
+			})
+			if (ids.length > 0) {
+				$.ajax({
+					type: "POST",
+					global: false,
+					url: url,
+					data: { ids: ids, activityIds: activityIds },
+					success: function (data) {
+						if (Object.keys(data).length > 0) {
+							var template = kendo.template($("#wfStateTemplate").html());
+							for (let id in data) {
+								$(`.wf-container[data-id='${id}']`).html(template(data[id]));
+							}
+						}
+					}
+				});
+			}
+		}
+
         MAM.init({
             settings: {
                 selectFirstRow: false,
@@ -1615,9 +1637,13 @@
             gridBound: function (e) {
                 GridColumnHidding();
                 markjs();
-                if (window.mobileCheck() && !"@contentId") {
-                    $("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
-                }
+				console.log("dataBound mobileCheck", window.mobileCheck());
+				if (window.mobileCheck()) {
+					loadWfStates();
+					if (!"@contentId") {
+						$("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
+					}
+				}
                 $("#selectAllContent").unbind('change');
                 $("#selectAllContent").bind('change', function () {
                     var checked = $(this).is(':checked');
@@ -1722,34 +1748,57 @@
             }
         })
 
-
-        $("#logContent").click(function (e) {
+        $("#logContent, #showLogModal").click(function (e) {
             e.preventDefault();
             var item = MAM.getSelectedItem();
-            var id = item.Id;
-            var url = '@Url.Action("Content", "History", new { id = "Jid", layout = "Jlayout" })';
-            url = url.replace("Jid", id);
-            // if ('@contentLogModalView.ToString().ToLower()' === 'true') {
-            //     url = url.replace("Jlayout", "_ModalLayout");
-            //     $("#contentHistoryModal").empty();
-            //     $("#contentHistoryModal").load(url);
-            //     $("#contentHistoryModal").modal('show');
-            // } else {
-            //     url = url.replace("Jlayout", "");
-            //     var win = window.open(url);
-            //     win.focus();
-            // }
-            url = url.replace("Jlayout", "");
-            var win = window.open(url);
-            win.focus();
-        })
-
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
+            }
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("Content", "History", new { id = "Jid", layout = "Jlayout" })';
+                url = url.replace("Jid", id);
+                if ('@contentLogModalView.ToString().ToLower()' === 'true') {
+                    url = url.replace("Jlayout", "_ModalLayout");
+                    $("#contentHistoryModal").empty();
+                    $("#contentHistoryModal").load(url);
+                    $("#contentHistoryModal").modal('show');
+                } else {
+                    url = url.replace("Jlayout", "");
+                    var win = window.open(url);
+                    win.focus();
+                }
+            }
+        });
+        $("#workflowContent").click(function (e) {
+            console.log("Change active");
+            e.preventDefault();
+            var item = MAM.getSelectedItem();
+            var id = "";
+            if (item !== null && item !== undefined) {
+                id = item.Id;
+            }
+            else if ("@(Model.Content != null)" == "True") {
+                id = '@(Model.Content?.Id.ToString() ?? "")';
+            }
+            if (id != "") {
+                var url = '@Url.Action("ChangeWorkflow", "Content", new { contentId = "Jid" })';
+                url = url.replace("Jid", id);
+                $("#contentWorkflowModal").empty();
+                $("#contentWorkflowModal").load(url);
+                $("#contentWorkflowModal").modal('show');
+            }
+        });
         //Refresh grid when close workflow modal
         $("#viewWorkflowWindow").on('hidden.bs.modal', function () {
             var grid = $(".k-grid").data('kendoGrid');
             if (grid) {
                 grid.dataSource.read();
             }
+            $(".k-animation-container").hide();
         })
 
         var player = previewModal.GetPlayer();
@@ -1956,6 +2005,22 @@
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
     }
+	function activityStateToClass(state) {
+		switch (state) {
+			case 0:
+				return "badge-default";
+			case 1:
+				return "badge-primary";
+			case 2:
+				return "badge-warning";
+			case 3:
+				return "badge-success";
+			case 4:
+				return "badge-danger";
+			default:
+				return "badge-default";
+		}
+	}
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -1972,8 +2037,21 @@
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
             <p class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
+			<span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
     </div>
+</script>
+
+<script id="wfStateTemplate" type="text/x-kendo-template">
+	# for (var key in data) { var a = data[key]; #
+			<span title="#=a.UserName#" style="font-size: 11px;
+			display: flex;
+			align-items: center;
+			margin-right: 3px;
+			" class="badge badge-pill #=activityStateToClass(a.State)#">
+					#=a.Description#
+				</span>
+	# } #
 </script>
 
 <style>
