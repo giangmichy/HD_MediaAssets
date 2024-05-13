@@ -36,7 +36,7 @@ namespace HD.Station.Contents.Metadata
         => throw new NotImplementedException();
 
         public override Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode)
-            => throw new NotImplementedException();
+        { return Task.FromResult(OperationResult.Success); }
 
     }
 }
