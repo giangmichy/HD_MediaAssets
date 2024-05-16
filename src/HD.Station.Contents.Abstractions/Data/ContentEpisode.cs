@@ -9,7 +9,7 @@ using Newtonsoft.Json.Linq;
 namespace HD.Station.Contents.Data
 {
     [JsonObject]
-    public class ContentEpisode: Entity, IIdentifiable<Guid>, IIndexAccessible
+    public class ContentEpisode: Entity, IIdentifiable<Guid>, IIndexAccessible, ICloneable
     {
         public Guid Id { get; set; }
         public Guid? ContentSeriesId { get; set; }
@@ -44,5 +44,9 @@ namespace HD.Station.Contents.Data
 
         [JsonIgnore]
         public virtual Content Content { get; set; }
+
+        public object Clone() {
+            return this.MemberwiseClone();
+        }
     }
 }

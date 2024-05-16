@@ -19,6 +19,7 @@ using HD.Station.Notification.Assets;
 using HD.Station.Security;
 using HD.Station.Security.Data;
 using HD.Workflow;
+using HD.Workflow.Core;
 using HD.Workflow.Data;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,7 @@ namespace HD.Station.Contents.Manager
         private IProgrammeWorkflowStore _programmeWorkflowStore;
         private IWorkflowDiagramStore _workflowDiagramStore;
         private IWorkflowStore _workflowStore;
+        private IWorkflowService _workflowService;
         private IProgrammeStore _programmeStore;
         private IAssetTypeStore _assetTypeStore;
         private IContentStore _contentStore;
@@ -84,6 +86,7 @@ namespace HD.Station.Contents.Manager
             _programmeWorkflowStore = programmeWorkflowStore;
             _workflowDiagramStore = serviceProvider.GetService<IWorkflowDiagramStore>();
             _workflowStore = serviceProvider.GetService<IWorkflowStore>();
+            _workflowService = serviceProvider.GetService<IWorkflowService>();
             _programmeStore = programmeStore;
             _assetTypeStore = assetTypeStore;
             _contentStore = contentRepository;
@@ -190,7 +193,66 @@ namespace HD.Station.Contents.Manager
                 return (OperationResult.Failed(ex), null);
             }
         }
+        public async Task<OperationResult> CreateRangeAsync(IEnumerable<Content> contents, Guid diagramId)
+        {
+            try
+            {
+                foreach (var content in contents)
+                {
+                    var check = await PreCreateCheckAsync(content);
+                    if (!check.Succeeded)
+                    {
+                        return check;
+                    }
+                    content.CreatedDate = DateTime.Now;
+                    if (content.BroadcastDate == null)
+                    {
+                        content.BroadcastDate = content.CreatedDate.AddDays(1);
+                    }
+                    content.ModifiedUser = _currentUserAccessor.ClaimsPrincipal.GetName();
+                    content.CreatedUser = content.CreatedUser ?? (_currentUserAccessor.ClaimsPrincipal.Identity.IsAuthenticated ? _currentUserAccessor.ClaimsPrincipal.GetName() : content.CreatedUser);
 
+                    // check if OU not found or disabled
+                    if (content.OUId.HasValue && content.OUId.Value != Guid.Empty && _securityGroupStore != null)
+                    {
+                        var ou = await _securityGroupStore.GetByIdAsync(content.OUId.Value);
+                        if (ou == null || ou.Disabled)
+                        {
+                            content.OUId = null;
+                        }
+                    }
+
+                    // if OU is null, set OU = content.CreatedUser's OU
+                    if (!content.OUId.HasValue || content.OUId.Value == Guid.Empty)
+                    {
+                        var orgUnit = await GetManagedOUIdAsync(content.CreatedUser);
+                        if (!string.IsNullOrEmpty(orgUnit) && Guid.TryParse(orgUnit, out Guid OrgUnitId))
+                        {
+                            content.OUId = OrgUnitId;
+                        }
+                    }
+
+                    var authorized = await AuthorizeAsync(content, ContentOperations.Create);
+                    if (!authorized.Succeeded)
+                    {
+                        return authorized;
+                    }                    
+                }
+                var state = await _contentStore.AddRagneAsync(contents);
+                foreach (var content in contents)
+                {
+                    var x = await _workflowService.WorkflowAttachAsync(content.Id, diagramId);
+                }
+                if (state.Succeeded)
+                {
+                }
+                return state;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
         public override Task<(OperationResult State, Content EditItem)> AddAsync(Content model)
             => throw new NotImplementedException("Use CreateAsync instead");
 
@@ -1004,7 +1066,6 @@ namespace HD.Station.Contents.Manager
             return progs.Any();
 
         }
-
 
     }
 }

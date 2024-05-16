@@ -3292,6 +3292,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission(nameof(Create))]
         public async Task<IActionResult> CloneContentAsync(Guid contentId)
         {
+            ViewData["PathBase"] = $"{Request.PathBase}";
             var content = new Content();
             try
             {
@@ -3315,166 +3316,168 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
         [Permission(nameof(Create))]
         [HttpPost]
-        public async Task<IActionResult> CloneContentAsync(string data, string formData, Guid contentId, [FromServices] IMetadataProvider metadataProvider, [FromServices] AssetManager assetManager, [FromServices] IAssetLocatorStore assetLocatorStore)
+        public async Task<IActionResult> CloneContentAsync(Guid contentId, string prefix, int from, int to
+        , [FromServices] AssetManager assetManager, [FromServices] IAssetLocatorStore assetLocatorStore, [FromServices] IWorkflowDiagramStore diagramStore)
         {
 
             var listRerort = new List<ContentClone>();
-            var message = "";
-
             try
             {
-                var contentClones = JsonConvert.DeserializeObject<List<ContentClone>>(data);
-                var objectProperties = JsonConvert.DeserializeObject<List<dynamic>>(formData);
                 var itemForm = new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>();
-
-
-                foreach (JToken jToken in objectProperties)
-                {
-                    itemForm.Add(jToken["name"].ToString(), jToken["value"].ToString());
-
-                }
-                var formCol = new FormCollection(itemForm);
-
-                Guid.TryParse(formCol["ProgrammeId"], out var ProgrammeId);
+                var contentData = (await _contentManager.QueryAsync()).Where(c => c.Id == contentId).AsNoTracking().FirstOrDefault();
+                var diagram = await diagramStore.GetWorkflowDiagramByExternalIdAsync(contentId);            
+                var ProgrammeId = contentData?.ProgrammeId ?? Guid.Empty;
                 var authorize = await _contentManager.CheckCreatePermission(new Content { ProgrammeId = ProgrammeId });
                 authorize.ThrowIfNotSuccess();
-
                 var contents = new List<Content>();
 
-                var content = new Content();
                 var (state, result) = await _contentManager.ReadByIdAsync(contentId);
                 _logger.LogWarning("Content" + JsonConvert.SerializeObject(result));
-
                 if (state.Succeeded)
                 {
-                    if (result != null)
+                    if (result != null && contentData != null)
                     {
-                        contents = contentClones.AsEnumerable().Select(m => new Data.Content
+                        var name = contentData.Name;
+                        var titleVI = contentData["TitleVI"]?.ToString();
+                        var titleVIVOD = contentData.Episode?["TitleVI"]?.ToString();
+                        var titleENVOD = contentData.Episode?["TitleEN"]?.ToString();
+                        var pro = JsonConvert.SerializeObject(contentData.Properties)??"";
+                        var removeProperties = _contentOptionsSnapshot.Value.ContentClone?.RemoveProperties?.ToList() ?? new List<string>();
+                        contentData.Id = Guid.Empty;
+                        contentData.Code = null;
+                        contentData.Programme = null;
+                        contentData.CreatedDate = DateTimeOffset.Now;
+                        var contentMaterial = new ContentMaterialModel(contentData);
+                        contentMaterial.MaterialStatus = _contentOptionsSnapshot.Value.DefaultMaterialStatus;
+                        contentMaterial.MaterialStatusLastModified = DateTimeOffset.Now;
+                        contentMaterial.MaterialStatusModifiedUser = contentData.CreatedUser;
+                        contentData.Properties = contentMaterial.Properties;
+                        for (var i = from; i <= to; i++)
                         {
-                            Name = m.Name,
-                            Duration = result.Duration,
-                            ContentTypeId = result.ContentTypeId,
-                            ProgrammeId = result.ProgrammeId,
-                            OUId = result.OUId,
-                            Description = result.Description,
-                            ContentSubjects = result.ContentSubjects,
-                            Episode = (result.Episode != null) ? result.Episode : new ContentEpisode(),
-                            OTT = (result.OTT != null) ? result.OTT : new OTT(),
-                            SerializedProperties = result.SerializedProperties
+                            var content = (Content) contentData.Clone();
+                            content.Id = Guid.NewGuid();
 
-
-                        }).ToList();
-
+                            content.Properties = JsonConvert.DeserializeObject<JObject>(pro) ?? new JObject();
+                            if (contentData.Episode != null)
+                            {
+                                content.Episode =(ContentEpisode) contentData.Episode.Clone();
+                                content.Episode.Id = content.Id;
+                            }
+                            content.Name = name + " " + prefix + " " + (i.ToString().Length >= 2 ? i.ToString() : "0" + i.ToString());
+                            if (titleVI != null)
+                            {
+                                var title = titleVI + " " + prefix + " " + (i.ToString().Length >= 2 ? i.ToString() : "0" + i.ToString());
+                                //content.SetProperty(title, "TitleVI");
+                                content["TitleVI"] = title;
+                            }                          
+                            if(titleENVOD != null)
+                            {
+                                var titleVOD = titleENVOD + " " + prefix + " " + (i.ToString().Length >= 2 ? i.ToString() : "0" + i.ToString());
+                                content.Episode.TitleEN = titleVOD;
+                            }
+                            if (titleVIVOD != null)
+                            {
+                                var titleVOD = titleVIVOD + " " + prefix + " " + (i.ToString().Length >= 2 ? i.ToString() : "0" + i.ToString());
+                                content.Episode.TitleVI = titleVOD;
+                            }
+                            content.SetProperty(i, "EpisodeNumber");
+                            if (removeProperties.Count > 0)
+                            {
+                                foreach (var item in removeProperties)
+                                {
+                                    if (content.Properties.ContainsKey(item))
+                                    {
+                                        content.SetProperty("", item);
+                                    }
+                                }
+                            }
+                            contents.Add(content);
+                        }                    
+                        var rs = await _contentManager.CreateRangeAsync(contents, diagram.Id);
 
 
                         foreach (var item in contents)
                         {
-
-
+                            var message = "";
                             try
                             {
-                                var metadataName = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == result.ContentTypeId).Key ?? "MAM.Content";
-                                _logger.LogWarning("item" + JsonConvert.SerializeObject(item));
-                                _logger.LogWarning("formCol" + JsonConvert.SerializeObject(formCol));
-                                var itemClone = await metadataProvider.SaveAsync<Content, Guid>(metadataName, item, formCol, ComponentModel.FormMode.Create);
-                                _logger.LogWarning("Content cloned" + JsonConvert.SerializeObject(itemClone));
+                                List<Asset> listAssetActive = new List<Asset>();
 
-                                message += "----Clone asset:";
-                                if (itemClone != null)
+                                if (Options.ContentClone.AssetTypeIds != null)
                                 {
-                                    List<Asset> listAssetActive = new List<Asset>();
 
-                                    if (Options.ContentClone.AssetTypeIds != null)
+                                    foreach (var typeId in Options.ContentClone.AssetTypeIds)
                                     {
+                                        var (stateAsset, assetModel) = await assetManager.GetActivatedAsset(result.Id, typeId, null);
 
-                                        foreach (var typeId in Options.ContentClone.AssetTypeIds)
+
+
+                                        ICollection<AssetLocator> assetLocators = new List<AssetLocator>();
+                                        if (stateAsset.Succeeded)
                                         {
-                                            var (stateAsset, assetModel) = await assetManager.GetActivatedAsset(result.Id, typeId, null);
-
-
-
-                                            ICollection<AssetLocator> assetLocators = new List<AssetLocator>();
-                                            if (stateAsset.Succeeded)
+                                            if (assetModel != null)
                                             {
-                                                if (assetModel != null)
+
+                                                var asset = new Asset
                                                 {
 
-                                                    var asset = new Asset
+                                                    Name = assetModel.Name,
+                                                    ContentId = item.Id,
+                                                    AssetTypeId = assetModel.AssetTypeId,
+                                                    PackageSize = assetModel.PackageSize,
+                                                    UploadedDate = assetModel.UploadedDate,
+                                                    FileName = assetModel.FileName,
+                                                    Status = assetModel.Status,
+                                                    OriginFileName = assetModel.OriginFileName,
+                                                    MimeType = assetModel.MimeType,
+                                                    ReferenceAssetId = (assetModel.ReferenceAssetId != null) ? assetModel.ReferenceAssetId : assetModel.Id,
+                                                    ReferenceType = ReferenceType.ProductLink
+                                                };
+
+                                                try
+                                                {
+                                                    var (stateAssetClone, assetClone) = await _assetStore.AddAsync(asset);
+
+                                                    if (stateAssetClone.Succeeded && assetClone != null)
                                                     {
 
-                                                        Name = assetModel.Name,
-                                                        ContentId = itemClone.Id,
-                                                        AssetTypeId = assetModel.AssetTypeId,
-                                                        PackageSize = assetModel.PackageSize,
-                                                        UploadedDate = assetModel.UploadedDate,
-                                                        FileName = assetModel.FileName,
-                                                        Status = assetModel.Status,
-                                                        OriginFileName = assetModel.OriginFileName,
-                                                        MimeType = assetModel.MimeType,
-                                                        ReferenceAssetId = (assetModel.ReferenceAssetId != null) ? assetModel.ReferenceAssetId : assetModel.Id,
-                                                        ReferenceType = ReferenceType.ProductLink
-
-
-
-                                                    };
-
-
-
-
-                                                    try
-                                                    {
-                                                        var (stateAssetClone, assetClone) = await _assetStore.AddAsync(asset);
-
-                                                        if (stateAssetClone.Succeeded && assetClone != null)
+                                                        foreach (var al in assetModel.AssetLocators)
                                                         {
-
-
-                                                            foreach (var al in assetModel.AssetLocators)
+                                                            if (al.StorageLocation != null)
                                                             {
-                                                                if (al.StorageLocation != null)
+                                                                var assetLocator = new AssetLocator
                                                                 {
-                                                                    var assetLocator = new AssetLocator
-                                                                    {
-                                                                        AssetId = assetClone.Id,
-                                                                        ContainerMimeType = al.MimeType,
-                                                                        StorageLocationId = al.StorageLocation.Id,
-                                                                        Path = assetClone.FileName
-                                                                    };
-                                                                    var (stateLocator, addLocator) = await assetLocatorStore.AddAsync(assetLocator);
-                                                                    if (stateLocator.Succeeded && addLocator != null)
-                                                                    {
-                                                                        message += "---updated (" + addLocator.StorageLocationId + ") Locator success";
-                                                                    }
-
+                                                                    AssetId = assetClone.Id,
+                                                                    ContainerMimeType = al.MimeType,
+                                                                    StorageLocationId = al.StorageLocation.Id,
+                                                                    Path = assetClone.FileName
+                                                                };
+                                                                var (stateLocator, addLocator) = await assetLocatorStore.AddAsync(assetLocator);
+                                                                if (stateLocator.Succeeded && addLocator != null)
+                                                                {
+                                                                    message += "---updated (" + addLocator.StorageLocationId + ") Locator success";
                                                                 }
+
                                                             }
-
-
-
-                                                            var resultAsset = await _assetStore.GetByIdAsync(assetClone.Id);
-
-                                                            var activeAsset = await _assetStore.ActiveAssetAsync(resultAsset);
-                                                            // var (stateAsset2, assetModel2) = await assetManager.GetActivatedAsset(itemClone.Id, typeId, null);
-
-                                                            message += "succeed:" + assetClone.Name;
                                                         }
-                                                    }
-                                                    catch (Exception ex)
-                                                    {
-                                                        message += "error: " + ex.Message;
-                                                    }
 
+                                                        var resultAsset = await _assetStore.GetByIdAsync(assetClone.Id);
 
+                                                        var activeAsset = await _assetStore.ActiveAssetAsync(resultAsset);
+                                                        message += "succeed:" + assetClone.Name;
+                                                    }
                                                 }
+                                                catch (Exception ex)
+                                                {
+                                                    message += "error: " + ex.Message;
+                                                }
+
 
                                             }
 
-
                                         }
                                     }
-
                                 }
-
 
                                 var report = new ContentClone()
                                 {
@@ -3498,7 +3501,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 };
                                 listRerort.Add(report);
                             }
-
                         }
                     }
                 }
@@ -3515,10 +3517,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 };
                 listRerort.Add(report);
             }
-
-
-
-
             return Json(listRerort);
         }
         public class ContentClone

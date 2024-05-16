@@ -61,6 +61,7 @@ namespace HD.Station.Contents
         public bool Enabled { get; set; }
         public string Prefix { get; set; }
         public Guid[] AssetTypeIds { get; set; }
+        public string[] RemoveProperties { get; set; }
     }
 
 

@@ -1,24 +1,13 @@
 ﻿@{
     Layout = null;
+    var pathBase = ViewData["PathBase"];
 }
 @model Content
-
 
 <div class="">
     <h4> @Localizer["Orgin title"]:<strong>@Model.Name</strong> </h4>
     @{
-        var index = Model.Name.LastIndexOf("_");
-        if (index < 0)
-        {
-                                <input color="red" id="originTitle" class="form-control" value="@Model.Name" type="text" />
-        }
-        else
-        {
-                                <input color="red" id="originTitle" class="form-control" value=" @Model.Name.Substring(0, index)" type="text" />
-
-
-        }
-
+        <input color="red" id="prefixEpisode" class="form-control" type="text" placeholder="Episode" />
     }
 
     <h5>@Localizer["Orgin code"]: @Model.Code</h5>
@@ -69,8 +58,8 @@
         var id = 0;
         let defineCode = "@Model.Code";
         console.log("from" + from + "to: " + to);
-
-        var originTile = $("#originTitle").val();
+        var prefix = $("#prefixEpisode").val();
+        var originTile = "@Html.Raw(Model.Name)";
 
         for (var esp = parseInt(from); esp <= parseInt(to); esp++) {
             id++;
@@ -79,7 +68,7 @@
             if (esp < 10) {
                 espStr = "0" + espStr;
             }
-            var cloneTitle = originTile + espStr;
+            var cloneTitle = `${originTile} ${prefix} ${espStr}`;
             var item = new Content(id, cloneTitle, esp, 0, "");
             cloneContents.push(item)
         }
@@ -95,12 +84,11 @@
     });
 
 
-    $("#previewCloneContent").click(function() {
+    $("#previewCloneContent").click(function() {      
         let from = $("#fromValue").val();
         let to = $("#toValue").val();
-
         let distance = to - from;
-
+        console.log("prefix", $("#prefixEpisode").val());
         if (distance < 0) { alert('@Localizer["Input invalid !"]') }
         else {
             if (distance > 100) {
@@ -117,8 +105,6 @@
                 grid.refresh();
             }
         }
-
-
     })
 
 
@@ -126,24 +112,20 @@
 
 
         ajax_sendding = true;
-        $('#loadding').show();
-
-        var grid = $("#gridCloneContent").data("kendoGrid");
-
-        var data = grid.dataSource.data();
-
-        console.log("Kendo grid");
-        gridData = data.filter(m => m.Name);
-        var formData = $("#contentDetailForm").serializeArray();
-
-        var workflow = $("#Workflow").val();
-        formData.push({ name: "Workflow", value: workflow })
-        console.log(formData);
-        console.log(gridData);
-
-        $.when(sendData(gridData, formData)).done(function(resp1) {
-
-            console.log(resp1);
+        $('#loadding').show();     
+        $.when(sendData()).done(function(resp1) {
+            console.log("done clone");
+            $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + "@Model.Id", function () {
+                $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
+            });
+            var grid = $(".k-grid").data('kendoGrid');
+            if (grid) {
+                if ("@Model.Id") {
+                    grid.options.settings.dataItemId = "@Model.Id";
+                    grid.options.settings.loadDetails = true;
+                }
+                grid.dataSource.read();
+            }
         });
 
 
@@ -151,11 +133,15 @@
     })
 
 
-    function sendData(gridData, formData) {
+    function sendData() {
+        let from = $("#fromValue").val();
+        let to = $("#toValue").val();
+        var prefix = $("#prefixEpisode").val();
+
         return $.ajax({
             type: "POST",
             url: "MAM/Content/CloneContent",
-            data: { data: JSON.stringify(gridData), formdata: JSON.stringify(formData), contentId: '@Model.Id' },
+            data: {contentId: '@Model.Id', prefix: prefix, from: from, to: to },
             success: function(data) {
                 console.log(data);
                 var grid = $("#gridCloneContent").data("kendoGrid");
@@ -206,13 +192,13 @@
             height: 450,
             columns: [
                 { field: "ID", title: "ID", width: 10, editable: false },
-                { field: "Name", title: '@Localizer["Name"]', width: 120 },
+                { field: "Name", title: '@Localizer["Name"]', width: 120, editable: false},
                 { field: "Espisode", title: '@Localizer["Espisode"]', width: 20, editable: false },
                 { field: "Validate", title:'@Localizer["Status"]', width: 40, template: "<p> #if(Validate==0){#<span style='text-transform: uppercase'>Empty</span>#}else if(Validate==1){# <span style='color:green;text-transform: uppercase;'>Succeeded</span>#}else{# <span style='color:red;text-transform: uppercase;'>Failed</span>#}#" },
                 { field: "Message", width: 120, template: "<strong><i>#: Message # </i></strong>", editable: false },
                 //{ command: { text: '@Localizer["Remove"]', click: removeRow }, title: " ", width: "180px" }
             ],
-            editable: true
+            editable: false
         });
 
 

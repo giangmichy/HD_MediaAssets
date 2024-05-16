@@ -242,7 +242,21 @@ namespace HD.Station.Contents.SqlServer.Stores
                 return (OperationResult.Failed(ex), null);
             }
         }
+        public async Task<OperationResult> AddRagneAsync(IEnumerable<Content> entities)
+        {
+            try
+            {
+                await DbContext.AddRangeAsync(entities);
+                var result = await DbContext.SaveChangesAsync();
+              
+                return OperationResult.Success;
 
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex, ex.Message);
+            }
+        }
 
         public async override Task<OperationResult> UpdateAsync(Content entity)
         {

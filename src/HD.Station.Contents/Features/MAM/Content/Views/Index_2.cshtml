@@ -533,7 +533,6 @@
         this.ActivityId = activityId;
     }
     function TaskStateFormatter(data, key) {
-        console.log('Data of formatter', data);
         var properties = JSON.parse(data.SerializedProperties);
         var value = properties[key];
         if (value != undefined && value != null) {
@@ -1709,10 +1708,8 @@
                             }
                         }
                     } else {
-                        //console.log(`${item.FieldName} - Column obj unavailable in this source`);
                         var obj;
                         if (item.ContentField) {
-                            //console.log(`${item.FieldName} - is content field`);
                             //Thêm cột theo mặc định
                             obj = {
                                 field: item.FieldName,
@@ -1733,7 +1730,6 @@
                                 obj.template = item.Formatter;
                             }
                         } else {
-                            //console.log(`${item.FieldName} - is property field`);
                             //Thêm cột theo format property
                             var formatter = item.Formatter || 'RenderExtendDefault';
                             if (typeof window[formatter] !== "function") {

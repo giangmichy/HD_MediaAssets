@@ -11,7 +11,7 @@ using Newtonsoft.Json.Linq;
 namespace HD.Station.Contents.Data
 {
     [JsonObject]
-    public partial class Content : Entity, IIdentifiable<Guid>
+    public partial class Content : Entity, IIdentifiable<Guid>, ICloneable
     {
         public Content()
         {
@@ -70,6 +70,9 @@ namespace HD.Station.Contents.Data
             }
         }
 
+        public object Clone() {
+            return this.MemberwiseClone();
+        }
     }
 
     public partial class Content
