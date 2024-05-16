@@ -3054,10 +3054,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                     }
                                 }
                             }
+                           
                             return c;
                         });
-
-
                     }
                     catch (Exception ex)
                     {
@@ -3653,8 +3652,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 };
                 if (id != Guid.Empty)
                 {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
-
+                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null
                         && (editAuthorization).Succeeded;
@@ -3819,7 +3817,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 };
                 if (id != Guid.Empty)
                 {
-                    var content = await store.GetByIdAsync(id.Value);
+                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
 
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null
@@ -3984,8 +3982,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 };
                 if (id != Guid.Empty)
                 {
-                    var content = await store.QueryContentOnly().FirstOrDefaultAsync(c => c.Id == id);
-
+                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null
                         && (editAuthorization).Succeeded;
@@ -4141,7 +4138,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var result = await _contentManager.UpdateAsync(content);
                     if (result.Succeeded)
                     {
-                        var wfState = await _workflowService.WorkflowChangeAsync(model.Id, Guid.Parse(workflowId));
+                        var wfState = await _workflowService.WorkflowChangeAsync(model.Id, Guid.Parse(workflowId));                       
                         await contentLogStore.AddAsync(new ContentLog
                         {
                             ContentId = model.Id,
@@ -4149,7 +4146,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Description = $"{_localizer[wfState?.State.ToString()??"Null state"]} - {wfState?.Message??""}",
                             User = User.GetName(),
                             CreatedDate = DateTimeOffset.Now
-                        });
+                        });                
                         return Json(new UpdateContentJsonResult()
                         {
                             Id = content.Id,

@@ -73,7 +73,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                                                                                                                            <!option @selected value="@option.Value">@option.Text</!option>
+                                                                                                                                                            <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -102,10 +102,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                                <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                                    <span class="k-icon k-i-file-excel"></span>
-                                    @Localizer["Export to excel"]
-                                </button>
+                                                <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                                                    <span class="k-icon k-i-file-excel"></span>
+                                                    @Localizer["Export to excel"]
+                                                </button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -239,9 +239,9 @@
         {
             foreach (var template in templates)
             {
-                            <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                                <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                            </li>
+                                            <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                                                <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                                            </li>
             }
         }
     }
@@ -306,6 +306,10 @@
 <script type="text/x-kendo-template" id="contentExtendInfoTemplate">
     <div style="line-height:24px;" class="alert-#:ClassColor#" title="#:Title#">
         <span class="icon icon-#:Icon#"></span>
+    </div>
+</script>
+<script type="text/x-kendo-template" id="contentWorkflowState">
+    <div id="ac-#:ActivityId#-cid-#:ContentId#">
     </div>
 </script>
 <script id="checkboxTemplate" type="text/x-kendo-template">
@@ -518,12 +522,18 @@
         }
     }
     var taskStateDic = @Html.Raw(Json.Serialize(EnumUtil.GetValues(typeof(TaskState)).ToDictionary(a => a.DisplayValue(), a => Localizer[a.DisplayValue()].Value)));
+    var taskStateIntDic = @Html.Raw(Json.Serialize(EnumUtil.GetValues(typeof(TaskState)).ToDictionary(a => a.IntValue().ToString(), a => Localizer[a.DisplayValue()].Value)));
     function TaskStateObj(title, classColor, icon) {
         this.ClassColor = classColor;
         this.Title = title;
         this.Icon = icon;
     }
+    function WfNode(contentId, activityId) {
+        this.ContentId = contentId;
+        this.ActivityId = activityId;
+    }
     function TaskStateFormatter(data, key) {
+        console.log('Data of formatter', data);
         var properties = JSON.parse(data.SerializedProperties);
         var value = properties[key];
         if (value != undefined && value != null) {
@@ -565,6 +575,12 @@
         } else {
             return "";
         }
+    }
+    function TaskStateColumn(data, key){
+        var template = kendo.template($("#contentWorkflowState").html());
+        var item = new WfNode(data.Id, key);
+        var element = template(item);
+        return element;
     }
     require(["jquery", 'lib/module/MAMKplus.js?@version', "previewAndApprove", 'markjs/dist/mark'], function ($, MAM, previewModal, Mark) {
 
@@ -1693,10 +1709,10 @@
                             }
                         }
                     } else {
-                        console.log(`${item.FieldName} - Column obj unavailable in this source`);
+                        //console.log(`${item.FieldName} - Column obj unavailable in this source`);
                         var obj;
                         if (item.ContentField) {
-                            console.log(`${item.FieldName} - is content field`);
+                            //console.log(`${item.FieldName} - is content field`);
                             //Thêm cột theo mặc định
                             obj = {
                                 field: item.FieldName,
@@ -1717,7 +1733,7 @@
                                 obj.template = item.Formatter;
                             }
                         } else {
-                            console.log(`${item.FieldName} - is property field`);
+                            //console.log(`${item.FieldName} - is property field`);
                             //Thêm cột theo format property
                             var formatter = item.Formatter || 'RenderExtendDefault';
                             if (typeof window[formatter] !== "function") {
@@ -1779,14 +1795,72 @@
             gridColumns = gridColumns.sort((a, b) => parseInt(a.order) - parseInt(b.order));
         }
         function GridColumnHidding() {
-            console.log(gridColumnsHidden);
             var grid = $("#asset-grid").data('kendoGrid');
             for (c in gridColumnsHidden) {
                 grid.hideColumn(gridColumnsHidden[c]);
             }
         }
-
-		function loadWfStates() {
+        function loadWfStates() {
+            var ids = [];
+            var activityIds = [];
+            var dataK = $("#asset-grid").data('kendoGrid').dataSource.data();
+            if(dataK != null || dataK != undefined){
+                var ids = dataK.map(c => c.Id);
+            }
+            var activityColumn = contentColumns.filter(c => c.Formatter == "TaskStateColumn");
+            if (activityColumn != undefined) {
+                activityIds = activityColumn.map(a => a.FieldName);
+            }
+            var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow" })";
+            if (ids.length > 0) {
+                $.ajax({
+                    type: "POST",
+                    global: false,
+                    url: url,
+                    data: { ids: ids, activityIds: activityIds },
+                    success: function (data) {
+                        if (Object.keys(data).length > 0) {
+                            for (let content in data) {
+                                for (let key in data[content]) {
+                                    var acti = data[content][key];
+                                    var value = acti.State;
+                                    if (value != undefined && value != null) {
+                                        var element = "";
+                                        var item = new TaskStateObj("Empty", "", "")
+                                        var template = kendo.template($("#contentExtendInfoTemplate").html());
+                                        switch (value.toString()) {
+                                            case '@Html.Raw(TaskState.Empty.IntValue())': {
+                                                item = new TaskStateObj(taskStateIntDic[value], "", "");
+                                            }
+                                                break;
+                                            case '@Html.Raw(TaskState.Failed.IntValue())': {
+                                                item = new TaskStateObj(taskStateIntDic[value], "danger", "cancel");
+                                            }
+                                                break;
+                                            case '@Html.Raw(TaskState.Pending.IntValue())': {
+                                                 item = new TaskStateObj(taskStateIntDic[value], "info", "dot-3");
+                                            }
+                                                break;
+                                            case '@Html.Raw(TaskState.Processing.IntValue())': {
+                                                 item = new TaskStateObj(taskStateIntDic[value], "warning", "dot-3");
+                                            }
+                                                break;
+                                            case '@Html.Raw(TaskState.Succeeded.IntValue())': {
+                                                item = new TaskStateObj(taskStateIntDic[value], "success", "check");
+                                            }
+                                                break;
+                                        }
+                                        $(`#ac-${acti.ActivityId}-cid-${content}`).html(template(item));
+                                        
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        function loadWfStatesMobile() {
 			var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow"})";
 			var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
 			var ids = [];
@@ -1909,11 +1983,14 @@
                 markjs();
 				console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {
-					loadWfStates();
-					if (!"@contentId") {
-						$("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
-					}
-				}
+                    loadWfStatesMobile();
+                    if (!"@contentId") {
+                        $("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
+                    }
+                }
+                else {
+                    loadWfStates();
+                }
                 $("#selectAllContent").unbind('change');
                 $("#selectAllContent").bind('change', function () {
                     var checked = $(this).is(':checked');

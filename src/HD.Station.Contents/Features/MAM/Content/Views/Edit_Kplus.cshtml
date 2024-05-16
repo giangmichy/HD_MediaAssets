@@ -156,7 +156,7 @@
         var elementSelect = (metadataName === "MAM.Content") ? "Episode.CollectionId" : "Episode.ContainerId";
 
         //fill data when change CollectionId(Mam.Content) or ContainerId(MAM.ContentCollection)
-        $('select[name="' + 'Episode.CollectionId' + '"]').change(function () {
+        $('select[name="' + elementSelect + '"]').change(function () {
             $.ajax({
                 type: "Get",
                 url: "MAM/Content/GetContentById",
@@ -200,7 +200,7 @@
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
                     var description = $("#Description");
-                    if (nameAttr == "Summary_VI" && (description.val() == "" || description.val() == null)) {
+                    if (metadataName == "MAM.Content" && nameAttr == "Summary_VI" && description.attr("auto-data") == "true" && (description.val() == "" || description.val() == null)) {
                         description.val(data[attr]);
                     }
                     if ($('#' + nameAttr).length) {
