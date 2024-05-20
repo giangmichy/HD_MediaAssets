@@ -6,9 +6,9 @@
 
 <div class="">
     <h4> @Localizer["Orgin title"]:<strong>@Model.Name</strong> </h4>
-    @{
-        <input color="red" id="prefixEpisode" class="form-control" type="text" placeholder="Episode" />
-    }
+    @* @{
+                                <input color="red" id="prefixEpisode" class="form-control" type="text" placeholder="Episode" />
+    } *@
 
     <h5>@Localizer["Orgin code"]: @Model.Code</h5>
     <h1 id="loadding" style="display: none;position: absolute;top: 50%;left: 50%; margin: -25px 0 0 -25px;z-index:100">
@@ -29,7 +29,9 @@
             </div>
             <button id="previewCloneContent" class="btn btn-info btn-sm"><i class="icon icon-retweet"></i> @Localizer["Preview"]</button>
             <button id="cloneContentButton" disabled class="btn btn-primary btn-sm"><i class="icon icon-export"></i>@Localizer["Clone"]</button>
-
+            <div class="form-group pull-right">
+                <h4 id="countClone"></h4>
+            </div>
         </form>
 
     </div>
@@ -46,8 +48,8 @@
             this.ID = ID;
             this.Name = Name;
             this.Espisode = Espisode,
-                this.Validate = Validate,
-                this.Message = Message
+            this.Validate = Validate,
+            this.Message = Message
         }
 
     }
@@ -57,10 +59,15 @@
         cloneContents = [];
         var id = 0;
         let defineCode = "@Model.Code";
-        console.log("from" + from + "to: " + to);
-        var prefix = $("#prefixEpisode").val();
-        var originTile = "@Html.Raw(Model.Name)";
 
+        
+        var originTile = "@Html.Raw(Model.Name)";
+        var matches = originTile.match(/\d+$/);
+        if(matches != null){
+            var index = originTile.lastIndexOf(matches);
+            originTile = originTile.substring(0, index);
+        }
+       
         for (var esp = parseInt(from); esp <= parseInt(to); esp++) {
             id++;
             console.log("index");
@@ -68,7 +75,7 @@
             if (esp < 10) {
                 espStr = "0" + espStr;
             }
-            var cloneTitle = `${originTile} ${prefix} ${espStr}`;
+            var cloneTitle = `${originTile}${espStr}`;
             var item = new Content(id, cloneTitle, esp, 0, "");
             cloneContents.push(item)
         }
@@ -84,12 +91,11 @@
     });
 
 
-    $("#previewCloneContent").click(function() {      
+    $("#previewCloneContent").click(function() {
         let from = $("#fromValue").val();
         let to = $("#toValue").val();
         let distance = to - from;
-        console.log("prefix", $("#prefixEpisode").val());
-        if (distance < 0) { alert('@Localizer["Input invalid !"]') }
+        if (distance < 0 || from == "" || to == "") { alert('@Localizer["Input invalid !"]') }
         else {
             if (distance > 100) {
                 $("#toValue").val(parseInt(from) + 100);
@@ -100,8 +106,6 @@
                 console.log(cloneContents);
                 var grid = $("#gridCloneContent").data("kendoGrid");
                 grid.setDataSource(cloneContents);
-                grid.dataSource.pageSize(20);
-                grid.dataSource.page(1);
                 grid.refresh();
             }
         }
@@ -109,12 +113,39 @@
 
 
     $("#cloneContentButton").click(function() {
-
-
+        var modal = $("#contentCloneModal").parent().closest(".modal-content");
+        modal.find("input").attr("disabled", true);
+        modal.find("button").attr("disabled", true);
+        $.blockUI();
         ajax_sendding = true;
-        $('#loadding').show();     
-        $.when(sendData()).done(function(resp1) {
-            console.log("done clone");
+        $('#loadding').show();
+
+        let to = Number($("#toValue").val());
+        let from = Number($("#fromValue").val());
+        let distance = to - from;       
+        $("#countClone").text('@Localizer["Item"]: ' + '0/' + cloneContents.length);
+
+        console.log('Clone content');
+        $.when(sendData(from)).done(function (resp1) {
+            console.log("done clone");           
+        });
+
+    })
+
+
+    function sendData(index) {
+        var to = Number($("#toValue").val());
+        var from = Number($("#fromValue").val());
+        if (index > to) {
+            var modal = $("#contentCloneModal").parent().closest(".modal-content");
+            modal.find("input").removeAttr("disabled");
+            modal.find("button").removeAttr("disabled");
+            $('#loadding').hide();
+            $.unblockUI();
+            if (notification && typeof (notification.show) != "undefined") {
+                notification.show(`@Localizer["Completed"]`);
+            }
+            //load grid
             $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + "@Model.Id", function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
@@ -126,39 +157,37 @@
                 }
                 grid.dataSource.read();
             }
-        });
-
-
-
-    })
-
-
-    function sendData() {
-        let from = $("#fromValue").val();
-        let to = $("#toValue").val();
-        var prefix = $("#prefixEpisode").val();
-
+            return false;
+        }       
         return $.ajax({
             type: "POST",
             url: "MAM/Content/CloneContent",
-            data: {contentId: '@Model.Id', prefix: prefix, from: from, to: to },
+            data: {contentId: '@Model.Id', episode: index },
             success: function(data) {
                 console.log(data);
-                var grid = $("#gridCloneContent").data("kendoGrid");
-                grid.setDataSource(data);
-                grid.dataSource.pageSize(20);
-                grid.dataSource.page(1);
-                grid.refresh();
-
+                var grid = $("#gridCloneContent").data("kendoGrid");             
+                var validate = $("#vl-" + data.Episode);
+                var message = $("#mss-" + data.Episode);
+                if (data.Validate == 0) {
+                    html = "<span style='text-transform: uppercase'>Empty</span>";
+                }
+                else if (data.Validate == 1) {
+                    html = "<span style='color:green;text-transform: uppercase;'>Succeeded</span>";
+                }
+                else {
+                    html = "<span style='color:red;text-transform: uppercase;'>Failed</span>";
+                }
+                validate.html(html);
+                message.html(data.Message);
+                sendData(index + 1);
             },
             error: function(XMLHttpRequest, textStatus, errorThrown) {
                 alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
             },
             timeout: 3000 * 100000 // sets timeout to 3 seconds
         }).always(function() {
-            ajax_sendding = false;
-            $('#loadding').hide();
-        });;
+            $("#countClone").text('@Localizer["Item"]: ' + (index - from + 1) + '/' + cloneContents.length);
+        });     
     }
 
 
@@ -179,23 +208,19 @@
 
                 },
                 sort: { field: "Espisode", dir: "desc" },
-                pageSize: 20
+                pageSize: 101
             },
             navigatable: true,
             scrollable: true,
             sortable: true,
-            filterable: true,
-            pageable: {
-                pageSizes: [20, 30, 50, 100],
-                buttonCount: 5
-            },
+            filterable: true,         
             height: 450,
             columns: [
                 { field: "ID", title: "ID", width: 10, editable: false },
                 { field: "Name", title: '@Localizer["Name"]', width: 120, editable: false},
                 { field: "Espisode", title: '@Localizer["Espisode"]', width: 20, editable: false },
-                { field: "Validate", title:'@Localizer["Status"]', width: 40, template: "<p> #if(Validate==0){#<span style='text-transform: uppercase'>Empty</span>#}else if(Validate==1){# <span style='color:green;text-transform: uppercase;'>Succeeded</span>#}else{# <span style='color:red;text-transform: uppercase;'>Failed</span>#}#" },
-                { field: "Message", width: 120, template: "<strong><i>#: Message # </i></strong>", editable: false },
+                { field: "Validate", title: '@Localizer["Status"]', width: 40, template: "<p id='vl-#:Espisode#'> #if(Validate==0){#<span style='text-transform: uppercase'>Empty</span>#}else if(Validate==1){# <span style='color:green;text-transform: uppercase;'>Succeeded</span>#}else{# <span style='color:red;text-transform: uppercase;'>Failed</span>#}#" },
+                { field: "Message", width: 120, template: "<strong><i id='mss-#:Espisode#'>#: Message # </i></strong>", editable: false },
                 //{ command: { text: '@Localizer["Remove"]', click: removeRow }, title: " ", width: "180px" }
             ],
             editable: false
@@ -221,6 +246,7 @@
     }
     @@Media (min-width: 992px) {
         #contentCloneModal{
+            height: 100%;
             display: flex;
             flex-direction: column;
         }

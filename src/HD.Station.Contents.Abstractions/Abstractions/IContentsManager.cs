@@ -18,7 +18,6 @@ namespace HD.Station.Contents {
         Task<IQueryable<Content>> GetAllAsync();
         Task<(OperationResult State, Content Value)> GetAsync(Guid producerId);
         Task<(OperationResult State, Content Value)> CreateAsync(Content producer, ContentCreateOptions options);
-        Task<OperationResult> CreateRangeAsync(IEnumerable<Content> producer, Guid diagramId);
         Task<OperationResult> DeleteAsync(Guid id);
         //Task<OperationResult> UpdateAsync(Content producer);
         //Task<IQueryable<Content>> GetContentsHasFileAsync();

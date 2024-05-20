@@ -50,4 +50,23 @@ namespace HD.Station.Contents {
             return ret;
         }
     }
+    public static class ConvertEpisodeName
+    {
+        public static string RemovePrefix(string title, string episodeStr)
+        {
+            Regex regex = new Regex(@"(\d+)$",
+            RegexOptions.Compiled |
+            RegexOptions.CultureInvariant);
+            Match match = regex.Match(title);
+            if (match.Success)
+            {
+                title = regex.Replace(title, episodeStr);
+            }
+            else
+            {
+                title = title + episodeStr;
+            }
+            return title;
+        }
+    }
 }

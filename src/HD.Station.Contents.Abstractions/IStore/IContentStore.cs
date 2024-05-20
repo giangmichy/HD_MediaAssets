@@ -17,7 +17,6 @@ namespace HD.Station.Contents.Stores
     public interface IContentStore : IStore<Content, Guid>
     {
         ContentOptions Options { get; set; }
-        Task<OperationResult> AddRagneAsync(IEnumerable<Content> entities);
         Task<Dictionary<Guid, int>> GetRudownPlayedCountAsync(List<Guid> contentIds);
         IQueryable<Content> GetAllPendingApprovalContents(List<Guid> activitiesId, List<Guid> programmesId);
         IQueryable<Content> GetAllApprovedContents(List<Guid> activitiesId, List<Guid> programmesId);
