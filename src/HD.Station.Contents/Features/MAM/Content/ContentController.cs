@@ -3384,10 +3384,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         }
 
                     var (rs,result) = await _contentManager.CreateAsync(content);
-                    var x = await _workflowService.WorkflowAttachAsync(result.Id, diagram.Id);
-
+                    
                     if (rs.Succeeded)
                     {
+                        var x = await _workflowService.WorkflowAttachAsync(result.Id, diagram.Id);
                         var assetTypeIds = Options.ContentClone.AssetTypeIds;
                         var activeAssets = _activeAssetStore.Query().Where(a => assetTypeIds != null && assetTypeIds.Contains(a.AssetTypeId))
                              .Where(a => a.ContentId == contentData.Id).Select(a => a.ActiveAssetId);
@@ -3427,10 +3427,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     {
                         report = new ContentClone()
                         {
-                            Name = result.Name,
+                            Name = content.Name,
                             Episode = episode,
                             Validate = StatusClone.Error,
-                            Message = "Created faild " ,
+                            Message = "Created failed - " + rs.Message,
                         };
                     }
 

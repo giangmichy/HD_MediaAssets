@@ -123,7 +123,7 @@
         let to = Number($("#toValue").val());
         let from = Number($("#fromValue").val());
         let distance = to - from;       
-        $("#countClone").text('@Localizer["Item"]: ' + '0/' + cloneContents.length);
+        $("#countClone").html('<strong>@Localizer["Completed"]:</strong> ' + '0/' + cloneContents.length);
 
         console.log('Clone content');
         $.when(sendData(from)).done(function (resp1) {
@@ -136,12 +136,16 @@
     function sendData(index) {
         var to = Number($("#toValue").val());
         var from = Number($("#fromValue").val());
+        var total = cloneContents.length;
+        var current = index - from + 1;
         if (index > to) {
             var modal = $("#contentCloneModal").parent().closest(".modal-content");
             modal.find("input").removeAttr("disabled");
             modal.find("button").removeAttr("disabled");
             $('#loadding').hide();
             $.unblockUI();
+            $("#countClone").html(`<strong>@Localizer["Completed"]: </strong> <span style='color:green'>${current}/${total}</span>`);
+
             if (notification && typeof (notification.show) != "undefined") {
                 notification.show(`@Localizer["Completed"]`);
             }
@@ -186,8 +190,8 @@
             },
             timeout: 3000 * 100000 // sets timeout to 3 seconds
         }).always(function() {
-            $("#countClone").text('@Localizer["Item"]: ' + (index - from + 1) + '/' + cloneContents.length);
-        });     
+            $("#countClone").html(`<strong>@Localizer["Completed"]: </strong> <span style='color:green'>${current}/${total}</span>`);
+        });
     }
 
 
@@ -243,6 +247,10 @@
 <style>
     #gridCloneContent .k-grid-Remove{
         background-color: #dfbfbf !important;
+    }
+
+    #gridCloneContent {
+        height: 100% !important;
     }
     @@Media (min-width: 992px) {
         #contentCloneModal{

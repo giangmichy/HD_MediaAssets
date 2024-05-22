@@ -199,7 +199,7 @@
                 if (data[attr] != null) {
                     let nameAttr = _preAttr + attr;
                     console.log(nameAttr + ":" + data[attr]);
-                    var description = $("#Description");
+                    var description = $("#contentEditForm").find("#Description");
                     if (metadataName == "MAM.Content" && nameAttr == "Summary_VI" && description.attr("auto-data") == "true" && (description.val() == "" || description.val() == null)) {
                         description.val(data[attr]);
                     }
