@@ -14,7 +14,9 @@ namespace HD.Station.Contents.Models
         public Guid Id { get; set; }
         public string MaterialStatus { get => GetProperty<string>(); set => SetProperty(value); }
         public string MaterialStatusModifiedUser { get => GetProperty<string>(); set => SetProperty(value); }
+        public string MaterialUser_SceneReview { get => GetProperty<string>(); set => SetProperty(value); }
         public DateTimeOffset? MaterialStatusLastModified { get => GetProperty<DateTimeOffset?>(); set => SetProperty(value); }
+        public DateTimeOffset? MaterialDate_SceneReview { get => GetProperty<DateTimeOffset?>(); set => SetProperty(value); }
         public string MaterialStatusContextual { get; set; }
         public string MaterialStatusDescription { get; set; }
         public ContentMaterialModel(Content content)

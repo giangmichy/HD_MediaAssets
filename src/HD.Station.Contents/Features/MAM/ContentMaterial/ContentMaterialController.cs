@@ -6,6 +6,7 @@ using HD.AspNetCore.Mvc;
 using HD.Station.Common.States;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Models;
+using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Models;
@@ -16,10 +17,12 @@ using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace HD.Station.Contents.Features.MAM.Contents
 {
@@ -37,6 +40,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
         private AssetOptions AssetOptions => _assetOptionsSnapshot.Value;
         private readonly IMediaAssetService _mediaAssetService;
         private readonly IAssetStore _assetStore;
+        private IEmployeeManager _employeeManager;
+        private IContentStore _contentStore;
+        private UserManager _userManager;
         public ContentMaterialController(
             ILogger<ContentController> logger,
             IOptions<ContentOptions> options,
@@ -46,7 +52,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
             IProgrammeManager programmeStore,
             IContentsManager contentService,
             IMediaAssetService mediaAssetService,
-            IAssetStore assetStore
+            IAssetStore assetStore,
+            IEmployeeManager employeeManager,
+            IContentStore contentStore,
+            UserManager userManager
             )
         {
             _logger = logger;
@@ -59,6 +68,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _contentManager = contentService;
             _mediaAssetService = mediaAssetService;
             _assetStore = assetStore;
+            _employeeManager = employeeManager;
+            _contentStore = contentStore;
+            _userManager = userManager;
         }
         [HttpGet]
         [Permission("MaterialStatistical")]
@@ -82,6 +94,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             if (_stateProvider == null) return NotFound();
             ViewBag.Layout = layout;
+            var cate = nameof(AssetMaterialModel.MaterialStatus);
             var materialStatus = await _stateProvider.GetStatesAsync(nameof(AssetMaterialModel.MaterialStatus));
             if (materialStatus.Any())
             {
@@ -93,6 +106,15 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 if (materialStatusFilterOption?.Any() ?? false)
                 {
                     ViewBag.MaterialStatusFilter = materialStatusModel.Where(a => materialStatusFilterOption.Contains(a.Name)).ToList();
+                }
+            }
+            if (!string.IsNullOrEmpty(User.GetEmployeeId()))
+            {
+                var getEmployee = await _employeeManager.ReadByIdAsync(Guid.Parse(User.GetEmployeeId()));
+                if(getEmployee.ViewItem != null)
+                {
+                    if(getEmployee.ViewItem.OrgUnitId.HasValue)
+                    ViewBag.DepartmentId = getEmployee.ViewItem.OrgUnitId.Value;
                 }
             }
             ViewBag.User = new ContentUserInfoPart() { Id = new Guid(User.GetIdentifier()), UserName = User.GetName() };
@@ -186,30 +208,42 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("MaterialStatistical")]
         public async Task<IActionResult> GetContentForMaterialStatisticalAsync([DataSourceRequest] DataSourceRequest request
             , string filterText
-            , ContentFilterProfile filterProfile
             , FilterModel filterModel
             , DateTimeOffset? startDate
             , DateTimeOffset? endDate
-            , string userNames
             , string filterMaterialStatus
+            , Guid? departmentId,
+            Guid? employeeId
             , Guid? programmeId = null
             )
         {
+            var date = DateTimeOffset.Now;
+            var firstDayOfMonth = (new DateTime(date.Year, date.Month, 1));
+            var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             if (filterModel != null) filterModel.WholeWord = true;
-            if (!startDate.HasValue) startDate = DateTimeOffset.Now.AddDays(-7);
-            if (!endDate.HasValue) endDate = DateTimeOffset.Now;
-            var userNameArr = string.IsNullOrEmpty(userNames) ? null : JsonConvert.DeserializeObject<string[]>(userNames);
+            if (!startDate.HasValue) startDate = firstDayOfMonth;
+            if (!endDate.HasValue) endDate = lastDayOfMonth;
             if (string.IsNullOrEmpty(filterModel.SearchText))
             {
                 filterModel.SearchText = filterText;
             }
-            var contents = (await _contentManager.GetQueryByFilterProfileAsync(filterProfile, filterModel, filterMaterialStatus))
-                .Where(a => !programmeId.HasValue || a.ProgrammeId == programmeId)
-                .Where(a => userNameArr == null || !userNameArr.Any() || (!string.IsNullOrEmpty(a.CreatedUser) && userNameArr.Contains(a.CreatedUser)))
-                //.Where(a => !startDate.HasValue || a.CreatedDate >= startDate.Value)
-                //.Where(a => !endDate.HasValue || a.CreatedDate <= endDate.Value)
-                .Where(a => a.CreatedDate >= startDate.Value)
-                .Where(a => a.CreatedDate <= endDate.Value)
+            var users = new List<string>();
+            if (employeeId.HasValue)
+            {
+                users = (await _userManager.QueryAsync()).Where(a => a.EmployeeId.HasValue).Where(a => a.EmployeeId.Value == employeeId.Value).Select(a => a.UserName).ToList();
+            }
+            //else if (departmentId.HasValue)
+            //{
+            //    var employees = (await _employeeManager.QueryAsync()).Where(a => a.OrgUnitId.HasValue).Where(a => a.OrgUnitId == departmentId).Select(a => a.Id).ToList();
+            //    users = (await _userManager.QueryAsync()).Where(a => a.EmployeeId.HasValue).Where(a => employees != null && employees.Contains(a.EmployeeId.Value)).Select(a => a.UserName).ToList();
+            //}
+            
+           var  query = await _contentStore.FilterMaterialStatusAsync(startDate, endDate, filterMaterialStatus, departmentId, users);
+
+            query = query.Where(a => !programmeId.HasValue || a.ProgrammeId == programmeId)
+               .Where(a => string.IsNullOrEmpty(filterText) || a.Name.Contains(filterText) || a.Code.Contains(filterText) || a.CreatedUser.Contains(filterText));
+            //var te = query.Count();
+            var contents = query
                 .OrderByDescending(a => a.CreatedDate)
                 .Select(c => new ContentStatisticalMaterialViewModel
                 {
@@ -233,9 +267,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             : (new ContentMaterialModel(c).MaterialStatus.Equals("Cancelled")) ? "" : new ContentMaterialModel(c).MaterialStatus,
                     MaterialStatusLastModified = new ContentMaterialModel(c).MaterialStatusLastModified,
                     MaterialStatusModifiedUser = new ContentMaterialModel(c).MaterialStatusModifiedUser ?? "",
+                    MaterialUser = new ContentMaterialModel(c).MaterialUser_SceneReview ?? "",
+                    MaterialDate = new ContentMaterialModel(c).MaterialDate_SceneReview,
                     Properties = c.Properties
                 }).ToList();
-            ;
+            
             if (_stateProvider != null)
             {
                 var statsNumber = new Dictionary<string, int>();
@@ -358,6 +394,43 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     (a.MaterialStatusLastModified.HasValue && a.MaterialStatusLastModified.Value < endDate && a.MaterialStatusLastModified > startDate))
                 ;
             return Json("");
+        }
+        [HttpPost]
+        [Permission("MaterialStatistical")]
+        public async Task<IEnumerable<DropdownlistContentOption>> GetEmployeesDropdownListPostForMaterialAsync(Guid? departmentId)
+        {
+            var employees = (await _employeeManager.QueryAsync())
+                .Where(a => a.OrgUnitId.HasValue)
+                .Where(a => !departmentId.HasValue || a.OrgUnitId == departmentId)
+                .Include(e => e.OrgUnit)
+            .Select(m => new DropdownlistContentOption() { Id = m.Id, Name = m.FullName, Group = m.OrgUnit == null ? "Other" : string.IsNullOrEmpty(m.OrgUnit.Name) ? "Other" : m.OrgUnit.Name }).OrderBy(item => item.Name)
+            .ToList();
+            return employees;
+
+        }
+       
+        [HttpGet]
+        [Permission("MaterialStatistical")]
+        public async Task<IEnumerable<DropdownlistContentOption>> GetDepartmentDropdownListForMaterialAsync([FromServices] ISecurityGroupStore<Groups, Users, Roles> groupStore)
+        {
+            var departmentLevel = OULevel.Department.IntValue();
+            var departments = await groupStore.Query()
+                .Where(g => !g.Disabled && g.OULevel == departmentLevel)
+                .OrderBy(g => g.Name)
+              .Select(g => new DropdownlistContentOption { Id = g.Id, Name = g.Name })
+              .ToListAsync();
+            return departments;
+        }
+        [HttpGet]
+        [Permission("MaterialStatistical")]
+        public async Task<IEnumerable<DropdownlistContentOption>> GetProgrammeDropdownListForMaterialAsync()
+        {
+            var employees = (await _programmeManager.QueryAsync())
+                .Where(a => !a.Disabled)
+            .Select(m => new DropdownlistContentOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
+            .ToList();
+            return employees;
+
         }
     }
 }

@@ -50,7 +50,9 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
         public virtual string MaterialStatusDescription { get; set; }
         public virtual string MaterialStatusContextual { get; set; }
         public virtual DateTimeOffset? MaterialStatusLastModified { get; set; }
+        public virtual DateTimeOffset? MaterialDate { get; set; }
         public virtual string MaterialStatusModifiedUser { get; set; }
+        public virtual string MaterialUser { get; set; }
         //public Guid ThumbnailAssetId { get => GetProperty<Guid>(); }
     }
 }

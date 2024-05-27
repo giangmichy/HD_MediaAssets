@@ -710,7 +710,46 @@ namespace HD.Station.Contents.SqlServer.Stores
                 ;
             return data;
         }
-        
+        public async Task<IQueryable<Content>> FilterMaterialStatusAsync(DateTimeOffset? start, DateTimeOffset? end,
+            string? materialStatus = null, Guid? departmentId = null, List<string>? users = null, string defaultMaterialStatus = "SceneReview")
+        {
+            start = start.HasValue ? start.Value.Date : start;
+            end = end.HasValue ? end.Value.Date.AddDays(1) : end;
+            var startString = start.HasValue ? start.Value.ToString("yyyy-MM-dd") : "";
+            var endString = end.HasValue ? end.Value.ToString("yyyy-MM-dd") : "";
+            var sql = $"select * from MediaAssets.Content where JSON_VALUE(Properties, '$.MaterialDate_{defaultMaterialStatus}') >= '{startString}' and JSON_VALUE(Properties, '$.MaterialDate_{defaultMaterialStatus}') < '{endString}'";
+            if (departmentId.HasValue)
+            {
+                sql += $" and exists (select * from HR.Employee e inner join Security.Users u on u.EmployeeId = e.Id where e.OrgUnitId = '{departmentId.Value}' and u.UserName = JSON_VALUE(Properties,  '$.MaterialUser_{defaultMaterialStatus}'))";
+
+            }
+            var result = _contentsDbContext.Contents
+                .FromSqlRaw(sql);
+            var data = result
+                .Where(s =>
+                    string.IsNullOrEmpty(materialStatus) || (
+                    ContentDbFunctions.IsJson(s.SerializedProperties)
+                &&
+                !string.IsNullOrEmpty(
+                    ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.MaterialStatus")
+                )
+                && (string.IsNullOrEmpty(materialStatus) || ContentDbFunctions.JsonValue(s.SerializedProperties, "lax $.MaterialStatus") == materialStatus)
+
+                ))
+                .Where(s => users == null || users.Count() == 0 ||
+                ((!string.IsNullOrEmpty(ContentDbFunctions.JsonValue(s.SerializedProperties, $"lax $.MaterialUser_{defaultMaterialStatus}"))
+                && users.Contains(ContentDbFunctions.JsonValue(s.SerializedProperties, $"lax $.MaterialUser_{defaultMaterialStatus}"))))
+                )
+                //.Where(s => !start.HasValue || (
+                ////!string.IsNullOrEmpty(ContentDbFunctions.JsonValue(s.SerializedProperties, $"lax $.MaterialDate_{defaultMaterialStatus}" &&
+                //(ContentDbFunctions.JsonCompareDate(s.Id, $"$.MaterialStatusLastModified", start.Value.ToString("yyyy-MM-dd"), ExpressionType.GreaterThanOrEqual))))
+                //.Where(s => !end.HasValue || (
+                ////!string.IsNullOrEmpty(ContentDbFunctions.JsonValue(s.SerializedProperties, $"lax $.MaterialDate_{defaultMaterialStatus}")) &&
+                // (ContentDbFunctions.JsonCompareDate(s.Id, $"$.MaterialStatusLastModified", end.Value.ToString("yyyy-MM-dd"), ExpressionType.LessThan))))
+                ;
+            return data;
+        }
+
         public async Task<IQueryable<Content>> FilterPropertyAsync(IQueryable<Content> query, string propertyName, string propertyValue = null,
              bool exactly = true, bool includeNullValue = false)
         {
@@ -754,12 +793,27 @@ namespace HD.Station.Contents.SqlServer.Stores
             try
             {
                 var contentMaterial = new ContentMaterialModel(content);
+
                 if (contentMaterial.MaterialStatus != state)
                 {
                     contentMaterial.MaterialStatus = state;
                     contentMaterial.MaterialStatusLastModified = DateTimeOffset.Now;
                     contentMaterial.MaterialStatusModifiedUser = HttpContext.User.GetName() ?? "System";
+                    contentMaterial.Properties["Material_" + state] = state;
+                    contentMaterial.Properties["MaterialDate_" + state] = DateTimeOffset.Now;
+                    contentMaterial.Properties["MaterialUser_" + state] = HttpContext.User.GetName() ?? "System";
+
                     content.Properties = contentMaterial.Properties;
+
+                    var contentLog = new ContentLog
+                    {
+                        ContentId = content.Id,
+                        Name = "MaterialStatus",
+                        Description = state,
+                        CreatedDate = DateTimeOffset.Now,
+                        User = HttpContext.User.GetName() ?? "System"
+                    };
+                    await DbContext.AddAsync(contentLog);
                 }
                 DbContext.Update(content);
                 await DbContext.SaveChangesAsync();
