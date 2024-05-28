@@ -8,6 +8,7 @@
     var firstDayOfMonth = (new DateTime(date.Year, date.Month, 1));
     var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
     var departmentId = (Guid?)ViewBag.DepartmentId ?? null;
+    var departmentName = !string.IsNullOrEmpty((string)ViewBag.DepartmentName) ? "_ " + (string)ViewBag.DepartmentName + " " : "";
     var materialStatus = ViewBag.MaterialStatus != null ? (List<MaterialStatusViewModel>)ViewBag.MaterialStatus : new List<MaterialStatusViewModel>();
     var materialStatusFilter = ViewBag.MaterialStatusFilter != null ? (List<MaterialStatusViewModel>)ViewBag.MaterialStatusFilter : new List<MaterialStatusViewModel>();
     var materialForContent = ViewBag.MaterialForContent ?? false;
@@ -51,6 +52,7 @@
                         <div class="input-group input-group-md">
                             <input type="text" id="iptFilterText" class="form-control form-sm input-md" placeholder="@Localizer["Search ..."]" />
                             <span class="input-group-btn">
+                                <button id="export" class="btn btn-sm btn-warning-outline"><span class="icon icon-export"></span> @Localizer["Export to excel"] </button>
                                 <button id="btnclearAllFilter" class="btn btn-sm btn-info-outline"><span class="icon icon-erase"></span>@Localizer["Clear all filter"]</button>
                                 <button id="btnSubmitAllFilter" class="btn btn-sm btn-success-outline"><span class="icon icon-search"></span>@Localizer["Search"]</button>
                             </span>
@@ -194,12 +196,15 @@ else
 
     //Search fulltext
 
-    require(["jquery", "markjs/dist/mark", "kendo.all.min"], function ($, Mark) {
+    require(["jquery", "content/jszip.min", "markjs/dist/mark", "kendo.all.min"], function ($,JSZip, Mark) {
+        window.JSZip = JSZip;
         var notification = $("#notification").kendoNotification().data("kendoNotification");
         ///Common
         var contentIdSelected = "";
         var userSelected = [];
         var materialSelected = "";
+        var departmentName = '@Html.Raw(departmentName)';
+        var employeeName = "";
         var iptStartDate = $("#iptStartDate");
         var iptEndDate = $("#iptEndDate");
         var slProgramme = $("#slProgramme");
@@ -308,7 +313,12 @@ else
                 //     stringDepartmentEmployee = "";
                 // }
                 // console.log(stringDepartmentEmployee);
-                var emp = $("#filterEmployeeId").data("kendoMultiSelect");
+                if (e.sender.value() != "") {
+                    departmentName = "_" + e.sender.text() + " ";
+                } else {
+                    departmentName = "";
+                }
+                var emp = $("#filterEmployeeId").data("kendoDropDownList");
                 emp.dataSource.read();
                 //updateExcelButtons();
                 RefreshDataContent();
@@ -364,7 +374,11 @@ else
                 appendTo: $('#div-filterEmployeeId')
             },
             change: function (e) {
-               
+                if (e.sender.value() != "") {
+                    employeeName = " _ " + e.sender.text() + " _ ";
+                } else {
+                    employeeName = "";
+                }
                 //updateExcelButtons();
                 RefreshDataContent();
             }
@@ -394,7 +408,6 @@ else
                 employeeId: $('#filterEmployeeId').data("kendoDropDownList").value(),
             }
         }
-
         ///Content
         var gridContent = $("#gridContent").kendoGrid({
             dataSource: {
@@ -442,10 +455,10 @@ else
                     data: "Contents.Result.Data",
                     total: "Contents.Result.Total",
                 },
-                pageSize: 20,
+                pageSize: 50,
                 serverPaging: true,
-                serverFiltering: true,
-                serverSorting: true
+                //serverFiltering: true,
+                //serverSorting: true
             },
             height: "100",
             filterable: true,
@@ -453,6 +466,34 @@ else
             selectable: true,
             columnMenu: true,
             resizable: true,
+            excel: {
+                fileName: "MaterialStatistical " + departmentName + employeeName +"_ " + iptStartDate.val() + " _ " + iptEndDate.val() + ".xlsx",
+                filterable: true,
+                allPages: true
+            },
+            excelExport: function (e) {
+                e.workbook.fileName = "MaterialStatistical " + departmentName + employeeName + "_ " + iptStartDate.val() + " _ " + iptEndDate.val() + ".xlsx";
+                var sheet = e.workbook.sheets[0];
+                for (var rowIndex = 1; rowIndex < sheet.rows.length; rowIndex++) {
+                    var row = sheet.rows[rowIndex];
+                    for (var cellIndex = 0; cellIndex < row.cells.length; cellIndex++) {
+                        //check if the cell value is of type date
+                        //console.log("row.cells[cellIndex].text", row.cells[cellIndex])
+                        if (row.cells[cellIndex].value instanceof Date) {
+                            row.cells[cellIndex].format = "dd-MM-yyyy hh:mm:ss"
+                        }
+                        if (cellIndex == 7) {
+
+                            var item = TranslateMaterialStatusDescription(row.cells[cellIndex].value);
+                            //console.log("row.cells[cellIndex].Material", item);
+                            if (item != null) {
+                                row.cells[cellIndex].value = item;
+                            }
+                        }
+                    }
+                }
+                //console.log("excelExport", e);
+            },
             pageable: {
                 refresh: true,
                 pageSizes: [20, 50, 100],
@@ -509,6 +550,7 @@ else
                 {
                     field: "MaterialUser",
                     title: "@Localizer["Material User"]",
+                    sortable: true
                 },
                 {
                     field: "MaterialDate",
@@ -658,6 +700,11 @@ else
                 }
             });
         }
+
+        $("#export").click(function (e) {
+            var grid = $("#gridContent").data("kendoGrid");
+            grid.saveAsExcel();
+        });
 
         var RefreshDataContent = function () {
             gridContent.data("kendoGrid").dataSource.transport.options.read.data = getAllFilter;

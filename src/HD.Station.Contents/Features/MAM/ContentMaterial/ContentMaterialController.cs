@@ -90,7 +90,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpGet]
         [Permission("MaterialStatistical")]
-        public async Task<IActionResult> MaterialStatisticalAsync(string layout, Guid? programmeId = null, Guid? userId = null)
+        public async Task<IActionResult> MaterialStatisticalAsync([FromServices] ISecurityGroupStore<Groups, Users, Roles> groupStore,string layout, Guid? programmeId = null, Guid? userId = null)
         {
             if (_stateProvider == null) return NotFound();
             ViewBag.Layout = layout;
@@ -113,8 +113,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var getEmployee = await _employeeManager.ReadByIdAsync(Guid.Parse(User.GetEmployeeId()));
                 if(getEmployee.ViewItem != null)
                 {
-                    if(getEmployee.ViewItem.OrgUnitId.HasValue)
-                    ViewBag.DepartmentId = getEmployee.ViewItem.OrgUnitId.Value;
+                    if (getEmployee.ViewItem.OrgUnitId.HasValue) {
+
+                        ViewBag.DepartmentId = getEmployee.ViewItem.OrgUnitId.Value;
+                        var department = await groupStore.GetByIdAsync(getEmployee.ViewItem.OrgUnitId.Value);
+                        ViewBag.DepartmentName = department?.Name;
+                    }
                 }
             }
             ViewBag.User = new ContentUserInfoPart() { Id = new Guid(User.GetIdentifier()), UserName = User.GetName() };
@@ -244,7 +248,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                .Where(a => string.IsNullOrEmpty(filterText) || a.Name.Contains(filterText) || a.Code.Contains(filterText) || a.CreatedUser.Contains(filterText));
             //var te = query.Count();
             var contents = query
-                .OrderByDescending(a => a.CreatedDate)
                 .Select(c => new ContentStatisticalMaterialViewModel
                 {
                     Id = c.Id,
@@ -270,7 +273,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     MaterialUser = new ContentMaterialModel(c).MaterialUser_SceneReview ?? "",
                     MaterialDate = new ContentMaterialModel(c).MaterialDate_SceneReview,
                     Properties = c.Properties
-                }).ToList();
+                })
+                .ToList().OrderByDescending(a => a.MaterialDate).ToList();
             
             if (_stateProvider != null)
             {
