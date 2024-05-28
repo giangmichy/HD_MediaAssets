@@ -16,10 +16,11 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         [GridDisplay]
         public string Description { get; set; }
         [GridDisplay(Template = "HH:mm:ss dd/MM/yyyy zz", Width = 200)]
-        public DateTimeOffset? DateTime { get; set; }
+        public DateTimeOffset? DateTime { get; set; }        
         [GridDisplay(Width = 200)]
         public string? User { get; set; }
-
+        [Hidden]
+        public DateTime Date {  get; set; }
         [Hidden]
         public virtual ContentLog ContentLog { get; set; }
         [Hidden]

@@ -2,6 +2,7 @@
 .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     bottom: 0;
     cursor: pointer;
+    max-height: 23px;
     height: auto;
     left: calc(100% - 43px);
     position: absolute;
@@ -31,23 +32,40 @@
     width: 100%;
 }
 
-    #gridLogContent span.k-operator-hidden {
-        padding-right: 0 !important
-    }
-
-    #gridLogContent span.k-widget.k-autocomplete.k-autocomplete-clearable.k-state-default {
-        border: 0;
-    }
-
-    #gridLogContent input.k-input {
-        width: 100%;
-        height: 20px;
-    }
-
-    #gridLogContent button.k-button.k-button-icon {
-        display: none;
-    }
-
+#gridLogContent span.k-operator-hidden {
+    padding-right: 0 !important;
+}
+#gridLogContent span[data-field="DateTime"] span.k-operator-hidden {
+    padding-right: 32px !important;
+}
+#gridLogContent span.k-widget.k-autocomplete.k-autocomplete-clearable.k-state-default {
+    border: 0;
+}
+#gridLogContent span[data-field="DateTime"] .k-picker-wrap .k-input{
+    border-radius: 0
+}
+#gridLogContent input.k-input {
+    width: 100%;
+    height: 20px;
+}
+#gridLogContent span[data-field="DateTime"] input.k-input {
+    width: 100%;
+    height: 18px;
+}
+#gridLogContent span[data-field="DateTime"] .k-picker-wrap{
+    height: 23px
+}
+#gridLogContent button.k-button.k-button-icon{
+    display: none;
+}
+#gridLogContent span[data-field="DateTime"] button.k-button.k-button-icon {
+    display: inline-block;
+    height: 25px;
+    padding-top: 0;
+}
+#gridLogContent .k-i-calendar{
+    top: -3px;
+}
 #gridLogContent-Container {
     height: calc(100% - 75px) !important;
     display: flex;

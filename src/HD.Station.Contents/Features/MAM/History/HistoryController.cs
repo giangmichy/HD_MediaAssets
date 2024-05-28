@@ -5,6 +5,7 @@ using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.Security;
 using Kendo.Mvc.Extensions;
+using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -96,6 +97,24 @@ namespace HD.Station.Contents.Features.MAM.History
         public async Task<IActionResult> ReadAsync([DataSourceRequest] DataSourceRequest request, Guid id, [FromForm] string filterText, ContentHistoryType contentHistoryType)
         {
             var result = new List<HistoryContentModel>();
+            var descriptor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == "DateTime").FirstOrDefault();
+            if (descriptor != null)
+            {
+                var dateStr = descriptor.Value.ToString();
+                var datesStr = dateStr.Split(" GMT");
+                try
+                {
+                    var date = DateTime.Parse(datesStr[0]);                
+                    descriptor.Member = "Date";
+                    descriptor.Value = date;
+                }
+                catch (Exception ex)
+                {
+                    descriptor.Member = "Date";
+                    descriptor.Value = DateTime.Now.Date;
+                }
+
+            }
             switch (contentHistoryType)
             {
                 case ContentHistoryType.Audit:
@@ -116,6 +135,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
+                                    Date = a.DateTime.Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -139,6 +159,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = "Episode " + a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
+                                    Date = a.DateTime.Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -162,6 +183,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = "OTT " + a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
+                                    Date = a.DateTime.Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -181,6 +203,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = a.Name,
                                     Description = Localizer[a.Description].Value,
                                     DateTime = a.CreatedDate,
+                                    Date = a.CreatedDate.Value.Date,
                                     User = a.User ?? "",
                                     ContentLog = a
                                 }).OrderByDescending(a => a.DateTime)
@@ -205,6 +228,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                         Action = "Download",
                                         Description = Localizer[$"{a.FileName}[Id={a.AssetId}] & Status = {a.Status}"].Value,
                                         DateTime = a.CreatedDate,
+                                        Date = a.CreatedDate.Date,
                                         User = a.UserName,
                                         AssetDownload = a
                                     }).OrderByDescending(a => a.DateTime)
@@ -236,6 +260,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                 Action = "Delete",
                                 Description = $"{a.Name}[Id = {a.Id}&FileName = {a.FileName}&MimeType = {a.MimeType}&Size = {a.PackageSize}]",
                                 DateTime = a.RemovedDate,
+                                Date = a.RemovedDate.Value.Date,
                                 User = a.RemovedUser,
                                 AssetDeleted = a
                             }).OrderByDescending (a => a.DateTime)
@@ -251,6 +276,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                    Action = a.Issuer ?? "",
                                    Description = a.Channel,
                                    DateTime = a.DateTime,
+                                   Date = a.DateTime.Date,
                                    User = a.Content.ModifiedUser ?? "",
                                    ContentRunLogs = a
                                }).OrderByDescending(a => a.DateTime)

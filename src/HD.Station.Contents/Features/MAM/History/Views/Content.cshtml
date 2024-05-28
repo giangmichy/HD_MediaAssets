@@ -96,7 +96,7 @@
                                 var titleValue = attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value;
                                 var bound = columns.Bound(name)
                                 .Sortable(attr.Sortable)
-                                .Filterable(ftb => ftb.Cell(cell => cell.ShowOperators(false)))
+                                .Filterable(ftb => ftb.Cell(cell => cell.ShowOperators(false).Operator("contains").Template("AutoCompleteFilter")))
                                 .Title(titleValue)
                                 .Groupable(attr.Groupable);
 
@@ -104,6 +104,7 @@
                                 typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
                                 {
                                     bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                                    bound.Filterable(ftb => ftb.Cell(cell => cell.Template("DateTimeFilter").Operator("eq")));
                                 }
                                 else if (name.Equals(nameof(HistoryContentModel.Description)))
                                 {
@@ -119,12 +120,12 @@
                         .Enabled(true)
                         )
                         .Pageable(pageable => pageable
-                        .Refresh(true)
-                        .PageSizes(new int[] { 50, 100, 150 })
-                        .ButtonCount(5)
+                            .Refresh(true)
+                            .PageSizes(new int[] { 50, 100, 150 })
+                            .ButtonCount(5)
                         )
                         .Selectable(selectable => selectable
-                        .Mode(GridSelectionMode.Single)
+                            .Mode(GridSelectionMode.Single)
                         )
                         .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
                         .Sortable()
@@ -132,10 +133,10 @@
                         .ColumnMenu(true)
                         .Resizable(config => { config.Columns(true); })
                         .DataSource(dataSource => dataSource
-                        .Ajax()
-                        .PageSize(50)
-                        .Sort(s => s.Add("DateTime").Descending())
-                        .Read(read => read.Action("Read", "History", new { Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
+                            .Ajax()
+                            .PageSize(50)
+                            .Sort(s => s.Add("DateTime").Descending())
+                            .Read(read => read.Action("Read", "History", new { Id = Model.ContentId, contentHistoryType = selectedHistoryType }))
                         )
                         .Deferred()
                         )
@@ -209,7 +210,7 @@ else
                     var titleValue = attr.Title != null ? Localizer[attr.Title].Value : Localizer[property.Name].Value;
                     var bound = columns.Bound(name)
                     .Sortable(attr.Sortable)
-                    .Filterable(ftb => ftb.Cell(cell => cell.ShowOperators(false)))
+                    .Filterable(ftb => ftb.Cell(cell => cell.ShowOperators(false).Operator("contains").Template("AutoCompleteFilter")))
                     .Title(titleValue)
                     .Groupable(attr.Groupable);
                     @*.HtmlAttributes(new { @class = "popup-details" }); *@
@@ -218,6 +219,7 @@ else
             typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
                     {
                         bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
+                        bound.Filterable(ftb => ftb.Cell(cell => cell.Template("DateTimeFilter").Operator("eq")));
                     }
                     else if (name.Equals(nameof(HistoryContentModel.Description)))
                     {
@@ -435,7 +437,23 @@ else
     }
     require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.aspnetmvc.min', "luxon"], function ($) {
         // put deferred grid javascript inside require
-    @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
+    @Html.Kendo().DeferredScriptsFor("gridLogContent", false);     
+        function AutoCompleteFilter(e) {
+            e.element.kendoAutoComplete({
+                serverFiltering: false,
+                valuePrimitive: true,
+                noDataTemplate: ''
+            });
+        }
+        function DateTimeFilter(e) {
+            console.log("Date picker filter -------------");
+            e.element.kendoDatePicker({
+                // culture: "en-US",
+                 format: "MMM dd, yyyy"
+                // parseFormats: "dd/MM/yyyy",
+                // valuePrimitive: true
+            });
+        }
         InitEventGrid();
         function InitEventGrid() {
             var getData = function () {
@@ -445,21 +463,28 @@ else
                     filterText: $("#filterText").val()
                 }
             }
-
+            
             var refreshData = function () {
                 refreshView();
                 var grid = $("#gridLogContent").data("kendoGrid");
-                $("#gridLogContent").data("kendoGrid").dataSource.data([]);
+                grid.dataSource.data([]);
+                grid.dataSource.filter({});
                 grid.dataSource.transport.options.read.data = getData;
-                $("#gridLogContent").data("kendoGrid").dataSource.read();
-                $("#gridLogContent").data("kendoGrid").refresh();
+                grid.dataSource.read();           
+                grid.refresh();
             }
             $("#contentHistoryType").change(function (e) {
                 refreshData();
+                kendo.ui.FilterCell.fn.options.template = function (e) {
+                    e.element.kendoAutoComplete({
+                        serverFiltering: false,
+                        valuePrimitive: true,
+                        noDataTemplate: ''
+                    });
+                }
             });
 
-            function refreshView() {
-                //console.log("Test");
+            function refreshView() {                
                 var currentHistoryType = $("#contentHistoryType").val();
                 if (currentHistoryType != "1") { //Audit
                     $("#gridLogContent-CompareView").addClass("hidden");

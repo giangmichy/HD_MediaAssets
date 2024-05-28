@@ -3404,6 +3404,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             {
                                 report = new ContentClone()
                                 {
+                                    Id = result.Id,
                                     Name = result.Name,
                                     Episode = episode,
                                     Validate = StatusClone.Successed,
@@ -3415,6 +3416,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             {
                                 report = new ContentClone()
                                 {
+                                    Id = result.Id,
                                     Name = result.Name,
                                     Episode = episode,
                                     Validate = StatusClone.Error,
@@ -3427,6 +3429,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     {
                         report = new ContentClone()
                         {
+                            Id = result.Id,
                             Name = content.Name,
                             Episode = episode,
                             Validate = StatusClone.Error,
@@ -3451,7 +3454,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
         public class ContentClone
         {
-            public int Id { get; set; }
+            public Guid Id { get; set; }
             public string Name { get; set; }
             public int Episode { get; set; }
             public StatusClone Validate { get; set; }

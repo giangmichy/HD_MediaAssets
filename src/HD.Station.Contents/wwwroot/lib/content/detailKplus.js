@@ -52,7 +52,7 @@ define(['module/manager', 'kendo.all.min'], function (manager) {
                         }
                     }, 50);
                 }
-                hdstationWebComponentsUploadWindow = window.open("", "hdstationWebComponentsUploadWindow", "location=0,width=900,height=610");
+                hdstationWebComponentsUploadWindow = window.open("", "hdstationWebComponentsUploadWindow", "location=0,width=900,height=690");
                 if (hdstationWebComponentsUploadWindow === null) {
                     alert('@Localizer["Cannot open the upload manager window"]');
                     return;
