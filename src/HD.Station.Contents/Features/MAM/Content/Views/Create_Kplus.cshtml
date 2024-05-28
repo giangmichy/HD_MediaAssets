@@ -108,7 +108,20 @@
                         }
 
                         var id = response.Id;
-
+                        if ($("#VOD").prop('checked') == true) {
+                            console.log('VOD is checked to sync vod data');
+                            $.ajax({
+                                type: "post",
+                                url: "MAM/Api/SyncVodData",
+                                data: { contentId: id },
+                                success: function (e) {
+                                    console.log('sync data vod');
+                                },
+                                error: function (e) {
+                                    console.log('error sync data vod', e);
+                                }
+                            });
+                        }
                         $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + response.Id + "?ContentTypeId=" + "@Model.ContentTypeId", function () {
                             $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
                         });

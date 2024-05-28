@@ -1,6 +1,7 @@
 ﻿@{
     Layout = null;
     var pathBase = ViewData["PathBase"];
+    var vod = Model["VOD"]??"";
 }
 @model Content
 
@@ -177,6 +178,19 @@
                 }
                 else if (data.Validate == 1) {
                     html = "<span style='color:green;text-transform: uppercase;'>Succeeded</span>";
+                    if ('@vod' == 'True') {
+                        $.ajax({
+                            type: "post",
+                            url: "MAM/Api/SyncVodData",
+                            data: { contentId: data.Id },
+                            success: function (e) {
+                                console.log('sync data vod');
+                            },
+                            error: function (e) {
+                                console.log('error sync data vod', e);
+                            }
+                        });
+                    }
                 }
                 else {
                     html = "<span style='color:red;text-transform: uppercase;'>Failed</span>";

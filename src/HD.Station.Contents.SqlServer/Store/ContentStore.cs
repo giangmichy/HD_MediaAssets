@@ -38,6 +38,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
 
 namespace HD.Station.Contents.SqlServer.Stores
 {
@@ -965,6 +966,31 @@ namespace HD.Station.Contents.SqlServer.Stores
                      Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.TapeId";
 
                 return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
+            }
+        }
+        public async Task<OperationResult> AddVodSyncDataAsync(Guid contentId)
+        {
+            try
+            {
+                using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+                {
+                    if (cnn.State != System.Data.ConnectionState.Open)
+                    {
+                        cnn.Open();
+                    }
+                    var sql = "INSERT INTO App.[SyncData] ([Table] ,[SyncId] ,[SyncStatus] ,[SyncTarget], [IssuedBy] ) " +
+                    "select 'Content', @contentId ,1 ,'VOD', @user  where not exists " +
+                    "(select Id from App.SyncData where [Table]='Content' and SyncTarget='VOD' and SyncId= @contentId and SyncStatus=1)";
+                    SqlCommand command = new SqlCommand(sql, (SqlConnection)cnn);
+                    command.Parameters.Add("@contentId", System.Data.SqlDbType.UniqueIdentifier).Value = contentId;
+                    command.Parameters.Add("@user", System.Data.SqlDbType.NVarChar).Value = HttpContext.User.GetName();
+                    command.ExecuteNonQuery();
+                    return OperationResult.Success;
+                }
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(new Exception(ex.Message));
             }
         }
 

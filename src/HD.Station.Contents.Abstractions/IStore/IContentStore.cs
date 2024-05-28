@@ -88,6 +88,7 @@ namespace HD.Station.Contents.Stores
         Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveTapePackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate);
         Task<IQueryable<Content>> FilterMaterialStatusAsync(DateTimeOffset? start, DateTimeOffset? end,
             string? materialStatus = null, Guid? departmentId = null, List<string>? users = null, string defaultMaterialStatus = "SceneReview");
+        Task<OperationResult> AddVodSyncDataAsync(Guid contentId);
     }
 
     public static class ContentStoreExtensions

@@ -565,7 +565,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             return Json((id, model));
         }
 
-
+         
         /// <summary>
         /// Content Episode + OTT
         /// </summary>
@@ -817,6 +817,19 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
             }
             return Content("");
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> SyncVodDataAsync(Guid contentId)
+        {
+            if (contentId == Guid.Empty)
+            {
+                return NotFound();
+            }
+            var result = _contentStore.AddVodSyncDataAsync(contentId);
+             return Ok();
         }
     }
 }
