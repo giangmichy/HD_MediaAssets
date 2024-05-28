@@ -14,6 +14,7 @@
     var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
     var sensitiveEnable = _optionsSnapshot.Value.IsEnabledSensitiveSceneDetect;
     var autoLoad = _optionsSnapshot.Value.ContentUIOptions.AutoLoadPreview;
+    var mode = ViewData["Mode"]?.ToString()??"";
 }
 <head>
 
@@ -44,22 +45,138 @@
         margin-top: 10px;
     }
 </style>
-<div class="modal-dialog w-full h-100">
-	<div class="preview-modal-content modal-content container-vertical-flex">
-		<div class="modal-header flex-0">
-			<button type="button" class="close" data-dismiss="modal">&times;</button>
-			<h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
-		</div>
-		<div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 120px)">
-			<div class="container-flex">
-				<div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
-					<div class="container-vertical-flex">
-						<div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
-							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
-							new ViewDataDictionary(ViewData)
-							{
-							{ "playerOptions" ,
-							new {
+@if (mode == "NoneModal")
+{
+    <div class="container-flex">
+        <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
+            <div class="container-vertical-flex">
+                <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+                    @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
+                             new ViewDataDictionary(ViewData)
+                {
+                { "playerOptions" ,
+                new {
+                plugins = new string[]{
+                "starttimecontainer",
+                "timerail",
+                "safetyframe",
+                "visualizer",
+                "playbackrate",
+                "playtimestore",
+                "sensitiveobject",
+                "caption",
+                "fullscreen",
+                "volume",
+                "durationcontainer",
+                },
+                playtimestore = new {disabled=false},
+                timerail = new { displayHoverTime=true},
+                spectrum = new { render = false},
+                layers=1,
+                poster=_assetOptionsSnapshot.Value?.Player?.Poster,
+                //autoPlay = !autoLoad,
+                mode = "",
+                sensitive = new {displayButton = sensitiveEnable, disabled = false}
+                }
+                },
+                })
+                </div>
+                <div class="flex flex-0" style="">
+
+                    <form id="subTitleFormx">
+                        <div class="hidden-sm hidden-xs">
+                            <div id="timeTrim">
+                                <div class="col-md-4" style="width: calc(100% - 100px);">
+                                    <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+                                </div>
+                                <div class="p-a-0">
+                                    <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+                                        <span class="icon icon-cancel"></span>
+                                        @Localizer["Cancel"]
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                @{
+                    if (!sensitiveEnable)
+                    {
+                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                            <div id="comment-items" class="panel h-100">
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                </ul>
+                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                        <div id="comment-items" class="panel h-100">
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                        <div id="sensitive-items" class="panel h-100">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
+            <div class="container-vertical-flex">
+                <div class="flex flex-1 listview-Container">
+                    <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                        <div class="panel-heading">
+                            <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+                                        data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                    <span class="icon icon-layout"></span>
+                                </button>
+                                <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+                                        data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                    <span class="icon icon-menu"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="listView"></div>
+                    <div id="pager" class="k-pager-wrap"></div>
+                </div>
+                <div id="approveDiv" class="flex flex-0">
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="modal-dialog w-full h-100">
+        <div class="preview-modal-content modal-content container-vertical-flex">
+            <div class="modal-header flex-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
+            </div>
+            <div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 120px)">
+                <div class="container-flex">
+                    <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
+                        <div class="container-vertical-flex">
+                            <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+                                @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
+                                         new ViewDataDictionary(ViewData)
+                            {
+                            { "playerOptions" ,
+                            new {
                             plugins = new string[]{
                             "starttimecontainer",
                             "timerail",
@@ -75,100 +192,100 @@
                             },
                             playtimestore = new {disabled=false},
                             timerail = new { displayHoverTime=true},
-							spectrum = new { render = false},
-							layers=1,
-							poster=_assetOptionsSnapshot.Value?.Player?.Poster,
+                            spectrum = new { render = false},
+                            layers=1,
+                            poster=_assetOptionsSnapshot.Value?.Player?.Poster,
                             //autoPlay = !autoLoad,
-							mode = "",
-							sensitive = new {displayButton = sensitiveEnable, disabled = false}
-							}
-							},
-							})
-						</div>
-						<div class="flex flex-0" style="">
+                            mode = "",
+                            sensitive = new {displayButton = sensitiveEnable, disabled = false}
+                            }
+                            },
+                            })
+                            </div>
+                            <div class="flex flex-0" style="">
 
-							<form id="subTitleFormx">
-								<div class="hidden-sm hidden-xs">
-									<div id="timeTrim">
-										<div class="col-md-4" style="width: calc(100% - 100px);">                                  
-											<textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
-										</div>
-										<div class="p-a-0">
-											<button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
-												<span class="icon icon-cancel"></span>
-												@Localizer["Cancel"]
-											</button>
-										</div>
-									</div>
-								</div>
-							</form>
-						</div>
-						@{
-							if (!sensitiveEnable)
-							{
-                                                            <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                                <div id="comment-items" class="panel h-100">
-                                                                </div>
-                                                            </div>
-							}
-							else
-							{
-                                                            <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                                <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                                                    <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                                        <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                                        <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                                                    </ul>
-                                                                    <div class="tab-content" style="height: calc(100% - 40px);">
-                                                                        <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                                            <div id="comment-items" class="panel h-100">
-                                                                            </div>
-                                                                        </div>
-                                                                        <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                                            <div id="sensitive-items" class="panel h-100">
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-							}
-						}
-					</div>
-				</div>
+                                <form id="subTitleFormx">
+                                    <div class="hidden-sm hidden-xs">
+                                        <div id="timeTrim">
+                                            <div class="col-md-4" style="width: calc(100% - 100px);">
+                                                <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+                                            </div>
+                                            <div class="p-a-0">
+                                                <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+                                                    <span class="icon icon-cancel"></span>
+                                                    @Localizer["Cancel"]
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            @{
+                                if (!sensitiveEnable)
+                                {
+                                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                        <div id="comment-items" class="panel h-100">
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                            </ul>
+                                            <div class="tab-content" style="height: calc(100% - 40px);">
+                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                    <div id="comment-items" class="panel h-100">
+                                                    </div>
+                                                </div>
+                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                    <div id="sensitive-items" class="panel h-100">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
 
-				<div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
-					<div class="container-vertical-flex">
-						<div class="flex flex-1 listview-Container">
-							<div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
-								<div class="panel-heading">
-									<div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
-										<button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
-												data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
-											<span class="icon icon-layout"></span>
-										</button>
-										<button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
-												data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
-											<span class="icon icon-menu"></span>
-										</button>
-									</div>
-								</div>
-							</div>
-							<div id="listView"></div>
-							<div id="pager" class="k-pager-wrap"></div>
-						</div>
-						<div id="approveDiv" class="flex flex-0">
-						</div>
-					</div>
+                    <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
+                        <div class="container-vertical-flex">
+                            <div class="flex flex-1 listview-Container">
+                                <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                                    <div class="panel-heading">
+                                        <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+                                                    data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                                <span class="icon icon-layout"></span>
+                                            </button>
+                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+                                                    data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                                <span class="icon icon-menu"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="listView"></div>
+                                <div id="pager" class="k-pager-wrap"></div>
+                            </div>
+                            <div id="approveDiv" class="flex flex-0">
+                            </div>
+                        </div>
 
-				</div>
-			</div>
-		</div>
-		<div class="modal-footer flex-0">
-			<button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
-		</div>
-	</div>
-</div>
-
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer flex-0">
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+}
 <ul id="gridLowresContextMenu">
     <li class="text-primary" data-action="downloadHighres">
         @Localizer["Download highres"]
@@ -513,9 +630,9 @@
                     player.LoadSrc();
                 } else {
                     if (assetItem.HasLowres || false) {
-                        player.LoadSrc(`@Url.Action("StreamPreview", new { Controller="Asset", area="MediaAssets", Id = Guid.Empty}).Replace(Guid.Empty.ToString(), "${_assetId}")`);
+                        player.LoadSrc(`@Url.Action("StreamPreview", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`);
                     } else if (isSupportedType(_assetTypeId)) {
-                        player.LoadSrc(`@Url.Action("Stream", new { Controller="Asset", area="MediaAssets", Id = Guid.Empty}).Replace(Guid.Empty.ToString(), "${_assetId}")`);
+                        player.LoadSrc(`@Url.Action("Stream", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`);
                     } else {
                         if (notification && typeof (notification.error) != "undefined") {
                             notification.error("@Localizer["Lowres not found!"]");
@@ -703,9 +820,9 @@
             }).data("kendoGrid");
 
             InitAssetGridEvent();
-        }       
+        }
         var checkedIds = {};
-        
+
         function onDataBound(e) {
             var grid = e.sender;
             var rows = grid.tbody.find("[role='row']");
@@ -802,14 +919,14 @@
 
             });
             $("#listView").on("mousedown", "tr[role='row']", function (e) {
-              if (!e.shiftKey && !e.ctrlKey) {
+                if (!e.shiftKey && !e.ctrlKey) {
                     if (e.which === 1) {
                         $("#listView tbody tr").removeClass("k-state-selected");
                         $(this).toggleClass("k-state-selected");
                         var gridData = $("#listView").data('kendoGrid');
 
                         var selectedRowData = gridData.dataItem($(e.target).closest("tr"));
-                        _assetId = selectedRowData.Id;                       
+                        _assetId = selectedRowData.Id;
                         AccessMedia();
                     }
                     else if (e.which === 3) {
@@ -824,8 +941,8 @@
                         }
                     }
 
-                   
-                   
+
+
                 }
             });
 
@@ -863,7 +980,7 @@
                 $.ajax({
                     type: "POST",
                     //url: "MAM/Content/AddScene",
-                    url: "@Url.Action("AddCaption", new { area = "MAM", controller="Content"})",
+                    url: "@Url.Action("AddCaption", new { area = "MAM", controller = "Content" })",
                     data: { viewModel: vM },
                     async: true,
                     success: function (msg) {
@@ -912,7 +1029,7 @@
                 $.ajax({
                     type: "POST",
                     //url: "MAM/Content/UpdateScene",
-                    url: "@Url.Action("UpdateCaption", new { area = "MAM", controller="Content"})",
+                    url: "@Url.Action("UpdateCaption", new { area = "MAM", controller = "Content" })",
                     data: { viewModel: vM },
                     async: true,
                     success: function (msg) {
@@ -944,7 +1061,7 @@
             $.ajax({
                 type: "POST",
                 //url: "MAM/Content/UpdateScene",
-                url: "@Url.Action("UpdateSceneComment", new { area = "MAM", controller="Content"})",
+                url: "@Url.Action("UpdateSceneComment", new { area = "MAM", controller = "Content" })",
                 data: {
                     sceneCommentId: commentId,
                     text: text
@@ -989,7 +1106,7 @@
             $.ajax({
                 type: "POST",
                 //url: "MAM/Content/DeleteScene",
-                url: "@Url.Action("DeleteCaption", new { area = "MAM", controller="Content"})",
+                url: "@Url.Action("DeleteCaption", new { area = "MAM", controller = "Content" })",
                 data: { viewModel: vM },
                 async: true,
                 success: function (msg) {
@@ -1058,7 +1175,7 @@
 
         var downloadingIds = [];
         function downloadHighres() {
-            var url = `@Url.Action("DownloadHighres", new { area = "MediaAssets", controller="Asset", id = Guid.Empty, json = true}).Replace(Guid.Empty.ToString(), "${_assetId}")`;
+            var url = `@Url.Action("DownloadHighres", new { area = "MediaAssets", controller = "Asset", id = Guid.Empty, json = true }).Replace(Guid.Empty.ToString(), "${_assetId}")`;
             $.fileDownload(url,
                 {// handle by callback
                     //successCallback: function (url, id) {
@@ -1087,7 +1204,7 @@
                 });
         }
         function downloadLowres() {
-            var url = `@Url.Action("DownloadLowres", new { area = "MediaAssets", controller="Asset", id = Guid.Empty, json = true}).Replace(Guid.Empty.ToString(), "${_assetId}")`;
+            var url = `@Url.Action("DownloadLowres", new { area = "MediaAssets", controller = "Asset", id = Guid.Empty, json = true }).Replace(Guid.Empty.ToString(), "${_assetId}")`;
             $.fileDownload(url,
                 {
                 }
@@ -1109,7 +1226,7 @@
         function CopyUnc() {
             $.ajax({
                 type: "GET",
-                url: `@Url.Action("GetUncPaths", new { Controller= "Asset", area= "MediaAssets", Id = Guid.Empty}).Replace(Guid.Empty.ToString(), "${_assetId}")`,
+                url: `@Url.Action("GetUncPaths", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`,
                 data: { id: _assetId },
                 async: true,
                 success: function (rs) {
@@ -1311,7 +1428,7 @@
                 event.preventDefault();
 
                 var hasSp = '@hassupportedApprovalMultiAsset';
-                if(hasSp == 'true' || hasSp == 'True' ){
+                if (hasSp == 'true' || hasSp == 'True') {
                     var checkSupported = true;
                     var grid = $("#listView").data("kendoGrid");
                     if (grid) {
@@ -1363,7 +1480,7 @@
                     data: dataObj,
                     success: function (response, textStatus, jqXHR) {
                         console.log(response);
-                        $.get(`@Url.Action("Censorship", new { area = "MAM", controller="Content", id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${_contentId}")`,
+                        $.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
                             function (html) {
                                 $("#approveDiv").html(html);
                                 formSubmit();
@@ -1484,7 +1601,7 @@
             };
             $.ajax({
                 type: "POST",
-                url: "@Url.Action("AddSceneComment", new { area = "MAM", controller="Content"})",
+                url: "@Url.Action("AddSceneComment", new { area = "MAM", controller = "Content" })",
                 data: { viewModel: vM },
                 async: true,
                 success: function (msg) {
@@ -1513,7 +1630,7 @@
             if (r == true) {
                 $.ajax({
                     type: "POST",
-                    url: "@Url.Action("DeleteSceneComment", new { area = "MAM", controller="Content"})",
+                    url: "@Url.Action("DeleteSceneComment", new { area = "MAM", controller = "Content" })",
                     data: { id: sceneCommentId },
                     async: true,
                     success: function (msg) {
@@ -1879,14 +1996,14 @@
                 }
             }
         }
-        function LoadSensitiveScene(scene){
+        function LoadSensitiveScene(scene) {
             controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
             controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
             controls.playBack();
             $("#txtComment").hide();
             $("#txtComment").val("");
             $("#btn-AddCaption-Cancel").hide();
-        }       
+        }
         ///////////////////////////End - Sensitive object layout
         ////////////////////////////Listview Asset
         $(".oneScene .caption .details").on("dblclick", function (e) {
@@ -1925,7 +2042,7 @@
                 //_assetGrid.dataSource.transport.options.read.data = { contentId: _contentId };
                 //_assetGrid.dataSource.read();
                 //_assetGrid.refresh();
-                $.get(`@Url.Action("Censorship", new { area = "MAM", controller="Content", id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${_contentId}")`,
+                $.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
                     function (html) {
                         $("#approveDiv").html(html);
                         formSubmit();
@@ -2149,8 +2266,8 @@
 </script>
 <script type="text/x-kendo-template" id="action-template">
     <div class='text-center'>
-		<button class='add-comment btn btn-sm btn-warning-outline' title='@Localizer["Add comment in this scene"]'><span class='icon icon-plus'></span></button>
-	</div>
+        <button class='add-comment btn btn-sm btn-warning-outline' title='@Localizer["Add comment in this scene"]'><span class='icon icon-plus'></span></button>
+    </div>
 </script>
 <script type="text/x-kendo-template" id="commentBlank">
     <div class="comment media pull-right" id="blank">
@@ -2384,60 +2501,77 @@
 </style>
 @*sensitive tab style*@
 <style>
-    #sensitiveTab{
+    #sensitiveTab {
         padding: 0 !important;
     }
 
     #sensitive-items .k-state-selected {
         color: black;
-        .content, .text-muted{
-            color: black !important;
-        }
+        .content, .text-muted
+
+    {
+        color: black !important;
     }
-    .sensitive-object{
+
+    }
+
+    .sensitive-object {
         display: flex;
         flex-direction: row;
     }
-    .sensitive-object:hover{
+
+        .sensitive-object:hover {
             background-color: #1CA8DD;
-    }
-    .sensitive-object:hover{
-        .content, .text-muted{
-        color: black !important;
         }
+
+        .sensitive-object:hover {
+            .content, .text-muted
+
+    {
+        color: black !important;
     }
-    .sensitive-object .details{
+
+    }
+
+    .sensitive-object .details {
         display: flex;
         flex-direction: row;
         align-items: baseline;
         padding-left: 10px;
     }
 
-    .sensitive-object > .details > .content{
+    .sensitive-object > .details > .content {
         width: 120px;
     }
 
-    .sensitive-items{
+    .sensitive-items {
         box-shadow: none;
     }
-    .sensitive-action{
+
+    .sensitive-action {
         margin-left: auto;
     }
 
-    .pane-content{
+    .pane-content {
         overflow: hidden;
     }
-    .tab-content{
+
+    .tab-content {
         overflow: auto;
     }
-    .modal-content .nav-tabs{
-        background-color:white;
+
+    .modal-content .nav-tabs {
+        background-color: white;
         color: #51586a !important;
     }
-    .modal-content .nav-tabs  li.active {
-        a, a:hover, a:focus{
-            background-color: white;
-            color: #51586a !important;
-        }
+
+        .modal-content .nav-tabs li.active {
+            a, a:hover, a:focus
+
+    {
+        background-color: white;
+        color: #51586a !important;
+    }
+
     }
 </style>

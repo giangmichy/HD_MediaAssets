@@ -1949,11 +1949,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
 
         [HttpGet]
-        public async Task<IActionResult> PreviewAndApproveAsync(Guid id)
+        public async Task<IActionResult> PreviewAndApproveAsync(Guid id, string? mode)
         {
             try
             {
                 ViewData["Message"] = $"{Request.PathBase}";
+                ViewData["Mode"] = mode;
                 _logger.LogDebug("[PreviewAndApprove] Da vao Preview");
                 var content = (await _contentManager.GetAsync(id)).Value;
 
