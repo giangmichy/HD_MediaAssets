@@ -608,6 +608,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                             || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Description)), filterConvert)
                             || EF.Functions.Like(c.Description, filterText)
                             || EF.Functions.Like(c.Code, filterText)
+                            || EF.Functions.Like(c.CreatedUser, filterText)
                             || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
                         select c;
             }
@@ -618,6 +619,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 || EF.Functions.Like(c.Name, filterText)
                 || EF.Functions.Like(c.Description, filterText)
                 || EF.Functions.Like(c.Code, filterText)
+                || EF.Functions.Like(c.CreatedUser, filterText)
                 || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
                 );
             }
