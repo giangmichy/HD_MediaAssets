@@ -1,4 +1,5 @@
-﻿using HD.Station.Audit;
+﻿using System.Globalization;
+using HD.Station.Audit;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Features.MAM.History.Models;
 using HD.Station.MediaAssets;
@@ -98,13 +99,19 @@ namespace HD.Station.Contents.Features.MAM.History
         {
             var result = new List<HistoryContentModel>();
             var descriptor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == "DateTime").FirstOrDefault();
+            var zone = new TimeSpan();
             if (descriptor != null)
             {
                 var dateStr = descriptor.Value.ToString();
-                var datesStr = dateStr.Split(" GMT");
+               
+                var datesStr = dateStr.Split(" (");
                 try
                 {
-                    var date = DateTime.Parse(datesStr[0]);                
+                    var dateOffset = DateTimeOffset.ParseExact(datesStr[0],
+                        "ddd MMM dd yyyy HH:mm:ss 'GMT'K",
+                        CultureInfo.InvariantCulture);
+                    zone = dateOffset.Offset;
+                    var date = dateOffset.DateTime;                
                     descriptor.Member = "Date";
                     descriptor.Value = date;
                 }
@@ -135,7 +142,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
-                                    Date = a.DateTime.Date,
+                                    Date = a.DateTime.ToOffset(zone).Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -159,7 +166,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = "Episode " + a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
-                                    Date = a.DateTime.Date,
+                                    Date = a.DateTime.ToOffset(zone).Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -183,7 +190,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                     Action = "OTT " + a.State,
                                     Description = string.Join(",", a.OriginalValues?.Select(k => k.Key)?.Distinct().Select(s => Localizer[s].Value).ToList() ?? new List<string>()), /*"Original Value =" + JsonConvert.SerializeObject(a.OriginalValues, Formatting.None) + " & Current = " +*/
                                     DateTime = a.DateTime,
-                                    Date = a.DateTime.Date,
+                                    Date = a.DateTime.ToOffset(zone).Date,
                                     User = a.User,
                                     Audit = a,
                                     AuditProperties = a.CurrentValues?.Select(b => b.Key).ToArray()
@@ -201,9 +208,9 @@ namespace HD.Station.Contents.Features.MAM.History
                                 .Select(a => new HistoryContentModel()
                                 {
                                     Action = a.Name,
-                                    Description = Localizer[a.Description].Value,
+                                    Description = Localizer[a.Description??""].Value,
                                     DateTime = a.CreatedDate,
-                                    Date = a.CreatedDate.Value.Date,
+                                    Date = a.CreatedDate.HasValue ? a.CreatedDate.Value.ToOffset(zone).Date : new DateTime(),
                                     User = a.User ?? "",
                                     ContentLog = a
                                 }).OrderByDescending(a => a.DateTime)
@@ -228,7 +235,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                         Action = "Download",
                                         Description = Localizer[$"{a.FileName}[Id={a.AssetId}] & Status = {a.Status}"].Value,
                                         DateTime = a.CreatedDate,
-                                        Date = a.CreatedDate.Date,
+                                        Date = a.CreatedDate.ToOffset(zone).Date,
                                         User = a.UserName,
                                         AssetDownload = a
                                     }).OrderByDescending(a => a.DateTime)
@@ -260,7 +267,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                 Action = "Delete",
                                 Description = $"{a.Name}[Id = {a.Id}&FileName = {a.FileName}&MimeType = {a.MimeType}&Size = {a.PackageSize}]",
                                 DateTime = a.RemovedDate,
-                                Date = a.RemovedDate.Value.Date,
+                                Date = a.RemovedDate.HasValue ? a.RemovedDate.Value.ToOffset(zone).Date : new DateTime(),
                                 User = a.RemovedUser,
                                 AssetDeleted = a
                             }).OrderByDescending (a => a.DateTime)
@@ -276,7 +283,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                    Action = a.Issuer ?? "",
                                    Description = a.Channel,
                                    DateTime = a.DateTime,
-                                   Date = a.DateTime.Date,
+                                   Date = a.DateTime.ToOffset(zone).Date,
                                    User = a.Content.ModifiedUser ?? "",
                                    ContentRunLogs = a
                                }).OrderByDescending(a => a.DateTime)

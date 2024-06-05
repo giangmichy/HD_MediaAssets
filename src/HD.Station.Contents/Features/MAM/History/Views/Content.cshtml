@@ -27,17 +27,17 @@
 @{
     if (selectedHistoryType.Equals(ContentHistoryType.Audit))
     {
-        <style>
-            #gridLogContent {
-                width: 60%;
-            }
+                    <style>
+                        #gridLogContent {
+                            width: 60%;
+                        }
 
-            @@media only screen and (max-width: 768px) {
-                #gridLogContent {
-                    width: 100% !important
-                }
-            }
-        </style>
+                        @@media only screen and (max-width: 768px) {
+                            #gridLogContent {
+                                width: 100% !important
+                            }
+                        }
+                    </style>
     }
 }
 @if (contentLogModalView && contentLogModalView != null || layout.Equals("_ModalLayout"))
@@ -69,12 +69,12 @@
                         </div>
                         <select id="contentHistoryType" class="form-control form-sm custom-contentlog-select">
                             @{
-                                <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
+                                            <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
                             }
                             @{
                                 foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
                                 {
-                                    <option value="@item.Value">@Localizer[item.Text]</option>
+                                                <option value="@item.Value">@Localizer[item.Text]</option>
                                 }
                             }
                         </select>
@@ -183,12 +183,12 @@ else
                 </div>
                 <select id="contentHistoryType" class="form-control custom-contentlog-select" style="font-size: 13px; height: auto;">
                     @{
-                        <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
+                                    <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
                     }
                     @{
                         foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
                         {
-                            <option value="@item.Value">@Localizer[item.Text]</option>
+                                        <option value="@item.Value">@Localizer[item.Text]</option>
                         }
                     }
                 </select>
@@ -216,7 +216,7 @@ else
                     @*.HtmlAttributes(new { @class = "popup-details" }); *@
 
                     if (typeof(DateTimeOffset).IsAssignableFrom(property.PropertyType) ||
-            typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
+                        typeof(Nullable<DateTimeOffset>).IsAssignableFrom(property.PropertyType))
                     {
                         bound.ClientTemplate("#if(" + name + " === null){#  #}else{# #=kendo.toString(kendo.parseDate(" + name + "), '" + attr.Template.ToString() + "') #  #}#");
                         bound.Filterable(ftb => ftb.Cell(cell => cell.Template("DateTimeFilter").Operator("eq")));
@@ -437,21 +437,19 @@ else
     }
     require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.aspnetmvc.min', "luxon"], function ($) {
         // put deferred grid javascript inside require
-    @Html.Kendo().DeferredScriptsFor("gridLogContent", false);     
+    @Html.Kendo().DeferredScriptsFor("gridLogContent", false);
         function AutoCompleteFilter(e) {
             e.element.kendoAutoComplete({
-                serverFiltering: false,
+                serverFiltering: true,
                 valuePrimitive: true,
                 noDataTemplate: ''
             });
         }
         function DateTimeFilter(e) {
-            console.log("Date picker filter -------------");
             e.element.kendoDatePicker({
-                // culture: "en-US",
-                 format: "MMM dd, yyyy"
-                // parseFormats: "dd/MM/yyyy",
-                // valuePrimitive: true
+                min: new Date(2000, 01, 01),
+                format: "MM dd, yyyy",
+                parseFormats: "MM/dd/yyyy"                            
             });
         }
         InitEventGrid();

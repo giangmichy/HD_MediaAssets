@@ -7,10 +7,12 @@
     left: calc(100% - 43px);
     position: absolute;
     right: 0;
-    top: 4px;
+    top: 1px;
     width: 16px;
 }
-
+.k-dropdown-wrap .k-select, .k-numeric-wrap .k-select, .k-picker-wrap .k-select{
+    min-height: 1em;
+}
 .custom-contentlog-col, .custom-contentlog-col-2 {
     display: flex;
     align-items: center;
@@ -64,6 +66,9 @@
     padding-top: 0;
 }
 #gridLogContent .k-i-calendar{
+    top: -5px;
+}
+#contentHistoryModal #gridLogContent .k-i-calendar {
     top: -3px;
 }
 #gridLogContent-Container {

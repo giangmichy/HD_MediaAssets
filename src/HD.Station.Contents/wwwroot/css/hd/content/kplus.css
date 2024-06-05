@@ -52,6 +52,9 @@
 #asset-grid .k-pager-input {
     float: none;
 }
+.k-dropdown-wrap .k-select, .k-numeric-wrap .k-select, .k-picker-wrap .k-select {
+    min-height: 1.24em;
+}
 /*detai content*/
 #detailContainer .panel-heading {
     padding: 3px 15px;

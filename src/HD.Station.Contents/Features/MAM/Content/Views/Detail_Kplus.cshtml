@@ -131,8 +131,8 @@
             @if (metadataName == "MAM.Content")
             {
 				<button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("viewWorkflow-btn", isMobile)" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
+                <button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("preview-btn", isMobile)" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
             }
-			<button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("preview-btn", isMobile)" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
 			<button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("binasset-btn", isMobile)"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
             @if (metadataName == "MAM.Content")
             {
