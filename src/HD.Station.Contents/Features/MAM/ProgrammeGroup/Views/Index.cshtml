@@ -61,7 +61,7 @@
 </div>
 <span id="notification" style="display:none;"></span>
 <script id="edit-template" type="text/x-kendo-template">
-    <div class="btn-group">
+    <div class="btn-group" style="display:flex;">
 		<a class='btn btn-sm btn-info-outline' href='@Url.Action("Details")?Id=#: Id #'><span class='icon icon-action-detail'></span>@Localizer["Detail"]</a>
         <button data-id="#: id #" class="btn btn-warning-outline btn-sm edit @isDisableClass"><span class="icon icon-action-edit"></span> @Localizer["Edit"]</button>
         <button data-id="#: id #" class="btn btn-danger-outline btn-sm delete @isDisableClass"> <span class="icon icon-action-delete"></span> @Localizer["Delete"]</button>
