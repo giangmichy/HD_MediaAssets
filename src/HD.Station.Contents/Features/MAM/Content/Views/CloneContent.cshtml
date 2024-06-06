@@ -62,7 +62,7 @@
         let defineCode = "@Model.Code";
 
         
-        var originTile = "@Html.Raw(Model.Name)";
+        var originTile = '@Html.Raw(Model.Name.Replace("\\", "\\\\'").Replace("'", "\\'"))';
         var matches = originTile.match(/\d+$/);
         if(matches != null){
             var index = originTile.lastIndexOf(matches);
