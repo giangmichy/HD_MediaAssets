@@ -116,7 +116,13 @@ a:hover {
 
 #filterForm .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
 #filterForm .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
     left: calc(100% - 60px);
+}
+#detail-partial .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+#detail-partial .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    left: calc(100% - 45px) !important;
 }
 
 #filterForm .k-widget.date-placeholder, #filterForm .k-widget.datetime-placeholder {
@@ -133,6 +139,9 @@ a:hover {
 
 #filterForm .k-multiselect-wrap {
     display: flex;
+}
+fieldsets[name="AdvanceFilterModel"] .fieldset-container {
+    flex-wrap: nowrap !important;
 }
 @media only screen and (max-width: 500px) {
     .media .media-left {
