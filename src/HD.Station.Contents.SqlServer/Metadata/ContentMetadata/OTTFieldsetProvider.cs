@@ -6,6 +6,7 @@ using HD.Station.ComponentModel;
 using HD.Station.Contents.Data;
 using HD.Station.Metadata;
 using HD.Station.Metadata.V2;
+using HD.Station.Metadata.V2.Models;
 using Microsoft.AspNetCore.Http;
 
 namespace HD.Station.Contents.Metadata
@@ -47,6 +48,6 @@ namespace HD.Station.Contents.Metadata
             (await _oTTManager.UpdateAsync(model)).ThrowIfNotSuccess(); 
         }
 
-        protected override Task<bool> PopulateValueOptionsAsync(MetadataField field, OTT model, string culture) => Task.FromResult(false);
+        protected override Task<bool> PopulateValueOptionsAsync(MetadataFieldRenderModel field, OTT model, string culture) => Task.FromResult(false);
     }
 }

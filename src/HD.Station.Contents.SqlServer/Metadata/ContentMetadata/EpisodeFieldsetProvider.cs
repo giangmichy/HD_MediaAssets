@@ -7,6 +7,7 @@ using HD.Station.Contents.Data;
 using HD.Station.Metadata;
 using Microsoft.AspNetCore.Http;
 using HD.Station.Metadata.V2;
+using HD.Station.Metadata.V2.Models;
 
 namespace HD.Station.Contents.Metadata
 {
@@ -55,6 +56,6 @@ namespace HD.Station.Contents.Metadata
             (await _contentEpisodeManager.UpdateAsync(model)).ThrowIfNotSuccess();
         }
 
-        protected override Task<bool> PopulateValueOptionsAsync(MetadataField field, ContentEpisode model, string culture) => Task.FromResult(false);
+        protected override Task<bool> PopulateValueOptionsAsync(MetadataFieldRenderModel field, ContentEpisode model, string culture) => Task.FromResult(false);
     }
 }

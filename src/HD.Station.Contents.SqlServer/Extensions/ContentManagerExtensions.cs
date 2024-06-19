@@ -161,9 +161,9 @@ namespace HD.Station.Contents.SqlServer
                     var episodeFieldset = fieldsets.Fieldsets.First(fs => fs.Name == nameof(AdvanceFilterModel.ContentEpisode));
                     foreach (var field in episodeFieldset.MetadataFields)
                     {
-                        if (field.DataField.Name != "Item") // extra field of object that has indexer
+                        if (field.Name != "Item") // extra field of object that has indexer
                         {
-                            var property = typeof(ContentEpisode).GetProperty(field.DataField.Name);
+                            var property = typeof(ContentEpisode).GetProperty(field.Name);
                             if (property != null)
                             {
                                 var val = property.GetValue(model.ContentEpisode);
@@ -184,13 +184,13 @@ namespace HD.Station.Contents.SqlServer
                                     }
                                 }
                             }
-                            else if (model.ContentEpisode.ChangedProperties.Contains(field.DataField.Name) && !string.IsNullOrEmpty(model.ContentEpisode[field.DataField.Name]?.ToString()))
+                            else if (model.ContentEpisode.ChangedProperties.Contains(field.Name) && !string.IsNullOrEmpty(model.ContentEpisode[field.Name]?.ToString()))
                             {
 
-                                var matchExactly = field.DataFieldModel != null
-                                    && matchExactlyTypes.Contains(field.DataFieldModel.CustomType);
+                                var matchExactly = field.CustomType.HasValue
+                                    && matchExactlyTypes.Contains(field.CustomType.Value);
 
-                                contents = contents.WhereJson(c => c.Episode.SerializedProperties, $"$.{field.DataField.Name}", model.ContentEpisode[field.DataField.Name].ToString(), matchExactly);
+                                contents = contents.WhereJson(c => c.Episode.SerializedProperties, $"$.{field.Name}", model.ContentEpisode[field.Name].ToString(), matchExactly);
                             }
                         }
 
@@ -206,11 +206,11 @@ namespace HD.Station.Contents.SqlServer
                 {
                     var field = await metadataProvider.GetFieldAsync<AdvanceFilterModel>(metadataKey, p);
 
-                    var matchExactly = field.DataFieldModel != null
-                        && matchExactlyTypes.Contains(field.DataFieldModel.CustomType);
+                    var matchExactly = field.CustomType.HasValue
+                        && matchExactlyTypes.Contains(field.CustomType.Value);
 
-                    if (field.DataFieldModel.CustomType == ComponentModel.FormInputType.Multiselect && (JArray.FromObject(model[field.DataField.Name]).ToObject<string[]>().Length == 0 ||
-                        (JArray.FromObject(model[field.DataField.Name]).ToObject<string[]>().Length == 1 && string.IsNullOrEmpty(JArray.FromObject(model[field.DataField.Name]).ToObject<string[]>().First()))
+                    if (field.CustomType == ComponentModel.FormInputType.Multiselect && (JArray.FromObject(model[field.Name]).ToObject<string[]>().Length == 0 ||
+                        (JArray.FromObject(model[field.Name]).ToObject<string[]>().Length == 1 && string.IsNullOrEmpty(JArray.FromObject(model[field.Name]).ToObject<string[]>().First()))
                         ))
                     {
                         continue;
@@ -235,11 +235,11 @@ namespace HD.Station.Contents.SqlServer
                     }
                     else
                     {
-                        if (field.DataFieldModel.CustomType == ComponentModel.FormInputType.Multiselect)
+                        if (field.CustomType == ComponentModel.FormInputType.Multiselect)
                         {
                             try
                             {
-                                var values = JArray.FromObject(model[field.DataField.Name]).ToObject<string[]>();
+                                var values = JArray.FromObject(model[field.Name]).ToObject<string[]>();
                                 contents = contents.Where(a => ContentDbFunctions.JsonDeepFilter(a.Id, $"$.{p}", string.Join(";", values)));
                             }
                             catch (Exception ex)

@@ -5,7 +5,7 @@
 @{
     var idSuffix = ViewData["IdSuffix"]?.ToString() ?? "";
 
-    var fieldset = (HD.Station.Metadata.MetadataFieldSet)ViewData["Fieldset"];
+    var fieldset = (HD.Station.Metadata.V2.Models.MetadataFieldSetRenderModel)ViewData["Fieldset"];
     var fieldsetName = Model.GetType().Name == fieldset.Name ? "" : fieldset.Name;
 
 }
@@ -24,19 +24,17 @@
 
             foreach (var member in fieldset.MetadataFields.OrderBy(a => a.DisplayOrder))
             {
-                if (member.DataFieldModel != null)
-                {
-                    string lb = member.DataFieldModel?.DisplayName ?? member.DataField.Name;
-                    string mname = (fieldsetName != "" ? fieldsetName + "." : "") + member.DataField.Name;
-                    var tag = member.DataFieldModel?.DataType;
-                    var custom = member.DataFieldModel?.CustomType;
-                    var required = member.DataFieldModel.Required;
-                    var disable = member.DataField.Disabled; // temporary use this property for readonly field, value cannot be initial
-                    var editable = !disable && mode != FormMode.Details && (mode == FormMode.Create || member.DataField.IsEditable); // value can editable before creaeted or not
-                    var htmlAttrs = member.DataFieldModel?.HtmlAttrs ?? new Dictionary<string, object>();
-                    var valueOptions = member.DataFieldModel?.ValueOptions;
+                    string lb = member.DisplayName ?? member.Name;
+                    string mname = (fieldsetName != "" ? fieldsetName + "." : "") + member.Name;
+                    var tag = member.DataType;
+                    var custom = member.CustomType;
+                    var required = member.Required;
+                    var disable = member.Disabled; // temporary use this property for readonly field, value cannot be initial
+                    var editable = !disable && mode != FormMode.Details && (mode == FormMode.Create || member.IsEditable); // value can editable before creaeted or not
+                    var htmlAttrs = member.HtmlAttrs ?? new Dictionary<string, object>();
+                    var valueOptions = member.ValueOptions;
                     var val = member.Value;
-                    var cssClass = member.DataFieldModel?.CssClass;
+                    var cssClass = member.CssClass;
 
                     htmlAttrs["id"] = mname.Replace('.', '_') + idSuffix;
 
@@ -170,7 +168,6 @@
                             </div>
                         </div>
                     }
-                }
             }
 
         }

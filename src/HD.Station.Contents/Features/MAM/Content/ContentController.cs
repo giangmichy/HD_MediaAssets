@@ -2882,12 +2882,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 var fieldsets = await metadataProvider.GetMetadataFieldSetsAsync(metadataName, new Content(), null, FormMode.Details);
                 var fieldset = fieldsets.Fieldsets.FirstOrDefault(f => f.Name == fieldsetName);
-                var fieldModel = fieldset?.MetadataFields.Where(m => m.DataField.Name == fieldName).FirstOrDefault();
+                var fieldModel = fieldset?.MetadataFields.Where(m => m.Name == fieldName).FirstOrDefault();
                 if (fieldModel != null)
                 {
-                    var datafieldmodel = (await _dataFieldManager.QueryAsync()).Where(m => m.Id == fieldModel.DataFieldModel.Id).FirstOrDefault();
-                    var test = datafieldmodel?.SerializedValueOptions;
-                    var option = fieldModel.DataFieldModel.SerializedValueOptions;
+                    var option = fieldModel.SerializedValueOptions;
                     var data = JsonConvert.DeserializeObject<List<OriginModel>>(option);
                     return Json(data);
                 }
