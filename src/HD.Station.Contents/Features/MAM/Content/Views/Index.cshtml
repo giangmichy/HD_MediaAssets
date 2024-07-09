@@ -37,10 +37,13 @@
     var channelId = (Guid?)ViewBag.ChannelId;
 
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
+    var useReportTemplate = ViewBag.ExportContentToExcelUseReportTemplate != null ? (bool)ViewBag.ExportContentToExcelUseReportTemplate : false;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
     var isMobile = MobileDetector.IsMobileRequest(Context.Request);
     var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
+
+    var exportTemplateId = _contentOptionsSnapshot.Value.DefaultReportTemplateId;
 }
 @{
     var assembly = Assembly.GetExecutingAssembly();
@@ -68,7 +71,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                            <!option @selected value="@option.Value">@option.Text</!option>
+                                                                    <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -96,10 +99,10 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                                    <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                                        <span class="k-icon k-i-file-excel"></span>
-                                        @Localizer["Export to excel"]
-                                    </button>
+                                                            <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                                                                <span class="k-icon k-i-file-excel"></span>
+                                                                @Localizer["Export to excel"]
+                                                            </button>
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -235,9 +238,9 @@
         {
             foreach (var template in templates)
             {
-                            <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                                <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                            </li>
+                                                    <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                                                        <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                                                    </li>
             }
         }
     }
@@ -1081,10 +1084,49 @@
                     //#endregion
                 });
                 $("#export-excel-btn").click(function () {
-                    grid.saveAsExcel();
+                    if (useReportTemplate) {
+                        ExportContentUseTemplate();
+                    } else {
+                        grid.saveAsExcel();
+                    }
+
+
                 });
             }
         }
+
+        //export excel use report template
+        function ExportContentUseTemplate() {
+            var selected = grid.select();
+            var data = grid.dataSource.view();
+            if (selected.length == 0) {
+                notification.warn('@Localizer["Please select items to export"]')
+            } else {
+
+                var itemIds = [];
+
+                for (var i = 0; i < selected.length; i++) {
+                    var item = data[$(selected[i]).index()];
+                    if (item && itemIds.indexOf(item.Id) == -1) {
+                        itemIds.push(item.Id);
+                    }
+                }
+
+                var templateId = '@exportTemplateId';
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("ExportWithIds", new { controller = "ReportApi", area="Reports" })',
+                    data: {
+                        ids: itemIds,
+                        templateId: templateId
+                    },
+                    success: function (response) {
+                        //console.log(typeof response);
+                    }
+                });
+            }
+        }
+
 
         function openQueueJobModal(itemIds, templateId) {
             var ids = [];

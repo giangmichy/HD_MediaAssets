@@ -36,6 +36,8 @@ namespace HD.Station.Contents
         public bool EnabledDefaultFilterByCensorshipPermission { get; set; }
         public Guid[] ProductionAcceptActivityIds { get; set; } = new Guid[] { };
         public Guid[] ExpectedActivities { get; set; } = new Guid[] { };
+        public Guid? DefaultReportTemplateId { get; set; }
+        public bool ExportContentToExcelUseReportTemplate { get; set; }
     }
 
     public class UIOptions

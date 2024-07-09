@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="HD.AspNetCore.Mvc.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.SqlLocalization" Version="$(STATION_REF_VERSION)" />
+    <!--<PackageReference Include="HD.Station.Reports" Version="$(STATION_REF_VERSION)" />-->
+    <PackageReference Include="HD.Station.Reports.Abstractions" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.WebComponents.Common" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Security.Core" Version="$(STATION_REF_VERSION)" />
+    <!--<PackageReference Include="Microsoft.QualityTools.Testing.Fakes" Version="16.11.230815" />-->
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="FeatureBuilder\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HD.Station.Contents.Manager\HD.Station.Contents.Manager.csproj" />
+  </ItemGroup>
+</Project>

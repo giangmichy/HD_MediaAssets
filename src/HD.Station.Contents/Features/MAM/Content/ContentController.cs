@@ -3481,6 +3481,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             ViewBag.UseFullTextSearch = Options?.UseFulltext;
 
             ViewBag.AllowExportContentToExcel = Options?.AllowExportContentToExcel;
+            ViewBag.ExportContentToExcelUseReportTemplate = Options?.ExportContentToExcelUseReportTemplate;
             ViewBag.ContentExcelTemplate = Options?.ContentUIOptions?.ContentExcelTemplate;
             ViewBag.UserName = User.GetName();
             ViewBag.ChannelId = channelId;
