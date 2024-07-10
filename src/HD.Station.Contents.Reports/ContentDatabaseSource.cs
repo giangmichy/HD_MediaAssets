@@ -51,48 +51,49 @@ namespace HD.Station.Contents.Reports
         public Task DeleteByIdsAsync(Guid reportId, Guid[] ids, CancellationToken token) => throw new NotImplementedException();
         public async Task<Report> GetAsync(Guid reportId, ReportFilter filter, CancellationToken token)
         {
+            //return null;
             var (state,content) = await _contentManager.ReadByIdAsync(reportId);
 
             var prop = new JObject
             {
-                ["Code"] = content.Code,
-                ["Name"] = content.Name,
-                ["CreatedUser"] = content.CreatedUser,
-                ["RunCount"] = content.RunCount,
-                ["BroadcastDate"] = string.Format("{0:dd/MM/yyyy}", content.BroadcastDate),
-                ["Duration"] = DurationToTimecode(content.Duration) ?? "00:00:00:00",
-                ["SummaryVI"] = content.Episode?.SummaryVI,
-                ["SummaryEN"] = content.Episode?.SummaryEN,
+                //["Code"] = content.Code,
+                //["Name"] = content.Name,
+                //["CreatedUser"] = content.CreatedUser,
+                //["RunCount"] = content.RunCount,
+                //["BroadcastDate"] = string.Format("{0:dd/MM/yyyy}", content.BroadcastDate),
+                //["Duration"] = DurationToTimecode(content.Duration) ?? "00:00:00:00",
+                //["SummaryVI"] = content.Episode?.SummaryVI,
+                //["SummaryEN"] = content.Episode?.SummaryEN,
             };
 
-            var propContent = JsonConvert.DeserializeObject<JObject>(content.SerializedProperties);
-            foreach (var p in propContent.Properties())
-            {
-                if (prop[p.Name] == null) prop[p.Name] = p.Value;
-            }
-            if (content.Episode != null)
-            {
-                var propContentEpisode = JsonConvert.DeserializeObject<JObject>(content.Episode.SerializedProperties);
-                foreach (var p in propContentEpisode.Properties())
-                {
-                    if (prop[p.Name] == null) prop[p.Name] = p.Value;
-                }
-            }
+            //var propContent = JsonConvert.DeserializeObject<JObject>(content.SerializedProperties);
+            //foreach (var p in propContent.Properties())
+            //{
+            //    if (prop[p.Name] == null) prop[p.Name] = p.Value;
+            //}
+            //if (content.Episode != null)
+            //{
+            //    var propContentEpisode = JsonConvert.DeserializeObject<JObject>(content.Episode.SerializedProperties);
+            //    foreach (var p in propContentEpisode.Properties())
+            //    {
+            //        if (prop[p.Name] == null) prop[p.Name] = p.Value;
+            //    }
+            //}
 
-            if (filter.Filters.Count > 0)
-            {
-                foreach (var f in filter.Filters)
-                {
-                    prop[f.Key] = f.Value;
-                }
-            }
+            //if (filter.Filters.Count > 0)
+            //{
+            //    foreach (var f in filter.Filters)
+            //    {
+            //        prop[f.Key] = f.Value;
+            //    }
+            //}
             return content == null ? null
                 : new Report(
                     content.Id,
                     content.Name,
                     content.Name,
-                     null,
-                    null,
+                     content.CreatedDate,
+                    content.CreatedDate,
                     content.CreatedUser,
                     _optionsSnapshot.Value.DefaultReportTemplateId,
                     prop);
@@ -158,7 +159,7 @@ namespace HD.Station.Contents.Reports
                                 if (prop[p.Name] == null) prop[p.Name] = p.Value;
                             }
                         }
-                        reportItem.SerializedProperties = JsonConvert.SerializeObject(prop);
+                        reportItem.SerializedProperties = JsonConvert.SerializeObject(prop, Formatting.Indented);
 
                         var assetTypeImages = _assetOptions.Value.AssetTypes.ImageTypes?.ToList() ?? new List<Guid>();
                         var assetTypeRAW = _assetOptions.Value.AssetTypes.Raw;
@@ -174,6 +175,8 @@ namespace HD.Station.Contents.Reports
 
                         reportItem.CountAssetImage = assetImageCount;
                         reportItem.CountAssetRAW = assetRAWCount;
+
+                        result.Add(reportItem);
                     }
 
                 }

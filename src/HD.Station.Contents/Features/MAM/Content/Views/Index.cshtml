@@ -37,13 +37,14 @@
     var channelId = (Guid?)ViewBag.ChannelId;
 
     var allowExportContentToExcel = ViewBag.AllowExportContentToExcel != null ? (bool)ViewBag.AllowExportContentToExcel : false;
-    var useReportTemplate = ViewBag.ExportContentToExcelUseReportTemplate != null ? (bool)ViewBag.ExportContentToExcelUseReportTemplate : false;
+    var useReportTemplate = _options.Value.ExportContentToExcelUseReportTemplate;
     var contentExportExcel = (ViewBag.ContentExcelTemplate != null ? (ContentExcelTemplate)(ViewBag.ContentExcelTemplate) : new ContentExcelTemplate());
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
     var isMobile = MobileDetector.IsMobileRequest(Context.Request);
     var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
 
     var exportTemplateId = _contentOptionsSnapshot.Value.DefaultReportTemplateId;
+    var exportName = $"{Localizer["MAM Export"].Value}_{DateTimeOffset.Now.ToString("dd_MM_yyyy")}.xlsx";
 }
 @{
     var assembly = Assembly.GetExecutingAssembly();
@@ -71,7 +72,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                                                    <!option @selected value="@option.Value">@option.Text</!option>
+                                <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -88,7 +89,7 @@
                     @await Html.PartialAsync("_ContentFilterPartial")
                 </div>
                 <div id="detail-partial">
-                    @(await Html.PartialAsync("Detail", Model??new ContentDetailViewModel { Id= Guid.Empty}))
+                    @(await Html.PartialAsync("Detail", Model ?? new ContentDetailViewModel { Id = Guid.Empty }))
                 </div>
             </div>
         </div>
@@ -99,10 +100,18 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                                                            <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                                                                <span class="k-icon k-i-file-excel"></span>
-                                                                @Localizer["Export to excel"]
-                                                            </button>
+                        if (useReportTemplate)
+                        {
+                            <a class="pull-right btn-sm k-button" id="export-excel-with-template" href="@Url.Action("ExportWithIds", new { controller = "ReportApi", area = "Reports", templateId = exportTemplateId })" download="@exportName">
+                                <span class="k-icon k-i-file-excel"></span>
+                                @Localizer["Export to excel"]
+                            </a>
+                        }else{
+                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                            <span class="k-icon k-i-file-excel"></span>
+                            @Localizer["Export to excel"]
+                        </button>
+                        }
                     }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -113,6 +122,7 @@
         </div>
     </div>
 </div>
+
 <style>
     #advanced-search-partial .k-input {
         color: black;
@@ -138,15 +148,14 @@
 </style>
 
 <div id="previewWindow" class="modal fade col-sm-12 p-a-0" role="dialog">
-	@{
-		if (MobileDetector.IsMobileRequest(Context.Request)) { await Html.RenderPartialAsync("PreviewAndApproveMobile"); }
-		else { await Html.RenderPartialAsync("PreviewAndApprove"); }
-	}
+    @{
+        if (MobileDetector.IsMobileRequest(Context.Request)) { await Html.RenderPartialAsync("PreviewAndApproveMobile"); }
+        else { await Html.RenderPartialAsync("PreviewAndApprove"); }
+    }
 </div>
 <div id="deleteModal" class="modal fade col-sm-offset-2 col-sm-8 col-md-6 col-md-offset-3 p-a-0" role="dialog">
     <div class="modal-dialog w-full">
         <div class="modal-content container-vertical-flex">
-
         </div>
     </div>
 </div>
@@ -189,7 +198,6 @@
                 <h4 class="modal-title">@Localizer["Queue new job"]</h4>
             </div>
             <div class="modal-body">
-
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
@@ -238,9 +246,9 @@
         {
             foreach (var template in templates)
             {
-                                                    <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                                                        <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                                                    </li>
+                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                </li>
             }
         }
     }
@@ -251,10 +259,8 @@
     </div>*@
 
 <div id="contentEpisodeModal" class="modal fade" tabindex="-1" role="dialog">
-
 </div>
 <div id="contentHistoryModal" class="modal fade" role="dialog">
-
 </div>
 <div id="contentWorkflowModal" class="modal fade" role="dialog">
 </div>
@@ -318,23 +324,23 @@
     <div style="line-height:34px;" class="alert-success">
         <span class="icon icon-check"></span>
     </div>
-   
+
     #}else{#
-    
+
     #}#
-    
+
 </script>
 <script>
 
-    window.mobileCheck = function() {
-      let check = false;
-      (function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
-      return check;
+    window.mobileCheck = function () {
+        let check = false;
+        (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+        return check;
     };
-    window.mobileAndTabletCheck = function() {
-      let check = false;
-      (function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
-      return check;
+    window.mobileAndTabletCheck = function () {
+        let check = false;
+        (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+        return check;
     };
     var contentExportExcel = @Json.Serialize(contentExportExcel);
     var contentColumns = @Json.Serialize(contentColumns);
@@ -364,7 +370,7 @@
     }
     function TranslateMaterialStatusDescription(status) {
         if (materialStatus != null && materialStatus.length > 0) {
-            var statusDict = @Html.Raw(Json.Serialize(materialStatus.ToDictionary(e=>e.Name, e=> Localizer[string.IsNullOrEmpty(e.Description)?e.Name:e.Description].Value)));
+            var statusDict = @Html.Raw(Json.Serialize(materialStatus.ToDictionary(e => e.Name, e => Localizer[string.IsNullOrEmpty(e.Description) ? e.Name : e.Description].Value)));
             return statusDict[status];
         }
         return "";
@@ -384,7 +390,7 @@
         } catch (e) {
             console.error(e);
         }
-        return state||"";
+        return state || "";
     }
 
     function humanFileSize(bytes, si = false) {
@@ -416,15 +422,15 @@
         var value = properties[key];
         if (value != undefined && value != null) {
             var template = kendo.template($("#checkboxTemplate").html());
-                var elementObj = template(value);
-                return elementObj;
+            var elementObj = template(value);
+            return elementObj;
         } else {
             return "";
         }
     }
     var taskStateDic = @Html.Raw(Json.Serialize(EnumUtil.GetValues(typeof(TaskState)).ToDictionary(a => a.DisplayValue(), a => Localizer[a.DisplayValue()].Value)));
     var taskStateIntDic = @Html.Raw(Json.Serialize(EnumUtil.GetValues(typeof(TaskState)).ToDictionary(a => a.IntValue().ToString(), a => Localizer[a.DisplayValue()].Value)));
-    function TaskStateObj(title,classColor, icon) {
+    function TaskStateObj(title, classColor, icon) {
         this.ClassColor = classColor;
         this.Title = title;
         this.Icon = icon;
@@ -435,33 +441,33 @@
         if (value != undefined && value != null) {
             var element = "";
             switch (value) {
-                case '@Html.Raw(TaskState.Empty.StringValue())' : {
+                case '@Html.Raw(TaskState.Empty.StringValue())': {
                     var template = kendo.template($("#contentExtendInfoTemplate").html());
-                    var item = new TaskStateObj(taskStateDic[value],"","");
+                    var item = new TaskStateObj(taskStateDic[value], "", "");
                     element = template(item);
                 }
                     break;
-                case '@Html.Raw(TaskState.Failed.StringValue())' : {
+                case '@Html.Raw(TaskState.Failed.StringValue())': {
                     var template = kendo.template($("#contentExtendInfoTemplate").html());
-                    var item = new TaskStateObj(taskStateDic[value],"danger", "cancel");
+                    var item = new TaskStateObj(taskStateDic[value], "danger", "cancel");
                     element = template(item);
                 }
                     break;
-                case '@Html.Raw(TaskState.Pending.StringValue())' : {
+                case '@Html.Raw(TaskState.Pending.StringValue())': {
                     var template = kendo.template($("#contentExtendInfoTemplate").html());
-                    var item = new TaskStateObj(taskStateDic[value],"info", "dot-3");
+                    var item = new TaskStateObj(taskStateDic[value], "info", "dot-3");
                     element = template(item);
                 }
                     break;
-                case '@Html.Raw(TaskState.Processing.StringValue())' : {
+                case '@Html.Raw(TaskState.Processing.StringValue())': {
                     var template = kendo.template($("#contentExtendInfoTemplate").html());
-                    var item = new TaskStateObj(taskStateDic[value],"warning", "dot-3");
+                    var item = new TaskStateObj(taskStateDic[value], "warning", "dot-3");
                     element = template(item);
                 }
                     break;
-                case '@Html.Raw(TaskState.Succeeded.StringValue())' : {
+                case '@Html.Raw(TaskState.Succeeded.StringValue())': {
                     var template = kendo.template($("#contentExtendInfoTemplate").html());
-                    var item = new TaskStateObj(taskStateDic[value],"success","check");
+                    var item = new TaskStateObj(taskStateDic[value], "success", "check");
                     element = template(item);
                 }
                     break;
@@ -484,12 +490,12 @@
     }
     require(["jquery", 'lib/module/MAM.js?@version', "previewAndApprove", 'markjs/dist/mark'], function ($, MAM, previewModal, Mark) {
 
-        @Html.Kendo().DeferredScriptsFor("startPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("endPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("startBroadcastPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("endBroadcastPeriod", false);
-        @Html.Kendo().DeferredScriptsFor("inpCreatedDate", false);
-        @Html.Kendo().DeferredScriptsFor("inpBroadcastDate", false);
+    @Html.Kendo().DeferredScriptsFor("startPeriod", false);
+    @Html.Kendo().DeferredScriptsFor("endPeriod", false);
+    @Html.Kendo().DeferredScriptsFor("startBroadcastPeriod", false);
+    @Html.Kendo().DeferredScriptsFor("endBroadcastPeriod", false);
+    @Html.Kendo().DeferredScriptsFor("inpCreatedDate", false);
+    @Html.Kendo().DeferredScriptsFor("inpBroadcastDate", false);
 
         //get content type
         var contentTypeId = '@ViewBag.ContentTypeId';
@@ -522,7 +528,7 @@
 
                 for (var i = 0; i < selected.length; i++) {
                     var item = data[$(selected[i]).index()];
-                    if (item && itemIds.indexOf(item.Id)==-1) {
+                    if (item && itemIds.indexOf(item.Id) == -1) {
                         items.push(item);
                         itemIds.push(item.Id);
                     }
@@ -637,7 +643,7 @@
                 $.ajax(
                     {
                         type: 'GET',
-                        url: `@Url.Action("Delete", new { id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
+                        url: `@Url.Action("Delete", new { id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
                         success: function (response) {
                             $("#deleteModal .modal-content").html(response);
                             $("#deleteModal").modal("show");
@@ -670,12 +676,12 @@
         }
 
         function restoreMultiple(itemIds) {
-            if (itemIds!=undefined && itemIds.length > 0) {
+            if (itemIds != undefined && itemIds.length > 0) {
                 $.ajax({
                     type: 'POST',
                     url: "@Url.Action("RestoreMultipleByStatus")",
                     data: {
-                        ids : itemIds
+                        ids: itemIds
                     },
                     success: function (response) {
                         if (response.Succeeded) {
@@ -694,7 +700,7 @@
             }
         }
 
-        var defaultDownloadAssetTypeId = "@(ViewBag.DefaultDownloadAssetType??"")";
+        var defaultDownloadAssetTypeId = "@(ViewBag.DefaultDownloadAssetType ?? "")";
         if (!defaultDownloadAssetTypeId) {
             console.warn("DefaultDownloadAssetType missing");
         }
@@ -710,7 +716,7 @@
                         contentId: itemIds[0],
                         assetTypeId: defaultDownloadAssetTypeId
                     },
-                    url: "@Url.Action("GetActivatedAsset", new { area="MediaAssets", controller = "api"})",
+                    url: "@Url.Action("GetActivatedAsset", new { area = "MediaAssets", controller = "api" })",
                     success: function (asset) {
                         if (asset) {
                             downloadAsset(asset);
@@ -726,7 +732,7 @@
         }
 
         function downloadAsset(asset) {
-            var url = `@Html.Raw(Url.Action("GetLinkDownload", new { Controller = "Asset", Area = "MediaAssets", Id = Guid.Empty, preCheck = true, json = true}).Replace(Guid.Empty.ToString(), "${asset.Id}"))`;
+            var url = `@Html.Raw(Url.Action("GetLinkDownload", new { Controller = "Asset", Area = "MediaAssets", Id = Guid.Empty, preCheck = true, json = true }).Replace(Guid.Empty.ToString(), "${asset.Id}"))`;
             $.ajax({
                 type: "GET",
                 url: url,
@@ -779,23 +785,23 @@
             $("#requestConfirmModal").modal("show");
             $("#requestConfirmModal").find("[name=materialDes]").text(TranslateMaterialStatusDescription(state));
             $("#requestConfirmBtn").attr("data-id", id);
-            $("#requestConfirmBtn").attr("data-state",state);
+            $("#requestConfirmBtn").attr("data-state", state);
         }
         $("#requestConfirmBtn").click(function () {
             var id = $(this).attr("data-id");
             var state = $(this).attr("data-state");
-              requestMaterial(id, state);
-            })
+            requestMaterial(id, state);
+        })
         // set request
         function requestMaterial(itemId, state) {
-        $.ajax({
+            $.ajax({
                 type: 'POST',
-                url: `@Url.Action("RequestForMaterial","ContentMaterial")`,
+                url: `@Url.Action("RequestForMaterial", "ContentMaterial")`,
                 data: {
                     id: itemId,
-                    state:state
-            },
-            success: function (response) {
+                    state: state
+                },
+                success: function (response) {
                     if (response.Succeeded) {
                         var data = response.Data;
                         notification.success("@Localizer["Success"]");
@@ -803,13 +809,13 @@
                         if (grid) {
                             grid.dataSource.read();
                         }
-                        @*if (data.length != itemIds.length) {
+    @*if (data.length != itemIds.length) {
                             notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
-                        } else {
+                            } else {
                             notification.success("@Localizer["Success"]");
-                        }*@
+                            }*@
 
-                    } else {
+                            } else {
                         notification.error("@Localizer["Failed"] " + response.Message);
                     }
                 },
@@ -848,9 +854,12 @@
             return obj;
         }
         function setPageSizesForGrid(sizes) {
-            var gridPageSize = $("#asset-grid select[data-role='dropdownlist']").data('kendoDropDownList').dataSource;
-            for (var i = 0; i < sizes.length; i++) {
-                gridPageSize.add({ text: sizes[i], value: sizes[i] });
+            if (sizes != null) {
+
+                var gridPageSize = $("#asset-grid select[data-role='dropdownlist']").data('kendoDropDownList').dataSource;
+                for (var i = 0; i < sizes.length; i++) {
+                    gridPageSize.add({ text: sizes[i], value: sizes[i] });
+                }
             }
         }
         function initExportContentToExcel() {
@@ -868,9 +877,9 @@
                     //#region Info
                     let now = new Date();
 
-                    e.workbook.fileName = `MAM_report_${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}_${now.getHours()}_${now.getMinutes()}.xlsx`;
+                    e.workbook.fileName = `MAM_report_${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}_${now.getHours()}_${now.getMinutes()}.xlsx`;
                     if (contentExportExcel.FileName && contentExportExcel.FileName.length > 0) {
-                        e.workbook.fileName = `${contentExportExcel.FileName}_${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}_${now.getHours()}_${now.getMinutes()}.xlsx`;
+                        e.workbook.fileName = `${contentExportExcel.FileName}_${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}_${now.getHours()}_${now.getMinutes()}.xlsx`;
                     }
 
                     e.workbook.sheets[0].freezePane = { rowSplit: 1 };
@@ -1084,19 +1093,46 @@
                     //#endregion
                 });
                 $("#export-excel-btn").click(function () {
-                    if (useReportTemplate) {
-                        ExportContentUseTemplate();
-                    } else {
+                   
                         grid.saveAsExcel();
+                   
+
+                });
+                $("#export-excel-with-template").click(function () {
+                    var grid = $("#asset-grid").data("kendoGrid");
+                    var selected = grid.select();
+                    var data = grid.dataSource.view();
+                    if (selected.length == 0) {
+                        notification.warn('@Localizer["Please select items to export"]');
+                        return false;
+                    } else {
+
+                        var itemIds = [];
+                        var idsUrl = "";
+                        for (var i = 0; i < selected.length; i++) {
+                            var item = data[$(selected[i]).index()];
+                            if (item && itemIds.indexOf(item.Id) == -1) {
+                                itemIds.push(item.Id);
+                                idsUrl += "&ids[" + i + "]=" + item.Id + "";
+                            }
+                        }
+
+                        var templateId = '@exportTemplateId';
+                        var exportUrl = '@Url.Action("ExportWithIds", new { controller = "ReportApi", area = "Reports", templateId = exportTemplateId })' + idsUrl;
+
+                        $("#export-excel-with-template").attr('href', exportUrl);
+
+                        //$("#export-excel-with-template").trigger('click');
+
+
                     }
-
-
                 });
             }
         }
 
         //export excel use report template
         function ExportContentUseTemplate() {
+            var grid = $("#asset-grid").data("kendoGrid");
             var selected = grid.select();
             var data = grid.dataSource.view();
             if (selected.length == 0) {
@@ -1104,26 +1140,23 @@
             } else {
 
                 var itemIds = [];
-
+                var idsUrl = "";
                 for (var i = 0; i < selected.length; i++) {
                     var item = data[$(selected[i]).index()];
                     if (item && itemIds.indexOf(item.Id) == -1) {
                         itemIds.push(item.Id);
+                        idsUrl += "&ids[" + i + "]=" + item.Id + "";
                     }
                 }
 
                 var templateId = '@exportTemplateId';
-                $.ajax({
-                    type: "GET",
-                    url: '@Url.Action("ExportWithIds", new { controller = "ReportApi", area="Reports" })',
-                    data: {
-                        ids: itemIds,
-                        templateId: templateId
-                    },
-                    success: function (response) {
-                        //console.log(typeof response);
-                    }
-                });
+                var exportUrl = '@Url.Action("ExportWithIds", new { controller = "ReportApi", area = "Reports", templateId = exportTemplateId })' + idsUrl;
+
+                $("#export-excel-with-template").attr('href', exportUrl);
+
+                $("#export-excel-with-template").trigger('click');
+
+
             }
         }
 
@@ -1141,22 +1174,22 @@
         var gridColumns = [
             {
                 template: `<div class="checkbox custom-control custom-checkbox m-a-0">
-                    <label style="line-height:1.6em;    position: relative;">
-                        <input type="checkbox" class="form-control hidden" value="true"/>
-                        <span class="custom-control-indicator"></span>
-                    </label>
-                </div>`,
+                            <label style="line-height:1.6em;    position: relative;">
+                                <input type="checkbox" class="form-control hidden" value="true"/>
+                                <span class="custom-control-indicator"></span>
+                            </label>
+                        </div>`,
                 headerTemplate: `<div class="checkbox custom-control custom-checkbox m-a-0">
-                    <label style="line-height:1.6em; position: relative;" title="@Localizer["Select all"]">
-                        <input id="selectAllContent" type="checkbox" class="form-control hidden" value="true"/>
-                            <span class="custom-control-indicator"></span>
-                        </label>
-                    </div>`,
+                            <label style="line-height:1.6em; position: relative;" title="@Localizer["Select all"]">
+                                <input id="selectAllContent" type="checkbox" class="form-control hidden" value="true"/>
+                                    <span class="custom-control-indicator"></span>
+                                </label>
+                            </div>`,
                 width: "50px",
                 attributes: { "class": "text-center selectable checkbox-contained" },
                 headerAttributes: { "class": "text-center checkbox-contained" },
                 locked: true,
-                order : 0
+                order: 0
             },
             {
                 field: "Thumbnail", title: "@Localizer["Image"]", width: 80, minResizableWidth: 100, headerAttributes: {
@@ -1164,13 +1197,13 @@
                 },
                 attributes: { "class": "image-container" },
                 template: `
-                    <img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
-                `,
+                            <img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+                        `,
                 //height: '48px',
                 filterable: false,
                 sortable: false,
                 locked: true,
-                order : 1
+                order: 1
             },
             {
                 field: "Code", title: "@Localizer["Code"]", width: 160, minResizableWidth: 100, headerAttributes: {
@@ -1324,7 +1357,7 @@
                 },
                 filterable: false,
                 order: 8,
-                hidden:true
+                hidden: true
             },
             {
                 field: "ProgrammeName", title: "@Localizer["Programme"]", width: 200, minResizableWidth: 200, headerAttributes: {
@@ -1351,7 +1384,7 @@
                                             dataType: "json",
                                             url: "@Url.Action("GetAuthorizedProgrammes")",
                                             data: function () {
-                                                return {channelId: $("#channelFilter").val()};
+                                                return { channelId: $("#channelFilter").val() };
                                             }
                                         }
                                     },
@@ -1492,7 +1525,7 @@
                     var column = gridColumns.filter(a => a.field === item.FieldName)[0];
                     if (column != undefined && column != null) {
                         //Sửa cột
-                        if (item.Title != undefined && item.Title != null && item.Title.length>0) {
+                        if (item.Title != undefined && item.Title != null && item.Title.length > 0) {
                             column.title = item.Title;
                         }
                         if (item.Width != undefined && item.Width != null) {
@@ -1504,7 +1537,7 @@
                         if (item.Order != undefined && item.Order != null) {
                             column.order = parseInt(item.Order);
                         }
-                        if (item.Hidden != undefined && item.Hidden!=null) {
+                        if (item.Hidden != undefined && item.Hidden != null) {
                             column.hidden = Boolean(item.Hidden);
                         }
                     } else {
@@ -1547,7 +1580,7 @@
                                     style: "text-align: center;padding: 0px !important"
                                 },
                                 locked: item.Locked,
-                                order: !!item.Order ?item.Order: 100,
+                                order: !!item.Order ? item.Order : 100,
                                 template: `#=${formatter}(data,'${item.FieldName}')#`,
                                 filterable: false,
                                 sortable: false,
@@ -1685,34 +1718,34 @@
                 });
             }
         }
-		function loadWfStatesMobile() {
-			var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow" })";
-			var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
-			var ids = [];
-			$(".wf-container").each(function () {
-				let that = this;
-				if (!that.innerHTML) {
-					let contentId = $(that).data("id");
-					ids.push(contentId);
-				}
-			})
-			if (ids.length > 0) {
-				$.ajax({
-					type: "POST",
-					global: false,
-					url: url,
-					data: { ids: ids, activityIds: activityIds },
-					success: function (data) {
-						if (Object.keys(data).length > 0) {
-							var template = kendo.template($("#wfStateTemplate").html());
-							for (let id in data) {
-								$(`.wf-container[data-id='${id}']`).html(template(data[id]));
-							}
-						}
-					}
-				});
-			}
-		}
+        function loadWfStatesMobile() {
+            var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow" })";
+            var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
+            var ids = [];
+            $(".wf-container").each(function () {
+                let that = this;
+                if (!that.innerHTML) {
+                    let contentId = $(that).data("id");
+                    ids.push(contentId);
+                }
+            })
+            if (ids.length > 0) {
+                $.ajax({
+                    type: "POST",
+                    global: false,
+                    url: url,
+                    data: { ids: ids, activityIds: activityIds },
+                    success: function (data) {
+                        if (Object.keys(data).length > 0) {
+                            var template = kendo.template($("#wfStateTemplate").html());
+                            for (let id in data) {
+                                $(`.wf-container[data-id='${id}']`).html(template(data[id]));
+                            }
+                        }
+                    }
+                });
+            }
+        }
 
         MAM.init({
             settings: {
@@ -1771,9 +1804,9 @@
                             currentValue.push(entry[1]);
                             filter[entry[0]] = JSON.stringify(currentValue);
                         } else
-                        if (filter[entry[0]].indexOf(entry[1]) === -1) {
-                            filter[entry[0]].push(entry[1]);
-                        }
+                            if (filter[entry[0]].indexOf(entry[1]) === -1) {
+                                filter[entry[0]].push(entry[1]);
+                            }
                     } else {
                         if (isMultipleValueField) {
                             var currentValue = [];
@@ -1804,13 +1837,13 @@
             gridBound: function (e) {
                 GridColumnHidding();
                 markjs();
-				console.log("dataBound mobileCheck", window.mobileCheck());
-				if (window.mobileCheck()) {
-					loadWfStatesMobile();
-					if (!"@contentId") {
-						$("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
-					}
-				}
+                console.log("dataBound mobileCheck", window.mobileCheck());
+                if (window.mobileCheck()) {
+                    loadWfStatesMobile();
+                    if (!"@contentId") {
+                        $("#rootDiv").parent().animate({ scrollTop: $("#filterForm").parent().offset().top - 45 }, { duration: 'medium', easing: 'swing' });
+                    }
+                }
                 else {
                     loadWfStates();
                 }
@@ -1831,8 +1864,8 @@
             routeArgs: {
                 isEmbeded: @Html.Raw(Json.Serialize(ViewBag.IsEmbeded)),
                 showDetail: @Html.Raw(Json.Serialize(ViewBag.ShowDetail)),
-                contentTypeId:@Html.Raw(Json.Serialize(ViewBag.ContentTypeId))
-            }
+                contentTypeId: @Html.Raw(Json.Serialize(ViewBag.ContentTypeId))
+                    }
         });
         if (@Json.Serialize(allowExportContentToExcel)) {
             require(['jquery', 'lib/content/jszip.min.js'], function ($, JSZip) {
@@ -1843,7 +1876,7 @@
         const markjs = function () {
             var instance = new Mark("#asset-grid");
             var searhTextVal = getSearchText();
-            if (searhTextVal!=undefined && searhTextVal!=null && searhTextVal.trim().length > 0) {
+            if (searhTextVal != undefined && searhTextVal != null && searhTextVal.trim().length > 0) {
                 instance.mark(searhTextVal.trim().replace(/[\"]+/gi, ""), {
                     separateWordSearch: false,
                     element: "span",
@@ -1871,7 +1904,7 @@
         }
 
         const getSearchText = function () {
-            return $("#advanceFilterForm [name=SearchText]").length>0 || $("#filterForm [name=SearchText]").is(":disabled") ?
+            return $("#advanceFilterForm [name=SearchText]").length > 0 || $("#filterForm [name=SearchText]").is(":disabled") ?
                 $("#advanceFilterForm [name=SearchText]").val() : $("#filterForm [name=SearchText]").val();
         }
 
@@ -1902,9 +1935,9 @@
             event.preventDefault();
             $("#asset-grid").data("kendoGrid").dataSource.read();
         });
-		
+
         $(window).keyup(function (event) {
-			if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length == 0) {
+            if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length == 0) {
                 let keycode = event.keyCode;
                 var valid =
                     (keycode > 47 && keycode < 58) || // number keys
@@ -1981,16 +2014,16 @@
                 $(this).find('video')[0].pause();
             }
         })
-        .on("shown.bs.modal", function (e) {
-			console.log("shown.bs.modal", document.activeElement);
-			document.activeElement.blur();
-            if ($(window).height() < 760) {
-                $("#playerContainer").height(300);
-            } else {
-               // $("#playerContainer").height(500);
-            }
-            var id = $(e.relatedTarget).data("id");
-            previewModal.LoadContent(id);
+            .on("shown.bs.modal", function (e) {
+                console.log("shown.bs.modal", document.activeElement);
+                document.activeElement.blur();
+                if ($(window).height() < 760) {
+                    $("#playerContainer").height(300);
+                } else {
+                    // $("#playerContainer").height(500);
+                }
+                var id = $(e.relatedTarget).data("id");
+                previewModal.LoadContent(id);
 
             });
         var lastMouseMove = new Date();
@@ -2112,7 +2145,7 @@
 
                     if (!$(this).attr("ignore-check") &&
                         !$(this).attr("hidden") &&
-                        $(this).attr("type")!=="hidden" &&
+                        $(this).attr("type") !== "hidden" &&
                         !$(this).is("[readonly]") &&
                         (!$(this).is(":disabled") || $(this).attr("id") == "SearchText") &&
                         $(this).val() &&
@@ -2129,7 +2162,7 @@
 
     function getSelectedContentItems() {
         var grid = $("#asset-grid").data("kendoGrid");
-         var selected = grid.select();
+        var selected = grid.select();
 
         var items = [];
         var itemIds = [];
@@ -2175,22 +2208,22 @@
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
     }
-	function activityStateToClass(state) {
-		switch (state) {
-			case 0:
-				return "badge-default";
-			case 1:
-				return "badge-primary";
-			case 2:
-				return "badge-warning";
-			case 3:
-				return "badge-success";
-			case 4:
-				return "badge-danger";
-			default:
-				return "badge-default";
-		}
-	}
+    function activityStateToClass(state) {
+        switch (state) {
+            case 0:
+                return "badge-default";
+            case 1:
+                return "badge-primary";
+            case 2:
+                return "badge-warning";
+            case 3:
+                return "badge-success";
+            case 4:
+                return "badge-danger";
+            default:
+                return "badge-default";
+        }
+    }
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -2201,27 +2234,27 @@
 <script id="responsive-column-template" type="text/x-kendo-template">
     <div class="media">
         <div class="media-left">
-            <img class="media-object" width="60" style="margin-top: 5px;" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+            <img class="media-object" width="60" style="margin-top: 5px;" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
         </div>
         <div class="media-body">
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
             <p class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
-			<span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
+            <span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
     </div>
 </script>
 
 <script id="wfStateTemplate" type="text/x-kendo-template">
-	# for (var key in data) { var a = data[key]; #
-			<span title="#=a.UserName#" style="font-size: 11px;
-			display: flex;
-			align-items: center;
-			margin-right: 3px;
-			" class="badge badge-pill #=activityStateToClass(a.State)#">
-					#=a.Description#
-				</span>
-	# } #
+    # for (var key in data) { var a = data[key]; #
+            <span title="#=a.UserName#" style="font-size: 11px;
+            display: flex;
+            align-items: center;
+            margin-right: 3px;
+            " class="badge badge-pill #=activityStateToClass(a.State)#">
+                    #=a.Description#
+                </span>
+    # } #
 </script>
 
 <style>
