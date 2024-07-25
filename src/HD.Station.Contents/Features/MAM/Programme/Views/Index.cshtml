@@ -160,6 +160,14 @@
                     width: 60
                 },
                 {
+                    field: "IsUseMultiPlatform", title: "@Localizer["Is Use MultiPlatform"]",
+                    template: "<input type='checkbox' #= IsUseMultiPlatform ? 'checked=checked' : '' # disabled='disabled' />",
+                    attributes: {
+                        "class": "k-header text-center",
+                    },
+                    width: 60
+                },
+                {
                     field: "NowShowing", title: "@Localizer["Now Showing"]",
                     @*template: function (dataItem) {
                         if (dataItem.NowShowing != null && dataItem.NowShowing != undefined) {

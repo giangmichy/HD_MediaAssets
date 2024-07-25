@@ -210,6 +210,20 @@
         </div>
         <div class="form-group">
             <div class="col-md-4 control-label">
+                <label asp-for="IsUseMultiPlatform">@Localizer["IsUseMultiPlatform"]:</label>
+            </div>
+            <div class="col-md-8">
+                <div class="checkbox custom-control custom-checkbox">
+                    <label>
+                        <input asp-for="IsUseMultiPlatform" type="checkbox" class="form-control">
+                        <span class="custom-control-indicator"></span>
+                    </label>
+                </div>
+                <span asp-validation-for="IsUseMultiPlatform" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
                 <label asp-for="Disabled">@Localizer["Disabled"]:</label>
             </div>
             <div class="col-md-8">

@@ -43,6 +43,7 @@ namespace HD.Station.Contents.Data
         public DateTimeOffset? EndDateTime { get; set; }
 
         public bool NowShowing { get; set; }
+        public bool IsUseMultiPlatform { get; set; }
         public Guid? ProgrammeGroupId { get; set; }
         [ForeignKey(nameof(ProgrammeGroupId))]
         public virtual ProgrammeGroup? ProgrammeGroup { get; set; }

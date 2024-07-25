@@ -168,7 +168,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         ProgrammeGroupId = viewModel.ProgrammeGroupId,
                         NowShowingName = viewModel.NowShowingName,
                         StartDateTime = viewModel.StartDateTime,
-                        EndDateTime = viewModel.EndDateTime
+                        EndDateTime = viewModel.EndDateTime,
+                        IsUseMultiPlatform = viewModel.IsUseMultiPlatform
                     });
                     result = State;
                     if (State == OperationResult.Success)
@@ -306,7 +307,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                     GenreIds = Value.ProgrammeGenres?.Select(a => a.GenreId)?.ToArray(),
                     NowShowingName = Value.NowShowingName,
                     StartDateTime = Value.StartDateTime,
-                    EndDateTime = Value.EndDateTime
+                    EndDateTime = Value.EndDateTime,
+                    IsUseMultiPlatform = Value.IsUseMultiPlatform
                 });
             }
             catch (Exception)
@@ -355,7 +357,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                         ProgrammeGroupId = viewModel.ProgrammeGroupId,
                         NowShowingName = viewModel.NowShowingName,
                         StartDateTime = viewModel.StartDateTime,
-                        EndDateTime = viewModel.EndDateTime
+                        EndDateTime = viewModel.EndDateTime,
+                        IsUseMultiPlatform = viewModel.IsUseMultiPlatform
                     });
                     if (result != OperationResult.Success)
                     {
