@@ -14,6 +14,7 @@ using HD.Station.Reports;
 using HD.Station.Reports.Aggregates;
 using HD.Station.Reports.Services;
 using HD.Station.Reports.Services.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -135,7 +136,7 @@ namespace HD.Station.Contents.Reports
                 foreach (var id in ids)
                 {
                     orderNumber++;
-                    var (state,item) = await _contentManager.ReadByIdAsync(id);
+                    var item = await( await _contentManager.QueryAsync()).Include(a => a.Episode).Include(a => a.Programme).Where(a => a.Id == id).FirstOrDefaultAsync();
                     if (item != null)
                     {
                         var prop = new JObject();
