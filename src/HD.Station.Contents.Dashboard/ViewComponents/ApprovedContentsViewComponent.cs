@@ -13,26 +13,37 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using HD.Station.Contents.Dashboard.Extensions;
+using Microsoft.Extensions.Options;
+using HD.Station.Contents.Stores;
+using HD.Workflow;
 
 namespace HD.Station.Dashboard.Mvc
 {
     public class ApprovedContentsViewComponent : ViewComponent
     {
-
         private IContentsManager _contentsManager;
+        private IContentStore _contentStore;
         private IProgrammeManager _programme;
         private IContentApprovalManager _contentApproval;
+        private IOptionsSnapshot<ContentOptions> _contentOptions;
+        private IActivityStore _activityStore;
+
 
         public ApprovedContentsViewComponent(
+            IContentStore contentStore,
             IContentsManager contentsManager,
             IProgrammeManager programme,
-            IContentApprovalManager contentApproval
+            IContentApprovalManager contentApproval,
+            IOptionsSnapshot<ContentOptions> contentOptions,
+            IActivityStore activityStore
             )
         {
+            _contentStore = contentStore;
             _contentsManager = contentsManager;
-
             _programme = programme;
             _contentApproval = contentApproval;
+            _contentOptions = contentOptions;
+            _activityStore = activityStore;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
@@ -52,12 +63,26 @@ namespace HD.Station.Dashboard.Mvc
             var resultByWeek = result.Where(m => m.CreatedDate >= startDayOfWeek && m.CreatedDate <= endDayOfWeek);
             var contentSuccessedApprovedByWeek = resultByWeek.Where(m => m.State == Workflow.TaskState.Succeeded).Count();
             var contentProcessingApprovedByWeek = resultByWeek.Where(m => m.State == Workflow.TaskState.Processing).Count();
+            var newsProviders = _contentOptions.Value.Workflow?.NewsCensorProviders ?? new Guid[] { new Guid("aae91bdc-b0c0-e711-8458-00155d0a2e00") };
+            var mediaProviders =  _contentOptions.Value.Workflow?.MediaCensorProviders;
+            var activitiesNews = newsProviders != null ? _activityStore.Query().Where(a => newsProviders != null && newsProviders.Contains(a.ActivityProviderId)).ToList() : null;
+            var activityProgrammesNews = activitiesNews != null ? _contentsManager.GetActivityProgrammes(activitiesNews) : new Dictionary<Guid,IEnumerable<Guid>>();
+            var activityGroupsNews = activitiesNews != null ? _contentsManager.GetActivityGroups(activitiesNews) : new Dictionary<Guid, IEnumerable<Guid>>();
+            var activitiesMedia = mediaProviders != null ? _activityStore.Query().Where(a => mediaProviders != null && mediaProviders.Contains(a.ActivityProviderId)).ToList() : null;
+            var activityProgrammesMedia = activitiesMedia != null ? _contentsManager.GetActivityProgrammes(activitiesMedia) : new Dictionary<Guid, IEnumerable<Guid>>();
+            var activityGroupsMedia = activitiesMedia != null ?  _contentsManager.GetActivityGroups(activitiesMedia) : new Dictionary<Guid, IEnumerable<Guid>>();
+            var queries =  _contentStore.Query().Where(a => a.Status != MediaStatus.Removed && a.Status != MediaStatus.Purged);
+            var newsNeedApprove = (_contentStore.FilterByApproval(queries, activityProgrammesNews, activityGroupsNews, new ApprovalStatus[] { ApprovalStatus.Pending, ApprovalStatus.Pending }, null)).Count();
+            var mediaNeedApprove = (_contentStore.FilterByApproval(queries, activityProgrammesMedia, activityGroupsMedia, new ApprovalStatus[] { ApprovalStatus.Pending, ApprovalStatus.Pending }, null)).Count();
+
 
 
             ContentStatesReport model = new ContentStatesReport
             {
                 Obj1 = new ObjectState(contentSuccessedApprovedByDay, contentProcessingApprovedByDay),
-                Obj2 = new ObjectState(contentSuccessedApprovedByWeek, contentProcessingApprovedByWeek)
+                Obj2 = new ObjectState(contentSuccessedApprovedByWeek, contentProcessingApprovedByWeek),
+                NewsPendingMyApprove = newsNeedApprove,
+                MediaPendingMyApprove = mediaNeedApprove
 
             };
             return View(model);

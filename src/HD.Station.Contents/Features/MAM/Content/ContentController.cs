@@ -765,7 +765,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpGet]
         public async Task<IActionResult> IndexAsync([FromServices] IChannelManager channelManager,
             [FromServices] IContentStore store,
-            Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false)
+            Guid? id = null, Guid? channelId = default(Guid?), Guid? contentTypeId = null, Guid? programmeGroupId = null, bool showDetail = true, bool isEmbeded = false, ContentFilterProfile? filterProfile = null)
         {
             ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
             ViewBag.IsEmbeded = isEmbeded;
@@ -783,7 +783,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var contentfilterMAM = User.FindFirst(c => c.Type == CoreClaimTypes.ContentFilterMAMClaimType);
 
             var defaultFilter = ContentFilterProfile.None.IntValue();
-            if (contentfilterMAM != null)
+            if (filterProfile.HasValue)
+            {
+                defaultFilter = filterProfile.Value.IntValue();
+            }
+            else if (contentfilterMAM != null)
             {
                 var valurContentFilterMAM = contentfilterMAM?.Value;
                 defaultFilter = string.IsNullOrEmpty(valurContentFilterMAM) ? 0 : int.Parse(valurContentFilterMAM);

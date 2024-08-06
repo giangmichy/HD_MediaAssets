@@ -8,6 +8,8 @@ namespace HD.Station.Contents.Dashboard.ViewComponents.Models
     {
        public ObjectState? Obj1 { get; set; }
         public ObjectState? Obj2 { get; set; }
+        public int NewsPendingMyApprove { get; set; }
+        public int MediaPendingMyApprove { get; set; }
 
     }
     public class ObjectState

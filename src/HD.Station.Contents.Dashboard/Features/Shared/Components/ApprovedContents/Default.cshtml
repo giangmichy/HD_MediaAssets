@@ -30,7 +30,25 @@
             </div>*@
         <div class="chart-container ">
             <div class="col-sm-12">
+               @*  @if (Model.NewsPendingMyApprove > 0)
+                {
+                    <a class="btn btn-xs btn-warning-outline" href="@Url.Action("Index", "Story", new{area = "PreProduction", Censorship="pending-my-approval"})">
+                        <span class="icon icon-ok-circled"></span> @Model.NewsPendingMyApprove @Localizer["news pending your approval"]
+                    </a>
+                }
+                @if (Model.MediaPendingMyApprove > 0)
+                {
+                    <a class="btn btn-xs btn-warning-outline" href="@Url.Action("Index", "Content", new{area = "MAM", filterProfile= "6"})">
+                        <span class="icon icon-ok-circled"></span> @Model.MediaPendingMyApprove @Localizer["media pending your approval"]
+                    </a>
+                } *@
+                <h5 class="text text-center">
+                    <span class="text text-info">@Localizer["Contents pending approval"]: </span><strong>@(Model.NewsPendingMyApprove + Model.MediaPendingMyApprove)</strong>(
+                    <a class="text text-warning" href="@Url.Action("Index", "Story", new{area = "PreProduction", Censorship="pending-my-approval"})">@Localizer["News"]:</a><strong>@Model.NewsPendingMyApprove</strong>,
+                    <a class="text text-success" href="@Url.Action("Index", "Content", new{area = "MAM", filterProfile= "6"})">@Localizer["Media"]:</a><strong>@Model.MediaPendingMyApprove</strong>)
+                    </h5>
                 <h3 class="text-muted text-center text-uppercase">@Localizer["This week"]</h3>
+                
                 <div class="chart-container-responsive">
                     <canvas id="approvedContentsChart_2"></canvas>
                     <div class="row text-center" style="margin-top:3px;margin-bottom:3px">
