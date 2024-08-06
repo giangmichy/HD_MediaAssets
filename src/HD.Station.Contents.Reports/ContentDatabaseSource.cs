@@ -150,14 +150,34 @@ namespace HD.Station.Contents.Reports
                         var propContent = JsonConvert.DeserializeObject<JObject>(item.SerializedProperties);
                         foreach (var p in propContent.Properties())
                         {
-                            if (prop[p.Name] == null) prop[p.Name] = p.Value;
+                            if (prop[p.Name] == null)
+                            {
+                                if (p.Value.HasValues)
+                                {
+                                    prop[p.Name] = string.Join(", ", p.Value.AsEnumerable());
+                                }
+                                else
+                                {
+                                    prop[p.Name] = p.Value;
+                                }
+                            }
                         }
                         if (item.Episode != null)
                         {
                             var propContentEpisode = JsonConvert.DeserializeObject<JObject>(item.Episode.SerializedProperties);
                             foreach (var p in propContentEpisode.Properties())
                             {
-                                if (prop[p.Name] == null) prop[p.Name] = p.Value;
+                                if (prop[p.Name] == null)
+                                {
+                                    if (p.Value.HasValues)
+                                    {
+                                        prop[p.Name] = string.Join(", ", p.Value.AsEnumerable());
+                                    }
+                                    else
+                                    {
+                                        prop[p.Name] = p.Value;
+                                    }
+                                }
                             }
                         }
                         reportItem.SerializedProperties = JsonConvert.SerializeObject(prop, Formatting.Indented);

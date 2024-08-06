@@ -18,6 +18,7 @@ namespace HD.Station.Contents.Reports.Models
         public string BroadcastDate { get; set; }
         public string Duration { get; set; }
         public string? Programme { get; set; }
+        public string? Description { get; set; }
 
         public int OrderNumber { get; set; }
 
@@ -57,6 +58,8 @@ namespace HD.Station.Contents.Reports.Models
                 BroadcastDate = string.Format("{0:dd/MM/yyyy}", model.BroadcastDate);
                 CreatedDate = string.Format("{0:dd/MM/yyyy}", model.CreatedDate);
                 Programme = model.Programme?.Name;
+                Description = model.Description;
+
 
                 //episode
                 EpisodeNumber = model.Episode?.EpisodeNumber ?? 0;
