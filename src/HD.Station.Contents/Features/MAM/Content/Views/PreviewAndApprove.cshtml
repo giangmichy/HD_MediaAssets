@@ -102,31 +102,31 @@
                 @{
                     if (!sensitiveEnable)
                     {
-                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                            <div id="comment-items" class="panel h-100">
+                            <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                <div id="comment-items" class="panel h-100">
+                                </div>
                             </div>
-                        </div>
                     }
                     else
                     {
-                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                </ul>
-                                <div class="tab-content" style="height: calc(100% - 40px);">
-                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                        <div id="comment-items" class="panel h-100">
+                            <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                    <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                        <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                        <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                    </ul>
+                                    <div class="tab-content" style="height: calc(100% - 40px);">
+                                        <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                            <div id="comment-items" class="panel h-100">
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                        <div id="sensitive-items" class="panel h-100">
+                                        <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                            <div id="sensitive-items" class="panel h-100">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
                     }
                 }
             </div>
@@ -223,31 +223,31 @@ else
                             @{
                                 if (!sensitiveEnable)
                                 {
-                                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div id="comment-items" class="panel h-100">
+                                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                            <div id="comment-items" class="panel h-100">
+                                            </div>
                                         </div>
-                                    </div>
                                 }
                                 else
                                 {
-                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                            </ul>
-                                            <div class="tab-content" style="height: calc(100% - 40px);">
-                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                    <div id="comment-items" class="panel h-100">
+                                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                                </ul>
+                                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                        <div id="comment-items" class="panel h-100">
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                    <div id="sensitive-items" class="panel h-100">
+                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                        <div id="sensitive-items" class="panel h-100">
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
                                 }
                             }
                         </div>
@@ -1480,12 +1480,15 @@ else
                     data: dataObj,
                     success: function (response, textStatus, jqXHR) {
                         console.log(response);
-                        $.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
-                            function (html) {
-                                $("#approveDiv").html(html);
-                                formSubmit();
-                            }
-                        );
+                        setTimeout(function () {
+                            $.get(`@Url.Action("Censorship", new { area = "MAM", controller = "Content", id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_contentId}")`,
+                                function (html) {
+
+                                    $("#approveDiv").html(html);
+                                    formSubmit();
+                                }
+                            );
+                        }, 150);
                         setTimeout(function () {
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {
