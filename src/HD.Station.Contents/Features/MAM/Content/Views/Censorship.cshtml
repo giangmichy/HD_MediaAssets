@@ -2,4 +2,4 @@
     Layout = "";
     ViewData["Title"] = "Censorship";
 }
-@await Component.InvokeAsync("HD.Workflow.WebComponents.Censorship", new { id = ViewData["id"], providers = ViewData["providers"], rating = ViewBag.Rating ,layout = "" })
+@await Component.InvokeAsync("HD.Workflow.WebComponents.Censorship", new { id = ViewData["id"], providers = ViewData["providers"], rating = ViewBag.Rating, layout = "", readOnly = false })
