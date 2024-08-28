@@ -310,7 +310,7 @@ namespace HD.Workflow.Core
                     _logger.LogDebug($"[CensorshipProviderLog] assetId:  {assetId}");
                    
                         var assetTypeId = activity.Parameters.GetValueOrDefault<Guid>("AssetTypeId");
-                        var notic = new AssetCensorshipNoticEvent { Name = "Approved" };
+                        var notic = new AssetCensorshipNoticEvent { Name = "Approved", AssetId = assetId };
                         if (assetTypeId != Guid.Empty)
                         {
                             var assets = await _mediaAssetService.GetLstActivatedAssetAsync(externalId);
