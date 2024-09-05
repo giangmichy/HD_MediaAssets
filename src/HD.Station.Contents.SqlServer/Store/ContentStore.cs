@@ -388,6 +388,7 @@ namespace HD.Station.Contents.SqlServer.Stores
 
                 var approvals = DbContext.Set<ContentApproval>().Where(ca => ca.ActivityId == activityId
                     && taskStates.Contains(ca.State)
+                    && ca.Workflow.IsMain && !ca.Workflow.Disabled
                     && (anyUser || ca.CreatedUser == user))
                     .Select(ca => ca.ContentId);
                 predicate = predicate.Or(c => approvals.Contains(c.Id) && (anyPId || pIds.Contains(c.ProgrammeId)) && (anyGId || !c.OUId.HasValue || gIds.Contains(c.OUId.Value)));

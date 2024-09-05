@@ -19,7 +19,7 @@ namespace HD.Station.Contents.Censorship
         public Guid? ActivityId { get; set; }
 
         //[ForeignKey(nameof(WorkflowId))]
-        //public virtual Workflow.Data.Workflow Workflow { get; set; }
+        public virtual Workflow.Data.Workflow Workflow { get; set; }
 
         public string? CreatedUser { get; set; }
 
