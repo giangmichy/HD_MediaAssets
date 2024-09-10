@@ -1108,6 +1108,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             catch (Exception ex)
             {
+                ViewData["Exception"] = $"Exception: {ex.Message}";
                 ViewBag.IsEditable = true;
             }
             try
@@ -1136,7 +1137,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             catch (Exception ex)
             {
-                ViewBag.UploadMessage = ex.Message;
+                ViewData["Exception"] = $"Exception: {ex.Message}";
             }
 
             return View(viewModel);
@@ -3290,6 +3291,87 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ImportVODAsync()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> ImportVODAsync([FromBody] B2BModel model,
+            [FromServices] IContentStore store)
+        {
+            try
+            {
+                var listJobs = new List<Job>();
+                var content = (await _contentManager.QueryAsync()).Where(c => model.Code == c.Code).FirstOrDefault();
+                if (content == null)
+                {
+                    return Ok(new ContentClone(){
+                        Name = model.Code??"",
+                        Validate = StatusClone.Error,
+                        Message = "Not Found"
+                    });
+                }
+                var templateId = Options.JobTemplates.VODTemplateId;
+                var assetTypeIds = Options.AssetTypes.ContentVOD;
+                var activityId = Options.Workflow.VODActivity;
+                if(templateId == null || assetTypeIds == null || activityId == null)
+                {
+                    return Ok(new ContentClone()
+                    {
+                        Name = model.Code ?? "",
+                        Validate = StatusClone.Error,
+                        Message = "Missing config"
+                    });
+                }
+                var (templateState, template) = await _templateManager.ReadByIdAsync(templateId.Value);
+               
+                var properties = new Dictionary<string, object>();
+                var jobParameters = new Dictionary<string, object>();
+                var partnersStr = model.B2B_Partners;
+                if (!string.IsNullOrEmpty(partnersStr))
+                {
+                    var partners = partnersStr.Split(";");
+                    properties.Add("B2B_Partners", partners);
+                    properties.Add("IsB2B", true);
+                    var state = await store.UpdatePropertiesAsync(content.Id, properties);
+                    if (state.Succeeded)
+                    {
+                        var (st, value) = await _workflowService.GetByExternalIdAsync(content.Id);
+                        jobParameters["$ExternalId"] = content.Id;
+                        jobParameters["$WorkflowId"] = value.Id;
+                        jobParameters["$ActivityId"] = activityId;
+                        jobParameters["$AssetTypeIds"] = string.Join(",", assetTypeIds);
+                        var job = new Job {
+                            JobTemplateId = template.Id,
+                            Name = template.Name,
+                            Description = $"Sync AVOD Media",
+                            Priority = Priority.Medium,
+                            CreatedUser = User.GetName(),
+                            JobState = JobState.Empty,
+                            JobStatus = JobStatus.New,
+                            Parameters = JsonConvert.SerializeObject(jobParameters)
+                        };
+                        var (sa, result) = await _jobManager.AddAsync(job);
+                    }
+                }
+                return Ok(new ContentClone()
+                {
+                    Name = model.Code ?? "",
+                    Validate = StatusClone.Successed,
+                    Message = ""
+                });
+            }
+            catch(Exception ex)
+            {
+                return Ok(new ContentClone()
+                {
+                    Name = model.Code ?? "",
+                    Validate = StatusClone.Error,
+                    Message = ex.Message
+                });
+            }
+        }
 
         #endregion
 

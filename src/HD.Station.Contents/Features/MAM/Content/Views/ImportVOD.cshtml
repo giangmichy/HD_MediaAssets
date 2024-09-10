@@ -1,0 +1,189 @@
+﻿@{
+    Layout = null;
+}
+<div class="">
+    <h1 id="loadding" style="display: none;position: absolute;top: 50%;left: 50%; margin: -25px 0 0 -25px;z-index:100">
+        <button class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            @Localizer["Importing"]...
+        </button>
+    </h1>
+    <div class="col-12">
+        <form class="form-inline" id="importForm">
+            <button id="importExcelButton" class="btn btn-info btn-sm"><i class="icon icon-retweet"></i>@Localizer["Import"]</button>
+            <button id="queueJobButton" class="btn btn-primary btn-sm"><i class="icon icon-export"></i>@Localizer["Queue"]</button>
+        </form>
+
+    </div>
+</div>
+<div id="gridImport" style="margin-top:10px"></div>
+<div class="footer-item">
+    <span class="">
+        @Localizer["Item"]: <a class="totall-cell">0</a>
+    </span>
+    <div class="pull-right">
+        <span>@Localizer["Success"]: <a class="success-cell">0</a> / @Localizer["Fail"]: <a class="fail-cell">0</a></span>
+    </div>
+</div>
+<script>
+    $('#importForm').on('submit', function (event) {
+        event.preventDefault();
+    });
+    $("#importExcelButton").click(function () {
+        const upload = $('<input name="files" accept=".xlsx" type="file" />');
+        var grid = $("#gridImport").data("kendoGrid");
+        $(".success-cell").html("0");
+        $(".fail-cell").html(0);
+        const onSelect = (e) => {
+            var deferred = new $.Deferred();
+            var fileToUpload = e.target.files[0];
+            var workbook = new kendo.spreadsheet.Workbook({
+                sheets: {
+                    rows: 200,
+                    columns: 50
+                }
+            });
+
+            kendo.spreadsheet.readExcel(fileToUpload, workbook, deferred);
+            upload.off("change", onSelect);
+            upload.remove();
+
+            deferred.then(function () {
+                const excelSheet = workbook.toJSON().sheets[0];
+
+                const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace(/\s/, '_') }));
+                var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => ({ ...a, [columns[i].field]: v.value }), { id: kendo.guid() }));
+                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "")
+                if (data.length > 100) {
+                    alert('@Localizer["Maximum support is 100 cells"]');
+                }
+                else {
+                    $(".totall-cell").html(data.length);
+                    grid.setOptions({
+                        dataSource: {
+                            data: data
+                        }
+                    });
+                }                
+            });
+        }
+        upload.on("change", onSelect);
+        upload.click();
+    });
+    $("#queueJobButton").click(function () {
+        var grid = $("#gridImport").data("kendoGrid");
+        var data = grid.dataSource.data();
+        var success = 0;
+        var fail = 0;
+        var promises = [];
+        $('#importExcelButton').attr("disabled", true);
+        $('#queueJobButton').attr("disabled", true);
+        $.each(data, function (index, content) {
+            var validate = $("#vl-" + content.Code);
+            var message = $("#mss-" + content.Code);
+            promises.push(
+                $.ajax({
+                    type: 'Post',
+                    url: 'MAM/Content/ImportVOD',
+                    data: JSON.stringify(content),
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        if (data.Validate == 0) {
+                            html = "<span style='text-transform: uppercase'>Empty</span>";
+                            fail++;
+                        }
+                        else if (data.Validate == 1) {
+                            html = "<span style='color:green;text-transform: uppercase;'>Succeeded</span>";
+                            success++;
+                        }
+                        else {
+                            html = "<span style='color:red;text-transform: uppercase;'>Failed</span>";
+                            fail++;
+                        }
+                        $(".success-cell").html(success);
+                        $(".fail-cell").html(fail);
+                        validate.html(html);
+                        message.html(data.Message);
+                    },
+                    error: function (xhr, status, error) {
+                        fail++;
+                        $(".fail-cell").html(fail);
+                        if (status === 'timeout') {
+                            message.html('@Localizer["Request is timeout"]');
+                        }
+                        else {
+                            message.html(xhr.responseText);
+                        }
+                    },
+                    timeout: 60000
+            }));
+        });
+        Promise.all(promises).then(function () {
+            console.log('all done');
+            if (notification && typeof (notification.show) != "undefined") {
+                notification.show(`@Localizer["Completed"]`);
+            }
+            $('#importExcelButton').removeAttr("disabled");
+            $('#queueJobButton').removeAttr("disabled");
+        });
+    });
+    $(document).ready(function () {
+        console.log('Load import');
+        $("#gridImport").kendoGrid({
+            schema: {
+                model: {
+                    id: "id",
+                    fields: {
+                        Code: { type: "string" },
+                        B2B_Partners: { type: "string" },
+                        Validate: { type: "boolean" },
+                        Message: { type: "string" }
+                    }
+                }
+
+            },
+            navigatable: true,
+            scrollable: true,
+            columns: [
+                { field: "Code", title: "Code", width: 120 },
+                { field: "B2B_Partners", title: "B2B Partners", width: 160 },
+                { field: "Validate", title: '@Localizer["Status"]', width: 100, template: "<p id='vl-#:Code#'><span style='text-transform: uppercase'>Empty</span></p>" },
+                { field: "Message", title: '@Localizer["Message"]', template: "<strong><i id='mss-#:Code#'></i></strong>"}
+            ]
+        });
+    });
+</script>
+<style>
+    #gridImport .k-grid-Remove {
+        background-color: #dfbfbf !important;
+    }
+
+    #gridImport {
+        height: 100% !important;
+    }
+    #gridImport .k-header {
+         color: black;
+    }
+    @@Media (min-width: 992px) {
+        #importExcelModal {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    @@Media (min-width: 1400px) {
+        .k-pager-info {
+            padding: 0 4.333em;
+        }
+    }
+</style>
+<style>
+    .footer-item{
+        margin-top: 3px;
+        font-family: Arial, Helvetica, Tahoma, Verdana, sans-serif;
+    }
+    .pull-right{
+        float: right;
+    }
+</style>

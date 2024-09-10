@@ -50,6 +50,7 @@
     var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
     var theme = Theme.Name ?? "toolkit-inverse";
     var authorWorkflowChange = await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
+    var authorImportExcel = await AuthorizationService.AuthorizeAsync("ImportVOD", "Content", "MAM");
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
@@ -102,11 +103,18 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                                                <button id="export-excel-btn" class="pull-right btn-sm k-button">
-                                                    <span class="k-icon k-i-file-excel"></span>
-                                                    @Localizer["Export to excel"]
-                                                </button>
+                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                            <span class="k-icon k-i-file-excel"></span>
+                            @Localizer["Export to excel"]
+                        </button>
                     }
+                    if (authorImportExcel)
+                    {
+                        <button id="import-excel-btn" class="pull-right btn-sm k-button">
+                            <span class="k-icon k-i-file-excel"></span>
+                            @Localizer["Import VOD"]
+                        </button>
+                    }                   
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
             </div>
@@ -175,6 +183,22 @@
                 <h4 class="modal-title">@Localizer["Clone Content"]</h4>
             </div>
             <div id="contentCloneModal" class="modal-body">
+            </div>
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="importExcelWindow" class="modal fade col-lg-12" role="dialog" data-backdrop="static">
+    <div class="modal-dialog w-full">
+        <div class="modal-content col-md-12 col-lg-10 col-lg-offset-1">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Import Excel"]</h4>
+            </div>
+            <div id="importExcelModal" class="modal-body">
             </div>
             <div class="modal-footer">
 
@@ -2075,7 +2099,11 @@
                 initExportContentToExcel();
             });
         }
-
+        if (@Json.Serialize(authorImportExcel)) {
+            require(['jquery', 'lib/content/jszip.min.js'], function ($, JSZip) {
+                window.JSZip = JSZip;
+            });
+        }
 
         const markjs = function () {
             var instance = new Mark("#asset-grid");
@@ -2487,5 +2515,13 @@
     .text-wrap {
         overflow-wrap: break-word;
         white-space: pre-line;
+    }
+
+    #import-excel-btn{
+        color: #cfd2da;
+    }
+    #import-excel-btn .k-icon{
+        color: #cfd2da;
+        margin-bottom: 2px;
     }
 </style>

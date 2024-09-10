@@ -73,12 +73,14 @@ namespace HD.Station.Contents
         public Guid[] ContentContextMenuTemplateIds { get; set; }
         public Guid[] ContentArchiveTemplateIds { get; set; }
         public Guid[] ProgrammeArchiveTemplateIds { get; set; }
+        public Guid? VODTemplateId { get; set; }
     }
 
     public class AssetTypes : MediaAssets.AssetTypes
     {
         public Guid Docs { get; set; }
-        public Guid[] ContentArchives { get; set; }
+        public Guid[]? ContentArchives { get; set; }
+        public Guid[]? ContentVOD {  get; set; }
     }
     public class ContentTypes
     {
@@ -98,6 +100,7 @@ namespace HD.Station.Contents
         public string MediaCensorProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
         public string UploadProvidersJoined => string.Join(",", MediaCensorProviders ?? new Guid[] { });
         public bool FilterGroup {  get; set; } = false;
+        public Guid? VODActivity { get; set; }
     }
 
     public class SecurityOptions
