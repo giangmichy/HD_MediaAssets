@@ -54,7 +54,7 @@ namespace HD.Station.Contents.SqlServer
                             var episodes = contentsDbContext.ContentEpisodes.Where(e => e.SerializedProperties.Contains(proName) && e.SerializedProperties.Contains(proValue) && contents.Select(c => c.Id).Contains(e.Id));
                             if (episodes.Any())
                             {
-                                var episodeIds = episodes.Where(c => EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.{proName}"), filterText)).Select(e => e.Id).ToList();
+                                var episodeIds = episodes.Where(c => EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.{proName}"), filterText)).Select(e => e.Id);
                                 contents = contents.Where(c => episodeIds.Contains(c.Id));
                             }
                             else

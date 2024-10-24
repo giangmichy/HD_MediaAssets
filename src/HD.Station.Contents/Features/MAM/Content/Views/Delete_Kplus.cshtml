@@ -103,7 +103,9 @@
                 if (typeof response == 'object') {
                     if (response.result == "OK") {
                         $("#deleteModal").modal("hide");
-                        notification.show(response.message);
+                        if (notification && typeof (notification.show) != "undefined") {
+                            notification.show(response.Message);
+                        }
                         setTimeout(function () {
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {

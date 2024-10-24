@@ -102,7 +102,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             return JsonConvert.SerializeObject(value);
         }
 
-        async Task<OperationResult> UpdatePropertiesAsync(Guid contentId, IDictionary<string, object> parameters)
+        public async Task<OperationResult> UpdatePropertiesAsync(Guid contentId, IDictionary<string, object> parameters)
         {
             try
             {

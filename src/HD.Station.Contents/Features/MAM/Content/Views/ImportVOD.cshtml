@@ -53,7 +53,7 @@
 
                 const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace(/\s/, '_') }));
                 var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => ({ ...a, [columns[i].field]: v.value }), { id: kendo.guid() }));
-                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "")
+                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "" && !d.Code.includes(";"))
                 if (data.length > 100) {
                     alert('@Localizer["Maximum support is 100 cells"]');
                 }

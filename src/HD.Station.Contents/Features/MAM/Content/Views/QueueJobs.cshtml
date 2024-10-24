@@ -68,7 +68,9 @@
                 if (typeof response == 'object') {
                     if (response.Succeeded) {
                         $("#queueJobModal").modal("hide");
-                        notification.show(response.Message);
+                        if (notification && typeof (notification.show) != "undefined") {
+                            notification.show(response.Message);
+                        }
                         setTimeout(function () {
                             var grid = $(".k-grid").data('kendoGrid');
                             if (grid) {

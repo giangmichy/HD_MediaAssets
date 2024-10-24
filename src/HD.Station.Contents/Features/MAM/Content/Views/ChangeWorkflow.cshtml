@@ -216,8 +216,9 @@
                 $("#contentWorkflowModal").modal('hide');
                 if (typeof response == 'object') {
                     if (response.Succeeded) {
-                        notification.show(response.Message);
-
+                        if (notification && typeof (notification.show) != "undefined") {
+                            notification.show(response.Message);
+                        }
                         var id = response.Id;
 
                         $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + response.Id, function () {

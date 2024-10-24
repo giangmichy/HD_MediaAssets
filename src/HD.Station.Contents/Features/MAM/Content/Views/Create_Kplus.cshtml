@@ -103,7 +103,7 @@
                         console.error(e);
                     }
                     if (response.Succeeded) {
-                        if (notification) {
+                        if (notification && typeof (notification.show) != "undefined") {
                             notification.show(response.Message);
                         }
 

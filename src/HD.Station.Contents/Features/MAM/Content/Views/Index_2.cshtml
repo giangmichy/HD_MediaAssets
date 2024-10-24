@@ -103,14 +103,14 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                        <button id="export-excel-btn" class="pull-right btn-sm k-button">
+                        <button id="export-excel-btn" class="pull-right btn-sm k-button hidden-xs">
                             <span class="k-icon k-i-file-excel"></span>
                             @Localizer["Export to excel"]
                         </button>
                     }
                     if (authorImportExcel)
                     {
-                        <button id="import-excel-btn" class="pull-right btn-sm k-button">
+                        <button id="import-excel-btn" class="pull-right btn-sm k-button hidden-xs">
                             <span class="k-icon k-i-file-excel"></span>
                             @Localizer["Import VOD"]
                         </button>
@@ -347,6 +347,17 @@
     #}#
 
 </script>
+<script id="deleteTemplate" type="text/x-kendo-template">
+    #if(data == 'True' || data == 'true' || data == '1'){#
+    <div style="line-height:24px;" class="alert-danger">
+        <span class="icon icon-cancel"></span>
+    </div>
+
+    #}else{#
+
+    #}#
+
+</script>
 <script>
 
     window.mobileCheck = function () {
@@ -539,6 +550,17 @@
         var value = properties[key];
         if (value != undefined && value != null) {
             var template = kendo.template($("#checkboxTemplate").html());
+            var elementObj = template(value);
+            return elementObj;
+        } else {
+            return "";
+        }
+    }
+    function RenderDelete(data, key){
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null) {
+            var template = kendo.template($("#deleteTemplate").html());
             var elementObj = template(value);
             return elementObj;
         } else {

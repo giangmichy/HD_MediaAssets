@@ -945,7 +945,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var contents = (await _contentManager.QueryAsync(model, null, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
 
-
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
 
                 if (model.ProgrammeGroupId.HasValue)
@@ -990,7 +989,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              SerializedProperties = c.SerializedProperties
                          };
 
-
                 if (request.Filters.Count > 0)
                 {
                     request.Filters.ExcludeMember("SubjectsName");
@@ -1031,7 +1029,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
                                 {
                                     c.Properties.Add(item.Key, item.Value);
-
                                 }
                             }
 
@@ -2941,8 +2938,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
                 var contents = (await _contentManager.QueryAsync(model, requestModel, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
-
-
                 if (model.ProgrammeGroupId.HasValue)
                 {
                     var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
@@ -2981,26 +2976,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties
                          };
-                //Exclude filter in kendo datasource
-                //if (request.Filters.Count > 0)
-                //{
-                //    if (Options?.ContentUIOptions?.ContentColumns != null)
-                //    {
-                //        foreach (var item in Options.ContentUIOptions.ContentColumns)
-                //        {
-                //            if (item.Value != null && (item.Value.Searchable ?? false))
-                //            {
-                //                var distor = request.Filters.SelectMemberDescriptors().Where(f => f.Member == item.Key).FirstOrDefault();
-                //                if(distor != null)
-                //                {
-                //                    re.Filters.Add(distor);
-                //                }
-                //                request.Filters.ExcludeMember(item.Value.FieldName ?? item.Key);
-                //            }
-                //        }
-                //    }
-                //}
-
+               
                 var dataSourceResult = await vm.ToDataSourceResultAsync(request);
 
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
@@ -3032,10 +3008,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
                                 {
                                     c.Properties.Add(item.Key, item.Value);
-
                                 }
                             }
-
                             if (c.ContentEpisode != null)
                             {
                                 foreach (var item in ObjectUtil.ObjectToDictionary(c.ContentEpisode, "Episode_"))
@@ -3298,7 +3272,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
         [HttpPost]
         public async Task<IActionResult> ImportVODAsync([FromBody] B2BModel model,
-            [FromServices] IContentStore store)
+            [FromServices] IContentStore store, [FromServices] IContentEpisodeStore episodeStore)
         {
             try
             {
@@ -3334,7 +3308,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var partners = partnersStr.Split(";");
                     properties.Add("B2B_Partners", partners);
                     properties.Add("IsB2B", true);
-                    var state = await store.UpdatePropertiesAsync(content.Id, properties);
+                    var state = await episodeStore.UpdatePropertiesAsync(content.Id, properties);
                     if (state.Succeeded)
                     {
                         var (st, value) = await _workflowService.GetByExternalIdAsync(content.Id);
@@ -3342,10 +3316,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         jobParameters["$WorkflowId"] = value.Id;
                         jobParameters["$ActivityId"] = activityId;
                         jobParameters["$AssetTypeIds"] = string.Join(",", assetTypeIds);
-                        var job = new Job {
+                        var job = new Job
+                        {
                             JobTemplateId = template.Id,
                             Name = template.Name,
-                            Description = $"Sync AVOD Media",
+                            Description = $"{content.Code}-{content.Name}",
                             Priority = Priority.Medium,
                             CreatedUser = User.GetName(),
                             JobState = JobState.Empty,
