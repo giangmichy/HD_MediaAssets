@@ -920,57 +920,6 @@ namespace HD.Station.Contents.SqlServer.Stores
             }
         }
 
-        public async Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveLocationPackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds)
-        {
-
-            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
-            {
-                var sql = $"select a.AssetTypeId,al.StorageLocationId as ArchiveId, sum(a.PackageSize) as PackageSize from MediaAssets.Asset a inner join MediaAssets.AssetLocator al on al.AssetId = a.Id where a.ContentId in (";
-                sql += Utils.ParseGuidsToString(contentIds) + ") and a.AssetTypeId in (" +
-                    Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.StorageLocationId";
-
-                return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
-            }
-        }
-
-        public async Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveTapePackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds)
-        {
-
-            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
-            {
-                var sql = $"select a.AssetTypeId,al.TapeId as ArchiveId, sum(a.PackageSize) as PackageSize from MediaAssets.Asset a inner join MediaAssets.AssetLocator al on al.AssetId = a.Id where a.ContentId in (";
-                sql += Utils.ParseGuidsToString(contentIds) + ") and a.AssetTypeId in (" +
-                    Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.TapeId";
-
-                return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
-            }
-        }
-
-        public async Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveLocationPackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate)
-        {
-
-            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
-            {
-                var sql = $"select a.AssetTypeId,al.StorageLocationId as ArchiveId, sum(a.PackageSize) as PackageSize from MediaAssets.Asset a inner join MediaAssets.AssetLocator al on al.AssetId = a.Id where a.ContentId in ( select Id from MediaAssets.Content where ProgrammeId in (";
-                sql += Utils.ParseGuidsToString(programmeIds) + ") and  BroadcastDate >= '" + startDate.ToString("yyyy-MM-dd") + "' and BroadcastDate <= '" + endDate.ToString("yyyy-MM-dd") + "' ) and a.AssetTypeId in (" +
-                    Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.StorageLocationId";
-
-                return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
-            }
-        }
-
-        public async Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveTapePackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate)
-        {
-
-            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
-            {
-                var sql = $"select a.AssetTypeId,al.TapeId as ArchiveId, sum(a.PackageSize) as PackageSize from MediaAssets.Asset a inner join MediaAssets.AssetLocator al on al.AssetId = a.Id where a.ContentId in ( select Id from MediaAssets.Content where ProgrammeId in (";
-                sql += Utils.ParseGuidsToString(programmeIds) + ") and  BroadcastDate >= '" + startDate.ToString("yyyy-MM-dd") + "' and BroadcastDate <= '" + endDate.ToString("yyyy-MM-dd") + "' ) and a.AssetTypeId in (" +
-                     Utils.ParseGuidsToString(assetTypeIds) + ") group by a.AssetTypeId,al.TapeId";
-
-                return await cnn.QueryAsync<ContentArchivePackageSizeModel>(sql);
-            }
-        }
         public async Task<OperationResult> AddVodSyncDataAsync(Guid contentId)
         {
             try

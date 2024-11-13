@@ -82,10 +82,6 @@ namespace HD.Station.Contents.Stores
         Task<OperationResult> UpdateIncludeCodeAsync(Content content);
         Task<IQueryable<Content>> GetContentsOfCurrentUserForComponentAsync(string user);
         Task<OperationResult> RestoreMultipleByStatusAsync(Guid[] ids);
-        Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveLocationPackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds);
-        Task<IEnumerable<ContentArchivePackageSizeModel>> GetContentArchiveTapePackageSizeAsync(List<Guid> contentIds, List<Guid> assetTypeIds);
-        Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveLocationPackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate);
-        Task<IEnumerable<ContentArchivePackageSizeModel>> GetProgrammeArchiveTapePackageSizeAsync(List<Guid> programmeIds, List<Guid> assetTypeIds, DateTimeOffset startDate, DateTimeOffset endDate);
         Task<IQueryable<Content>> FilterMaterialStatusAsync(DateTimeOffset? start, DateTimeOffset? end,
             string? materialStatus = null, Guid? departmentId = null, List<string>? users = null, string defaultMaterialStatus = "SceneReview");
         Task<OperationResult> AddVodSyncDataAsync(Guid contentId);

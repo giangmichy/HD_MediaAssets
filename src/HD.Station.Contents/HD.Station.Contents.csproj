@@ -21,7 +21,6 @@
     <PackageReference Include="HD.Station.WebComponents.Upload.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Common.States.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Archive.Abstractions" Version="$(STATION_REF_VERSION)" />
   </ItemGroup>
 
   <ItemGroup>

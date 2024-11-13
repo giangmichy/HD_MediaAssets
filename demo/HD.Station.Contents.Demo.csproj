@@ -54,8 +54,6 @@
     <PackageReference Include="HD.Station.Core" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Core.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.ContentStatistics" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Archive" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.Archive.Infrastructure" Version="$(STATION_REF_VERSION)" />
 
     <PackageReference Include="HD.Station.Audit.Mvc" Version="$(STATION_REF_VERSION)" />
     
