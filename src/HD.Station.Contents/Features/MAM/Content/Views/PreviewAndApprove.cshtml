@@ -1819,6 +1819,14 @@ else
                 if (e.which == 13 && !e.shiftKey) {
                     var text = $(this).val();
                     UpdateScene(sceneId, text);
+
+                    //show btn
+
+                    parent.find('button[name=btn-caption-edit]').show();
+                    parent.find('button[name=btn-caption-del]').show();
+                    parent.find('button[name=btn-caption-view]').show();
+                    parent.find('button[name=btn-comment-rep]').show();
+                    //
                 }
             });
 
@@ -1826,6 +1834,8 @@ else
                 var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+               
+
                 console.log(sceneAdd);
                 console.log(sceneEditting);
                 console.log(sceneCommentEditting);
@@ -1839,6 +1849,11 @@ else
                     textarea.val(currentText.innerHTML);
                     $(parent.find(`button[name=btn-editC-cancel]`)[0]).show();
                     parent.find(`button[name=btn-edit-timecode]`).show();
+                    //hide btn
+                    parent.find('button[name=btn-caption-edit]').hide();
+                    parent.find('button[name=btn-caption-del]').hide();
+                    parent.find('button[name=btn-caption-view]').hide();
+                    parent.find('button[name=btn-comment-rep]').hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -1859,6 +1874,7 @@ else
                 if (e.which == 13 && !e.shiftKey) {
                     var text = $(this).val();
                     UpdateComment(sceneCommentId, text);
+                   
                 }
             });
 
@@ -1897,11 +1913,21 @@ else
                     textareaCaption.hide();
                     parentCaption.find(`button[name=btn-edit-timecode]`).hide();
                     textCaptionCurrent.show();
+                    //show btn
+
+                    parentCaption.find('button[name=btn-caption-edit]').show();
+                    parentCaption.find('button[name=btn-caption-del]').show();
+                    parentCaption.find('button[name=btn-caption-view]').show();
+                    parentCaption.find('button[name=btn-comment-rep]').show();
+                    //
+
 
                     var textareaComment = parentComment.find(`textarea[name=comment-edit]`);
                     var textCommentCurrent = parentComment.find(".content");
                     textareaComment.hide();
                     textCommentCurrent.show();
+
+
 
                     $(this).hide();
                 }
