@@ -269,7 +269,7 @@ namespace HD.Station.Contents.Features.MAM.History
                                 DateTime = a.RemovedDate,
                                 Date = a.RemovedDate.HasValue ? a.RemovedDate.Value.ToOffset(zone).Date : new DateTime(),
                                 User = a.RemovedUser,
-                                AssetDeleted = a
+                               //AssetDeleted = a
                             }).OrderByDescending (a => a.DateTime)
                             .ToList();
                     }

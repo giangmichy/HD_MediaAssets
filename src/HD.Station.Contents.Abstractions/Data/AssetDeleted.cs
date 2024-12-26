@@ -16,12 +16,13 @@ namespace HD.Station.Contents.Data
         public Guid? ContentId { get; set; }
         public Guid? AssetTypeId { get; set; }
         public string FileName { get; set; }
-        public string OriginFileName { get; set; }
+        public string? OriginFileName { get; set; }
         public DateTimeOffset? OriginLastModified { get; set; }
-        public string MimeType { get; set; }
+        public string? MimeType { get; set; }
         public long? PackageSize { get; set; }
         public DateTimeOffset? UploadedDate { get; set; }
-        public string UploadedUser { get; set; }
+        public string? UploadedUser { get; set; }
+        [NotMapped]
         public byte[] Revision { get; set; }
         public Guid? ReferenceAssetId { get; set; }
         public int? ReferenceIndex { get; set; }
@@ -30,15 +31,18 @@ namespace HD.Station.Contents.Data
         public bool OriginLastModifiedPreserved { get; set; }
 
         public DateTimeOffset? RemovedDate { get; set; }
-        public string RemovedUser { get; set; }
+        public string? RemovedUser { get; set; }
 
         public FileType FileType { get; set; }
-        public string FileTypeDescription { get; set; }
+        public string? FileTypeDescription { get; set; }
 
         public ReferenceType? ReferenceType { get; set; }
-        public string ReferenceTypeDescription { get; set; }
+        public string? ReferenceTypeDescription { get; set; }
         public DateTimeOffset LastModified { get; set; }
-        public string StatusDescription { get; set; }
+        public string? StatusDescription { get; set; }
+
+
+        public string Properties {  get; set; }
 
         //public virtual ICollection<AssetLocator> AssetLocator { get; set; }
         //public virtual ICollection<Scene> Scene { get; set; }

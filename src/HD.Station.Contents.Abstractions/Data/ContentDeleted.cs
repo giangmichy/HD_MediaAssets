@@ -26,6 +26,7 @@ namespace HD.Station.Contents.Data
         public string? Description { get; set; }
         public MediaStatus Status { get; set; }
         public bool Archived { get; set; }
+        [NotMapped]
         public byte[] Revision { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? BroadcastDate { get; set; }

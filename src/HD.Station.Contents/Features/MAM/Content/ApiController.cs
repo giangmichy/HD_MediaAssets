@@ -11,6 +11,7 @@ using HD.Station.Contents.Models;
 using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
+using HD.Station.Jobs.Stores;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Models;
 using HD.Station.Security;
@@ -830,6 +831,78 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             var result = _contentStore.AddVodSyncDataAsync(contentId);
              return Ok();
+        }
+        [HttpPost]
+        [AllowAnonymous]
+
+        public async Task<IActionResult> UpdateAssetStatusAsync([FromServices] IAssetDeletedStore assetDeletedStore, [FromServices] IJobStore jobStore, Guid assetId, MediaStatus status, Guid jobId, string option = "Archived")
+        {
+            var (state, asset) = await _assetManager.GetAsync(assetId);
+            try
+            {
+                if (state.Succeeded)
+                {
+                    asset.Status = status;
+
+                   // var (contentState, content) = await _contentsManager.GetAsync(asset.ContentId.Value);
+                    //if (contentState.Succeeded)
+                    //{
+                    //    if (option == "Archived")
+                    //    {
+                    //        var lTOID = content.Properties["LTO"];
+
+                    //        if ((lTOID != null && lTOID.ToString() != "") || !asset.Archived)
+                    //        {
+                    //            asset.Status = MediaStatus.Invalid;
+                    //        }
+
+                    //    }
+
+                    //}
+                    var rs = await _assetManager.UpdateAsync(asset);
+                    var assetDelete = new HD.Station.Contents.Data.AssetDeleted();
+                    if (jobId != Guid.Empty)
+                    {
+                        var (job, jobLog) = await jobStore.GetJobAsync(jobId);
+                        if (job != null)
+                        {
+                            assetDelete.ContentId = asset.ContentId;
+                            assetDelete.Name = asset.Name;
+                            assetDelete.AssetTypeId = asset.AssetTypeId;
+                            assetDelete.FileName = asset.FileName;
+                            assetDelete.FileType = asset.FileType;
+                            assetDelete.OriginFileName = asset.OriginFileName;
+                            assetDelete.PackageSize = asset.PackageSize;
+                            assetDelete.UploadedDate = asset.UploadedDate;
+                            assetDelete.ReferenceAssetId = asset.ReferenceAssetId;
+                            assetDelete.Status = asset.Status;
+                            assetDelete.RemovedDate = job.CreatedDate;
+                            assetDelete.RemovedUser = job.CreatedUser ?? option;
+                            assetDelete.LastModified = DateTimeOffset.Now;
+                            assetDelete.Properties = "[]";
+
+
+
+                        }
+                        var (assetDeletedState, assetDeleted) = await assetDeletedStore.AddAsync(assetDelete);
+                        return Json(new {state=assetDeletedState ,asset= assetDeleted });
+
+                    }
+                    else
+                    {
+                        return Json("Job not found");
+                    }
+
+                   
+                }
+                return Json(state.Exception);
+            }
+            catch(Exception ex)
+            {
+                return Json(ex);
+            }
+            
+            
         }
     }
 }
