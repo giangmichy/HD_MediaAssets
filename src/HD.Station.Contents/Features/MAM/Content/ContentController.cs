@@ -3271,11 +3271,15 @@ namespace HD.Station.Contents.Features.MAM.Contents
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> ImportVODAsync([FromBody] B2BModel model,
+        public async Task<IActionResult> ImportVODAsync([FromQuery] string templateStr,[FromBody] B2BModel model,
             [FromServices] IContentStore store, [FromServices] IContentEpisodeStore episodeStore)
         {
             try
             {
+                var contentProperties = new Dictionary<string, object>();
+                var episodeProperties = new Dictionary<string, object>();
+                var jobParameters = new Dictionary<string, object>();
+                var partnersStr = model.B2B_Partners;
                 var listJobs = new List<Job>();
                 var content = (await _contentManager.QueryAsync()).Where(c => model.Code == c.Code).FirstOrDefault();
                 if (content == null)
@@ -3286,36 +3290,47 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         Message = "Not Found"
                     });
                 }
-                var templateId = Options.JobTemplates.VODTemplateId;
-                var assetTypeIds = Options.AssetTypes.ContentVOD;
-                var activityId = Options.Workflow.VODActivity;
-                if(templateId == null || assetTypeIds == null || activityId == null)
+                Guid? templateId = null;
+                if (templateStr == "vod")
+                {
+                    templateId = Options.JobTemplates.VODTemplateId;
+                    contentProperties.Add("VOD", true);
+                }
+                else if(templateStr == "avod")
+                {
+                    templateId = Options.JobTemplates.AVODTemplateId;
+                    if (string.IsNullOrEmpty(partnersStr))
+                    {
+                        return Ok(new ContentClone()
+                        {
+                            Name = model.Code ?? "",
+                            Validate = StatusClone.Error,
+                            Message = "Missing B2B partners"
+                        });
+                    }
+                    var partners = partnersStr.Split(";");
+                    episodeProperties.Add("B2B_Partners", partners);
+                    episodeProperties.Add("IsB2B", true);
+                }
+                if (templateId == null)
                 {
                     return Ok(new ContentClone()
                     {
                         Name = model.Code ?? "",
                         Validate = StatusClone.Error,
-                        Message = "Missing config"
+                        Message = "Missing template config"
                     });
                 }
                 var (templateState, template) = await _templateManager.ReadByIdAsync(templateId.Value);
-               
-                var properties = new Dictionary<string, object>();
-                var jobParameters = new Dictionary<string, object>();
-                var partnersStr = model.B2B_Partners;
-                if (!string.IsNullOrEmpty(partnersStr))
+                if (template != null)
                 {
-                    var partners = partnersStr.Split(";");
-                    properties.Add("B2B_Partners", partners);
-                    properties.Add("IsB2B", true);
-                    var state = await episodeStore.UpdatePropertiesAsync(content.Id, properties);
-                    if (state.Succeeded)
+                    var stateE = await episodeStore.UpdatePropertiesAsync(content.Id, episodeProperties);
+                    var stateC = await store.UpdatePropertiesAsync(content.Id, contentProperties);
+                    if (stateE.Succeeded && stateC.Succeeded)
                     {
                         var (st, value) = await _workflowService.GetByExternalIdAsync(content.Id);
                         jobParameters["$ExternalId"] = content.Id;
                         jobParameters["$WorkflowId"] = value.Id;
-                        jobParameters["$ActivityId"] = activityId;
-                        jobParameters["$AssetTypeIds"] = string.Join(",", assetTypeIds);
                         var job = new Job
                         {
                             JobTemplateId = template.Id,

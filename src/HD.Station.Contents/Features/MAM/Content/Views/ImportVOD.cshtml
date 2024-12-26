@@ -9,6 +9,12 @@
         </button>
     </h1>
     <div class="col-12">
+        <input type="radio" id="vod" name="template-vod" value="vod">
+        <label for="vod">VOD</label><br>
+        <input type="radio" id="avod" name="template-vod" value="avod" checked>
+        <label for="avod">AVOD</label><br>
+    </div>
+    <div class="col-12">
         <form class="form-inline" id="importForm">
             <button id="importExcelButton" class="btn btn-info btn-sm"><i class="icon icon-retweet"></i>@Localizer["Import"]</button>
             <button id="queueJobButton" class="btn btn-primary btn-sm"><i class="icon icon-export"></i>@Localizer["Queue"]</button>
@@ -52,7 +58,12 @@
                 const excelSheet = workbook.toJSON().sheets[0];
 
                 const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace(/\s/, '_') }));
-                var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => ({ ...a, [columns[i].field]: v.value }), { id: kendo.guid() }));
+                var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => {
+                    if (columns[i]) {
+                        return { ...a, [columns[i].field]: v.value };
+                    }
+                    return a;
+                }, { id: kendo.guid() }));
                 data = data.filter(d => d.Code !== undefined && d.Code.trim() != "" && !d.Code.includes(";"))
                 if (data.length > 100) {
                     alert('@Localizer["Maximum support is 100 cells"]');
@@ -76,6 +87,9 @@
         var success = 0;
         var fail = 0;
         var promises = [];
+
+        var template = $("input[type=radio][name=template-vod]:checked").val();
+        console.log("radio button value", template);
         $('#importExcelButton').attr("disabled", true);
         $('#queueJobButton').attr("disabled", true);
         $.each(data, function (index, content) {
@@ -84,7 +98,7 @@
             promises.push(
                 $.ajax({
                     type: 'Post',
-                    url: 'MAM/Content/ImportVOD',
+                    url: 'MAM/Content/ImportVOD?templateStr=' + template,
                     data: JSON.stringify(content),
                     contentType: "application/json; charset=utf-8",
                     success: function (data) {
@@ -127,6 +141,49 @@
             $('#queueJobButton').removeAttr("disabled");
         });
     });
+    $("input[type=radio][name=template-vod]").change(function () {
+        var grid = $("#gridImport").data("kendoGrid");
+        if (this.value == 'vod') {
+            grid.setOptions({
+                schema: {
+                    model: {
+                        id: "id",
+                        fields: {
+                            Code: { type: "string" },
+                            Validate: { type: "boolean" },
+                            Message: { type: "string" }
+                        }
+                    }
+                },
+                columns: [
+                    { field: "Code", title: "Code", width: 120 },
+                    { field: "Validate", title: '@Localizer["Status"]', width: 100, template: "<p id='vl-#:Code#'><span style='text-transform: uppercase'>Empty</span></p>" },
+                    { field: "Message", title: '@Localizer["Message"]', template: "<strong><i id='mss-#:Code#'></i></strong>" }
+                ]
+            });
+        }
+        else if (this.value == 'avod') {
+            grid.setOptions({
+                schema: {
+                    model: {
+                        id: "id",
+                        fields: {
+                            Code: { type: "string" },
+                            B2B_Partners: { type: "string" },
+                            Validate: { type: "boolean" },
+                            Message: { type: "string" }
+                        }
+                    }
+                },
+                columns: [
+                    { field: "Code", title: "Code", width: 120 },
+                    { field: "B2B_Partners", title: "B2B Partners", width: 160 },
+                    { field: "Validate", title: '@Localizer["Status"]', width: 100, template: "<p id='vl-#:Code#'><span style='text-transform: uppercase'>Empty</span></p>" },
+                    { field: "Message", title: '@Localizer["Message"]', template: "<strong><i id='mss-#:Code#'></i></strong>" }
+                ]
+            });
+        }
+    });
     $(document).ready(function () {
         console.log('Load import');
         $("#gridImport").kendoGrid({
@@ -140,7 +197,6 @@
                         Message: { type: "string" }
                     }
                 }
-
             },
             navigatable: true,
             scrollable: true,
