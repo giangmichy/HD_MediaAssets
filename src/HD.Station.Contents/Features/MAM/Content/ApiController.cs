@@ -834,7 +834,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
         [HttpPost]
         [AllowAnonymous]
-
+        [AllowKnownService]
         public async Task<IActionResult> UpdateAssetStatusAsync([FromServices] IAssetDeletedStore assetDeletedStore, [FromServices] IJobStore jobStore, Guid assetId, MediaStatus status, Guid jobId, string option = "Archived")
         {
             var (state, asset) = await _assetManager.GetAsync(assetId);
