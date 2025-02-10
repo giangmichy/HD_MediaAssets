@@ -118,6 +118,10 @@
 					<button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-btn", isMobile)"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
 				}
 			}
+            @if (_contentOptionsSnapshot.Value.IngestContentFunction)
+            {
+                <button id="ingest-content-btn" type="button" title="" class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-content-btn", isMobile)"><span class="icon icon-action-upload"></span> @Localizer["Ingest Content"] </button>
+            }
 			@if (metadataName == "MAM.Content")
 			{
 				<button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("viewWorkflow-btn", isMobile)" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
