@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HD.AspNetCore.Authorization;
 using HD.Station.Common.States;
@@ -3308,7 +3310,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Message = "Missing B2B partners"
                         });
                     }
+                    var currentPartners = JsonConvert.DeserializeObject<string[]>(content.Episode?.Properties["B2B_Partners"]?.ToString() ?? "");
                     var partners = partnersStr.Split(";");
+                    if(currentPartners != null && currentPartners.Length > 0)
+                    {
+                        partners = partners.Concat(currentPartners).Distinct().ToArray();
+                    }
                     episodeProperties.Add("B2B_Partners", partners);
                     episodeProperties.Add("IsB2B", true);
                 }

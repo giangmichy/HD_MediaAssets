@@ -42,6 +42,7 @@
     var userName = (ViewBag.UserName != null) ? (string)ViewBag.UserName : "";
     var isMobile = MobileDetector.IsMobileRequest(Context.Request);
     var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
+    var authorWorkflowChange = await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
 
     var exportTemplateId = _contentOptionsSnapshot.Value.DefaultReportTemplateId;
     var exportName = $"{Localizer["MAM Export"].Value}_{DateTimeOffset.Now.ToString("dd_MM_yyyy")}.xlsx";
@@ -79,7 +80,7 @@
                 }
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs">@Localizer["History"]</a>
-                @if (wfButton)
+                @if (wfButton && authorWorkflowChange)
                 {
                     <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change Workflow"]</a>
                 }
