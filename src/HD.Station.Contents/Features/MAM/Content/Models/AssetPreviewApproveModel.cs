@@ -51,6 +51,11 @@ namespace HD.Station.Contents.Models
         public bool HasAuthorizerApprovalAssets { get; set; }
         public bool SupportApprovalMultiAsset { get; set; }
 
+        public string? WebVttPath { get; set; }
+        public string? FinalVideoStream { get; set; }
+
+
+
         public override Asset ToModel()
         {
             throw new NotImplementedException();

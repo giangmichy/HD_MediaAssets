@@ -2091,6 +2091,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var hasAuthorizerApprovalAssets = content != null
                       && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.ApprovalAsset, content)).Succeeded;
             var assetIds = result.Select(a => a.Id).ToArray();
+
+           
+            var assetHdId = result.Where(m => m.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Final && _mediaAssetService.CheckAssetIsActivated(contentId, m.Id)).Select(m => m.Id).FirstOrDefault();
+
+
             var resultModel = result.Select(a => new AssetPreviewApproveModel
             {
                 Id = a.Id,
@@ -2109,7 +2114,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 Status = a.Status,
                 ApprovalState = a.ApprovalState,
                 HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
-                SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value)
+                SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value),
+                WebVttPath = (a.AssetTypeId ==Options.AssetTypes.SubTitle) ? Url.Action("SubOverview", new { id = a.Id, area = "MediaAssets", controller = "Asset" }) : null,
+                FinalVideoStream = (a.AssetTypeId == Options.AssetTypes.SubTitle) ? Url.Action("StreamPreview", new { id = assetHdId, area = "MediaAssets", controller = "Asset" }) : null
+
 
             })
             .OrderBy(a => !a.IsActivated).ThenByDescending(a => a.UploadedDate)

@@ -7,6 +7,7 @@
     var assetTypeImageIds = _assetOptionsSnapshot.Value?.AssetTypes?.ImageTypes ?? Array.Empty<Guid>();
     string[] imageMimeTypes = { "image/jpg", "image/jpeg", "image/pjpeg", "image/gif", "image/x-png", "image/png" };
     string[] imageFileExtensions = { "jpg", "png", "gif", "jpeg" };
+    string[] subtitleFileExtensions = { "ass", "srt", "cip" };
     var pdfAssetTypeId = _assetOptionsSnapshot.Value?.AssetTypes?.Pdf ?? Guid.Empty;
     string pdfMimeType = "application/pdf";
     string pdfFileExtension = "pdf";
@@ -102,31 +103,31 @@
                 @{
                     if (!sensitiveEnable)
                     {
-                                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div id="comment-items" class="panel h-100">
-                                        </div>
-                                    </div>
+                                            <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                                <div id="comment-items" class="panel h-100">
+                                                </div>
+                                            </div>
                     }
                     else
                     {
-                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                            </ul>
-                                            <div class="tab-content" style="height: calc(100% - 40px);">
-                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                    <div id="comment-items" class="panel h-100">
-                                                    </div>
-                                                </div>
-                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                    <div id="sensitive-items" class="panel h-100">
+                                            <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                                <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                                    <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                                        <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                                        <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                                    </ul>
+                                                    <div class="tab-content" style="height: calc(100% - 40px);">
+                                                        <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                            <div id="comment-items" class="panel h-100">
+                                                            </div>
+                                                        </div>
+                                                        <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                            <div id="sensitive-items" class="panel h-100">
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
                     }
                 }
             </div>
@@ -223,31 +224,31 @@ else
                             @{
                                 if (!sensitiveEnable)
                                 {
-                                                <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                    <div id="comment-items" class="panel h-100">
-                                                    </div>
-                                                </div>
+                                                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                                            <div id="comment-items" class="panel h-100">
+                                                            </div>
+                                                        </div>
                                 }
                                 else
                                 {
-                                                <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                    <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                                        <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                            <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                            <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                                        </ul>
-                                                        <div class="tab-content" style="height: calc(100% - 40px);">
-                                                            <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                                <div id="comment-items" class="panel h-100">
-                                                                </div>
-                                                            </div>
-                                                            <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                                <div id="sensitive-items" class="panel h-100">
+                                                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                                                </ul>
+                                                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                                        <div id="comment-items" class="panel h-100">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                                        <div id="sensitive-items" class="panel h-100">
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                </div>
                                 }
                             }
                         </div>
@@ -369,6 +370,7 @@ else
     const AssetTypePdfId = '@pdfAssetTypeId';
     const ImageMimeTypes = '@(string.Join(",", imageMimeTypes))'.split(",");
     const ImageFileExtension = '@(string.Join(",", imageFileExtensions))'.split(",");
+    const SubtileFileExtension = '@(string.Join(",", subtitleFileExtensions))'.split(",");
     function isSupportedType(assetType) {
         return SupportedTypes.includes(assetType);
     }
@@ -409,6 +411,23 @@ else
         } while (Math.abs(bytes) >= thresh && u < units.length - 1);
         return bytes.toFixed(1) + ' ' + units[u];
     }
+
+    function isSubtitleFile(asset) {
+
+        try {
+            var checkFileExtension = (asset.FileExtension != undefined && asset.FileExtension != null && SubtileFileExtension.includes(asset.FileExtension));
+            console.log("check sub " + checkFileExtension)
+
+            if (checkFileExtension) {
+                return true;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+        return false;
+    }
+
+
     define("previewAndApprove", ["jquery", "player0", "kendo.grid.min", "kendo.all.min", "asset/jquery.fileDownload"], function ($, player) {
         var controls = player.GetControls();
         var _contentId = null;
@@ -513,6 +532,8 @@ else
                         UploadedUser: {},
                         HasAuthorizerApprovalAssets: { type: "bool" },
                         SupportApprovalMultiAsset: { type: "bool" },
+                        WebVttPath: { type: "string" },
+                        FinalVideoStream: { type: "string" }
                     }
                 }
             },
@@ -625,7 +646,16 @@ else
                 if (isImageFile(assetItem)) {
                     expandAsset(assetItem);
                     player.LoadSrc();
-                } else if (isPdfFile(assetItem)) {
+                }
+                else if (isSubtitleFile(assetItem)) {
+                    console.log(assetItem);
+                    console.log(assetItem.FinalVideoStream);
+                    player.LoadSrc(assetItem.FinalVideoStream);
+                    player.LoadSubOverview(assetItem.WebVttPath);
+                   
+                   
+                }
+                else if (isPdfFile(assetItem)) {
                     viewPdf(assetItem);
                     player.LoadSrc();
                 } else {
