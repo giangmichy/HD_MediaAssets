@@ -57,14 +57,21 @@
             deferred.then(function () {
                 const excelSheet = workbook.toJSON().sheets[0];
 
-                const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace(/\s/, '_') }));
+                const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace('b2b', 'B2B').replace(/\b\w/g, c => c.toUpperCase()).replace(/\s/g, '_') }));
                 var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => {
                     if (columns[i]) {
                         return { ...a, [columns[i].field]: v.value };
                     }
                     return a;
                 }, { id: kendo.guid() }));
-                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "" && !d.Code.includes(";"))
+                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "" && !d.Code.includes(";"));
+                data = Object.values(data.reduce((unique, o) => {
+                    if(!unique[o.Code]){
+                        unique[o.Code] = o;
+                    }
+                    return unique;
+                }, {}));
+                console.log("data of excelSheet", data);
                 if (data.length > 100) {
                     alert('@Localizer["Maximum support is 100 cells"]');
                 }
@@ -81,58 +88,66 @@
         upload.on("change", onSelect);
         upload.click();
     });
-    $("#queueJobButton").click(function () {
+    function ImportVODRequest(content){
+        var validate = $("#vl-" + content.Code);
+        var message = $("#mss-" + content.Code);
+        var template = $("input[type=radio][name=template-vod]:checked").val();
+        return $.ajax({
+            type: 'Post',
+            url: 'MAM/Content/ImportVOD?templateStr=' + template,
+            data: JSON.stringify(content),
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.Validate == 0) {
+                    html = "<span style='text-transform: uppercase'>Empty</span>";
+                    fail++;
+                }
+                else if (data.Validate == 1) {
+                    html = "<span style='color:green;text-transform: uppercase;'>Succeeded</span>";
+                    success++;
+                }
+                else {
+                    html = "<span style='color:red;text-transform: uppercase;'>Failed</span>";
+                    fail++;
+                }
+                $(".success-cell").html(success);
+                $(".fail-cell").html(fail);
+                validate.html(html);
+                message.html(data.Message);
+            },
+            error: function (xhr, status, error) {
+                console.log("Fail call");
+                fail++;
+                $(".fail-cell").html(fail);
+                if (status === 'timeout') {
+                    message.html('@Localizer["Request is timeout"]');
+                }
+                else {
+                    message.html(xhr.responseText);
+                }
+            },
+            timeout: 3000
+        });
+    }
+    function sendRequestSequentially(){
         var grid = $("#gridImport").data("kendoGrid");
         var data = grid.dataSource.data();
-        var success = 0;
-        var fail = 0;
-        var promises = [];
-
-        var template = $("input[type=radio][name=template-vod]:checked").val();
-        console.log("radio button value", template);
+        let sequence = Promise.resolve();
+        data.forEach( content => {
+            sequence = sequence.then(() => ImportVODRequest(content)).catch(error => {
+                console.log("Promiese fail");
+            });
+        });
+        return sequence;
+    }
+    var success = 0;
+    var fail = 0;
+    $("#queueJobButton").click(function () {
+        success = 0;
+        fail = 0;
         $('#importExcelButton').attr("disabled", true);
         $('#queueJobButton').attr("disabled", true);
-        $.each(data, function (index, content) {
-            var validate = $("#vl-" + content.Code);
-            var message = $("#mss-" + content.Code);
-            promises.push(
-                $.ajax({
-                    type: 'Post',
-                    url: 'MAM/Content/ImportVOD?templateStr=' + template,
-                    data: JSON.stringify(content),
-                    contentType: "application/json; charset=utf-8",
-                    success: function (data) {
-                        if (data.Validate == 0) {
-                            html = "<span style='text-transform: uppercase'>Empty</span>";
-                            fail++;
-                        }
-                        else if (data.Validate == 1) {
-                            html = "<span style='color:green;text-transform: uppercase;'>Succeeded</span>";
-                            success++;
-                        }
-                        else {
-                            html = "<span style='color:red;text-transform: uppercase;'>Failed</span>";
-                            fail++;
-                        }
-                        $(".success-cell").html(success);
-                        $(".fail-cell").html(fail);
-                        validate.html(html);
-                        message.html(data.Message);
-                    },
-                    error: function (xhr, status, error) {
-                        fail++;
-                        $(".fail-cell").html(fail);
-                        if (status === 'timeout') {
-                            message.html('@Localizer["Request is timeout"]');
-                        }
-                        else {
-                            message.html(xhr.responseText);
-                        }
-                    },
-                    timeout: 60000
-            }));
-        });
-        Promise.all(promises).then(function () {
+        sendRequestSequentially().then(() => {
             console.log('all done');
             if (notification && typeof (notification.show) != "undefined") {
                 notification.show(`@Localizer["Completed"]`);

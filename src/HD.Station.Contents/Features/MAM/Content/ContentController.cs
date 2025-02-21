@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HD.AspNetCore.Authorization;
 using HD.Station.Common.States;
@@ -3316,7 +3318,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             Message = "Missing B2B partners"
                         });
                     }
+                    var currentPartners = JsonConvert.DeserializeObject<string[]>(content.Episode?.Properties["B2B_Partners"]?.ToString() ?? "");
                     var partners = partnersStr.Split(";");
+                    if(currentPartners != null && currentPartners.Length > 0)
+                    {
+                        partners = partners.Concat(currentPartners).Distinct().ToArray();
+                    }
                     episodeProperties.Add("B2B_Partners", partners);
                     episodeProperties.Add("IsB2B", true);
                 }
@@ -4194,6 +4201,92 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 });
             }
         }
-        #endregion
+        #endregion change workflow
+
+        #region ingest content
+        [HttpGet]
+        [Permission(nameof(Create))]
+        public async Task<IActionResult> IngestContentAsync([FromServices] IChannelManager channelManager)
+        {
+            ViewData["PathBase"] = $"{Request.PathBase}";
+            var channels = new List<ValueOption>();
+            channels = channelManager.GetAvailableChannelAsync()
+                        .Select(c => new ValueOption { Value = c.Id.ToString(), Text = c.Name })
+                        .OrderBy(c => c.Text).ToList();
+            return View(channels);
+        }
+        [HttpPost]
+        [Permission(nameof(Create))]
+        public async Task<IActionResult> CreateContentByIngestAsync(ContentCreateViewModel model, [FromQuery] Guid diagramId)
+        {
+            try
+            {
+                var errorMessage = "";
+                var date = new DateTimeOffset();
+                if (model.BroadcastDate == null)
+                {
+                    var dateStr = model.Name.Trim().Split(" ").FirstOrDefault();
+                    string pattern4 = @"^\d{4}$";
+                    string pattern8 = @"^\d{8}$";
+                    var check4 = Regex.IsMatch(dateStr ?? "", pattern4);
+                    var check8 = Regex.IsMatch(dateStr ?? "", pattern8);
+                    if (dateStr != null && check4)
+                    {
+                        date = DateTimeOffset.ParseExact(dateStr, "ddMM", CultureInfo.InvariantCulture, DateTimeStyles.None);
+                        model.BroadcastDate = date;
+                    }
+                    else if (dateStr != null && check8)
+                    {
+                        date = DateTimeOffset.ParseExact(dateStr, "ddMMyyyy", CultureInfo.InvariantCulture, DateTimeStyles.None);
+                        model.BroadcastDate = date;
+                    }
+                }
+                if (model.BroadcastDate != null)
+                {
+                    var content = new Content()
+                    {
+                        Name = model.Name.Trim(),
+                        Duration = model.Duration,
+                        BroadcastDate = model.BroadcastDate,
+                        ProgrammeId = model.ProgrammeId,
+                        CreatedUser = _currentUserAccessor.ClaimsPrincipal.GetName(),
+                        ContentTypeId = model.ContentTypeId,
+                    };
+                    var contentExist = await _contentManager.PreCreateCheckAsync(content);
+                    errorMessage = "Content is already exsited";
+                    if (contentExist.Succeeded)
+                    {
+                        var (state, rs) = await _contentManager.CreateAsync(content);
+                        if (state.Succeeded)
+                        {
+                            var x = await _workflowService.WorkflowAttachAsync(rs.Id, diagramId);
+                            if (x != null)
+                            {
+                                return Ok(rs);
+                            }
+                            errorMessage = "Content attach to workflow fail";
+                        }
+                        else
+                        {
+                            errorMessage = state.Message.ToString();
+                        }
+                    }
+                }
+                else
+                {
+                    errorMessage = "BroadcastDate is empty";
+                }
+                return BadRequest(errorMessage);
+            }
+            catch (FormatException e)
+            {
+                return BadRequest("BroadcastDate can't format");
+            }
+            catch (Exception e)
+            {
+                return BadRequest(e.Message.ToString());
+            }
+        }
+        #endregion ingest content
     }
 }

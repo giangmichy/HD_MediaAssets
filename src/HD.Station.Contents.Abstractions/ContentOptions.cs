@@ -38,6 +38,7 @@ namespace HD.Station.Contents
         public Guid[] ExpectedActivities { get; set; } = new Guid[] { };
         public Guid? DefaultReportTemplateId { get; set; }
         public bool ExportContentToExcelUseReportTemplate { get; set; }
+        public bool IngestContentFunction { get; set; } = false;
     }
 
     public class UIOptions

@@ -24,6 +24,7 @@
             $("#viewWorkflow-btn").off().on('click', contentDetail.viewWorkflow);
             $("#viewdoc-btn").off().on('click', contentDetail.viewDocs);
             $("#binasset-btn").off().on('click', contentDetail.manageFiles);
+            $("#ingest-content-btn").off().on('click', contentDetail.ingestContent);
         },
         openUpload: function (event) {
             event.preventDefault();
@@ -165,7 +166,6 @@
                 });
         },
         create: function () {
-
             $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Create?lastContentId=" + contentDetail.configs.contentId + "&contentTypeId=" + contentDetail.configs.contentTypeId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             });
@@ -173,7 +173,7 @@
         clone: function () {
             var _this = contentDetail;
             $().html("");
-            $("#contentCloneModal").load("MAM/Content/CloneContent?contentId=" + _this.configs.contentId);
+            $("#contentCloneModal").load(contentDetail.configs.basePath + "MAM/Content/CloneContent?contentId=" + _this.configs.contentId);
             var height = window.innerHeight;
             $("#contentCloneModal").height(height - 200);
             $("#cloneContentWindow").modal("show");
@@ -183,6 +183,12 @@
             $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Edit/" + contentDetail.configs.contentId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             })
+        },
+        ingestContent: function () {
+            $("#ingestContentModal").load(contentDetail.configs.basePath + "MAM/Content/IngestContent");
+            var height = window.innerHeight;
+            $("#ingestContentModal").height(height - 200);
+            $("#ingestContentWindow").modal("show");
         }
     }
     return {

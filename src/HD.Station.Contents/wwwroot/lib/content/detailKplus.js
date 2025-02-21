@@ -188,7 +188,7 @@ define(['module/manager', 'kendo.all.min'], function (manager) {
         importExcel: function () {
             var _this = contentDetail;
             $().html("");
-            $("#importExcelModal").load("MAM/Content/ImportVOD");
+            $("#importExcelModal").load(contentDetail.configs.basePath + "MAM/Content/ImportVOD");
             var height = window.innerHeight;
             $("#importExcelModal").height(height - 200);
             $("#importExcelWindow").modal("show");

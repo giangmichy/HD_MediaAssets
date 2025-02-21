@@ -1,0 +1,716 @@
+﻿@{
+    Layout = null;
+}
+@{
+    var assembly = Assembly.GetEntryAssembly();
+    FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
+    var version = fvi.ProductVersion;
+}
+@model List<ValueOption>
+<div class="ingest-body">
+    <form id="ingestContent" action="/MAM/Content/ingestContent" method="post">
+        <div class="select-container">
+            @if (Model.Any())
+            {
+                <div class="form-group col-md-4 col-sm-6">
+                    <div class="col-sm-3">
+                        <label class="control-label">@Localizer["Channel"]</label>
+                    </div>
+                    <div class="col-sm-9">
+                        <select class="form-control" name="ChannelId">
+                            @foreach (var channel in Model)
+                            {
+                                <option value="@channel.Value">@channel.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            }
+            <div class="form-group col-md-4 col-sm-6">
+                <div class="col-md-3 col-sm-3">
+                    <label class="control-label">@Localizer["Programme"]</label>
+                </div>
+                <div class="col-md-9 col-sm-9">
+                    <select class="form-control" name="ProgrammeId">
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-4 col-sm-6">
+                <div class="col-md-3 col-sm-3">
+                    <label class="control-label">@Localizer["Workflow"]</label>
+                </div>
+                <div class="col-md-9 col-sm-9">
+                    <select class="form-control" name="WorkflowWf">
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-4 col-sm-6">
+                <div class="col-md-3 col-sm-3">
+                    <label class="control-label">@Localizer["Upload type"]</label>
+                </div>
+                <div class="col-md-9 col-sm-9">
+                    <select class="form-control" name="Type">
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-4 col-sm-6">
+                <div class="col-sm-6">
+                    <input type="checkbox" name="BroadcastDateCheckBox" />
+                    <label class="control-label">@Localizer["BroadcastDate"]</label>
+                </div>
+                <div class="date-input col-sm-6" style="position: relative;">
+                    <input class="form-control" name="BroadcastDate" type="date" disabled="disabled">
+                </div>
+            </div>
+
+        </div>
+        <div class="center-btn">
+            <div class="upload-group">
+                <button id="upload-file" type="button" class="btn btn-primary-outline" disabled="disabled"><span class="icon icon-action-upload"></span>@Localizer["Upload File"]</button>
+                <input id="file-input" class="btn btn-primary-outline" type="file" disabled="disabled">
+            </div>
+            <div class="upload-group">
+                <button id="upload-folder" type="button" class="btn btn-primary-outline" disabled="disabled"><span class="icon icon-action-upload"></span>@Localizer["Upload Folder"]</button>
+                <input id="folder-input" class="btn btn-primary-outline" type="file" disabled="disabled" multiple="multiple" webkitdirectory directory>
+            </div>
+            <div class="upload-group">
+                <button id="ingest-content" type="button" class="btn btn-primary-outline">@Localizer["Start"]</button>
+            </div>
+        </div>
+    </form>
+    <div class="container-flex">
+        <div class="flex-1">
+            <div class="panel panel-default container-vertical-flex">
+                <div class="panel-body p-a-0 flex-1">
+                    <div id="file-grid" class="grid-sm"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .ingest-body {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #ingestContent {
+        display: grid
+    }
+
+    #ingestContent .select-container {
+        min-height: 50px;
+    }
+    #ingestContent .select-container label{
+        margin-top: 5px;
+    }
+    #ingestContent .select-container .form-group>div{
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    #ingestContent .select-container input[type="checkbox"]{
+        margin-right: 5px;
+    }
+    #ingestContent .select-container input[disabled="disabled"]{
+        opacity: 0.6;
+    }
+    .ingest-body .center-btn {
+        min-width: 100px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .ingest-body .center-btn .upload-group {
+        margin-right: 2px;
+        position: relative;
+    }
+
+    .ingest-body .center-btn input {
+        height: 100%;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        right: 0;
+        opacity: 0;
+    }
+
+    .ingest-body .container-flex {
+        margin: 10px;
+        min-height: 35px;
+    }
+
+    input[type=file]:hover, /* FF, IE7+, chrome (except button) */
+    input[type=file]::-webkit-file-upload-button:hover { /* chromes and blink button */
+        cursor: pointer;
+    }
+
+    input[type=file][disabled=disabled]:hover, /* FF, IE7+, chrome (except button) */
+    input[type=file][disabled=disabled]::-webkit-file-upload-button:hover { /* chromes and blink button */
+        cursor: not-allowed;
+    }
+
+    .k-widget.k-tooltip {
+        box-shadow: 2px 3px 5px #999;
+    }
+
+    .k-tooltip-content{
+        overflow-wrap: break-word;
+        white-space: initial;
+    }
+    @@media(min-width: 1400px){
+        #ingestContent .select-container label {
+            margin-top: 9px;
+        }
+    }
+</style>
+<script>
+    requirejs(["jquery", "js/hd/mediainfojs/mediainfo.validate.js?@version", "js/hd/upload/uploader.js?@version", 'hd/console/console',
+    "luxon", "js/md5/md5.js", "js/md5/spark-md5.js", "kendo.aspnetmvc.min", "kendo.treelist.min", "kendo.all.min"], function ($, mi, u, kc, luxon, cryptoJS, md5) {
+        CryptoJS = cryptoJS;
+        MD5 = md5;
+        MIUtil = mi;
+        var _mediainfo = "";
+        var _processingFile = null;
+        var filter = null;
+        var uploadTypes = null;
+        var wfId = null;
+        var jobs = [];
+
+        var fileInput = $("#file-input");
+        var folderInput = $("#folder-input");
+        var ingestBtn = $("#ingest-content");
+        var fileBtn = $("#upload-file");
+        var folderBtn = $("#upload-folder");
+        function enableUploadBtn(){
+            ingestBtn.removeAttr('disabled');
+        }
+        function disableUploadBtn(){
+            ingestBtn.attr('disabled', 'disabled');
+        }
+        function enableFileInput(){
+            fileInput.removeAttr('disabled');
+            folderInput.removeAttr('disabled');
+            fileBtn.removeAttr('disabled');
+            folderBtn.removeAttr('disabled');
+        }
+        function disableFileInput(){
+            fileInput.attr('disabled', 'disabled');
+            folderInput.attr('disabled', 'disabled');
+            fileBtn.attr('disabled', 'disabled');
+            folderBtn.attr('disabled', 'disabled');
+        }
+
+        //Fill data component
+        $('#ingestContent select[name="ChannelId"]').change(function(){
+            var channelId = this.value;
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAuthorizedProgrammes",
+                data: { ChannelId: channelId },
+                async: true,
+                success: function(data){
+                    console.log(data);
+                    $('#ingestContent select[name="ProgrammeId"]').empty();
+                    $('#ingestContent select[name="WorkflowWf"]').empty();
+                    $('#ingestContent select[name="Type"]').empty();
+                    $('#ingestContent select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('#ingestContent select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id)
+                                .text(e.Name));
+                    });
+                    disableFileInput();
+                },
+                error: function(error){
+                    console.log(error);
+                }
+            });
+        }).change();
+        $('#ingestContent select[name="ProgrammeId"]').change(function () {
+            var programmeId = this.value;
+            if(programmeId === ""){
+                disableFileInput();
+            }
+            $.ajax({
+                type: "POST",
+                url: "MAM/Content/GetEditWorkflowListItem",
+                data: { ProgrammeId: programmeId },
+                async: true,
+                success: function (data) {
+                    $('select[name="WorkflowWf"]').empty();
+                    $.each(data, function (i, e) {
+                        $('select[name="WorkflowWf"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Value)
+                                .text(e.Text));
+                    });
+                    $('select[name="WorkflowWf"]').removeAttr('disabled');
+                    $('#ingestContent select[name="WorkflowWf"]').trigger('change');
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        });
+
+        $('#ingestContent select[name="WorkflowWf"]').change(function(){
+            console.log("select workflow change");
+            wfId = this.value;
+            $.ajax({
+                type: "GET",
+                url: "MediaAssets/Upload/GetWorkflowUploadTypes",
+                data: {workflowId: wfId},
+                async: true,
+                success: function(data){
+                    $('select[name="Type"]').empty();
+                    if(data.data.length > 0){
+                        $.each(data.data, function (i, e) {
+                            $('select[name="Type"]')
+                                .append($("<option></option>")
+                                    .attr({value: e.Id, 'data-miprofile': e.MIProfileId, 'data-name': e.Name, 'data-assettype': e.AssetTypeId, 'data-isoverwrite': e.IsOverwite})
+                                    .text(e.DisplayName));
+                        });
+                        uploadTypes = data.data;
+                        console.log('upload type data:', uploadTypes);
+                        $('#ingestContent select[name="Type"]').trigger('change');
+                    }
+                    else{
+                        disableFileInput();
+                    }
+                },
+                error: function(error){
+                    console.log("Get upload fail", error);
+                }
+            });
+        });
+
+        $('#ingestContent select[name="Type"]').change(function (e) {
+            console.log("select upload type change");
+            var uploadTypeId = $(this).val();
+            if (uploadTypeId) {
+                enableFileInput();
+                var uploadType = uploadTypes.filter(t => t.Id == uploadTypeId);
+                if(uploadType.length > 0 && uploadType[0].FileAccept){
+                    $(folderInput).attr("accept", uploadType[0].FileAccept);
+                }
+                var options = $(this).get(0).options;
+                var option = options[options.selectedIndex];
+
+                var profileId = option.dataset["miprofile"];
+                if (profileId) {
+                    $("#ingestContentModal .ingest-body").block();
+                    $.ajax({
+                        url: `@Url.Action("GetMIConfig", "Upload", new { id = Guid.Empty, area = "MediaAssets" }).Replace(Guid.Empty.ToString(), "${profileId}")`,
+                        data: {},
+                        cache: false,
+                        type: 'GET',
+                        success: function (data) {
+                            enableFileInput();
+                            $("#ingestContentModal .ingest-body").unblock();
+                            try {
+                                if (data.state == 1) {
+                                    filter = data.data;
+                                    if (filter) {
+                                        try {
+                                            filter = JSON.parse(filter);
+                                            console.log("MIprofile", filter);
+                                        } catch (e) {
+                                            console.error(e);
+                                            filter = {};
+                                        }
+                                    }
+                                } else {
+                                    console.log("[Error][MIConfig] ", data);
+                                }
+                            } catch (e) {
+                                console.error(e);
+                            }
+                        },
+                        error: function (e) {
+                            $("#initModal .modal-content").unblock();
+                            console.error("[Error][MIConfig] ", e);
+                        }
+                    });
+                }
+
+                fileInput.value = "";
+            }
+        });
+        $('#ingestContent input[name="BroadcastDateCheckBox"]').change(function(){
+            var val = $(this).is(':checked');
+            var dateInput = $('#ingestContent input[name="BroadcastDate"]')
+            if(val){
+                dateInput.removeAttr("disabled");
+            }
+            else{
+                dateInput.attr("disabled", "disabled");
+            }
+        });
+        //Upload component ------------------
+        var grid = $("#file-grid").kendoTreeList({
+            dataSource: {
+                data: [],
+                pageSize: 100,
+                schema: {
+                    model: {
+                        id: "Id",
+                        parentId: "ReferenceId",
+                        fields: {
+                            parentId: { from: "ReferenceId", type: "number", nullable: true },
+                            Id: { field: "Id", type: "number" },
+                            ReferenceId: { field: "ReferenceId", type: "number", nullable: true },
+                        },
+                        expanded: true
+                    }
+                }
+            },
+            height: "100%",
+            scrollable: true,
+            sortable: true,
+            filterable: true,
+            pageable: {
+                alwaysVisible: false
+            },
+            columns: [
+                { field: "Id", title: "@Localizer["Id"]", hidden: true },
+                { field: "RelativePath", title: "@Localizer["File name"]", width: "300px" },
+                { field: "Asset.Size", title: "@Localizer["Size"]", width: "100px",
+                    template: function(data){
+                        return formatBytes(data.Asset.Size);
+                    }
+                },
+                {
+                    field: "ProgressText", title: "@Localizer["Progress"]", width: "100px", template:
+                `<div class="progress">
+                  <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: #:data.Progress#%">
+                    <span class="">#=data.ProgressText?data.ProgressText:''#</span>
+                  </div>
+                </div>`
+                },
+                { field: "StatusText", title: "@Localizer["Status"]"},
+                { field: "ReferenceId", hidden: true }
+            ]
+        }).data("kendoTreeList");
+
+        $("#file-grid").kendoTooltip({
+            filter: "td:nth-child(5)",
+            content: function(e){
+                var dataItem = grid.dataItem(e.target.closest("tr"));
+                return dataItem.StatusText;
+                //return "<div class='kendo-tooltip'>" + dataItem.StatusText + "</div>";
+            },
+            width: 300
+        });
+
+        window.UploadManager = new u({
+            url: "@Url.RouteUrl("upload_route_alt", new { area = "MediaAssets", controller = "Upload", action = "Upload", id = Guid.Empty })",
+            initUrl: "@Url.Action("Init", "Upload", new { area = "MediaAssets", id = "" })",
+            errorUrl: "@Url.Action("Error", "Upload", new { area = "MediaAssets" })",
+            successUrl: "@Url.Action("Success", "Upload", new { area = "MediaAssets" })",
+            dataChange: function (data) {
+                var currentData = grid.dataSource.data().toJSON();
+                //console.log('Change data ===');
+                if(currentData.length == 0){
+                    grid.dataSource.data(data);
+                    grid.refresh();
+                }
+                else{
+                    let newData = currentData.map(item1 => {
+                        let replacement = data.find(item2 => item2.Id === item1.Id);
+                        return replacement ? replacement : item1;
+                    });
+                    grid.dataSource.data(newData);
+                    grid.refresh();
+                }
+            },
+            allCompleted: function (successCount, errors, completeState) {
+                console.log("allCompleted is call ==========");
+            },
+        });
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes'
+
+            const k = 1024
+            const dm = decimals < 0 ? 0 : decimals
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+
+            const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`
+        }
+        //Upload function --------------
+        fileInput.on("click", function(){
+            jobs = [];
+            $(this).val('');
+            folderInput.val('');
+            clearAll();
+            enableUploadBtn();
+        });
+        folderInput.on("click", function(){
+            jobs = [];
+            $(this).val('');
+            fileInput.val('');
+            clearAll();
+            enableUploadBtn();
+        });
+        fileInput.on("change", function(e){
+            console.log("file input change");
+            var file = fileInput.get(0).files[0];
+            var time = new Date().getTime();
+            var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
+            var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
+            var uploadTypeId = $("#ingestContent").find("select[name=Type]").val();
+            var program = $("#ingestContent").find("select[name=ProgrammeId]").val();
+            var uploader = $("input[name=Uploader]").attr("value");
+
+            var uploadJob = window.UploadManager.createJob({
+                Id: time,
+                File: file,
+                Program: program,
+                HandlerType: uploader ? 1 : 0,
+                MediaInfo: _mediainfo,
+                Asset:{
+                    //OwnerObjectId:'2d75255d-dd36-4ce1-8ecd-2df380163269',
+                    UploadTypeId: uploadTypeId,
+                    AssetTypeId: assetTypeId,
+                }
+            });
+            changeData([uploadJob])
+            validateFile(file, uploadJob);
+            console.log('check valid');
+        });
+        folderInput.on("change", function(){
+            var files = $(this).get(0).files;
+            console.log("folder input change",typeof files);
+            var arrFiles = $.map(files, function(file){
+                return file;
+            });
+            var time = new Date().getTime();
+            var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
+            var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
+            var uploadTypeId = $("#ingestContent").find("select[name=Type]").val();
+            var program = $("#ingestContent").find("select[name=ProgrammeId]").val();
+            var uploader = $("input[name=Uploader]").attr("value");
+            var uploadJobs = [];
+            arrFiles.forEach(file =>{
+                var uploadJob = window.UploadManager.createJob({
+                Id: time++,
+                File: file,
+                Program: program,
+                HandlerType: uploader ? 1 : 0,
+                MediaInfo: _mediainfo,
+                Asset:{
+                    //OwnerObjectId:'2d75255d-dd36-4ce1-8ecd-2df380163269',
+                    UploadTypeId: uploadTypeId,
+                    AssetTypeId: assetTypeId,
+                }
+                });
+                validateFile(file, uploadJob);
+                uploadJobs.push(uploadJob);
+            });
+            changeData(uploadJobs);
+        });
+
+        function clearAll(){
+            window.UploadManager.data = [];
+            grid.dataSource.data([]);
+            grid.refresh();
+        }
+        function changeData(data){
+            window.UploadManager.data = data;
+            window.UploadManager.dataChange();
+        }
+        function changeJobMss(id, mss){
+            dataItem = grid.dataSource.data().find(item => item.Id === id);
+            if(dataItem){
+                console.log('found data', dataItem);
+                dataItem.set("StatusText", mss);
+                grid.refresh();
+            }
+            let data = window.UploadManager.data;
+            let job = data.find(obj => obj.Id === id);
+            if(job){
+                job.StatusText = mss;
+            }
+        }
+        $("#ingest-content").click(function(){
+            if ($("#ingestContent").length > 0) {
+                $("#ingestContent").submit();
+            }
+        });
+        $("#ingestContent").submit(function(e){
+            e.preventDefault();
+            disableUploadBtn();
+            excutePromises(jobs).then( alreadyJobs => {
+                console.log('All request done');
+                uploadFolder(alreadyJobs);
+            }).then(() => console.log('All upload done'));
+        });
+        function uploadFolder(uploadJobs){
+            console.log("Already job", uploadJobs);
+            window.UploadManager.data = [];
+            window.UploadManager.addRange(uploadJobs);
+        }
+        //Create jobs
+        function createContents(job){
+            var date;
+            var check = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
+            if(check){
+                date = $('#ingestContent input[name="BroadcastDate"]').val();
+            }
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    type: "POST",
+                    url: "MAM/Content/CreateContentByIngest?diagramId="+ wfId,
+                    data: {Name: job.File.name, ProgrammeId: job.Program, BroadcastDate: date},
+                    success: function(data){
+                        console.log("call ajax done");
+                        resolve(data);
+                    },
+                    error: function(xhr, status, error){
+                        reject(xhr.responseText);
+                    }
+                });
+            });
+        }
+        function excutePromises(jobs){
+            var alreadyJobs = [];
+            let promiseChain = Promise.resolve();
+            jobs.forEach((job, index) => {
+                promiseChain = promiseChain
+                    .then(() => createContents(job))
+                    .then(data => {
+                        console.log("Request succeeded with data:", typeof data);
+                        //Upload asset here if want create asset affter create content
+                        job.OwnerObjectId = data.Id;
+                        job.Asset.OwnerObjectId = data.Id;
+                        alreadyJobs.push(job);
+                        changeJobMss(job.Id, `Ready`);
+                    })
+                    .catch((error) =>{
+                        console.log("Request failed with error:", error);
+                        changeJobMss(job.Id, `Create content fail: ${error}`);
+                    });
+            });
+            return promiseChain.then(() => alreadyJobs);
+        }
+        // Validate file
+        function validateFile(file, job) {
+            var validMss = null;
+            var typeId = $("#ingestContent select[name=Type]").val();
+            var compareFileNameWith = getCompareFilename(typeId);
+            if (!compareFileNameWith || filenameSameAsContentName(file.name, compareFileNameWith) || confirm('@Localizer["Filename is not same as content name. Please confirm for upload."]')) {
+
+                _mediainfo = "";
+                if (typeof file != "undefined" && file)
+                    if (_processingFile != file.name)
+                        if (typeof filter != "undefined" && filter) {
+                            _processingFile = file.name;
+                            disableUploadBtn();
+                            //$dropcontrols.hide();
+                            //$status.fadeIn();
+                            //kendoConsole.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
+                            console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
+                            mi
+                                .validate(file, filter, 15000)
+                                .done(function (format, mediainfo) {
+                                    _processingFile = null;
+                                    jobs.push(job);
+                                    changeJobMss(job.Id, 'Valid file');
+                                    //kendoConsole.success("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
+                                    console.log("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
+                                    if (format != null && format != "") {
+                                        mediainfo["General.applyRuleFormat"] = format;
+                                        //kendoConsole.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                                        console.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                                    }
+                                    _mediainfo = JSON.stringify(mediainfo);
+                                    //$status.hide();
+                                    //$dropcontrols.fadeIn();
+                                    enableUploadBtn();
+                                    //GetMd5(file).done(function (md5) { console.log("md5", md5); }).fail(function (e) { console.log(e); });
+                                })
+                                .fail(function (reason, mediainfo, timedout, format) {
+                                    _processingFile = null;
+                                    validMss = "";
+                                    if (format && format != "") {
+                                        mediainfo["General.applyRuleFormat"] = format;
+                                        //kendoConsole.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                                        console.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                                    }
+                                    _mediainfo = JSON.stringify(mediainfo);
+                                    //$status.hide();
+                                    //$dropcontrols.fadeIn();
+                                    if (timedout) {
+                                        enableUploadBtn();
+                                    }
+                                    if (typeof reason == "string") {
+                                        //kendoConsole.error('@Localizer["[Error][Validate] File"] ' + file.name + ' @Localizer["is invalid"] ' + reason);
+                                        //alert('@Localizer["[Error][Validate] File"] ' + file.name + ' @Localizer["is invalid"] ' + reason);
+                                        validMss = reason;
+                                    } else {
+                                        //kendoConsole.error('@Localizer["[Error][Validate] File"] ' + file.name + ' @Localizer["is invalid"]');
+                                        if (typeof reason == "object") {
+                                            try {
+                                                var tbl = mi.invalidsToTable(reason);
+                                                console.log(tbl);
+                                                validMss = JSON.stringify(reason);
+                                                //kendoConsole.error(tbl);
+                                                console.log("Failed to print invalids table", JSON.stringify(reason));
+                                                //alert(`@Localizer["[Error][Validate] File"] ${file.name} \n${rs}`);
+                                            } catch (e) {
+                                                console.log("Failed to print invalids table", e);
+                                                //kendoConsole.error(JSON.stringify(reason));
+                                            }
+                                            // var reject = false;
+                                            // $.each(reason, function () {
+                                            //     if (!this.warning) {
+                                            //         reject = true;
+                                            //     }
+                                            // });
+                                            // if (reject) {
+                                            //     alert('@Localizer["[Error][Validate] File"] ' + file.name + ' @Localizer["is invalid"], @Localizer["Please check console log for more details."]');
+                                            // } else {
+                                            //     alert('@Localizer["[Error][Validate] File"] ' + file.name + ' @Localizer["has some warning"], @Localizer["Please check console log for more details."]');
+                                            //     //var options = getSelectedUploadTypeOptions();
+                                            //     // if (options && !!options[".ALLOW_TRANSCODE_REQUEST"]) {
+                                            //     //     enableUploadBtn(true);
+                                            //     // } else {
+                                            //     //     kendoConsole.error("@Localizer["System has not configured for transcode request. File cannot be upload."]");
+                                            //     // }
+                                            // }
+                                        }
+                                    }
+                                    console.log(reason, mediainfo, format);
+                                    changeJobMss(job.Id, `File is invalid: ${validMss}`);
+                                });
+                                console.log('end of mi');
+                        }
+                        else {
+                            validMss = 'MIConfig was not be configured';
+                            console.log('@Localizer["[Info][Validate] MIConfig was not be configured"]');
+                            //kendoConsole.log("@Localizer["[Info][Validate] MIConfig was not be configured"]");
+                            //$status.hide();
+                            //$dropcontrols.fadeIn();
+                            enableUploadBtn();
+                        }
+            }
+            console.log('end of validateFile');
+        }
+
+        function getCompareFilename(id) {
+            for (var i = 0; i < uploadTypes.length; i++) {
+                if (uploadTypes[i].Id.toLowerCase() == id.toLowerCase()) {
+                    return uploadTypes[i].Options && uploadTypes[i].Options["CheckFilenameSameContent"];
+                }
+            }
+
+        }
+    });
+
+</script>
