@@ -57,14 +57,15 @@
             deferred.then(function () {
                 const excelSheet = workbook.toJSON().sheets[0];
 
-                const columns = excelSheet.rows.shift().cells.map(cell => ({ title: cell.value, field: cell.value.replace('b2b', 'B2B').replace(/\b\w/g, c => c.toUpperCase()).replace(/\s/g, '_') }));
+                const columns = excelSheet.rows.shift().cells.filter(d => d.value !== undefined).map(cell => ({ title: cell.value, field: handelFieldName(cell.value) }));
                 var data = excelSheet.rows.map(row => row.cells.reduce((a, v, i) => {
                     if (columns[i]) {
                         return { ...a, [columns[i].field]: v.value };
                     }
                     return a;
                 }, { id: kendo.guid() }));
-                data = data.filter(d => d.Code !== undefined && d.Code.trim() != "" && !d.Code.includes(";"));
+                data = data.filter(d => d.Code !== undefined && d.Code.toString().trim() != "" && !d.Code.toString().includes(";"));
+
                 data = Object.values(data.reduce((unique, o) => {
                     if(!unique[o.Code]){
                         unique[o.Code] = o;
@@ -140,6 +141,18 @@
         });
         return sequence;
     }
+    function handelFieldName(field) {
+        if (field.toLowerCase().includes("code")) {
+            return "Code";
+        }
+        if (field.toLowerCase().includes("b2b")) {
+            return "B2B_Partners";
+        }
+        return field;
+
+    }
+
+
     var success = 0;
     var fail = 0;
     $("#queueJobButton").click(function () {
