@@ -67,11 +67,6 @@ namespace HD.Station.Contents.Reports
 
         public Task<Report> CreateAsync(Report report, CancellationToken token) => throw new NotImplementedException();
         public Task UpdateAsync(Report report, CancellationToken token) => throw new NotImplementedException();
-        //{
-        //    var productReport = _dbContext.ProductReport.Where(r => r.Id == report.Id).FirstOrDefault();
-        //    productReport.SerializedProperties = report.SerializedProperties;
-        //    return _manager.UpdateAsync(productReport);
-        //}
 
         public Task InsertItemAsync(Guid reportId, Guid correlationId, int index, JObject data, CancellationToken token)
             => throw new NotImplementedException();
@@ -215,7 +210,7 @@ namespace HD.Station.Contents.Reports
             return result;
         }
 
-        public async Task<Report> GetAsync(Guid reportId, ReportFilter filter, CancellationToken token)
+        public async Task<Report> GetAsync(Guid reportId, Guid templateId, ReportFilter filter, CancellationToken token)
         {
             UserLogFilter userLogFilter = new UserLogFilter();
             if (filter.Filters.Count > 0)
@@ -250,7 +245,22 @@ namespace HD.Station.Contents.Reports
                 var programmes = (await _channelManager.GetAllAsync()).Where(a => userLogFilter.ChannelIds.Contains(a.Id)).ToList();
                 data["Channels"] = string.Join(",", programmes.Select(a => a.Name));
             }
-            var templateId = _contentOptions.Value.UserLogOptions.TemplateId;
+
+            var template = await _templateRepository.GetByIdAsync(templateId);
+            if (template != null)
+            {
+                var mappedCells = template.GetMappedCells();
+                if (mappedCells != null)
+                {
+                    foreach (var cell in mappedCells)
+                    {
+
+                        data[$"${cell.Key}"] = cell.Value;
+
+                    }
+                }
+            }
+
             return 
                 new Report(
                         reportId,

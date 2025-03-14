@@ -50,7 +50,7 @@ namespace HD.Station.Contents.Reports
     
         public Task<Report> CreateAsync(Report report, CancellationToken token) => throw new NotImplementedException();
         public Task DeleteByIdsAsync(Guid reportId, Guid[] ids, CancellationToken token) => throw new NotImplementedException();
-        public async Task<Report> GetAsync(Guid reportId, ReportFilter filter, CancellationToken token)
+        public async Task<Report> GetAsync(Guid reportId,Guid templateId , ReportFilter filter, CancellationToken token)
         {
             //return null;
             var (state,content) = await _contentManager.ReadByIdAsync(reportId);
@@ -88,6 +88,21 @@ namespace HD.Station.Contents.Reports
             //        prop[f.Key] = f.Value;
             //    }
             //}
+
+            var template = await _templateRepository.GetByIdAsync(templateId);
+            if (template != null)
+            {
+                var mappedCells = template.GetMappedCells();
+                if (mappedCells != null)
+                {
+                    foreach (var cell in mappedCells)
+                    {
+
+                        prop[$"${cell.Key}"] = cell.Value;
+
+                    }
+                }
+            }
             return content == null ? null
                 : new Report(
                     content.Id,
