@@ -1,0 +1,243 @@
+@model AccountInfoIndexViewModel
+
+@{
+    ViewData["Title"] = Localizer["Account Info"];
+
+    var authorEdit = await AuthorizationService.AuthorizeAsync("Edit", "AccountInfo", "MAM");
+    var authorDelete = await AuthorizationService.AuthorizeAsync("Delete", "AccountInfo", "MAM");
+
+}
+
+<div class="flextable table-actions">
+    <div class="flextable-item flextable-primary">
+        <div class="btn-toolbar-item input-with-icon" style="width: 70%; max-width: 600px;">
+            <span class="icon icon-search"></span>
+            <input type="search" id="filterText" class="form-control input-block " value="@Model.Filter" placeholder="@Localizer["Search..."]">
+        </div>
+        <div class="btn-toolbar-item input-with-icon">
+            <button id="clearFilter" class="btn btn-primary-outline" icon-name="erase"></button>
+        </div>
+    </div>
+    @*<div class="flextable-item">
+        <div class="checkbox custom-control custom-checkbox">
+            <label>
+                <input id="filterDisabled" type="checkbox" class="form-control">
+                <span class="custom-control-indicator"></span>
+                @Localizer["Disabled"]
+            </label>
+        </div>
+    </div>*@
+</div>
+<div id="quotaModal" class="modal fade" tabindex="-1" role="dialog">
+
+</div>
+@{
+    var properties = typeof(AccountInfoViewModel).GetProperties().OrderBy(p => p.GetCustomAttribute<GridDisplayAttribute>()?.Order ?? 999);
+    List<object> mockList = new List<object> { };
+    var groupable = false;
+    var groups = new List<object>();
+}
+@(
+Html.Kendo()
+        .Grid(mockList)
+        .Name("grid")
+        .Columns(columns =>
+        {
+            var baseUrl = Url.Action("Index");
+            foreach (var property in properties)
+            {
+                if (property.HasCustomAttribute<GridDisplayAttribute>(false))
+                {
+                    var attr = property.GetCustomAttribute<GridDisplayAttribute>();
+                    var name = attr.Name ?? property.Name;
+                    var bound = columns.Bound(name)
+                                       .Sortable(attr.Sortable)
+                                       .Filterable(attr.Filterable)
+                                       .Title(Localizer[attr.Title ?? property.Name].Value)
+                                       .Width(attr.Width)
+                                       .Groupable(attr.Groupable);
+
+
+                    if(name == "UserName")
+                    {
+                        var templateName = string.Format("<a style='' href='{0}/#: Id #' class='text-primary'>#:UserName#</a>",baseUrl);
+                        bound.ClientTemplate(templateName);
+                        bound.MinScreenWidth(350);
+                    }
+                    if (attr.Groupable) { groupable = true; groups.Add(new { field = name }); }
+
+                    if (!string.IsNullOrWhiteSpace(attr.Template))
+                    {
+                        bound.ClientTemplate(attr.Template);
+                    }
+                    else
+                    if (typeof(bool).IsAssignableFrom(property.PropertyType))
+                    {
+                        bound
+                        .ClientTemplate($"<input type='checkbox' #={property.Name} ? 'checked=checked' : '' # disabled='disabled' />");
+                    }
+                    else if (property.PropertyType.IsEnum)
+                    {
+                        bound.ClientTemplate($"#= typeof(convert{property.PropertyType.Name}Enum)=='function' ? convert{property.PropertyType.Name}Enum({property.Name}): value#");
+                    }
+
+                    var attrs = property.HtmlAttrs<GridDisplayAttribute>();
+
+                    if (attrs != null)
+                    {
+                        var a = new ExpandoObject();
+                        foreach (var kvp in attrs)
+                        {
+                            ((ICollection<KeyValuePair<string, object>>)a)
+                            .Add(new KeyValuePair<string, object>(kvp.Key, kvp.Value));
+                        }
+                        dynamic attrsObj = a;
+                        bound.HeaderHtmlAttributes(attrsObj)
+                             .HtmlAttributes(attrsObj)
+                        ;
+                    }
+                }
+                else
+                {
+                    columns.Bound(property.Name).Hidden();
+                }
+            }
+
+
+
+            var details = string.Format("<a class='btn btn-sm btn-info-outline' href='{0}/#: Id #' title='{1}'><span class='icon icon-action-detail'></span></a>",
+            baseUrl, Localizer["Details"].Value);
+
+            var edit = authorEdit ? string.Format("<a class='btn btn-sm btn-primary-outline action-edit' href='{0}/#: Id #/Edit' title='{1}'><span class='icon icon-action-edit'></span></a>",
+            baseUrl, Localizer["Edit"].Value) : "";
+
+            var delete = authorDelete ? string.Format("<a class='btn btn-sm btn-danger-outline action-delete' href='{0}/#: Id #/Delete' title='{1}'><span class='icon icon-action-delete'></span></a>",
+            baseUrl, Localizer["Delete"].Value) : "";
+
+            var btnTemplate = "<div class='btn-group'>" +  edit + details + delete + "</div>";
+
+
+            columns
+            .Template(btnTemplate)
+            .HtmlAttributes(new { @class = "action-col" })
+            .Width(150)
+            .Title(" ");
+        })
+        .HtmlAttributes(new { @class = "k-grid-dynamic" })
+        .Scrollable(scroll => scroll
+        .Enabled(true)
+        )
+        .Pageable(pageable => pageable
+        .Refresh(true)
+        .PageSizes(new int[] { 50, 100, 150 })
+        .ButtonCount(5)
+        )
+        .Filterable()
+        .Sortable()
+        .Groupable(groupable)
+        .Resizable(config => { config.Columns(true); })
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .PageSize(50)
+            .Read(read => read.Action("Read", "AccountInfo", new { channelId = Model.ChannelId }))
+        )
+        .Deferred()
+)
+@foreach (var property in properties)
+{
+    if (property.HasCustomAttribute<GridDisplayAttribute>(false) && property.PropertyType.IsEnum)
+    {
+        <script>
+            function convert@(property.PropertyType.Name)Enum(val){
+                var enumValues = @Json.Serialize(EnumUtil.GetValues(property.PropertyType).Where(e => e != null)
+                                .ToDictionary(s => s.IntValue(), s => s.GetCustomAttribute<DescriptionAttribute>() != null ? Localizer[s.GetCustomAttribute<DescriptionAttribute>()?.Description].Value : Localizer[s.DisplayValue()].Value));
+                if (typeof (enumValues[val]) != "undefined") {
+                    return enumValues[val];
+                }
+                return val;
+            }
+        </script>
+    }
+}
+
+<style>
+    .approved-true {
+        display: none;
+    }
+
+    .rejected-false {
+        display: none;
+    }
+
+    .container-fluid > p:first-of-type {
+        display: none;
+    }
+    /* Medium Devices, Desktops */
+    @@media only screen and (min-width : 992px) {
+        #grid {
+            height: calc(100% - 100px) !important;
+        }
+    }
+</style>
+<script>
+    require(["jquery",'kendo.grid.min', 'kendo.aspnetmvc.min'], function ($) {
+        // put deferred grid javascript inside require
+        @Html.Kendo().DeferredScriptsFor("grid", false);
+
+        var getData = function () {
+            return {
+                filterText: $("#filterText").val(),
+                includeDisabled: $("#filterDisabled").is(':checked'),
+                platformId: '@Model.ChannelId'
+            }
+        }
+
+        var refreshData = function () {
+            var grid = $("#grid").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = getData;
+            $("#grid").data("kendoGrid").dataSource.read();
+            $("#grid").data("kendoGrid").refresh();
+        }
+
+        $("#filterDisabled").change(refreshData);
+        $("#filterText").keypress(function (e) {
+            var keyCode = e.keyCode ? e.keyCode : e.which;
+            if (keyCode == 13 || keyCode == 10) {
+                refreshData();
+            }
+
+        });
+
+
+        $("#clearFilter").click(function () {
+            $("#filterText").val("");
+            refreshData();
+        });
+
+        $(document).on('click', '.action-delete', function () {
+            console.log(this);
+            var url = $(this).attr('href');
+            $("#confirm-modal-content-multiplatform").load(url);
+            $("#confirm-modal-link-multiplatform").click();
+            return false;
+        });
+
+        $(document).on('click', '.action-edit', function (event) {
+            console.log(this);
+            var url = $(this).attr('href');
+            $("#modal-lg-content-multiplatform").load(url);
+            $("#modal-lg-link-multiplatform").click();
+            event.preventDefault();
+        });
+
+    })
+</script>
+
+@section navigation {
+    @if (authorEdit)
+    {
+        <a href="@Url.Action("Create", new { area = "MultiPlatform", controller = "AccountInfo", platformId = Model.ChannelId })" icon-name="action-create" class="btn btn-primary-outline action-edit">
+            @Localizer["Create Account"]
+        </a>
+    }
+}

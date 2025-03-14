@@ -1,14 +1,19 @@
 ﻿using System.Globalization;
+using HD.Station.App;
 using HD.Station.Audit;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Features.MAM.History.Models;
+using HD.Station.Contents.Manager;
+using HD.Station.Contents.Models;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.Security;
+using HD.Station.Security.Services;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -29,7 +34,14 @@ namespace HD.Station.Contents.Features.MAM.History
         private IAssetDeletedManager AssetDeletedManager { get; set; }
         private AssetDownloadManager AssetDownloadManager { get; set; }
         private IAuditManager AuditManager { get; set; }
+
+        private IProgrammeManager _programmeManager;
+        private IProgrammeGroupManager _programmeGroupManager;
+        private IChannelManager _channelManager;
+        private UserManager UserManager { get; set; }
         private IStringLocalizer<HistoryController> Localizer { get; set; }
+        IOptionsSnapshot<AssetOptions> _assetOptions;
+        IOptionsSnapshot<ContentOptions> _contentOptions;
 
         public HistoryController(
             IOptionsSnapshot<StoreOptions> mediaAssetOptions
@@ -42,6 +54,13 @@ namespace HD.Station.Contents.Features.MAM.History
             , AssetDownloadManager assetDownloadManager
             , IAuditManager auditManager
             , IStringLocalizer<HistoryController> localizer
+            , IProgrammeGroupManager programmeGroupManager
+            , IProgrammeManager programmeManager
+            , IChannelManager channelManager
+            , UserManager userManager
+            , IOptionsSnapshot<AssetOptions> assetOptions
+            , IOptionsSnapshot<ContentOptions> contentOptions
+
             )
         {
             _mediaAssetOptions = mediaAssetOptions;
@@ -54,6 +73,12 @@ namespace HD.Station.Contents.Features.MAM.History
             AssetDownloadManager = assetDownloadManager;
             AuditManager = auditManager;
             Localizer = localizer;
+            _programmeManager = programmeManager;
+            _programmeGroupManager = programmeGroupManager;
+            _channelManager = channelManager;
+            UserManager = userManager;
+            _assetOptions = assetOptions;
+            _contentOptions = contentOptions;
         }
 
         [HttpGet]
@@ -345,5 +370,133 @@ namespace HD.Station.Contents.Features.MAM.History
             }
             return View();
         }
+
+        public async Task<IActionResult> ReportAsync()
+        {
+            var model = new UserLogReportIndexViewModel
+            {
+                FromDate = DateTime.Now.AddMonths(-1),
+                ToDate = DateTime.Now,
+                Action = HistoryAction.Download,
+            };
+            return View(model);
+        }
+
+        [Permission(nameof(IndexAsync))]
+        public virtual async Task<IActionResult> ReadUserLogAsync([DataSourceRequest] DataSourceRequest request,UserLogFilter filter)
+        {
+            try
+            {
+                var result = new List<UserLogViewModel>();
+               
+
+                if (!filter.FromDate.HasValue)
+                {
+                    filter.FromDate = DateTime.Now.AddMonths(-1);
+
+                }
+                if (!filter.ToDate.HasValue)
+                {
+                    filter.ToDate = DateTime.Now;
+
+                }
+
+
+                switch (filter.Action)
+                {
+                    
+                    case HistoryAction.Download:
+                        {
+                            
+                                result = (await ContentRunLogsManager.GetLogDownloadAsync(filter)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                            
+                        }
+                        break;
+                    case HistoryAction.Censor:
+                        {
+                            var activityId = _contentOptions.Value.UserLogOptions.CensorActivityId;
+                            result = (await ContentRunLogsManager.GetLogCensorAsync(filter,activityId)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                        break;
+                    case HistoryAction.CensorDepartment:
+                        {
+                            var activityId = _contentOptions.Value.UserLogOptions.CensorDepartmentActivityId;
+                            result = (await ContentRunLogsManager.GetLogCensorAsync(filter, activityId)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                        break;
+                    case HistoryAction.Removed:
+                        {
+                            result = (await ContentRunLogsManager.GetLogRemoveAsync(filter)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                        break;
+                    case HistoryAction.Upload:
+                        {
+                            var assetTypeId = _assetOptions.Value.AssetTypes.Final;
+                            result = (await ContentRunLogsManager.GetLogUploadAsync(filter)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                            break;
+                        
+                }
+                return Json(result.ToDataSourceResult(request));
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new { ex.Message, ex.StackTrace });
+            }
+        }
+
+        [HttpGet]
+        [Permission(nameof(IndexAsync))]
+        public async Task<IEnumerable<DropdownlistOption>> GetProgrammesDropdownAsync()
+        {
+            var data = (await _programmeManager.QueryAsync())
+                .Where(a => !a.Disabled)
+            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
+            .ToList();
+            return data;
+
+        }
+        [HttpGet]
+        [Permission(nameof(IndexAsync))]
+        public async Task<IEnumerable<DropdownlistOption>> GetProgrammeGroupsDropdownAsync()
+        {
+            var data = (await _programmeGroupManager.QueryAsync())
+                .Where(a => !a.Disabled)
+            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
+            .ToList();
+            return data;
+
+        }
+
+        //get channels drop down list
+        [HttpGet]
+        [Permission(nameof(IndexAsync))]
+        public async Task<IEnumerable<DropdownlistOption>> GetChannelsDropdownAsync()
+        {
+            var data = (await _channelManager.GetAllAsync())
+                .Where(a => !a.Disabled)
+            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
+            .ToList();
+            return data;
+
+        }
+        //get users dropdown list
+        [HttpGet]
+        [Permission(nameof(IndexAsync))]
+        public async Task<IEnumerable<DropdownlistOption>> GetUsersDropdownAsync()
+        {
+            var data = (await UserManager.QueryAsync())
+                .Where(a => !a.Disabled)
+            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.UserName }).OrderBy(item => item.Name)
+            .ToList();
+            return data;
+        }
+
     }
 }

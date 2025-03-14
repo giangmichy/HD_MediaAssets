@@ -41,6 +41,15 @@
         </div>
         <div class="form-group">
             <div class="col-md-4 control-label">
+                <label asp-for="Description">@Localizer["Agency"]:</label>
+            </div>
+            <div class="col-md-8" id="div-AgencyId">
+                <input class="form-control" asp-for="AgencyId" />
+                <span asp-validation-for="AgencyId" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
                 <label asp-for="Disabled">@Localizer["Disabled"]:</label>
             </div>
             <div class="col-md-8">
@@ -64,6 +73,28 @@
         manager.common.submitForm.init({
             formId: 'create-form',
         });
+    });
+
+    require(["jquery", 'kendo.dropdownlist.min'], function ($) {
+        $("#AgencyId").kendoDropDownList({
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetAgencyDropdown", "Agency"))"
+                    }
+                },
+            },
+            value: '@Model.AgencyId',
+            optionLabel: "@Localizer["Select Agency"]...",
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            popup: {
+                appendTo: $("#div-AgencyId")
+            },
+        });
+
     });
 
 </script>

@@ -19,11 +19,11 @@ namespace HD.Station.Contents.SqlServer.Stores {
         }
 
         public async override Task<Channel> GetByIdAsync(Guid id) {
-            return await Query().Where(a => a.Id == id).FirstOrDefaultAsync();
+            return await Query().Include(a => a.Agency).Where(a => a.Id == id).FirstOrDefaultAsync();
         }
 
         public override IQueryable<Channel> Query() {
-            return base.Query();
+            return base.Query().Include(a => a.Agency);
         }
 
         //public IQueryable<Channel> QueryBySyncField(string fieldName, SyncStatus syncStatus)

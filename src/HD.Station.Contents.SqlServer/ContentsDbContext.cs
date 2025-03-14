@@ -42,6 +42,10 @@ namespace HD.Station.Contents.Data
 
         public virtual DbSet<ContentApproval> ContentApprovals { get; set; }
         public virtual DbSet<ProgrammeGroup> ProgrammeGroups { get; set; }
+        public virtual DbSet<Agency> Agencies { get; set; }
+        public virtual DbSet<AccountInfo> AccoutInfos { get; set; }
+        public virtual DbSet<ContentChannel> ContentChannels { get; set; }
+
 
         protected override void OnModelCreatingImpl(ModelBuilder modelBuilder)
         {
@@ -72,6 +76,10 @@ namespace HD.Station.Contents.Data
                     .IsRequired()
                     .HasColumnType("timestamp")
                     .ValueGeneratedOnAddOrUpdate();
+
+                entity.HasOne(a => a.Agency)
+                .WithMany()
+                .HasForeignKey(a => a.AgencyId);
 
             });
 
@@ -130,6 +138,10 @@ namespace HD.Station.Contents.Data
                 entity.HasOne(c => c.Episode)
                 .WithOne(e => e.Content)
                 .HasForeignKey<ContentEpisode>(e => e.Id);
+
+                entity.HasMany(c => c.ContentChannels)
+                .WithOne()
+                .HasForeignKey(c => c.ContentId);
             });
             //OTT 
             modelBuilder.Entity<OTT>(entity =>
@@ -559,6 +571,18 @@ namespace HD.Station.Contents.Data
             {
                 entity.ToTable(nameof(ProgrammeGroup), AssetSchema);
                 entity.ToTable(tb => tb.HasTrigger("Tg_ProgrammeGroupSyncVod_Delete"));
+            });
+            modelBuilder.Entity<Agency>(entity =>
+            {
+                entity.ToTable(nameof(Agency), AssetSchema);
+            });
+            modelBuilder.Entity<AccountInfo>(entity =>
+            {
+                entity.ToTable(nameof(AccountInfo), AssetSchema);
+            });
+            modelBuilder.Entity<ContentChannel>(entity =>
+            {
+                entity.ToTable(nameof(ContentChannel), AssetSchema);
             });
 
             modelBuilder.HasDbFunction(() => ContentDbFunctions.JsonValue(default(string), default(string)));

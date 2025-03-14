@@ -37,5 +37,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             await DbContext.AddRangeAsync(data);
             await DbContext.SaveChangesAsync();
         }
+
+
     }
 }

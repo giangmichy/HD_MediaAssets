@@ -1,0 +1,504 @@
+﻿@using HD.Station
+@using HD.Station.Contents.Data
+@model UserLogReportIndexViewModel
+@{
+    ViewBag.Title = Localizer["MAM"].Value;
+    Layout = "_Layout";
+    var message = ViewBag.Notice as NoticeModel;
+    var fileName = Localizer["User log report"].Value;
+    var templateId = _options.Value.UserLogOptions.TemplateId;
+    var dataFilter = new
+    {
+        UserLogFilter = JsonConvert.SerializeObject(Model)
+    };
+}
+<div class="container-vertical-flex" id="rootDiv">
+    <div id="detailContainer" class="flex flex-0" style="display: block;">
+        <div class="panel panel-flex panel-default panel-sm">
+            <div class="panel-heading panel-sm" style="font-weight:bold">
+                <label class="pull-left" style="margin-top: 5px;">
+                    @Localizer["User log report"]
+                </label>
+             
+            </div>
+         
+                <div class="panel-body">
+                <div class="fieldset-container">
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["User"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="Users" name="Users">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Channel"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ChannelIds" name="ChannelIds">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Programme"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ProgrammeIds" name="ProgrammeIds">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Programme Group"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ProgrammeGroupIds" name="ProgrammeGroupIds">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["From Date"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="FromDate" name="FromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["To Date"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ToDate" name="ToDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Copyright"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                           <select class="form-control" id="Copyright" name="Copyright">
+                               <option value="">@Localizer["All"]</option>
+                                <option value="1">@Localizer["Yes"]</option>
+                                <option value="0">@Localizer["No"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Action"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <select name="Action" id="Action" value="" class="form-control">
+                                @* <option value="">@Localizer["All"]</option> *@
+                                <option value="0">@Localizer["Download"]</option>
+                                <option value="1">@Localizer["Upload"]</option>
+                                <option value="2">@Localizer["Censor"]</option>
+                                <option value="3">@Localizer["Censor department"]</option>
+                                <option value="4">@Localizer["Remove"]</option>
+                                <option value="5">@Localizer["Broadcast"]</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center" style="margin-top: 10px">
+                    <div class="btn-group p-l p-r" style="display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;">
+                        <button id="search-btn" type="button" class="btn btn-primary-outline "><span class="icon icon-search"></span> @Localizer["Search"]</button>
+                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new {area="Reports", id = Guid.NewGuid(), templateId = templateId, useExcelTemplate = true,dataFilter = JsonConvert.SerializeObject(dataFilter)})">
+                            <span class="icon icon-eye"></span>@Localizer["Preview"]
+                            </a>
+
+                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("ExportWithIds", new { controller = "ReportApi", area = "Reports", templateId = templateId ,dataFilter = JsonConvert.SerializeObject(dataFilter) })">
+                                <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
+                        </a>
+                       
+                    </div>
+
+                </div>
+                </div>
+        </div>
+    </div>
+    <div class="flex flex-1">
+        <div class="panel panel-default panel-sm">
+           
+            <div class="panel-body p-a-0" style="height:calc(100% - 45px);">
+                <div id="grid" class="grid-sm h-100" style="display: block;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="tagTemplate" type="text/x-kendo-template">
+    # if (values.length < 2) { #
+        # for (var idx = 0; idx < values.length; idx++) { #
+            # var di = dataItems[idx]; #
+            <span class='text-template'>#:di.Name#</spam>
+            # if (idx < values.length - 1) {#, # } #
+        # } #
+    # } else { #
+       #:values.length# @Localizer["item(s) selected"]
+    # } #
+</script>
+<style>
+    #advanced-search-partial .k-input {
+        color: black;
+    }
+
+    @@media (min-width: 992px) {
+        #advanced-search-partial {
+            font-size: 11px;
+        }
+    }
+
+    @@media (min-width: 1200px) {
+        #advanced-search-partial {
+            font-size: inherit;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        #panel-filter-partial {
+            height: auto !important;
+        }
+    }
+</style>
+<script>
+      var dataFilter = {};
+    var updateExcelButtons = function () {
+        dataFilter = {
+            UserLogFilter: JSON.stringify({
+                ChannelIds: $('#ChannelIds').data("kendoMultiSelect").value(),
+                ProgrammeGroupIds: $('#ProgrammeGroupIds').data("kendoMultiSelect").value(),
+                ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                Users: $('#Users').data("kendoMultiSelect").value(),
+                FromDate: $('#FromDate').val(),
+                ToDate: $('#ToDate').val(),
+                Action: $('#Action').val(),
+                Copyright: $('#Copyright').val(),
+            })
+          }
+        console.log(dataFilter);
+      var id = '@templateId';
+            let reportname = '@Html.Raw(fileName)';
+            let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
+                                                                                                               .Replace("_ID", "${id}")
+                                                                                                                .Replace("_FILENAME", "${reportname}")
+                                                                                                               .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+            $('#preview-btn').attr('href', urlPreview);
+        
+
+
+       
+            let urlExport = `@Html.Raw(Url.Action("Export", "ReportApi", new { area = "Reports", id = Guid.NewGuid(), templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
+                                                                                                                .Replace("_ID", "${id}")
+                                                                                                                .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+            $('#export-btn').attr('href', urlExport);
+            $('#export-btn').attr('download', '@Html.Raw(fileName)' + ".xlsx");
+
+
+       
+    }
+    require(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min', 'kendo.multiselect.min'], function () {
+        $("#Users").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Name",
+            filter: "contains",
+            placeholder: "@Localizer["Select user"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetUsersDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            change: function (e) {
+              updateExcelButtons();
+            },
+            autoClose: false,
+        });
+        $("#ChannelIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select channel"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetChannelsDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+              change: function (e) {
+              updateExcelButtons();
+            },
+            autoClose: false,
+        });
+        $("#ProgrammeIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select programme"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
+            autoClose: false,
+            change: function (e) {
+              updateExcelButtons();
+            },
+
+        });
+        $("#ProgrammeGroupIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select programme group"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetProgrammeGroupsDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
+            autoClose: false,
+              change: function (e) {
+              updateExcelButtons();
+            },
+        });
+        var getData = function () {
+            return {
+                ChannelIds: $('#ChannelIds').data("kendoMultiSelect").value(),
+                ProgrammeGroupIds: $('#ProgrammeGroupIds').data("kendoMultiSelect").value(),
+                ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                Users: $('#Users').data("kendoMultiSelect").value(),
+                FromDate: $('#FromDate').val(),
+                ToDate: $('#ToDate').val(),
+                Action: $('#Action').val(),
+                Copyright: $('#Copyright').val(),
+
+            }
+        }
+        var getDataFilter = {
+            UserLogFilter: JSON.stringify({
+                ChannelIds: $('#ChannelIds').data("kendoMultiSelect").value(),
+                ProgrammeGroupIds: $('#ProgrammeGroupIds').data("kendoMultiSelect").value(),
+                ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                Users: $('#Users').data("kendoMultiSelect").value(),
+                FromDate: $('#FromDate').val(),
+                ToDate: $('#ToDate').val(),
+                Action: $('#Action').val(),
+                Copyright: $('#Copyright').val(),
+            })
+        }
+        $("#search-btn").click(function () {
+          refreshData();
+        });
+        var refreshData = function () {
+            var grid = $("#grid").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = getData;
+            $("#grid").data("kendoGrid").dataSource.read();
+            $("#grid").data("kendoGrid").refresh();
+        }
+
+        $("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "MAM/History/ReadUserLog",
+                        dataType: "JSON",
+                        type: "POST",
+                        //data: getData
+                    }
+                
+                },
+                schema: {
+                    data: "Data",
+                    total: "Total"
+                },
+                serverPaging: true,
+                serverFiltering: true,
+                serverSorting: true,
+                type: "json",
+                error: function (e) {
+                    switch (e.xhr.status) {
+                        case 401: // unauthorize
+                            alert("Session timeout, please login again!");
+                            var returnUrl = location.origin + "/Home/Auth/LogIn?ReturnUrl=" + location.pathname;
+                            location.replace(returnUrl);
+                            break;
+                        case 500: // inner server error
+                            alert("Internal Server Error");
+                            break;
+                        case 404: // Not Found
+                            alert("Not Found");
+                            break;
+                        case 403: // unauthenticaion
+                            alert("Not have perrmission");
+                            break;
+                    }
+                },
+            },
+            columns: [
+                {
+                    field: "AssetId",
+                    title: '@Localizer["Asset Id"]',
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    filterable: false,
+                    hidden: true
+                },
+                {
+                    field: "ContentName",
+                    title: "@Localizer["Content Name"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    }
+                },
+                 {
+                    field: "ProgrammeName",
+                    title: "@Localizer["Programme"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    }
+                },
+                {
+                field: "DurationStr", title: "@Localizer["Duration"]", width: 100, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "text-align: center"
+                },
+                attributes: {
+                    style: "text-align: center"
+                }
+            },
+            {
+                field: "FileSize", title: "@Localizer["Size"]", width: 80, minResizableWidth: 80,
+                template: `#= FileSize > 0 ? '<div class="text-success">'+humanFileSize(FileSize)+'</div>' : '' #`,
+                headerAttributes: {
+                    style: "text-align: center"
+                },
+                attributes: {
+                    style: "text-align: center"
+                },
+                filterable: false,
+            },
+                {
+                    field: "Date",
+                    title: "@Localizer["Date"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                    type: "date",
+                    format: "{0: dd-MM-yyyy HH:mm:ss}",
+                     width: 150, minResizableWidth: 150
+                },
+                {
+                    field: "User",
+                    title: "@Localizer["User"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                     width: 150, minResizableWidth: 150
+                },
+                {
+                field: "MarkInStr", title: "@Localizer["MarkIn"]", width: 100, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "text-align: center"
+                },
+                attributes: {
+                    style: "text-align: center"
+                }
+            },
+            {
+                field: "MarkOutStr", title: "@Localizer["MarkOut"]", width: 100, minResizableWidth: 100,
+                headerAttributes: {
+                    style: "text-align: center"
+                },
+                attributes: {
+                    style: "text-align: center"
+                }
+            },
+            ],
+            pageable: {
+                pageSize: 100,
+                refresh: true,
+                pageSizes: [100, 200, 500, "All"],
+                buttonCount: 5
+            },
+            resizable: false,
+        });
+
+    
+    })
+
+
+         function humanFileSize(bytes, si = false) {
+            var thresh = si ? 1000 : 1024;
+            if (Math.abs(bytes) < thresh) {
+                return bytes + ' B';
+            }
+            var units = si
+                ? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+                : ['KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+            var u = -1;
+            do {
+                bytes /= thresh;
+                ++u;
+            } while (Math.abs(bytes) >= thresh && u < units.length - 1);
+            return bytes.toFixed(1) + ' ' + units[u];
+        }
+</script>
+<style>
+    .k-autocomplete #filterText.k-input {
+        height: 100%;
+        padding: 0px 0px;
+    }
+</style>

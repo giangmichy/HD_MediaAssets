@@ -5,6 +5,8 @@ using HD.Station.Contents.Manager.Managers;
 using HD.Station;
 using HD.Workflow;
 using HD.Station.Contents.Workflow;
+using HD.Station.MediaAssets.Integration;
+using HD.Station.Contents.Manager.Factories;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -37,6 +39,14 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IContentLogManager, ContentLogManager>();
             builder.Services.AddScoped<IContentRunLogsManager, ContentRunLogsManager>();
 
+            //content channel
+            builder.Services.AddScoped<IAgencyManager, AgencyManager>();
+            builder.Services.AddScoped<IAccountInfoManager, AccountInfoManager>();
+            builder.Services.AddScoped<IContentChannelManager, ContentChannelManager>();
+
+            //add contents factory
+            builder.Services.AddScoped<IContentsFactory, ContentsFactory>();
+
             return builder;
         }
 
@@ -51,5 +61,6 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IActivityProvider, ContentThumbnailProvider>();
             return builder;
         }
+
     }
 }

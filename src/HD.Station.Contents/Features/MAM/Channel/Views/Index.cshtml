@@ -58,6 +58,7 @@
     <div class="btn-group">
         <button data-id="#: id #" class="btn btn-warning-outline btn-sm edit @isDisableClass"><span class="icon icon-action-edit"></span> @Localizer["Edit"]</button>
         <button data-id="#: id #" class="btn btn-danger-outline btn-sm delete @isDisableClass"> <span class="icon icon-action-delete"></span> @Localizer["Delete"]</button>
+        <button data-id="#: id #" class="btn btn-info-outline btn-sm account-info @isDisableClass"> <span class="icon icon-user"></span> @Localizer["Account Info"]</button>
     </div>
 </script>
 
@@ -73,6 +74,7 @@
                 { field: "Name", title: "@Localizer["Name"]" },
                 { field: "Code", title: "@Localizer["Code"]" },
                 { field: "Description", title: "@Localizer["Description"]" },
+                { field: "AgencyName", title: "@Localizer["Agency"]" },
                 {
                     field: "Disabled", title: "@Localizer["Disabled"]",
                     template: "<input type='checkbox' #= Disabled ? 'checked=checked' : '' # disabled='disabled' />",
@@ -85,7 +87,7 @@
 					field: "",
 					title: "@Localizer["Edit"]",
 					template: kendo.template($("#edit-template").html()),
-					width: "200px",
+					width: "300px",
 				}
 
     		],
@@ -110,6 +112,17 @@
 
             $("#filterDisabled").on("change", function () {
             $("#grid").data("kendoGrid").dataSource.read();
+        });
+        $(document).on('click', '.account-info', function (event) {
+       
+            var channelId = $(this).data("id");
+
+            console.log(channelId);
+            var url = `@Html.Raw(Url.Action("ChannelAccountInfo", "AccountInfo", new{channelId=Guid.Empty.ToString()}).Replace(Guid.Empty.ToString(),"${channelId}"))`;
+            $("#modal-lg-content-multiplatform").load(url);
+            $("#modal-lg-link-multiplatform").click();
+
+
         });
 	});
 

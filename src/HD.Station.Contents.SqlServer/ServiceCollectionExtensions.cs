@@ -59,6 +59,11 @@ namespace Microsoft.Extensions.DependencyInjection {
             builder.Services.AddScoped<IAssetDeletedStore, AssetDeletedStore>();
             builder.Services.AddScoped<IContentDeletedStore, ContentDeletedStore>();
 
+            //content channel
+            builder.Services.AddScoped<IAgencyStore, AgencyStore>();
+            builder.Services.AddScoped<IAccountInfoStore, AccountInfoStore>();
+            builder.Services.AddScoped<IContentChannelStore, ContentChannelStore>();
+
             return builder;
         }
 

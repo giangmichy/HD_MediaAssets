@@ -1,0 +1,53 @@
+﻿@model ConfirmDialogViewModel
+@{
+    Layout = null;
+}
+
+
+<div class="modal-content">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="myModalLabel">@Localizer["Confirm Delete"]</h4>
+    </div>
+    <div id="ModalBody" class="modal-body">
+        @Model.Message
+        @{
+            if (ViewData["Exception"] != null)
+            {
+                <div class="alert alert-danger" role="alert">@ViewData["Exception"]</div>
+            }
+        }
+        <form id="confirm-form" asp-action="@ViewContext.RouteData.Values["action"]" method="post" role="form">
+            <input value="@Model.Id" asp-for="Id" style="display: none" />
+        </form>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal"> @Localizer["Close"]</button>
+        <button type="button" onclick="$('#confirm-form').submit()" class="btn btn-danger-outline"><span class="icon icon-action-delete"></span> @Localizer["Delete"]</button>
+    </div>
+</div>
+
+<script>
+    $("#confirm-form").unbind();
+
+    $('#confirm-form').submit(function () {
+        $.ajax({
+            data: $(this).serialize(),
+            type: $(this).attr('method'),
+            url: $(this).attr('action'),
+            success: function (response) {
+                console.log(typeof response);
+                if (typeof response == "object") {
+                    console.log(response);
+                    $('#confirm-modal-multiplatform').modal('hide');
+                    //refreshData();
+                    document.location.href = '@Html.Raw(Url.Action("Index",new { id = ""}))';
+                } else {
+                    $("#confirm-modal-content-multiplatform").html(response);
+                }
+            }
+        });
+        return false;
+    });
+
+</script>

@@ -6,6 +6,7 @@ using Kendo.Mvc.Extensions;
 using HD.Station.Contents.Features.MAM.Shared;
 using HD.Station.Contents.Data;
 using HD.Station.Security;
+using HD.Station.Contents.Models;
 
 namespace HD.Station.Contents.Features.MAM.Channels {
     [Area("MAM")]
@@ -25,7 +26,7 @@ namespace HD.Station.Contents.Features.MAM.Channels {
         public async Task<IActionResult> GetAllAsync([DataSourceRequest]DataSourceRequest request,string? filterText = null, bool includeDisabled = false) {
             var assetTypes = (await _manager.GetAllAsync())
                 .Where(a => string.IsNullOrEmpty(filterText) || a.Name.Contains(filterText) || a.Description.Contains(filterText))
-                .Where(a => includeDisabled || !a.Disabled);
+                .Where(a => includeDisabled || !a.Disabled).Select(a => new ChannelGridViewModel(a));
             var dataSourceResult = await assetTypes.ToDataSourceResultAsync(request);
 
             return Json(dataSourceResult);

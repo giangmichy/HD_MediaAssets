@@ -39,6 +39,7 @@ namespace HD.Station.Contents
         public Guid? DefaultReportTemplateId { get; set; }
         public bool ExportContentToExcelUseReportTemplate { get; set; }
         public bool IngestContentFunction { get; set; } = false;
+        public UserLogOptions UserLogOptions { get; set; } = new UserLogOptions();
     }
 
     public class UIOptions
@@ -67,6 +68,12 @@ namespace HD.Station.Contents
         public string[] RemoveProperties { get; set; }
     }
 
+    public class UserLogOptions
+    {
+        public Guid TemplateId { get; set; } = Guid.Parse("381edffd-c4e6-4f73-45ef-08dd60487ef2");
+        public Guid CensorActivityId { get; set; }
+        public Guid CensorDepartmentActivityId { get; set; }
+    }
 
     public class JobTemplates
     {

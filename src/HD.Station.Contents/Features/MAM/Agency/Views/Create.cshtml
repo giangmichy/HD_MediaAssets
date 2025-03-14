@@ -1,0 +1,151 @@
+﻿@model AgencyEditViewModel
+@{
+    Layout = null;
+}
+
+
+<div class="modal-content">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="myModalLabel">@Localizer["Create Agency"]</h4>
+    </div>
+    @{
+        if (ViewData.ContainsKey("Exception"))
+        {
+            <div class="alert alert-danger" role="alert">@ViewData["Exception"]</div>
+        }
+        else
+        {
+            <div id="ModalBody" class="modal-body">
+
+                <form id="form-create" asp-action="@ViewContext.RouteData.Values["action"]" method="post" role="form" class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Name">@Localizer["Name"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                            <span class="field-validation-valid" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Description">@Localizer["Description"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            @Html.TextBoxFor(m => m.Description, new { @class = "form-control" })
+                            <span class="field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"></span>
+
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Logo">@Localizer["Logo"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            <textarea class="form-control" asp-for="Logo" placeholder="@Localizer["cvg type"]" rows="3"/>
+                            <span class="field-validation-valid" data-valmsg-for="Logo" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Logo">@Localizer["LogoPublished"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            <textarea class="form-control" asp-for="LogoPublished" placeholder="@Localizer["svg type"]" rows="3" />
+                            <span class="field-validation-valid" data-valmsg-for="LogoPublished" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Logo">@Localizer["Logo1"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            <textarea class="form-control" asp-for="Logo1" placeholder="@Localizer["svg type"]" rows="3" />
+                            <span class="field-validation-valid" data-valmsg-for="Logo1" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Logo">@Localizer["Logo2"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            <textarea class="form-control" asp-for="Logo2" placeholder="@Localizer["svg type"]" rows="3" />
+                            <span class="field-validation-valid" data-valmsg-for="Logo2" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Url">@Localizer["Url"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            @Html.TextBoxFor(m => m.Url, new { @class = "form-control" })
+                            <span class="field-validation-valid" data-valmsg-for="Url" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-3">
+                            <label for="Disabled">@Localizer["Disabled"]:</label>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="control-center checkbox custom-control custom-checkbox">
+                                <label class="w-full">
+                                    <input class="form-control" type="checkbox" data-val="true" data-val-required="The field is required." id="Disabled" name="Disabled" value="true">
+                                    <span class="custom-control-indicator"></span>
+                                </label>
+                            </div>
+                            <span class="field-validation-valid" data-valmsg-for="Disabled" data-valmsg-replace="true"></span>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" form="form-create" class="btn btn-sm btn-primary"><span class="icon icon-action-save">@Localizer["Save"]</span> </button>
+            </div>
+        }
+    }
+</div>
+
+<script>
+    require(["jquery", 'kendo.dropdownlist.min', 'kendo.all.min'], function ($) {
+
+        $('#Logo').change(function () {
+            $('#view-logo').html('');
+            $('#view-logo').append($('#Logo').val());
+        });
+        $('#Logo1').change(function () {
+            $('#view-logo1').html('');
+            $('#view-logo1').append($('#Logo1').val());
+        });
+        $('#Logo2').click(function () {
+            $('#view-logo2').html('');
+            $('#view-logo2').append($('#Logo2').val());
+        });
+        $('#LogoPublished').click(function () {
+            $('#view-logopublished').html('');
+            $('#view-logopublished').append($('#LogoPublished').val());
+        });
+        $('#form-create').submit(function () {
+            $.ajax({
+                data: $(this).serialize(),
+                type: $(this).attr('method'),
+                url: $(this).attr('action'),
+                success: function (response) {
+                    console.log(typeof response);
+                    if (typeof response === "object") {
+                        console.log(response);
+                        $('#modal-lg-dialog-multiplatform').modal('hide');
+                        document.location.reload();
+                    } else {
+                        $("#modal-lg-content-multiplatform").html(response);
+                    }
+                }
+            });
+            return false;
+        });
+    });
+</script>
+
+

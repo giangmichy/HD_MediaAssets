@@ -1,0 +1,127 @@
+﻿@model AccountInfoViewModel
+@{
+    ViewData["Title"] = Localizer["Details Account"];
+    //ViewData["SubTitle"] = Localizer["Details"];
+    var message = ViewBag.Notice as NoticeModel;
+
+    var authorEdit = await AuthorizationService.AuthorizeAsync("Edit", "AccountInfo", "MultiPlatform");
+    var authorDelete = await AuthorizationService.AuthorizeAsync("Delete", "AccountInfo", "MultiPlatform");
+
+}
+
+<div class="hr-divider" style="padding:10px;">
+    <!--<h3 class="hr-divider-content hr-divider-heading">-->
+    @*@ViewData["Title"]*@
+    <!--</h3>-->
+</div>
+
+<div notice-for="message"></div>
+
+<div class="content col-md-10 col-md-offset-1 col-lg-8 col-lg-offset-2">
+    <div class="form-horizontal">
+        <fieldset>
+            @*@Html.HiddenFor(m => m.Id)*@
+            <dl class="dl-horizontal">
+                @{
+                    foreach (var member in Model.GetType().DisplayProperties())
+                    {
+                        string mname = member.Name;
+
+                        if (member.IsHidden())
+                        {
+                            @Html.Hidden(mname);
+                        }
+                        else
+                        {
+                            <dt>
+                                @Localizer[member.DisplayName()]:
+                            </dt>
+                            <dd>
+                                @{
+                                    var description = member.DisplayDescription();
+                                    if (!string.IsNullOrWhiteSpace(description))
+                                    {
+                                        @*<p>
+                                                @Localizer[description]
+                                            </p>*@
+                                    }
+                                    var value = member.TryGetValue((object)Model);
+                                    if (value != null && typeof(bool).IsAssignableFrom(value.GetType()))
+                                    {
+                                        value = ((bool)value) ? Localizer["Yes"] : Localizer["No"];
+                                    }
+                                }
+                                @value
+                            </dd>
+                        }
+                    }
+                }
+            </dl>
+        </fieldset>
+
+        <hr />
+
+        <div class="form-group">
+            <div class="form-actions col-md-offset-3 col-md-9">
+                <a href="@Url.Action("Index", new { id = "" })" icon-name="action-back" class="btn btn-default">
+                    @Localizer["Back"]
+                </a>
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+    require(["jquery",'kendo.grid.min', 'kendo.aspnetmvc.min'], function ($) {
+        // put deferred grid javascript inside require
+        @Html.Kendo().DeferredScriptsFor("grid", false);
+
+        $(document).on('click', '.action-delete', function (event) {
+            console.log(this);
+            var url = $(this).attr('href');
+            $("#confirm-modal-content-multiplatform").load(url);
+            $("#confirm-modal-link-multiplatform").click();
+            event.preventDefault();
+        });
+
+        $(document).on('click', '.action-approved', function (event) {
+            console.log(this);
+            var url = $(this).attr('href');
+            $("#confirm-modal-content-multiplatform").load(url);
+            $("#confirm-modal-link-multiplatform").click();
+            event.preventDefault();
+        });
+
+        $(document).on('click', '.action-edit', function (event) {
+            console.log(this);
+            var url = $(this).attr('href');
+            $("#modal-lg-content-multiplatform").load(url);
+            $("#modal-lg-link-multiplatform").click();
+            event.preventDefault();
+        });
+
+    })
+</script>
+
+@section navigation {
+    @if (authorEdit)
+    {
+        <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-primary-outline action-edit">
+            @Localizer["Edit"]
+        </a>
+    }
+    @if (authorDelete)
+    {
+        <a href="@Url.Action("Delete", new { id = Model.Id })" icon-name="action-delete" class="btn btn-danger-outline action-delete">
+            @Localizer["Delete"]
+        </a>
+    }
+    <a href="@Url.Action("Index", new { id = "" })" icon-name="action-back" class="btn btn-default-outline">
+        @Localizer["Back"]
+    </a>
+}

@@ -11,9 +11,44 @@ namespace HD.Station.Contents.Manager.Managers
 {
     public class ContentRunLogsManager : ManagerBase<ContentRunLogs, Guid>, IContentRunLogsManager
     {
+        private IContentRunLogsStore _contentRunLogsStore;
         public ContentRunLogsManager(IServiceProvider serviceProvider, IContentRunLogsStore contentRunLogsStore) : base(serviceProvider, contentRunLogsStore)
         {
+            _contentRunLogsStore = contentRunLogsStore;
+        }
 
+        public async Task<int> GetCountLogCensorAsync(UserLogFilter filter, Guid activityId)
+        {
+            return await _contentRunLogsStore.GetCountLogCensorAsync(filter, activityId);
+        }
+        public async Task<int> GetCountLogDownloadAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetCountLogDownloadAsync(filter);
+        }
+        public async Task<int> GetCountLogRemoveAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetCountLogRemoveAsync(filter);
+        }
+        public async Task<int> GetCountLogUploadAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetCountLogUploadAsync(filter);
+        }
+
+        public async Task<IEnumerable<UserLogViewModel>> GetLogCensorAsync(UserLogFilter filter, Guid activityId)
+        {
+            return await _contentRunLogsStore.GetLogCensorAsync(filter, activityId);
+        }
+        public async Task<IEnumerable<UserLogViewModel>> GetLogDownloadAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetLogDownloadAsync(filter);
+        }
+        public async Task<IEnumerable<UserLogViewModel>> GetLogRemoveAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetLogRemoveAsync(filter);
+        }
+        public async Task<IEnumerable<UserLogViewModel>> GetLogUploadAsync(UserLogFilter filter)
+        {
+            return await _contentRunLogsStore.GetLogUploadAsync(filter);
         }
 
         public override async Task<IQueryable<ContentRunLogs>> QueryAsync(string filterText = null, bool includeDisabled = false)

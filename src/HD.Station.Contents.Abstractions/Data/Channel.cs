@@ -16,7 +16,11 @@ namespace HD.Station.Contents.Data {
         public string? Description { get; set; }
         public bool Disabled { get; set; }
         public byte[]? Revision { get; set; }
+        public Guid? AgencyId { get; set; }
+        public virtual Agency? Agency { get; set; }
 
+        public virtual AccountInfo? AccoutInfo { get; set; }
+        
         public virtual ICollection<ProgrammeChannel>? ProgrammeChannels { get; set; }
 
     }

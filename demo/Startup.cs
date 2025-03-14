@@ -204,7 +204,8 @@ namespace HD.Station.Startup
         "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group",
 
         "Jobs_SqlServer","Audit_Mvc",
-            "AuditV2_SqlServer","States_SqlServer", "States_Mvc"
+            "AuditV2_SqlServer","States_SqlServer", "States_Mvc",
+              "Reports_Mvc", "Reports_SqlServer","Content_Reports"
        })]
     public class StartupDemo : ModuleStartup
     {

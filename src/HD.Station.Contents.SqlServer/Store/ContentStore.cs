@@ -118,13 +118,13 @@ namespace HD.Station.Contents.SqlServer.Stores
 
         public async override Task<Content> GetByIdAsync(Guid id)
         {
-            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).Include(a => a.Episode).FirstOrDefaultAsync();
+            return await Query().Include(a => a.ContentSubjects).Where(a => a.Id == id).Include(a => a.ContentType).Include(a => a.Programme).Include(a => a.Episode).Include(a => a.ContentChannels).FirstOrDefaultAsync();
 
         }
         public override IQueryable<Content> Query()
         {
 
-            return base.Query().Include(a => a.ContentSubjects).Include(a => a.ContentType).Include(a => a.Programme).Include(a => a.Episode);
+            return base.Query().Include(a => a.ContentSubjects).Include(a => a.ContentType).Include(a => a.Programme).Include(a => a.Episode).Include(a => a.ContentChannels);
         }
         public IQueryable<Content> GetAllPendingApprovalContents(List<Guid> activitiesId, List<Guid> programmesId)
         {

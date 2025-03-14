@@ -13,10 +13,14 @@
 @using HD.Station.Security
 @using Microsoft.AspNetCore.Builder
 @using HD.Station.Contents.Features.MAM.History.Models
+@using Newtonsoft.Json;
+@using HD.Station.Contents;
 
 
 @inject IViewLocalizer Localizer
 @inject ITheme Theme
+@inject IOptions<ContentOptions> _options
+
 
 
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

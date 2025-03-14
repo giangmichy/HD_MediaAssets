@@ -53,6 +53,7 @@ namespace HD.Station.Contents.Data
         public virtual ICollection<ContentSubject>? ContentSubjects { get; set; }
 
         public virtual ICollection<ContentGenre>? ContentGenres { get; set; }
+        public virtual ICollection<ContentChannel>? ContentChannels { get; set; }
 
         public int RunCount { get; set; }
         public DateTimeOffset? LastRun { get; set; }

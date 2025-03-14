@@ -28,6 +28,36 @@ namespace HD.Station.Contents {
                 return "";
             }
         }
+        public static string ParseToString(List<string> guids)
+        {
+            var result = "";
+            try
+            {
+                foreach (var temp in guids)
+                {
+                    result += "'" + temp.ToString() + "',";
+                }
+                return result.Remove(result.LastIndexOf(","));
+            }
+            catch
+            {
+                return "";
+            }
+        }
+        public static string ConvertFileSizeToString(long fileSizeInBytes)
+        {
+            string[] sizes = { "B", "KB", "MB", "GB", "TB" };
+            int order = 0;
+            double size = fileSizeInBytes;
+
+            while (size >= 1024 && order < sizes.Length - 1)
+            {
+                order++;
+                size /= 1024;
+            }
+
+            return $"{size:0.##} {sizes[order]}";
+        }
     }
     public static class ObjectUtil
     {
