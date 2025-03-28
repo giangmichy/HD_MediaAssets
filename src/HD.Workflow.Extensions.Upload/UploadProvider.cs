@@ -342,39 +342,44 @@ namespace HD.Workflow.Extensions
                     logger?.LogError("OwnerAssetTypeId was not configured or asset store was not registered.");
                 }
 
-                //add properties for lock
-
-                if ((isLockForBooking || isLockForRawIngest) && contenStore != null && store != null)
+                if (contenStore != null && store != null)
                 {
                     var asset = await store.ReadByIdAsync(assetId);
                     if (asset == null)
                     {
                         logger?.LogError("Asset {assetId} could not be found.", assetId);
+
                     }
                     else
                     {
                         var content = await contenStore.GetByIdAsync(asset.ContentId.Value);
                         if (content != null)
                         {
-                            content.IsLockedForBooking = isLockForBooking && activity.State == TaskState.Succeeded;
-                            content.IsLockedForRawIngest = isLockForRawIngest && activity.State == TaskState.Succeeded;
+                            if ((isLockForBooking || isLockForRawIngest))
+                            {
+                                content.IsLockedForBooking = isLockForBooking && activity.State == TaskState.Succeeded;
+                                content.IsLockedForRawIngest = isLockForRawIngest && activity.State == TaskState.Succeeded;
+                            }
+                            content.IsFinalFileAvailable = (asset.AssetTypeId == assetOptions.Value.AssetTypes.Final) ? activity.State == TaskState.Succeeded : false;
                             var updateContent = await contenStore.UpdateAsync(content);
                             if (updateContent.Succeeded)
                             {
                                 logger?.LogInformation("Add lock for succeeded", updateContent.ToString());
                             }
 
-
                         }
                         else
                         {
-                            logger?.LogError("Can not find content to set lock");
+                            logger?.LogError("Can not find content");
                         }
                     }
 
 
                 }
-
+                else
+                {
+                    logger?.LogError("Content store or asset store was not registered.");
+                }
             }
             catch (Exception ex)
             {

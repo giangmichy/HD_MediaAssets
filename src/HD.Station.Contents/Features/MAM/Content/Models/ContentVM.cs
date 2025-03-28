@@ -79,6 +79,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
 
         public bool NowShowing { get; set; }
 
+        public bool IsNew { get; set; }
         [NotMapped]
         [JsonIgnore]
         public virtual JObject Properties { get; set; } = new JObject();

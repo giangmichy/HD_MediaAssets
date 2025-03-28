@@ -74,7 +74,7 @@
                             foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
                             {
                                 var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
-                                                                                                                                                            <!option @selected value="@option.Value">@option.Text</!option>
+                                                                                                                                                                <!option @selected value="@option.Value">@option.Text</!option>
                             }
                         }
                     </select>
@@ -103,17 +103,17 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                        <button id="export-excel-btn" class="pull-right btn-sm k-button hidden-xs">
-                            <span class="k-icon k-i-file-excel"></span>
-                            @Localizer["Export to excel"]
-                        </button>
+                            <button id="export-excel-btn" class="pull-right btn-sm k-button hidden-xs">
+                                <span class="k-icon k-i-file-excel"></span>
+                                @Localizer["Export to excel"]
+                            </button>
                     }
                     if (authorImportExcel)
                     {
-                        <button id="import-excel-btn" class="pull-right btn-sm k-button hidden-xs">
-                            <span class="k-icon k-i-file-excel"></span>
-                            @Localizer["Import excel"]
-                        </button>
+                            <button id="import-excel-btn" class="pull-right btn-sm k-button hidden-xs">
+                                <span class="k-icon k-i-file-excel"></span>
+                                @Localizer["Import excel"]
+                            </button>
                     }                   
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
@@ -263,9 +263,9 @@
         {
             foreach (var template in templates)
             {
-                                            <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                                                <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                                            </li>
+                                                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                                                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                                                </li>
             }
         }
     }
@@ -347,6 +347,23 @@
     #}#
 
 </script>
+
+<script id="boolTemplate" type="text/x-kendo-template">
+    #if(data == 'True' || data == 'true' || data == '1'){#
+    <div style="line-height:24px;" class="alert-success">
+        <span class="icon icon-check"></span>
+    </div>
+
+    #}else{#
+   <div style="line-height:24px;" class="alert-danger">
+        <span class="icon icon-cancel"></span>
+    </div>
+    #}#
+
+</script>
+
+
+
 <script id="deleteTemplate" type="text/x-kendo-template">
     #if(data == 'True' || data == 'true' || data == '1'){#
     <div style="line-height:24px;" class="alert-danger">
@@ -561,6 +578,18 @@
         var value = properties[key];
         if (value != undefined && value != null) {
             var template = kendo.template($("#deleteTemplate").html());
+            var elementObj = template(value);
+            return elementObj;
+        } else {
+            return "";
+        }
+    }
+    function RenderBooleanType(data, key) {
+
+        var properties = JSON.parse(data.SerializedProperties);
+        var value = properties[key];
+        if (value != undefined && value != null) {
+            var template = kendo.template($("#boolTemplate").html());
             var elementObj = template(value);
             return elementObj;
         } else {
@@ -1412,6 +1441,7 @@
                 field: "Name", title: "@Localizer["Name"]", width: window.mobileAndTabletCheck() ? 280 : 500, minResizableWidth: 150, headerAttributes: {
                     style: "padding-left: 10px"
                 },
+                template: `#= IsNew ? '<div class="text-info">'+Name+'</div>' : '<div class="">'+Name+'</div>' #`,
                 attributes: {
                     style: "padding-left: 10px"
                 },

@@ -2094,7 +2094,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                       && (await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.ApprovalAsset, content)).Succeeded;
             var assetIds = result.Select(a => a.Id).ToArray();
 
-           
+
             var assetHdId = result.Where(m => m.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Final && _mediaAssetService.CheckAssetIsActivated(contentId, m.Id)).Select(m => m.Id).FirstOrDefault();
 
 
@@ -2117,7 +2117,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 ApprovalState = a.ApprovalState,
                 HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
                 SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value),
-                WebVttPath = (a.AssetTypeId ==Options.AssetTypes.SubTitle) ? Url.Action("SubOverview", new { id = a.Id, area = "MediaAssets", controller = "Asset" }) : null,
+                WebVttPath = (a.AssetTypeId == Options.AssetTypes.SubTitle) ? Url.Action("SubOverview", new { id = a.Id, area = "MediaAssets", controller = "Asset" }) : null,
                 FinalVideoStream = (a.AssetTypeId == Options.AssetTypes.SubTitle) ? Url.Action("StreamPreview", new { id = assetHdId, area = "MediaAssets", controller = "Asset" }) : null
 
 
@@ -2984,9 +2984,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              RemovedDate = c.RemovedDate,
                              ContentEpisode = c.Episode,
                              OTT = c.OTT,
-                             SerializedProperties = c.SerializedProperties
+                             SerializedProperties = c.SerializedProperties,
+                             
+                            
                          };
-               
+
                 var dataSourceResult = await vm.ToDataSourceResultAsync(request);
 
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
@@ -3005,14 +3007,27 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
                         )).Select(a => a.ActiveAsset);
 
+
                         var contentSubjects = _contentSubjectStore.Query()
                             .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
                         dataSourceResult.Data = data.Select(c =>
                         {
                             var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
+                            var anyAsset = _assetStore.Query().Any(a => a.ContentId == c.Id);
+                            c.IsNew = !anyAsset;
                             c.PackageSize = asset?.PackageSize ?? 0;
                             c.HasActiveAsset = asset != null;
                             c.Subjects = contentSubjects.Where(cs => cs.ContentId == c.Id).Select(cs => cs.Subject).ToArray();
+
+                            var storageLabels = activeAssets.Where(m => m.ContentId == c.Id
+                            && Options.ContentUIOptions.AssetTypesDisplay.Any()
+                            && Options.ContentUIOptions.AssetTypesDisplay.ToList().Contains(m.AssetTypeId.Value)).Select(m => m.AssetType.Description);
+
+                            c.Properties.Add("storage", string.Join(", ", storageLabels.Distinct()));
+                            c.Properties.Add("IsFinalFileAvailable", asset !=null);
+                           
+
+                            
                             if (c.OTT != null)
                             {
                                 foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
@@ -3281,7 +3296,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> ImportVODAsync([FromQuery] string templateStr,[FromBody] B2BModel model,
+        public async Task<IActionResult> ImportVODAsync([FromQuery] string templateStr, [FromBody] B2BModel model,
             [FromServices] IContentStore store, [FromServices] IContentEpisodeStore episodeStore)
         {
             try
@@ -3294,8 +3309,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var content = (await _contentManager.QueryAsync()).Where(c => model.Code == c.Code).FirstOrDefault();
                 if (content == null)
                 {
-                    return Ok(new ContentClone(){
-                        Name = model.Code??"",
+                    return Ok(new ContentClone()
+                    {
+                        Name = model.Code ?? "",
                         Validate = StatusClone.Error,
                         Message = "Not Found"
                     });
@@ -3306,7 +3322,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     templateId = Options.JobTemplates.VODTemplateId;
                     contentProperties.Add("VOD", true);
                 }
-                else if(templateStr == "avod")
+                else if (templateStr == "avod")
                 {
                     templateId = Options.JobTemplates.AVODTemplateId;
                     if (string.IsNullOrEmpty(partnersStr))
@@ -3320,7 +3336,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     }
                     var currentPartners = JsonConvert.DeserializeObject<string[]>(content.Episode?.Properties["B2B_Partners"]?.ToString() ?? "");
                     var partners = partnersStr.Split(";");
-                    if(currentPartners != null && currentPartners.Length > 0)
+                    if (currentPartners != null && currentPartners.Length > 0)
                     {
                         partners = partners.Concat(currentPartners).Distinct().ToArray();
                     }
@@ -3367,7 +3383,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     Message = ""
                 });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return Ok(new ContentClone()
                 {
@@ -3420,7 +3436,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var diagram = await diagramStore.GetWorkflowDiagramByExternalIdAsync(contentId);
                 var ProgrammeId = contentData?.ProgrammeId ?? Guid.Empty;
                 var authorize = await _contentManager.CheckCreatePermission(new Content { ProgrammeId = ProgrammeId });
-                authorize.ThrowIfNotSuccess();          
+                authorize.ThrowIfNotSuccess();
                 if (contentData != null)
                 {
 
@@ -3429,52 +3445,52 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var titleVIVOD = contentData.Episode?["TitleVI"]?.ToString();
                     var titleENVOD = contentData.Episode?["TitleEN"]?.ToString();
                     //var pro = JsonConvert.SerializeObject(contentData.Properties) ?? "";
-                    var removeProperties = _contentOptionsSnapshot.Value.ContentClone?.RemoveProperties?.ToList() ?? new List<string>();                    
-                        var contentClone = (Content)contentData.Clone();
+                    var removeProperties = _contentOptionsSnapshot.Value.ContentClone?.RemoveProperties?.ToList() ?? new List<string>();
+                    var contentClone = (Content)contentData.Clone();
 
-                        var episodeClone = contentData.Episode != null ? (ContentEpisode)contentData.Episode.Clone() : new ContentEpisode();
-                        episodeClone.Id = Guid.Empty;
-                        var content = contentClone;
-                        content.Id = Guid.Empty;
-                        content.Code = null;
-                        content.Programme = null;
-                        content.CreatedDate = DateTimeOffset.Now;
+                    var episodeClone = contentData.Episode != null ? (ContentEpisode)contentData.Episode.Clone() : new ContentEpisode();
+                    episodeClone.Id = Guid.Empty;
+                    var content = contentClone;
+                    content.Id = Guid.Empty;
+                    content.Code = null;
+                    content.Programme = null;
+                    content.CreatedDate = DateTimeOffset.Now;
                     //content.Properties = JsonConvert.DeserializeObject<JObject>(pro) ?? new JObject();
                     var episodeStr = episode.ToString().Length >= 2 ? episode.ToString() : "0" + episode.ToString();
-                        if (contentData.Episode != null)
-                        {                           
-                            content.Episode = episodeClone;
-                        }
-                        content.Name = ConvertEpisodeName.RemovePrefix(name, episodeStr);
-                        if (titleVI != null)
+                    if (contentData.Episode != null)
+                    {
+                        content.Episode = episodeClone;
+                    }
+                    content.Name = ConvertEpisodeName.RemovePrefix(name, episodeStr);
+                    if (titleVI != null)
+                    {
+                        var title = ConvertEpisodeName.RemovePrefix(titleVI, episodeStr);
+                        content["TitleVI"] = title;
+                    }
+                    if (titleENVOD != null)
+                    {
+                        var titleVOD = ConvertEpisodeName.RemovePrefix(titleENVOD, episodeStr);
+                        content.Episode.TitleEN = titleVOD;
+                    }
+                    if (titleVIVOD != null)
+                    {
+                        var titleVOD = ConvertEpisodeName.RemovePrefix(titleVIVOD, episodeStr);
+                        content.Episode.TitleVI = titleVOD;
+                    }
+                    content.SetProperty(episode, "EpisodeNumber");
+                    if (removeProperties.Count > 0)
+                    {
+                        foreach (var item in removeProperties)
                         {
-                            var title = ConvertEpisodeName.RemovePrefix(titleVI, episodeStr);
-                            content["TitleVI"] = title;
-                        }
-                        if (titleENVOD != null)
-                        {
-                            var titleVOD = ConvertEpisodeName.RemovePrefix(titleENVOD, episodeStr);
-                            content.Episode.TitleEN = titleVOD;
-                        }
-                        if (titleVIVOD != null)
-                        {
-                            var titleVOD = ConvertEpisodeName.RemovePrefix(titleVIVOD, episodeStr);
-                            content.Episode.TitleVI = titleVOD;
-                        }
-                        content.SetProperty(episode, "EpisodeNumber");
-                        if (removeProperties.Count > 0)
-                        {
-                            foreach (var item in removeProperties)
+                            if (content.Properties.ContainsKey(item))
                             {
-                                if (content.Properties.ContainsKey(item))
-                                {
-                                    content.SetProperty("", item);
-                                }
+                                content.SetProperty("", item);
                             }
                         }
+                    }
 
-                    var (rs,result) = await _contentManager.CreateAsync(content);
-                    
+                    var (rs, result) = await _contentManager.CreateAsync(content);
+
                     if (rs.Succeeded)
                     {
                         var x = await _workflowService.WorkflowAttachAsync(result.Id, diagram.Id);
@@ -3490,30 +3506,30 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             var stateAssets = await _assetStore.CloneAssetInfoAsync(contentIds, assetModels);
                             message = stateAssets.Message;
                         }
-                            try
+                        try
+                        {
+                            report = new ContentClone()
                             {
-                                report = new ContentClone()
-                                {
-                                    Id = result.Id,
-                                    Name = result.Name,
-                                    Episode = episode,
-                                    Validate = StatusClone.Successed,
-                                    Message = "Created content " + (string.IsNullOrEmpty(message) ? "" : "- " + message),
+                                Id = result.Id,
+                                Name = result.Name,
+                                Episode = episode,
+                                Validate = StatusClone.Successed,
+                                Message = "Created content " + (string.IsNullOrEmpty(message) ? "" : "- " + message),
 
-                                };
-                            }
-                            catch (Exception ex)
+                            };
+                        }
+                        catch (Exception ex)
+                        {
+                            report = new ContentClone()
                             {
-                                report = new ContentClone()
-                                {
-                                    Id = result.Id,
-                                    Name = result.Name,
-                                    Episode = episode,
-                                    Validate = StatusClone.Error,
-                                    Message = message + " " + ex.Message
+                                Id = result.Id,
+                                Name = result.Name,
+                                Episode = episode,
+                                Validate = StatusClone.Error,
+                                Message = message + " " + ex.Message
 
-                                };
-                            }
+                            };
+                        }
                     }
                     else
                     {

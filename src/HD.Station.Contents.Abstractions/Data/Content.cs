@@ -86,5 +86,7 @@ namespace HD.Station.Contents.Data
         public bool IsLockedForRawIngest { get => GetProperty<bool>(); set => SetProperty(value); }
         [NotMapped]
         public bool IsLockedForBooking { get => GetProperty<bool>(); set => SetProperty(value); }
+        [NotMapped]
+        public bool IsFinalFileAvailable { get => GetProperty<bool>(); set => SetProperty(value); }
     }
 }

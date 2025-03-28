@@ -54,6 +54,7 @@ namespace HD.Station.Contents
         public string[] MobileActivityStateIds { get; set; } = new string[] { };
         public ContentExcelTemplate ContentExcelTemplate { get; set; } = new ContentExcelTemplate();
         public string? KplusChannelDefault { get; set; } = null;
+        public Guid[] AssetTypesDisplay { get; set; } = new Guid[] { };
         public bool AutoLoadPreview { get; set; } = false;
         public bool IsMobileEnabledBtn(string btnName) => MobileButtons?.Contains(btnName)??false;
         public string GetBtnClass(string btnName, bool isMobile) => (!isMobile || IsMobileEnabledBtn(btnName)) ? "" : "hidden";
