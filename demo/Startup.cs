@@ -109,6 +109,7 @@ namespace HD.Station.Startup
             {
                 options.AccessDeniedPath = "/Account/Auth/AccessDenied";
             });
+            services.AddWorkflowBackgroundProvider(configuration);
 
             #region HD.Station.Security.Authentication services
             var themeServiceDescriptor = new ServiceDescriptor(typeof(IThemeManager), typeof(IdentityThemeManager), ServiceLifetime.Scoped);
@@ -190,7 +191,7 @@ namespace HD.Station.Startup
             "HD_SqlLocalization",
             "Contents",
             "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
-            "Contents_Dashboard","Contents_Notification", "Contents_Authorization","Contents_Integration",
+            "Contents_Dashboard","Contents_Notification", "Contents_Authorization","Contents_Integration","Upload",
             "Dashboard_SqlServer", "Dashboard_Mvc",
 
             "HumanResource_SqlServer",

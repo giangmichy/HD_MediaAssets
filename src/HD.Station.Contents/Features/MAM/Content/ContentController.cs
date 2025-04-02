@@ -516,6 +516,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             //Logger.LogInformation($"[AddNews] Get departments taken {TimeHelper.ToHumanDuration(DateTimeOffset.Now - last)}");
             last = DateTimeOffset.Now;
             var dids = departments
+
                 .Where(a => !filter.DepartmentGroupId.HasValue || filter.DepartmentGroupId == a.GroupId)
                 .Select(d => d.Id);
 
@@ -1817,9 +1818,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             var exist = (await _contentManager.QueryAsync())
                     .FirstOrDefault(
-                        a => (_checkOption.Equals("Programme")) ? (a.ProgrammeId == programmeId && a.Name.Equals(name)) : (a.Name.Equals(name))
-                    )
-                    ;
+                        a => (_checkOption.Equals("Programme")) 
+                            ? (a.ProgrammeId == programmeId && a.Name.Equals(name) && a.Status != MediaStatus.Removed) 
+                            : (a.Name.Equals(name) && a.Status != MediaStatus.Removed)
+                    );
             if ((exist != null && !contentId.HasValue) || (exist != null && contentId.HasValue && exist.Id != contentId))
             {
                 return false;
@@ -4268,10 +4270,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         CreatedUser = _currentUserAccessor.ClaimsPrincipal.GetName(),
                         ContentTypeId = model.ContentTypeId,
                     };
-                    var contentExist = await _contentManager.PreCreateCheckAsync(content);
-                    errorMessage = "Content is already exsited";
-                    if (contentExist.Succeeded)
-                    {
+                    //var contentExist = await _contentManager.PreCreateCheckAsync(content);
+                    //errorMessage = "Content is already exsited";
+                    //if (contentExist.Succeeded)
+                    //{
                         var (state, rs) = await _contentManager.CreateAsync(content);
                         if (state.Succeeded)
                         {
@@ -4284,9 +4286,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         }
                         else
                         {
-                            errorMessage = state.Message.ToString();
+                            errorMessage = state?.Message?.ToString() ?? "Unknown error";
                         }
-                    }
+                    //}
                 }
                 else
                 {

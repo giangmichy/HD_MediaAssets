@@ -54,27 +54,37 @@
                 </div>
             </div>
             <div class="form-group col-md-4 col-sm-6">
-                <div class="col-sm-6">
-                    <input type="checkbox" name="BroadcastDateCheckBox" />
+                <div class="col-md-3 col-sm-3">
                     <label class="control-label">@Localizer["BroadcastDate"]</label>
                 </div>
-                <div class="date-input col-sm-6" style="position: relative;">
-                    <input class="form-control" name="BroadcastDate" type="date" disabled="disabled">
+                <div class="col-md-9 col-sm-9 broadcast-date-container">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" name="BroadcastDateCheckBox" id="broadcastDateCheckbox" />
+                    </div>
+                    <div class="date-input-wrapper">
+                        <input class="form-control" name="BroadcastDate" type="date" disabled="disabled">
+                    </div>
                 </div>
             </div>
 
         </div>
         <div class="center-btn">
             <div class="upload-group">
-                <button id="upload-file" type="button" class="btn btn-primary-outline" disabled="disabled"><span class="icon icon-action-upload"></span>@Localizer["Upload File"]</button>
+                <button id="upload-file" type="button" class="btn btn-primary-outline action-btn" disabled="disabled">
+                    <span class="icon icon-action-upload"></span>@Localizer["Upload File"]
+                </button>
                 <input id="file-input" class="btn btn-primary-outline" type="file" disabled="disabled">
             </div>
             <div class="upload-group">
-                <button id="upload-folder" type="button" class="btn btn-primary-outline" disabled="disabled"><span class="icon icon-action-upload"></span>@Localizer["Upload Folder"]</button>
+                <button id="upload-folder" type="button" class="btn btn-primary-outline action-btn" disabled="disabled">
+                    <span class="icon icon-action-upload"></span>@Localizer["Upload Folder"]
+                </button>
                 <input id="folder-input" class="btn btn-primary-outline" type="file" disabled="disabled" multiple="multiple" webkitdirectory directory>
             </div>
             <div class="upload-group">
-                <button id="ingest-content" type="button" class="btn btn-primary-outline">@Localizer["Start"]</button>
+                <button id="ingest-content" type="button" class="btn btn-primary-outline action-btn">
+                    <span class="icon icon-play"></span>@Localizer["Start"]
+                </button>
             </div>
         </div>
     </form>
@@ -111,19 +121,43 @@
     }
     #ingestContent .select-container input[type="checkbox"]{
         margin-right: 5px;
+        margin-top: 0;
+        vertical-align: middle;
     }
     #ingestContent .select-container input[disabled="disabled"]{
         opacity: 0.6;
+        background-color: #f5f5f5;
     }
     .ingest-body .center-btn {
         min-width: 100px;
         display: flex;
         justify-content: center;
+        gap: 10px;
+        margin: 15px 0;
     }
 
     .ingest-body .center-btn .upload-group {
-        margin-right: 2px;
         position: relative;
+    }
+
+    .ingest-body .center-btn .action-btn {
+        min-width: 130px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 15px;
+        border-radius: 4px;
+    }
+
+    .ingest-body .center-btn .action-btn[disabled] {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .ingest-body .center-btn .action-btn .icon {
+        margin-right: 8px;
+        font-size: 16px;
     }
 
     .ingest-body .center-btn input {
@@ -133,11 +167,39 @@
         top: 0;
         right: 0;
         opacity: 0;
+        cursor: pointer;
+    }
+
+    .ingest-body .center-btn input[disabled] {
+        cursor: not-allowed;
     }
 
     .ingest-body .container-flex {
         margin: 10px;
-        min-height: 35px;
+        flex: 1;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ingest-body .container-flex .flex-1 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ingest-body .container-flex .panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0;
+    }
+
+    .ingest-body .container-flex .panel-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
 
     input[type=file]:hover, /* FF, IE7+, chrome (except button) */
@@ -163,9 +225,72 @@
             margin-top: 9px;
         }
     }
+
+    .broadcast-date-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        min-width: 20px;
+    }
+
+    .date-input-wrapper {
+        flex: 1;
+    }
+
+    .date-input-wrapper input[type="date"] {
+        width: 100%;
+        height: 34px;
+        padding: 6px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        transition: border-color ease-in-out .15s;
+    }
+
+    .date-input-wrapper input[type="date"]:focus {
+        border-color: #66afe9;
+        outline: 0;
+        box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6);
+    }
+
+    .date-input-wrapper input[type="date"]:disabled {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+    }
+
+    .grid-sm {
+        flex: 1;
+        height: 100% !important;
+        min-height: 200px;
+        font-size: 13px;
+    }
+
+    .grid-sm .k-grid-header th {
+        padding: 4px 8px;
+        font-weight: 500;
+    }
+
+    .grid-sm .k-grid-content {
+        overflow-y: auto;
+    }
+
+    .grid-sm .k-grid-content td {
+        padding: 4px 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .grid-sm .k-grid-content td:first-child {
+        max-width: 200px;
+    }
 </style>
 <script>
-    requirejs(["jquery", "js/hd/mediainfojs/mediainfo.validate.js?@version", "js/hd/upload/uploader.js?@version", 'hd/console/console',
+    requirejs(["jquery", "js/hd/mediainfojs/mediainfo.validate.js?@version", "js/hd/upload/uploader.js", 'hd/console/console',
     "luxon", "js/md5/md5.js", "js/md5/spark-md5.js", "kendo.aspnetmvc.min", "kendo.treelist.min", "kendo.all.min"], function ($, mi, u, kc, luxon, cryptoJS, md5) {
         CryptoJS = cryptoJS;
         MD5 = md5;
@@ -378,21 +503,42 @@
             },
             columns: [
                 { field: "Id", title: "@Localizer["Id"]", hidden: true },
-                { field: "RelativePath", title: "@Localizer["File name"]", width: "300px" },
-                { field: "Asset.Size", title: "@Localizer["Size"]", width: "100px",
+                { 
+                    field: "RelativePath", 
+                    title: "@Localizer["File name"]", 
+                    width: "200px",
+                    template: function(dataItem) {
+                        var fileName = dataItem.RelativePath;
+                        if (fileName.toLowerCase().endsWith('.mxf')) {
+                            fileName = fileName.slice(0, -4); 
+                        }
+                        return fileName;
+                    }
+                },
+                { 
+                    field: "Asset.Size", 
+                    title: "@Localizer["Size"]", 
+                    width: "80px",
                     template: function(data){
                         return formatBytes(data.Asset.Size);
                     }
                 },
                 {
-                    field: "ProgressText", title: "@Localizer["Progress"]", width: "100px", template:
-                `<div class="progress">
+                    field: "ProgressText", 
+                    title: "@Localizer["Progress"]", 
+                    width: "100px", 
+                    template:
+                `<div class="progress" style="margin-bottom: 0; height: 20px;">
                   <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: #:data.Progress#%">
-                    <span class="">#=data.ProgressText?data.ProgressText:''#</span>
+                    <span style="font-size: 12px; line-height: 20px;">#=data.ProgressText?data.ProgressText:''#</span>
                   </div>
                 </div>`
                 },
-                { field: "StatusText", title: "@Localizer["Status"]"},
+                { 
+                    field: "StatusText", 
+                    title: "@Localizer["Status"]",
+                    width: "150px"
+                },
                 { field: "ReferenceId", hidden: true }
             ]
         }).data("kendoTreeList");
@@ -538,66 +684,176 @@
                 job.StatusText = mss;
             }
         }
+        function validateRequiredFields() {
+            var programmeId = $('#ingestContent select[name="ProgrammeId"]').val();
+            var workflowId = $('#ingestContent select[name="WorkflowWf"]').val();
+            var uploadType = $('#ingestContent select[name="Type"]').val();
+            var hasFiles = jobs.length > 0;
+            var broadcastDateChecked = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
+            var broadcastDate = $('#ingestContent input[name="BroadcastDate"]').val();
+            
+            var errors = [];
+            if (!programmeId) errors.push('@Localizer["Please select a Programme"]');
+            if (!workflowId) errors.push('@Localizer["Please select a Workflow"]');
+            if (!uploadType) errors.push('@Localizer["Please select an Upload type"]');
+            if (!hasFiles) errors.push('@Localizer["Please select files to upload"]');
+            if (broadcastDateChecked && !broadcastDate) errors.push('@Localizer["Please select Broadcast Date"]');
+            
+            if (errors.length > 0) {
+                alert(errors.join('\n'));
+                return false;
+            }
+            return true;
+        }
+
+        function checkBroadcastDate() {
+            var broadcastDateChecked = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
+            var broadcastDate = $('#ingestContent input[name="BroadcastDate"]').val();
+            
+            if (broadcastDateChecked && !broadcastDate) {
+                disableFileInput();
+                return false;
+            }
+            return true;
+        }
+
+        $('#ingestContent input[name="BroadcastDateCheckBox"]').change(function(){
+            var val = $(this).is(':checked');
+            var dateInput = $('#ingestContent input[name="BroadcastDate"]');
+            if(val){
+                dateInput.removeAttr("disabled");
+                disableFileInput();
+            }
+            else{
+                dateInput.attr("disabled", "disabled");
+                enableFileInput();
+            }
+        });
+
+        $('#ingestContent input[name="BroadcastDate"]').change(function() {
+            var broadcastDateChecked = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
+            if (broadcastDateChecked && $(this).val()) {
+                enableFileInput();
+            } else if (broadcastDateChecked) {
+                disableFileInput();
+            }
+        });
+
         $("#ingest-content").click(function(){
             if ($("#ingestContent").length > 0) {
                 $("#ingestContent").submit();
             }
         });
+
         $("#ingestContent").submit(function(e){
             e.preventDefault();
+            if (jobs.length === 0) {
+                alert('@Localizer["Please select files to upload"]');
+                return;
+            }
+            
             disableUploadBtn();
-            excutePromises(jobs).then( alreadyJobs => {
+            disableFileInput();
+            
+            excutePromises(jobs).then(alreadyJobs => {
                 console.log('All request done');
-                uploadFolder(alreadyJobs);
-            }).then(() => console.log('All upload done'));
+                if (alreadyJobs && alreadyJobs.length > 0) {
+                    return uploadFolder(alreadyJobs);
+                } else {
+                    throw new Error('@Localizer["No files were processed successfully"]');
+                }
+            }).then(() => {
+                console.log('All upload done');
+                enableUploadBtn();
+                enableFileInput();
+            }).catch(error => {
+                console.error('Error:', error);
+                enableUploadBtn();
+                enableFileInput();
+            });
         });
+
+        function excutePromises(jobs) {
+            if (!jobs || jobs.length === 0) {
+                return Promise.reject('@Localizer["No jobs to process"]');
+            }
+
+            var alreadyJobs = [];
+            var failedJobs = [];
+            let promiseChain = Promise.resolve();
+
+            jobs.forEach((job, index) => {
+                promiseChain = promiseChain
+                    .then(() => {
+                        console.log(`@Localizer["Processing file"] ${index + 1}/${jobs.length}`);
+                        return createContents(job);
+                    })
+                    .then(data => {
+                        if (data) {
+                            console.log("Request succeeded with data:", data);
+                            job.OwnerObjectId = data.Id;
+                            job.Asset.OwnerObjectId = data.Id;
+                            alreadyJobs.push(job);
+                            changeJobMss(job.Id, '@Localizer["Ready"]');
+                        }
+                    })
+                    .catch((error) => {
+                        console.error("Request failed:", error);
+                        failedJobs.push({job: job, error: error});
+                        changeJobMss(job.Id, `@Localizer["Failed"]: ${error}`);
+                    });
+            });
+
+            return promiseChain.then(() => {
+                if (failedJobs.length > 0) {
+                    console.warn('Some jobs failed:', failedJobs);
+                }
+                return alreadyJobs;
+            });
+        }
+
         function uploadFolder(uploadJobs){
             console.log("Already job", uploadJobs);
             window.UploadManager.data = [];
             window.UploadManager.addRange(uploadJobs);
         }
         //Create jobs
-        function createContents(job){
+        function createContents(job) {
             var date;
             var check = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
-            if(check){
+            if (check) {
                 date = $('#ingestContent input[name="BroadcastDate"]').val();
             }
+            
             return new Promise((resolve, reject) => {
-                $.ajax({
-                    type: "POST",
-                    url: "MAM/Content/CreateContentByIngest?diagramId="+ wfId,
-                    data: {Name: job.File.name, ProgrammeId: job.Program, BroadcastDate: date},
-                    success: function(data){
-                        console.log("call ajax done");
-                        resolve(data);
-                    },
-                    error: function(xhr, status, error){
-                        reject(xhr.responseText);
-                    }
-                });
-            });
-        }
-        function excutePromises(jobs){
-            var alreadyJobs = [];
-            let promiseChain = Promise.resolve();
-            jobs.forEach((job, index) => {
-                promiseChain = promiseChain
-                    .then(() => createContents(job))
-                    .then(data => {
-                        console.log("Request succeeded with data:", typeof data);
-                        //Upload asset here if want create asset affter create content
-                        job.OwnerObjectId = data.Id;
-                        job.Asset.OwnerObjectId = data.Id;
-                        alreadyJobs.push(job);
-                        changeJobMss(job.Id, `Ready`);
-                    })
-                    .catch((error) =>{
-                        console.log("Request failed with error:", error);
-                        changeJobMss(job.Id, `Create content fail: ${error}`);
+                var retryCount = 0;
+                var maxRetries = 3;
+                
+                function tryCreate() {
+                    $.ajax({
+                        type: "POST",
+                        url: "MAM/Content/CreateContentByIngest?diagramId=" + wfId,
+                        data: { Name: job.File.name, ProgrammeId: job.Program, BroadcastDate: date },
+                        success: function(data) {
+                            console.log("Content created successfully");
+                            resolve(data);
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Create content failed:", error);
+                            retryCount++;
+                            
+                            if (retryCount < maxRetries) {
+                                console.log(`Retrying... (${retryCount}/${maxRetries})`);
+                                setTimeout(tryCreate, 1000 * retryCount); // Exponential backoff
+                            } else {
+                                reject(xhr.responseText || '@Localizer["Failed to create content after multiple attempts"]');
+                            }
+                        }
                     });
+                }
+                
+                tryCreate();
             });
-            return promiseChain.then(() => alreadyJobs);
         }
         // Validate file
         function validateFile(file, job) {
@@ -713,4 +969,5 @@
         }
     });
 
+</script>
 </script>

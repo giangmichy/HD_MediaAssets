@@ -34,13 +34,16 @@
 
     <PackageReference Include="HD.Station.WebComponents.Generic" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Mediainfojs" Version="$(STATION_REF_VERSION)" />
-    <PackageReference Include="HD.Station.WebComponents.Upload" Version="$(STATION_REF_VERSION)" />
+    <!--<PackageReference Include="HD.Station.WebComponents.Upload" Version="$(STATION_REF_VERSION)" />-->
+    <PackageReference Include="HD.Station.Upload" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.KendoDiagramContextFactory" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.Invoker" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.WebComponents.Management" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Workflow.Extensions.Background" Version="$(STATION_REF_VERSION)" />
+    
     <PackageReference Include="HD.Station.Notification.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Notification.Extensions.Audit.SqlServer" Version="$(STATION_REF_VERSION)" />
