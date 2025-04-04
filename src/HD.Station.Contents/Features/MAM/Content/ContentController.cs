@@ -3026,7 +3026,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             && Options.ContentUIOptions.AssetTypesDisplay.ToList().Contains(m.AssetTypeId.Value)).Select(m => m.AssetType.Description);
 
                             c.Properties.Add("storage", string.Join(", ", storageLabels.Distinct()));
-                            c.Properties.Add("IsFinalFileAvailable", asset !=null);
+                            if (!c.Properties.ContainsKey("IsFinalFileAvailable"))
+                            {
+                                c.Properties.Add("IsFinalFileAvailable", asset != null);
+                            }
+                            
                            
 
                             
