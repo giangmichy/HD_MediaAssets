@@ -18,9 +18,11 @@
     <PackageReference Include="HD.Station.Jobs.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Security.Extensions.Group.Mvc" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.Core" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Upload" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.WebComponents.Upload.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Common.States.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
+  
   </ItemGroup>
 
   <ItemGroup>

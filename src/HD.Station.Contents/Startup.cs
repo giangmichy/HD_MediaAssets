@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using HD.Station.Upload.Services;
 using HD.Station.Contents.Integration;
 
 namespace HD.Station.Contents
@@ -12,6 +13,7 @@ namespace HD.Station.Contents
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
+            services.Configure<OpenIdConnectOptions>(configuration.GetSection("OpenIdConnectOptions"));
             services.AddContentsFeature(configuration.GetSection("HD:Station:MediaAssets"))
                 .AddContentThumbnailProvider()
                 .AddManagers()

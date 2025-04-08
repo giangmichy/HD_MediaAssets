@@ -1,4 +1,6 @@
-﻿@{
+﻿@using HD.Station.Upload.Services
+@inject IOptionsSnapshot<OpenIdConnectOptions> _oidcOptions
+@{
     Layout = null;
 }
 @{
@@ -291,7 +293,7 @@
 </style>
 <script>
     requirejs(["jquery", "js/hd/mediainfojs/mediainfo.validate.js?@version", "js/hd/upload/uploader.js", 'hd/console/console',
-    "luxon", "js/md5/md5.js", "js/md5/spark-md5.js", "kendo.aspnetmvc.min", "kendo.treelist.min", "kendo.all.min"], function ($, mi, u, kc, luxon, cryptoJS, md5) {
+    "luxon", "js/md5/md5.js", "js/md5/spark-md5.js", "lib/oidc-client-ts/dist/browser/oidc-client-ts.js", "kendo.aspnetmvc.min", "kendo.treelist.min", "kendo.all.min"], function ($, mi, u, kc, luxon, cryptoJS, md5) {
         CryptoJS = cryptoJS;
         MD5 = md5;
         MIUtil = mi;
@@ -553,6 +555,26 @@
             width: 300
         });
 
+        let Config = null;
+        if (!('@_oidcOptions.Value?.Authority' === '' || '@_oidcOptions.Value?.ClientId' === '' || '@_oidcOptions.Value?.ClientSecret' === '' || '@_oidcOptions.Value?.RedirectURI' === ''
+            ||'@_oidcOptions.Value?.SilentRedirectURI' === '' || '@_oidcOptions.Value?.ResponseType' === ''  || '@_oidcOptions.Value?.Scope' === ''  || '@_oidcOptions.Value?.PostLogoutRedirectURI' === '')) {
+            Config = {
+                authority: '@_oidcOptions.Value?.Authority',
+                client_id: '@_oidcOptions.Value?.ClientId',
+                client_secret: '@_oidcOptions.Value?.ClientSecret',
+                redirect_uri: '@_oidcOptions.Value?.RedirectURI',
+                silent_redirect_uri: '@_oidcOptions.Value?.SilentRedirectURI',
+                response_type: '@_oidcOptions.Value?.ResponseType',
+                scope: '@_oidcOptions.Value?.Scope',
+                post_logout_redirect_uri: '@_oidcOptions.Value?.PostLogoutRedirectURI',
+                response_mode: "query",
+                automaticSilentRenew: true,
+                sessionMonitor: false,
+                //userStore: new oidc.WebStorageStateStore({ store: window.localStorage }),
+            };
+            console.log("oidc",Config)
+        }
+
         window.UploadManager = new u({
             url: "@Url.RouteUrl("upload_route_alt", new { area = "MediaAssets", controller = "Upload", action = "Upload", id = Guid.Empty })",
             initUrl: "@Url.Action("Init", "Upload", new { area = "MediaAssets", id = "" })",
@@ -574,6 +596,7 @@
                     grid.refresh();
                 }
             },
+            authConfig: Config,
             allCompleted: function (successCount, errors, completeState) {
                 console.log("allCompleted is call ==========");
             },
