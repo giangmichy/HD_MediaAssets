@@ -30,7 +30,7 @@ namespace HD.Station.Contents.Reports.Models
                 {
                     var tc = new TimeCode();
                     tc.FromMiliSecond(Duration ?? 0);
-                    return tc.ToHDString();
+                    return tc.ToClockString();
                 }
                 return null;
             }
@@ -45,7 +45,7 @@ namespace HD.Station.Contents.Reports.Models
                 {
                     var tc = new TimeCode();
                     tc.FromMiliSecond(MarkIn ?? 0);
-                    return tc.ToHDString();
+                    return tc.ToClockString();
                 }
                 return null;
             }
@@ -60,7 +60,7 @@ namespace HD.Station.Contents.Reports.Models
                 {
                     var tc = new TimeCode();
                     tc.FromMiliSecond(MarkOut ?? 0);
-                    return tc.ToHDString();
+                    return tc.ToClockString();
                 }
                 return null;
             }

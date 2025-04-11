@@ -107,7 +107,7 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                 ModifiedUser = p.ModifiedUser,
                 Id = p.Id,
                 Name = p.Name,
-                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => pc.Channel.Code).ToArray()),
+                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => pc.Channel.Name).ToArray()),
                 NowShowing = p.NowShowing,
                 ProgrammeGroupId = p.ProgrammeGroupId,
                 ProgrammeGroup = p.ProgrammeGroup,

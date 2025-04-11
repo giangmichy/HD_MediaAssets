@@ -9,7 +9,7 @@ namespace HD.Station.Contents.Reports
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
-            services.AddScoped<IReportSource, ContentDatabaseSource>();
+            services.AddScoped<IReportSource, ContentDatatableSource>();
             services.AddScoped<IReportSource, UserLogReportDatatableSource>();
         }
     }

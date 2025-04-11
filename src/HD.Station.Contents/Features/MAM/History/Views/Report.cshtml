@@ -7,9 +7,10 @@
     var message = ViewBag.Notice as NoticeModel;
     var fileName = Localizer["User log report"].Value;
     var templateId = _options.Value.UserLogOptions.TemplateId;
+    
     var dataFilter = new
     {
-        UserLogFilter = JsonConvert.SerializeObject(Model)
+        UserLogFilter = JsonConvert.SerializeObject(Model.ToModel())
     };
 }
 <div class="container-vertical-flex" id="rootDiv">
@@ -218,6 +219,8 @@
 
        
     }
+      
+  
     require(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min', 'kendo.multiselect.min'], function () {
         $("#Users").kendoMultiSelect({
             dataTextField: "Name",
@@ -338,7 +341,18 @@
             $("#grid").data("kendoGrid").dataSource.read();
             $("#grid").data("kendoGrid").refresh();
         }
-
+         $("#FromDate").change(function () {
+            updateExcelButtons();
+         });
+         $("#ToDate").change(function () {
+            updateExcelButtons();
+         });
+         $("#Action").change(function () {
+            updateExcelButtons();
+         });
+         $("#Copyright").change(function () {
+            updateExcelButtons();
+         });
         $("#grid").kendoGrid({
             dataSource: {
                 transport: {

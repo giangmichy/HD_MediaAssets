@@ -22,7 +22,7 @@ using Entity = HD.Station.Reports.Entity;
 
 namespace HD.Station.Contents.Reports
 {
-    public class ContentDatabaseSource : IDatatableSource, ITemplateDatatableSource
+    public class ContentDatatableSource : IDatatableSource, ITemplateDatatableSource
     {
         private readonly IReportTemplateRepository _templateRepository;
         private IContentsManager _contentManager;
@@ -32,7 +32,7 @@ namespace HD.Station.Contents.Reports
         public string Name => "Default";
         public bool DynamicColumnSupported => true;
 
-        public ContentDatabaseSource(
+        public ContentDatatableSource(
             IReportTemplateRepository templateRepository,
             IContentsManager contentManager,
             IOptionsSnapshot<ContentOptions> optionsSnapshot,

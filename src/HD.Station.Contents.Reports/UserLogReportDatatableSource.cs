@@ -81,9 +81,9 @@ namespace HD.Station.Contents.Reports
         public Task<IEnumerable<Entity>> GetSampleItemsAsync(CancellationToken token)
         {
             return Task.FromResult(new List<ReportItem> {
-                new ReportItem(Guid.Empty, Guid.NewGuid(), 0, new { FullName = "Tran Ngoc Duc", EmployeeDepartment = "KỸ THUẬT", Price = 12000, CostValue = "15000"}),
-                new ReportItem(Guid.Empty, Guid.NewGuid(), 1, new { FullName = "Duong Van Dat", EmployeeDepartment = "KỸ THUẬT", Price = 11000, CostValue = "15000"}),
-                new ReportItem(Guid.Empty, Guid.NewGuid(), 2, new { FullName = "Bui Quoc Trong", EmployeeDepartment = "KỸ THUẬT", Price = 11000, CostValue = "15000"}),
+                new ReportItem(Guid.Empty, Guid.NewGuid(), 0, new { ContentName = "Content 1", ProgrammeName = "Tin ngắn", Duration = 12000, CostValue = "15000"}),
+                new ReportItem(Guid.Empty, Guid.NewGuid(), 1, new { ContentName = "Content 2", ProgrammeName = "Tin Ngắn", Duration = 11000, CostValue = "15000"}),
+                new ReportItem(Guid.Empty, Guid.NewGuid(), 2, new { ContentName = "Content3", ProgrammeName = "Tin thời sự", Duration = 11000, CostValue = "15000"}),
             }.AsEnumerable<Entity>());
         }
 
@@ -224,26 +224,27 @@ namespace HD.Station.Contents.Reports
                 }
             }
             var data = new JObject();
-            data["Users"] = userLogFilter.Users != null ? string.Join(",", userLogFilter.Users) : null;
+            data["Users"] = userLogFilter.Users != null ? string.Join(", ", userLogFilter.Users) : null;
             data["FromDate"] = userLogFilter.FromDate?.ToString("dd/MM/yyyy");
             data["ToDate"] = userLogFilter.ToDate?.ToString("dd/MM/yyyy");
-            data["Action"] = userLogFilter.Action.ToString();
+            data["Action"] = _localizer[userLogFilter.Action.ToString()].Value;
             data["DateTime"] = userLogFilter.FromDate?.ToString("dd/MM/yyyy") + " - " + userLogFilter.ToDate?.ToString("dd/MM/yyyy");
+            data["Copyright"] = userLogFilter.Copyright == null ? _localizer["All"].Value : _localizer[userLogFilter.Copyright.ToString()].Value;
 
-            if(userLogFilter.ProgrammeIds != null)
+            if (userLogFilter.ProgrammeIds != null)
             {
                 var programmes = (await _programmeManager.QueryAsync()).Where(a => userLogFilter.ProgrammeIds.Contains(a.Id)).ToList();
-                data["Programmes"] = string.Join(",", programmes.Select(a => a.Name));
+                data["Programmes"] = string.Join(", ", programmes.Select(a => a.Name));
             }
             if (userLogFilter.ProgrammeGroupIds != null)
             {
                 var programmes = (await _programmeGroupManager.QueryAsync()).Where(a => userLogFilter.ProgrammeGroupIds.Contains(a.Id)).ToList();
-                data["ProgrammeGroups"] = string.Join(",", programmes.Select(a => a.Name));
+                data["ProgrammeGroups"] = string.Join(", ", programmes.Select(a => a.Name));
             }
             if (userLogFilter.ChannelIds != null)
             {
                 var programmes = (await _channelManager.GetAllAsync()).Where(a => userLogFilter.ChannelIds.Contains(a.Id)).ToList();
-                data["Channels"] = string.Join(",", programmes.Select(a => a.Name));
+                data["Channels"] = string.Join(", ", programmes.Select(a => a.Name));
             }
 
             var template = await _templateRepository.GetByIdAsync(templateId);

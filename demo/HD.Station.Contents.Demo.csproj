@@ -4,9 +4,10 @@
     <UserSecretsId>337fedbe-124f-4812-ac24-fbe4837a0aa8</UserSecretsId>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Properties\" />
-  </ItemGroup>
+ <ItemGroup>
+    <None Remove="Features\**\*.cshtml" />
+    <None Remove="wwwroot\**\*.*" />
+  </ItemGroup>  
 
   <ItemGroup Label="HD Package References">
     <PackageReference Include="HD.AspNetCore.DataProtection.DistributedCache" Version="$(STATION_REF_VERSION)" />

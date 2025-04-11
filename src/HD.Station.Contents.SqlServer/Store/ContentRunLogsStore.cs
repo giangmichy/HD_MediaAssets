@@ -30,6 +30,7 @@ inner join MediaAssets.Asset a on a.Id = ad.AssetId
 inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final+"'";
             if (filter.FromDate.HasValue)
             {
@@ -56,7 +57,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final+"'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
 
@@ -75,6 +76,7 @@ from  MediaAssets.Asset a
 inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.FromDate.HasValue)
             {
@@ -101,7 +103,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -116,6 +118,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
 from Censorship.ContentApproval ca
 inner join MediaAssets.Content c on c.Id = ca.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
 inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
 inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
@@ -145,7 +148,7 @@ where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '"+ Options.Ass
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -162,6 +165,7 @@ inner join MediaAssets.Asset a on a.Id = ad.ReferenceAssetId
 inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.FromDate.HasValue)
             {
@@ -188,7 +192,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -206,6 +210,7 @@ from MediaAssets.AssetDownload ad
 inner join MediaAssets.Asset a on a.Id = ad.AssetId
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.FromDate.HasValue)
             {
@@ -232,7 +237,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
 
@@ -250,6 +255,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
 from  MediaAssets.Asset a
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.FromDate.HasValue)
             {
@@ -276,7 +282,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -291,6 +297,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
 from Censorship.ContentApproval ca
 inner join MediaAssets.Content c on c.Id = ca.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
 inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
 where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.AssetTypes.Final + "' and ca.State = 3";
@@ -319,7 +326,7 @@ where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.As
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -335,6 +342,7 @@ from MediaAssets.AssetDeleted ad
 inner join MediaAssets.Asset a on a.Id = ad.ReferenceAssetId
 inner join MediaAssets.Content c on c.Id = a.ContentId
 inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
 where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.FromDate.HasValue)
             {
@@ -361,7 +369,7 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
-                sql += " and p.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
