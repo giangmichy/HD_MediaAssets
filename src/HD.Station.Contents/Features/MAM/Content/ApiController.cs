@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using HD.AspNetCore.Authorization;
+using HD.Data;
 using HD.Station.Common.States;
 using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
@@ -903,6 +904,36 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             
             
+        }
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> AddLogAsync(Guid contentId, string name, string? description, string? user, [FromServices] IContentLogManager contentLogManager)
+        {
+            var content = await _contentStore.ReadByIdAsync(contentId);
+            if (content == null)
+            {
+                return Json(OperationResult.Failed(null, "Content Not found"));
+            }
+            var contentLog = new ContentLog
+            {
+                ContentId = contentId,
+                CreatedDate = DateTimeOffset.Now,
+                Description = description,
+                User = user,
+            };
+            var (state, log) = await contentLogManager.AddAsync(contentLog);
+            if (state.Succeeded)
+            {
+                return Json(new OperationResult
+                {
+                    Data = log
+                }.OperationSucceeded());
+            }
+            else
+            {
+                return Json(state.ToJsonSafetyResult());
+            }
         }
     }
 }
