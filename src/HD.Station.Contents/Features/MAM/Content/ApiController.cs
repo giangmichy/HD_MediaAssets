@@ -908,7 +908,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [AllowAnonymous]
         [AllowKnownService]
-        public async Task<IActionResult> AddLogAsync(Guid contentId, string name, string? description, string? user, [FromServices] IContentLogManager contentLogManager)
+        public async Task<IActionResult> AddLogAsync(Guid contentId, string name, string? description, string? user, DateTimeOffset? date, [FromServices] IContentLogManager contentLogManager)
         {
             var content = await _contentStore.ReadByIdAsync(contentId);
             if (content == null)
@@ -918,9 +918,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var contentLog = new ContentLog
             {
                 ContentId = contentId,
-                CreatedDate = DateTimeOffset.Now,
+                CreatedDate = date ?? DateTimeOffset.Now,
                 Description = description,
                 User = user,
+                Name = name
             };
             var (state, log) = await contentLogManager.AddAsync(contentLog);
             if (state.Succeeded)
