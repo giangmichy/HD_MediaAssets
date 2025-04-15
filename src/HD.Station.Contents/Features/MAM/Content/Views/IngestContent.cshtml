@@ -1,5 +1,6 @@
-﻿@using HD.Station.Upload.Services
-@inject IOptionsSnapshot<OpenIdConnectOptions> _oidcOptions
+﻿@using Newtonsoft.Json
+@* @using HD.Station.Upload.Services *@
+@inject IOptionsSnapshot<ContentOpenIdConnectOptions> _oidcOptions
 @{
     Layout = null;
 }
@@ -327,7 +328,8 @@
             fileBtn.attr('disabled', 'disabled');
             folderBtn.attr('disabled', 'disabled');
         }
-
+        var _oidcOptions = '@JsonConvert.SerializeObject(_oidcOptions.Value)';
+        console.log("_oidcOptions: " , _oidcOptions);
         //Fill data component
         $('#ingestContent select[name="ChannelId"]').change(function(){
             var channelId = this.value;
