@@ -2,6 +2,7 @@
 using HD.Station.Contents;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
+using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
 using HD.Workflow.Extensions.Upload;
@@ -11,14 +12,16 @@ using Newtonsoft.Json;
 
 namespace HD.Station.WebComponents.Upload
 {
-    public class UploadDataProvider : UploadDataProviderBase
+    internal class UploadDataProvider : UploadDataProviderBase
     {
-        IWorkflowService _workflowService;
-        IWorkflowStore _workflowStore;
+        private IWorkflowService _workflowService;
+        private IWorkflowStore _workflowStore;
 
-        MimeTypeService _mimeTypeService;
+        private MimeTypeService _mimeTypeService;
 
-        public UploadDataProvider(IUploadTypeProvider uploadTypeProvider
+        private UploadTypeProvider _uploadTypeProvider;
+
+        public UploadDataProvider(UploadTypeProvider uploadTypeProvider
             , IMimeTypeStore mimeTypeStore
             , IStorageLocationAccessStore storageLocationAccessStore
             , IAssetStore assetStore
@@ -35,7 +38,7 @@ namespace HD.Station.WebComponents.Upload
             _workflowService = workflowService;
             _workflowStore = workflowStore;
             _mimeTypeService = mimeTypeService;
-
+            _uploadTypeProvider = uploadTypeProvider;
         }
 
         async Task UpdateWorkflowAsync(Guid externalId, Guid uploadTypeId, TaskState state, Guid assetId, string assetFileName, IDictionary<string, object> options)
@@ -97,7 +100,7 @@ namespace HD.Station.WebComponents.Upload
 
         protected override async Task<List<UploadLocationEndpoint>> LstStorageLocationAccessAsync(UploadingAsset asset)
         {
-            var uploadType = await UploadTypeProvider.GetUploadTypeAsync(asset.ExternalId, asset.UploadTypeId);
+            var uploadType = await _uploadTypeProvider.GetUploadTypeAsync(asset.ExternalId, asset.UploadTypeId);
             if (uploadType == null)
             {
                 throw new Exception("Upload type cannot be null");
@@ -219,7 +222,7 @@ namespace HD.Station.WebComponents.Upload
                 var uploadTypeId = asset.UploadTypeId;
                 if (uploadTypeId == Guid.Empty)
                 {
-                    var uploadType = await UploadTypeProvider.FindUploadTypeByAssetTypeAsync(asset.ExternalId, asset.AssetTypeId);
+                    var uploadType = await _uploadTypeProvider.FindUploadTypeByAssetTypeAsync(asset.ExternalId, asset.AssetTypeId);
                     if (uploadType == null)
                     {
                         return (new OperationResult { Message = $"Asset imported but cannot update workflow. Upload type was not found or not ready to upload. Asset type: {asset.AssetTypeId}" }.OperationSucceeded(), value);
@@ -290,7 +293,7 @@ namespace HD.Station.WebComponents.Upload
                 var uploadTypeId = asset.UploadTypeId;
                 if (uploadTypeId == Guid.Empty)
                 {
-                    var uploadType = await UploadTypeProvider.FindUploadTypeByAssetTypeAsync(asset.ExternalId, asset.AssetTypeId);
+                    var uploadType = await _uploadTypeProvider.FindUploadTypeByAssetTypeAsync(asset.ExternalId, asset.AssetTypeId);
                     if (uploadType == null)
                     {
                         return (new OperationResult { Message = $"Asset imported but cannot update workflow. Upload type was not found or not ready to upload. Asset type: {asset.AssetTypeId}" }.OperationSucceeded(), value);

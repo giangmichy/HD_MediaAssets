@@ -1,4 +1,5 @@
 ﻿using HD.Station.MediaAssets;
+using HD.Station.Upload.Abstractions;
 using HD.Station.WebComponents.Upload;
 using HD.Workflow;
 using HD.Workflow.Extensions;
@@ -31,8 +32,10 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddScoped<IUploadDataProvider, UploadDataProvider>();
             services.AddScoped<IUploadNameGenerator, UploadNameGeneratorByAsset>();
             services.AddScoped<IUploadDirectoryGenerator, UploadDirectoryGeneratorByAsset>();
-            services.AddScoped<IUploadTypeProvider, UploadTypeProvider>();
+            
             services.AddScoped<UploadTypeProvider>();
+            services.TryAddScoped<IUploadTypeProvider>(sp => sp.GetRequiredService<UploadTypeProvider>());
+            services.AddScoped<IUploadTypeProvider<UploadType>>(sp => sp.GetRequiredService<UploadTypeProvider>());
 
             services.AddScoped<IAssetNameGenerator, AssetNameGenerator>();
             services.TryAddSingleton<MimeTypeService>();

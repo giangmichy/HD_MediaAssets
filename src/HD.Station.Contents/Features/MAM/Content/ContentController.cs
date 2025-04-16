@@ -1,42 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Security.Claims;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using HD.AspNetCore.Authorization;
 using HD.Station.Common.States;
 using HD.Station.ComponentModel;
-using HD.Station.Contents.Censorship;
 using HD.Station.Contents.Data;
-using HD.Station.Contents.Domain;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Features.MAM.Shared;
-using HD.Station.Contents.Integration;
-using HD.Station.Contents.Integration.Model;
-using HD.Station.Contents.Manager;
-using HD.Station.Contents.Manager.Managers;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.SqlServer;
-using HD.Station.Contents.SqlServer.Stores;
 using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
 using HD.Station.MediaAssets;
-using HD.Station.MediaAssets.Data;
 using HD.Station.MediaAssets.Models;
 using HD.Station.Metadata.V2;
 using HD.Station.Notification;
 using HD.Station.Security;
 using HD.Station.Security.Data;
-using HD.Station.WebComponents.Upload;
+using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
-using Kendo.Mvc;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
@@ -902,7 +884,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -911,7 +893,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
 
@@ -1121,7 +1103,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -1130,7 +1112,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 ViewBag.Info_TimeToGetUploadTypes = TimeHelper.ToHumanDuration(DateTimeOffset.Now - start);
@@ -3145,7 +3127,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -3154,7 +3136,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 ViewBag.Info_TimeToGetUploadTypes = TimeHelper.ToHumanDuration(DateTimeOffset.Now - start);
@@ -3718,7 +3700,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -3727,7 +3709,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
 
@@ -3884,7 +3866,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -3893,7 +3875,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
 
@@ -4048,7 +4030,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.UploadTypes = new List<UploadType>();
+                    viewModel.UploadTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
                 try
@@ -4057,7 +4039,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 catch (Exception ex)
                 {
-                    viewModel.IngestTypes = new List<UploadType>();
+                    viewModel.IngestTypes = new List<IUploadType>();
                     _logger.LogError($"[ContentController][GetIngestTypes] {ex.Message}");
                 }
 

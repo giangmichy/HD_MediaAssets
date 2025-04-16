@@ -1,5 +1,6 @@
 ﻿using HD.Station.MediaAssets;
 using HD.Station.Security;
+using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
 using HD.Workflow.Models;
@@ -11,7 +12,7 @@ using Newtonsoft.Json;
 
 namespace HD.Station.WebComponents.Upload
 {
-    public class UploadTypeProvider : IUploadTypeProvider
+    internal class UploadTypeProvider : IUploadTypeProvider<UploadType>
     {
         IWorkflowService WorkflowService;
         IWorkflowStore WorkflowStore { get; set; }
@@ -48,9 +49,9 @@ namespace HD.Station.WebComponents.Upload
         /// </summary>
         /// <param name="externalId"></param>
         /// <returns>List<UploadType></returns>
-        public Task<IEnumerable<UploadType>> GetUploadTypesAsync(Guid externalId)
+        public Task<IEnumerable<UploadType>> GetUploadTypesAsync(Guid externalId, params Guid[] providers)
         {
-            return GetUploadTypesByProviderAsync(externalId, _wfOptions.UploadActivityProviders.ToArray());
+            return GetUploadTypesByProviderAsync(externalId, providers.Length>0 ? providers : _wfOptions.UploadActivityProviders.ToArray());
         }
 
         bool AllowOverwrite(WorkflowActivityInstance activity)
@@ -324,5 +325,10 @@ namespace HD.Station.WebComponents.Upload
             _logger.LogDebug($"[GetUploadTypesByProvider] Total {TimeHelper.ToHumanDuration(DateTimeOffset.Now - start1)}");
             return rs.OrderBy(t => t.Options.GetOption<int?>("DisplayOrder") ?? 0);
         }
+
+        public Task<IEnumerable<UploadType>> GetIngestTypesByWorkflowAsync(Guid workflowId) => throw new NotImplementedException();
+        public Task<IEnumerable<UploadType>> GetUploadTypesByWorkflowAsync(Guid workflowId, params Guid[] providers) => throw new NotImplementedException();
+        public Task<IEnumerable<Station.Upload.Models.UploadEndpoint>> GetEndpointsAsync(Station.Upload.Models.UploadInitAsset request) => throw new NotImplementedException();
+        public Task<Station.Upload.Models.UploadOptions> GetUploadOptionsAsync(Station.Upload.Models.UploadInitAsset request) => throw new NotImplementedException();
     }
 }
