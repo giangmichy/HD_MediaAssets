@@ -18,11 +18,13 @@ namespace HD.Station.Security
     public class ProgrammeClaimsManager : GroupResourceClaimsManager<Users, Roles, Groups>,
         IResourceClaimsManager<Users>, IResourceClaimsManager<Groups>
     {
-        private IActivityStore _activityStore;
-        private ISecurityGroupStore<Groups, Users, Roles> _groupStore;
-        private IProgrammeStore _programmeStore;
+        private readonly IActivityStore _activityStore;
+        private readonly ISecurityGroupStore<Groups, Users, Roles> _groupStore;
+        private readonly IProgrammeStore _programmeStore;
 
-        private ICurrentUserAccessor<Users> _currentUserAccessor;
+        private readonly IProgramChannelStore _programChannelStore;
+
+        private readonly ICurrentUserAccessor<Users> _currentUserAccessor;
 
         private IUserStore _userStore;
         private IStringLocalizer _localizer;
@@ -36,6 +38,7 @@ namespace HD.Station.Security
             ICurrentUserAccessor<Users> currentUserAccessor,
             ISecurityGroupStore<Groups, Users, Roles> groupStore,
             IUserStore userStore,
+            IProgramChannelStore programChannelStore,
             IStringLocalizer<ProgrammeClaimsManager> localizer,
             IResourceAssignmentOperationFactory operationFactory,
             ILogger<ProgrammeClaimsManager> logger
@@ -44,6 +47,7 @@ namespace HD.Station.Security
             _activityStore = activityStore;
             _programmeStore = programmeStore;
             _groupStore = groupStore;
+            _programChannelStore = programChannelStore;
             _currentUserAccessor = currentUserAccessor;
             _userStore = userStore;
             _localizer = localizer;
@@ -184,19 +188,50 @@ namespace HD.Station.Security
                 Expanded = true
             };
 
+            var programIds = programmes.Select(p => p.Id).ToList();
+            var programChannelsQuery = _programChannelStore.Query().Where(p => programIds.Contains(p.ProgrammeId) && !p.Channel.Disabled)
+                .Select(p => new { p.ProgrammeId, ChannelName = p.Channel.Name });
+            var programChannels = await _programChannelStore.GetResultAsync(programChannelsQuery);
 
-            data.Childs = programmes.Select(p =>
-            {
-                var inherited = targetGroupsAssignedIds.Contains(p.Id);
-                return new ResourceClaimViewModel
+            var grouppedChannels = programChannels.DistinctBy(p => p.ProgrammeId)
+                .GroupBy(p => p.ChannelName);
+
+            if (grouppedChannels.Count() > 1) {
+
+                data.Childs = grouppedChannels.Select(g => new ResourceClaimViewModel
                 {
-                    Label = p.Name,
-                    Value = p.Id.ToString(),
-                    Description = (p.Description ?? p.Name) + " - " + p.Code + (inherited ? $" - {_localizer["inherited"]}" : ""),
-                    Allowed = targetAssingedIds.Contains(p.Id) || inherited,
-                    AllowInherited = inherited
-                };
-            });
+                    Label = g.Key,
+                    Description = g.Key,
+                    Childs = programmes.Where(p => g.Any(pc => pc.ProgrammeId == p.Id)).Select(p =>
+                    {
+                        var inherited = targetGroupsAssignedIds.Contains(p.Id);
+                        return new ResourceClaimViewModel
+                        {
+                            Label = p.Name,
+                            Value = p.Id.ToString(),
+                            Description = (p.Description ?? p.Name) + " - " + p.Code + (inherited ? $" - {_localizer["inherited"]}" : ""),
+                            Allowed = targetAssingedIds.Contains(p.Id) || inherited,
+                            AllowInherited = inherited
+                        };
+                    })
+                });
+            }
+            else
+            {
+                data.Label = grouppedChannels.FirstOrDefault()?.Key ?? "/";
+                data.Childs = programmes.Select(p =>
+                {
+                    var inherited = targetGroupsAssignedIds.Contains(p.Id);
+                    return new ResourceClaimViewModel
+                    {
+                        Label = p.Name,
+                        Value = p.Id.ToString(),
+                        Description = (p.Description ?? p.Name) + " - " + p.Code + (inherited ? $" - {_localizer["inherited"]}" : ""),
+                        Allowed = targetAssingedIds.Contains(p.Id) || inherited,
+                        AllowInherited = inherited
+                    };
+                });
+            }
 
             return new ResourceClaimsResult
             {
@@ -421,14 +456,44 @@ namespace HD.Station.Security
                 Expanded = true
             };
 
+            var programIds = programmes.Select(p => p.Id).ToList();
 
-            data.Childs = programmes.Select(p => new ResourceClaimViewModel
+            var programChannelsQuery = _programChannelStore.Query().Where(p => programIds.Contains(p.ProgrammeId) && !p.Channel.Disabled)
+                .Select(p => new { p.ProgrammeId, ChannelName = p.Channel.Name });
+            var programChannels = await _programChannelStore.GetResultAsync(programChannelsQuery);
+
+            var grouppedChannels = programChannels.DistinctBy(p => p.ProgrammeId)
+                .GroupBy(p => p.ChannelName);
+
+            if (grouppedChannels.Count() > 1)
             {
-                Label = p.Name,
-                Value = p.Id.ToString(),
-                Description = (p.Description ?? p.Name) + " - " + p.Code,
-                Allowed = targetAssingedIds.Contains(p.Id)
-            });
+                data.Childs = grouppedChannels.Select(g => new ResourceClaimViewModel
+                {
+                    Label = g.Key,
+                    Description = g.Key,
+                    Childs = programmes.Where(p => g.Any(pc => pc.ProgrammeId == p.Id)).Select(p =>
+                    {
+                        return new ResourceClaimViewModel
+                        {
+                            Label = p.Name,
+                            Value = p.Id.ToString(),
+                            Description = (p.Description ?? p.Name) + " - " + p.Code,
+                            Allowed = targetAssingedIds.Contains(p.Id)
+                        };
+                    })
+                });
+            }
+            else
+            {
+                data.Label = grouppedChannels.FirstOrDefault()?.Key ?? "/";
+                data.Childs = programmes.Select(p => new ResourceClaimViewModel
+                {
+                    Label = p.Name,
+                    Value = p.Id.ToString(),
+                    Description = (p.Description ?? p.Name) + " - " + p.Code,
+                    Allowed = targetAssingedIds.Contains(p.Id)
+                });
+            }
 
             return new ResourceClaimsResult
             {

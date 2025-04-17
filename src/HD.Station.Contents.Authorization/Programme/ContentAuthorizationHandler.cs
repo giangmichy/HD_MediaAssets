@@ -1,18 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using HD.Workflow;
-using System.Threading.Tasks;
-using System.Linq;
+﻿using Microsoft.AspNetCore.Authorization.Infrastructure;
 using System.Security.Claims;
 using HD.Station.Contents.Data;
 using Microsoft.Extensions.Logging;
 using HD.Station.Contents;
-using HD.Station.Contents.Stores;
-using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using HD.Station.Contents.Authorization;
 

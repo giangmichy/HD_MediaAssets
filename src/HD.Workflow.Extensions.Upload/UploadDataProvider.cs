@@ -2,7 +2,6 @@
 using HD.Station.Contents;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
-using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
 using HD.Workflow.Extensions.Upload;
