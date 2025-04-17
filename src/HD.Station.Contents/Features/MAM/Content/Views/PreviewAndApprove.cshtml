@@ -45,6 +45,18 @@
     .player-flex .flex:not(:first-child) {
         margin-top: 10px;
     }
+
+    #sensitiveBadge {
+        display: none;
+        padding: 0.25em 0.4em;
+        font-size: 75%;
+        font-weight: 700;
+        color: #fff;
+        background-color: #dc3545;
+        border-radius: 3.25rem;
+        margin-left: 5px;
+    }
+
 </style>
 @if (mode == "NoneModal")
 {
@@ -114,7 +126,7 @@
                                                 <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
                                                     <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
                                                         <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                        <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
                                                     </ul>
                                                     <div class="tab-content" style="height: calc(100% - 40px);">
                                                         <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
@@ -235,7 +247,7 @@ else
                                                             <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
                                                                 <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
                                                                     <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
                                                                 </ul>
                                                                 <div class="tab-content" style="height: calc(100% - 40px);">
                                                                     <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
@@ -1564,6 +1576,10 @@ else
                 success: function (result) {
                     if (result.Succeeded) {
                         scenes = result.Data;
+                        if(scenes.length > 0) {
+                            // hiển thị số lượng scenes ở tab
+                            $("#sceneCount").text(scenes.length);
+                        }
                     } else {
                         scenes.length = 0;
                         console.log(result);
@@ -2026,12 +2042,22 @@ else
                         }
                     }
                 })
+                const sensitiveBadge = $('#sensitiveBadge');
+        if (sensitiveObject.length > 0) {
+            sensitiveBadge.text(sensitiveObject.length); 
+            
+            sensitiveBadge.show(); 
+        } else {
+            sensitiveBadge.text(0);
+            sensitiveBadge.hide();
+        }
 
                 if (sensitiveObject.length > 0) {
                     if ($("#sensitive-items").data("kendoListView")) {
                         $("#sensitive-items").html("");
                         $("#sensitive-items").data("kendoListView").destroy();
                     }
+
                     $("#sensitive-items").kendoListView({
                         dataSource: sensitiveObject,
                         selectable: true,
