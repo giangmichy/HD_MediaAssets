@@ -46,7 +46,7 @@
         margin-top: 10px;
     }
 
-    #sensitiveBadge {
+    #sensitiveBadge, #commentBadge {
         display: none;
         padding: 0.25em 0.4em;
         font-size: 75%;
@@ -125,7 +125,7 @@
                                             <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
                                                 <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
                                                     <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                        <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"] <span id="commentBadge" class="badge"></span></a></li>
                                     <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
                                                     </ul>
                                                     <div class="tab-content" style="height: calc(100% - 40px);">
@@ -246,7 +246,7 @@ else
                                                         <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
                                                             <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
                                                                 <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]  <span id="commentBadge" class="badge"></span></a></li>
                                                 <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
                                                                 </ul>
                                                                 <div class="tab-content" style="height: calc(100% - 40px);">
@@ -1576,9 +1576,14 @@ else
                 success: function (result) {
                     if (result.Succeeded) {
                         scenes = result.Data;
-                        if(scenes.length > 0) {
-                            // hiển thị số lượng scenes ở tab
-                            $("#sceneCount").text(scenes.length);
+                       const commentBadge = $('#commentBadge');
+                        if (scenes.length > 0) {
+                            commentBadge.text(scenes.length);
+
+                            commentBadge.show();
+                        } else {
+                            commentBadge.text(0);
+                            commentBadge.hide();
                         }
                     } else {
                         scenes.length = 0;
