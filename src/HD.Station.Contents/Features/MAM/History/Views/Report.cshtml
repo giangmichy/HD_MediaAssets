@@ -126,11 +126,11 @@
     flex-wrap: wrap;
     justify-content: center;">
                         <button id="search-btn" type="button" class="btn btn-primary-outline "><span class="icon icon-search"></span> @Localizer["Search"]</button>
-                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new {area="Reports", id = Guid.NewGuid(), templateId = templateId, useExcelTemplate = true,dataFilter = JsonConvert.SerializeObject(dataFilter)})">
+                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new {area="Reports", id = Guid.NewGuid(), fileName = fileName, templateId = templateId, useExcelTemplate = true,dataFilter = JsonConvert.SerializeObject(dataFilter)})">
                             <span class="icon icon-eye"></span>@Localizer["Preview"]
                             </a>
 
-                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("ExportWithIds", new { controller = "ReportApi", area = "Reports", templateId = templateId ,dataFilter = JsonConvert.SerializeObject(dataFilter) })">
+                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("Export", new { controller = "ReportApi", area = "Reports", templateId = templateId ,dataFilter = JsonConvert.SerializeObject(dataFilter) })" download="@string.Format($"{fileName.Trim()}.xlsx")">
                                 <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
                         </a>
                        
