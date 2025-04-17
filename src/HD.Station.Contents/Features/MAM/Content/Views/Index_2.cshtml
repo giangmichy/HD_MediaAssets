@@ -50,8 +50,8 @@
     var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
     var AdvToolUrl = _contentOptionsSnapshot.Value.ContentUIOptions.AdvtoolBaseUrl ?? "~";
     var theme = Theme.Name ?? "toolkit-inverse";
-    var authorWorkflowChange = await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
-    var authorImportExcel = await AuthorizationService.AuthorizeAsync("ImportVOD", "Content", "MAM");
+    var authorWorkflowChange = _contentOptionsSnapshot.Value.AllowChangeWorkflow && await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
+    var authorImportExcel = _contentOptionsSnapshot.Value.AllowImportExcel && await AuthorizationService.AuthorizeAsync("ImportVOD", "Content", "MAM");
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">

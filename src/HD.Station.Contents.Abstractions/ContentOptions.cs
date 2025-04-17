@@ -32,6 +32,8 @@ namespace HD.Station.Contents
         public string DefaultMaterialStatus { get; set; } = "Request";
         public string CodeGeneratorSqlFunction { get; set; } = "FN_GenerateContentCodeByProgramme_v2";
         public bool AllowExportContentToExcel { get; set; }
+        public bool AllowChangeWorkflow { get; set; }
+        public bool AllowImportExcel { get; set; }
         public bool MetadataProfileSupport { get; set; }
         public bool EnabledDefaultFilterByCensorshipPermission { get; set; }
         public Guid[] ProductionAcceptActivityIds { get; set; } = new Guid[] { };
