@@ -610,7 +610,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                             || EF.Functions.Like(c.Description, filterText)
                             || EF.Functions.Like(c.Code, filterText)
                             || EF.Functions.Like(c.CreatedUser, filterText)
-                            || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
+                            //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI") , filterText)
                         select c;
             }
             else
@@ -621,7 +621,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                 || EF.Functions.Like(c.Description, filterText)
                 || EF.Functions.Like(c.Code, filterText)
                 || EF.Functions.Like(c.CreatedUser, filterText)
-                || EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
+                //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
                 );
             }
             if (!string.IsNullOrEmpty(materialStatus))
