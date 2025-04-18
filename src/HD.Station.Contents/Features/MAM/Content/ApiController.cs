@@ -329,7 +329,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [AllowAnonymous]
         [AllowKnownService]
-        public async Task<IActionResult> CreateContentAsync(ContentCreateViewModel content)
+        public async Task<IActionResult> CreateContentAsync([FromBody]ContentCreateViewModel content)
         {
             if (ModelState.IsValid)
             {
