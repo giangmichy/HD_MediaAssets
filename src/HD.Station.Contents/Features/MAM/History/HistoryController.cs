@@ -451,12 +451,14 @@ namespace HD.Station.Contents.Features.MAM.History
             }
         }
 
-        [HttpGet]
+        [HttpPost]
         [Permission(nameof(IndexAsync))]
-        public async Task<IEnumerable<DropdownlistOption>> GetProgrammesDropdownAsync()
+        public async Task<IEnumerable<DropdownlistOption>> GetProgrammesDropdownAsync(List<Guid>? channelIds)
         {
-            var data = (await _programmeManager.QueryAsync())
+            
+            var data = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeChannels)
                 .Where(a => !a.Disabled)
+                .Where(a => channelIds == null || channelIds.Count == 0 || a.ProgrammeChannels.Any(b => channelIds.Contains(b.ChannelId)))
             .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
             .ToList();
             return data;

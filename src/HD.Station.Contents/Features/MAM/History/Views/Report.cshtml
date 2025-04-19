@@ -24,7 +24,7 @@
             </div>
          
                 <div class="panel-body">
-                <div class="fieldset-container">
+                <div class="">
                     <div class="form-group col-md-4 col-sm-6">
                         <div class="col-lg-4 col-md-4 col-sm-3">
 
@@ -120,7 +120,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-center" style="margin-top: 10px">
+                <div class="col-md-12" style="margin-top: 10px">
                     <div class="btn-group p-l p-r" style="display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -165,6 +165,13 @@
         color: black;
     }
 
+    .form-control.k-multiselect{
+        /* display: contents; */
+    }
+
+    .k-floatwrap:after{
+        display: contents !important;
+    }
     @@media (min-width: 992px) {
         #advanced-search-partial {
             font-size: 11px;
@@ -185,6 +192,46 @@
 </style>
 <script>
       var dataFilter = {};
+          function getSelectedChannelTexts() {
+        // Lấy MultiSelect instance
+        var multiSelect = $('#ChannelIds').data("kendoMultiSelect");
+
+        // Lấy danh sách các Id đã chọn
+        var selectedIds = multiSelect.value();
+
+        // Lấy toàn bộ dữ liệu từ dataSource
+        var allData = multiSelect.dataSource.view();
+
+        // Lọc các mục khớp với danh sách Id đã chọn
+        var selectedTexts = allData
+            .filter(item => selectedIds.includes(item.Id)) // Lọc theo Id
+            .map(item => item.Name); // Lấy text (Name)
+
+        // Hiển thị text đã chọn
+        console.log("Selected Channel Texts:", selectedTexts);
+
+        return selectedTexts;
+    }
+        function getSelectedProgrammeTexts() {
+        // Lấy MultiSelect instance
+        var multiSelect = $('#ProgrammeIds').data("kendoMultiSelect");
+
+        // Lấy danh sách các Id đã chọn
+        var selectedIds = multiSelect.value();
+
+        // Lấy toàn bộ dữ liệu từ dataSource
+        var allData = multiSelect.dataSource.view();
+
+        // Lọc các mục khớp với danh sách Id đã chọn
+        var selectedTexts = allData
+            .filter(item => selectedIds.includes(item.Id)) // Lọc theo Id
+            .map(item => item.Name); // Lấy text (Name)
+
+        // Hiển thị text đã chọn
+        console.log("Selected programme Texts:", selectedTexts);
+
+        return selectedTexts;
+    }
     var updateExcelButtons = function () {
         dataFilter = {
             UserLogFilter: JSON.stringify({
@@ -200,7 +247,7 @@
           }
         console.log(dataFilter);
       var id = '@templateId';
-            let reportname = '@Html.Raw(fileName)';
+            let reportname = '@Html.Raw(fileName)' + ' - ' + getSelectedChannelTexts().join("_ ") + ' - ' + getSelectedProgrammeTexts().join("_ ");
             let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
                                                                                                                .Replace("_ID", "${id}")
                                                                                                                 .Replace("_FILENAME", "${reportname}")
@@ -208,13 +255,11 @@
             $('#preview-btn').attr('href', urlPreview);
         
 
-
-       
             let urlExport = `@Html.Raw(Url.Action("Export", "ReportApi", new { area = "Reports", id = Guid.NewGuid(), templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
                                                                                                                 .Replace("_ID", "${id}")
                                                                                                                 .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
             $('#export-btn').attr('href', urlExport);
-            $('#export-btn').attr('download', '@Html.Raw(fileName)' + ".xlsx");
+            $('#export-btn').attr('download', reportname + ".xlsx");
 
 
        
@@ -240,6 +285,8 @@
             change: function (e) {
               updateExcelButtons();
             },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
             autoClose: false,
         });
         $("#ChannelIds").kendoMultiSelect({
@@ -257,9 +304,31 @@
                 },
                 //group: { field: "Group" }
             },
-              change: function (e) {
+             change: function (e) {
+                   // Lấy danh sách các Channel đã chọn
+                var selectedChannelIds = this.value();
+
+                // Gọi API để lấy danh sách Programme theo Channel
+                $.ajax({
+                    url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))", // API để lấy Programme
+                    type: "POST",
+                    data: { channelIds: selectedChannelIds }, // Gửi danh sách ChannelIds
+                    success: function (data) {
+                        // Cập nhật lại dữ liệu cho MultiSelect ProgrammeIds
+                        var programmeMultiSelect = $("#ProgrammeIds").data("kendoMultiSelect");
+                        programmeMultiSelect.setDataSource(new kendo.data.DataSource({
+                            data: data // Dữ liệu trả về từ API
+                        }));
+                        programmeMultiSelect.refresh();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error loading programmes:", error);
+                    }
+                });
               updateExcelButtons();
             },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
             autoClose: false,
         });
         $("#ProgrammeIds").kendoMultiSelect({
@@ -271,6 +340,7 @@
                 transport: {
                     read: {
                         dataType: "json",
+                        type: "POST",
                         url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))"
                     },
 
