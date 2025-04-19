@@ -193,45 +193,20 @@
 <script>
       var dataFilter = {};
           function getSelectedChannelTexts() {
-        // Lấy MultiSelect instance
         var multiSelect = $('#ChannelIds').data("kendoMultiSelect");
 
-        // Lấy danh sách các Id đã chọn
         var selectedIds = multiSelect.value();
-
-        // Lấy toàn bộ dữ liệu từ dataSource
         var allData = multiSelect.dataSource.view();
 
-        // Lọc các mục khớp với danh sách Id đã chọn
         var selectedTexts = allData
-            .filter(item => selectedIds.includes(item.Id)) // Lọc theo Id
-            .map(item => item.Name); // Lấy text (Name)
+            .filter(item => selectedIds.includes(item.Id)) 
+            .map(item => item.Name); 
 
-        // Hiển thị text đã chọn
         console.log("Selected Channel Texts:", selectedTexts);
 
         return selectedTexts;
     }
-        function getSelectedProgrammeTexts() {
-        // Lấy MultiSelect instance
-        var multiSelect = $('#ProgrammeIds').data("kendoMultiSelect");
-
-        // Lấy danh sách các Id đã chọn
-        var selectedIds = multiSelect.value();
-
-        // Lấy toàn bộ dữ liệu từ dataSource
-        var allData = multiSelect.dataSource.view();
-
-        // Lọc các mục khớp với danh sách Id đã chọn
-        var selectedTexts = allData
-            .filter(item => selectedIds.includes(item.Id)) // Lọc theo Id
-            .map(item => item.Name); // Lấy text (Name)
-
-        // Hiển thị text đã chọn
-        console.log("Selected programme Texts:", selectedTexts);
-
-        return selectedTexts;
-    }
+       
     var updateExcelButtons = function () {
         dataFilter = {
             UserLogFilter: JSON.stringify({
@@ -247,7 +222,8 @@
           }
         console.log(dataFilter);
       var id = '@templateId';
-            let reportname = '@Html.Raw(fileName)' + ' - ' + getSelectedChannelTexts().join("_ ") + ' - ' + getSelectedProgrammeTexts().join("_ ");
+            let reportname = '@Html.Raw(fileName)' +"_"+ $('#Action option:selected').text() + '_' + getSelectedChannelTexts().join("-") + ' ' + $('#FromDate').val() + '_' + $('#ToDate').val();
+            console.log(reportname);
             let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
                                                                                                                .Replace("_ID", "${id}")
                                                                                                                 .Replace("_FILENAME", "${reportname}")
@@ -305,19 +281,16 @@
                 //group: { field: "Group" }
             },
              change: function (e) {
-                   // Lấy danh sách các Channel đã chọn
                 var selectedChannelIds = this.value();
 
-                // Gọi API để lấy danh sách Programme theo Channel
                 $.ajax({
-                    url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))", // API để lấy Programme
+                    url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))", 
                     type: "POST",
-                    data: { channelIds: selectedChannelIds }, // Gửi danh sách ChannelIds
+                    data: { channelIds: selectedChannelIds },
                     success: function (data) {
-                        // Cập nhật lại dữ liệu cho MultiSelect ProgrammeIds
                         var programmeMultiSelect = $("#ProgrammeIds").data("kendoMultiSelect");
                         programmeMultiSelect.setDataSource(new kendo.data.DataSource({
-                            data: data // Dữ liệu trả về từ API
+                            data: data
                         }));
                         programmeMultiSelect.refresh();
                     },
