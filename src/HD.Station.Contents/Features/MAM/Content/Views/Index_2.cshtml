@@ -2124,7 +2124,6 @@
             },
             gridBound: function (e) {
                 GridColumnHidding();
-                //GridColumnState();
                 markjs();
 				console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {
@@ -2159,6 +2158,14 @@
                 contentTypeId: @Html.Raw(Json.Serialize(ViewBag.ContentTypeId))
                 }
         });
+
+		$("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
+			console.log("content grid request end");
+			if (e.type === "read" && e.response) {
+				console.log(e.response.TimeTracing);
+			}
+		});
+
         if (@Json.Serialize(allowExportContentToExcel)) {
             require(['jquery', 'lib/content/jszip.min.js'], function ($, JSZip) {
                 window.JSZip = JSZip;

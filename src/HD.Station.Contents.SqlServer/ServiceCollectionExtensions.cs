@@ -11,13 +11,17 @@ using HD.Station.Contents.Censorship;
 using HD.Data;
 using System;
 using HD.Station.Contents.SqlServer.Store;
+using HD.Station.Contents.SqlServer;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace Microsoft.Extensions.DependencyInjection {
     public static class ServiceCollectionExtensions {
         public static IContentsFeatureBuilder UseSqlServer(this IContentsFeatureBuilder builder, IConfigurationRoot configs) {
             var connectionName = builder.Configuration.GetSection("SqlServer:ConnectionName").Get<string>();
             connectionName = connectionName ?? "MediaAssets";
-            builder.Services.AddDbContext<ContentsDbContext>(options => options.UseSqlServer(configs.GetConnectionString(connectionName)));
+            builder.Services.AddDbContext<ContentsDbContext>(options =>
+                options.UseSqlServer(configs.GetConnectionString(connectionName))
+                );
             
             builder.Services.AddScoped<IContentStore, ContentStore>();
             //builder.Services.AddScoped<IContentProvider, ContentStore>();

@@ -10,6 +10,7 @@ using HD.Station.Contents.SqlServer;
 using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
+using HD.Station.Kendo.Queryable.Extensions;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Models;
 using HD.Station.Metadata.V2;
@@ -19,6 +20,7 @@ using HD.Station.Security.Data;
 using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
+using Juice.Measurement;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
@@ -913,23 +915,26 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         }
 
-
-
         [HttpPost]
         [Permission("Index")]
         public async Task<IActionResult> GetAllAssetForGridAsync([DataSourceRequest] DataSourceRequest request,
             AdvanceFilterModel model,
             [FromServices] IMetadataProvider metadataProvider,
-            [FromServices] ContentsDbContext contentsDbContext
+            [FromServices] ContentsDbContext contentsDbContext,
+            [FromServices] ITimeTracker? timeTracker = default
             )
         {
             try
             {
+                using var _ = timeTracker?.BeginScope("GetAllAssetForGridAsync");
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
+
+                timeTracker?.Checkpoint("Update model field");
 
                 var contents = (await _contentManager.QueryAsync(model, null, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
 
+                timeTracker?.Checkpoint("Get contents query");
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
 
                 if (model.ProgrammeGroupId.HasValue)
@@ -939,6 +944,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     .Where(p => !model.ChannelId.HasValue || p.ProgrammeChannels.Any(pc => pc.ChannelId == model.ChannelId.Value));
                     var programmeIds = programmes.Select(a => a.Id);
                     contents = contents.Where(m => programmeIds.Contains(m.ProgrammeId));
+                    timeTracker?.Checkpoint("Get contents query filter by programme group");
                 }
 
 
@@ -982,8 +988,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     request.Filters.ExcludeMember("GroupName");
                 }
 
-                var dataSourceResult = await vm.ToDataSourceResultAsync(request);
+                using var _1 = timeTracker?.BeginScope("Get result");
+                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null);
+                timeTracker?.Checkpoint("Get DataSourceResult");
+                //var dataSourceResult = vm.ToDataSourceResult(request);
 
+                using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
                 {
                     try
@@ -1001,8 +1011,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
                         )).Select(a => a.ActiveAsset);
 
+                        timeTracker?.Checkpoint("Get active assets");
+
                         var contentSubjects = _contentSubjectStore.Query()
                             .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
+
+                        timeTracker?.Checkpoint("Get content subjects");
                         dataSourceResult.Data = data.Select(c =>
                         {
                             var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
@@ -1019,7 +1033,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                             return c;
                         });
-
+                        timeTracker?.Checkpoint("Mapping result");
 
                     }
                     catch (Exception ex)
@@ -1028,7 +1042,16 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         _logger.LogTrace(ex, "Get queried content's active assets failed");
                     }
                 }
-                return Json(dataSourceResult);
+                _2?.Dispose();
+                _1?.Dispose();
+                _?.Dispose();
+                return Json(new TracingDataSourceResult
+                {
+                    Data = dataSourceResult.Data,
+                    Total = dataSourceResult.Total,
+                    Errors = dataSourceResult.Errors,
+                    TimeTracing = timeTracker?.ToString()
+                });
             }
             catch (Exception ex)
             {
@@ -1800,8 +1823,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             var exist = (await _contentManager.QueryAsync())
                     .FirstOrDefault(
-                        a => (_checkOption.Equals("Programme")) 
-                            ? (a.ProgrammeId == programmeId && a.Name.Equals(name) && a.Status != MediaStatus.Removed) 
+                        a => (_checkOption.Equals("Programme"))
+                            ? (a.ProgrammeId == programmeId && a.Name.Equals(name) && a.Status != MediaStatus.Removed)
                             : (a.Name.Equals(name) && a.Status != MediaStatus.Removed)
                     );
             if ((exist != null && !contentId.HasValue) || (exist != null && contentId.HasValue && exist.Id != contentId))
@@ -2899,11 +2922,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<IActionResult> GetAllAssetForGrid_KplusAsync([DataSourceRequest] DataSourceRequest request,
             AdvanceFilterModel model,
             [FromServices] IMetadataProvider metadataProvider,
-            [FromServices] ContentsDbContext contentsDbContext
+            [FromServices] ContentsDbContext contentsDbContext,
+            [FromServices] ITimeTracker? timeTracker = default
             )
         {
             try
             {
+                using var _ = timeTracker?.BeginScope("GetAllAssetForGrid_KplusAsync");
                 var requestModel = new List<RequestFilterModel>();
                 if (request.Filters.Count > 0)
                 {
@@ -2929,9 +2954,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         }
                     }
                 }
+                timeTracker?.Checkpoint("Prepare filter");
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
+                timeTracker?.Checkpoint("Update model fields");
                 var contents = (await _contentManager.QueryAsync(model, requestModel, metadataProvider, FILTER_METADATA,
                                 contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+                timeTracker?.Checkpoint("Query contents");
                 if (model.ProgrammeGroupId.HasValue)
                 {
                     var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
@@ -2939,6 +2967,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     .Where(p => !model.ChannelId.HasValue || p.ProgrammeChannels.Any(pc => pc.ChannelId == model.ChannelId.Value));
                     var programmeIds = programmes.Select(a => a.Id);
                     contents = contents.Where(m => programmeIds.Contains(m.ProgrammeId));
+                    timeTracker?.Checkpoint("Filter by programme group");
                 }
                 var vm = from c in contents
                          join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
@@ -2969,12 +2998,15 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              ContentEpisode = c.Episode,
                              OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties,
-                             
-                            
+
+
                          };
 
-                var dataSourceResult = await vm.ToDataSourceResultAsync(request);
-
+                //var dataSourceResult = await vm.ToDataSourceResultAsync(request);
+                using var _1 = timeTracker?.BeginScope("Get result");
+                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null);
+                timeTracker?.Checkpoint("Get DataSourceResult");
+                using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
                 {
                     try
@@ -2990,10 +3022,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             && (a.AssetTypeId == assetTypeFinal || (Options.AssetTypes.Broadcast != null && Options.AssetTypes.Broadcast.Contains(a.AssetTypeId)))
                             && (a.ActiveAsset.Status == MediaStatus.Online || a.ActiveAsset.Status == MediaStatus.Offline)
                         )).Select(a => a.ActiveAsset);
-
+                        timeTracker?.Checkpoint("Get active assets");
 
                         var contentSubjects = _contentSubjectStore.Query()
                             .Where(cs => contentIds.Contains(cs.ContentId)).ToList();
+                        timeTracker?.Checkpoint("Get content subjects");
                         dataSourceResult.Data = data.Select(c =>
                         {
                             var asset = activeAssets.OrderByDescending(a => a.UploadedDate.Value).FirstOrDefault(a => a.ContentId == c.Id);
@@ -3012,10 +3045,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             {
                                 c.Properties.Add("IsFinalFileAvailable", asset != null);
                             }
-                            
-                           
 
-                            
+
+
+
                             if (c.OTT != null)
                             {
                                 foreach (var item in ObjectUtil.ObjectToDictionary(c.OTT, "OTT_"))
@@ -3050,6 +3083,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                             return c;
                         });
+                        timeTracker?.Checkpoint("Map data");
                     }
                     catch (Exception ex)
                     {
@@ -3057,7 +3091,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         _logger.LogTrace(ex, "Get queried content's active assets failed");
                     }
                 }
-                return Json(dataSourceResult);
+                _2?.Dispose();
+                _1?.Dispose();
+                _?.Dispose();
+
+                return Json(new TracingDataSourceResult
+                {
+                    Data = dataSourceResult.Data,
+                    Total = dataSourceResult.Total,
+                    Errors = dataSourceResult.Errors,
+                    TimeTracing = timeTracker?.ToString()
+                });
             }
             catch (Exception ex)
             {
@@ -4260,20 +4304,20 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     //errorMessage = "Content is already exsited";
                     //if (contentExist.Succeeded)
                     //{
-                        var (state, rs) = await _contentManager.CreateAsync(content);
-                        if (state.Succeeded)
+                    var (state, rs) = await _contentManager.CreateAsync(content);
+                    if (state.Succeeded)
+                    {
+                        var x = await _workflowService.WorkflowAttachAsync(rs.Id, diagramId);
+                        if (x != null)
                         {
-                            var x = await _workflowService.WorkflowAttachAsync(rs.Id, diagramId);
-                            if (x != null)
-                            {
-                                return Ok(rs);
-                            }
-                            errorMessage = "Content attach to workflow fail";
+                            return Ok(rs);
                         }
-                        else
-                        {
-                            errorMessage = state?.Message?.ToString() ?? "Unknown error";
-                        }
+                        errorMessage = "Content attach to workflow fail";
+                    }
+                    else
+                    {
+                        errorMessage = state?.Message?.ToString() ?? "Unknown error";
+                    }
                     //}
                 }
                 else

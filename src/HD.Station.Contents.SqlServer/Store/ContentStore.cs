@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
-using System.Threading.Tasks;
 using Dapper;
 using HD;
 using HD.Data;
@@ -21,20 +16,14 @@ using HD.Workflow;
 using HD.Workflow.Data;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HD.Station.Security.Data;
-using System.Security.Claims;
 using HD.Station.Audit.Stores;
-using HD.Station.Audit;
 using Juice.Audit.Domain.DataAuditAggregate;
 using Juice.Audit;
-using Juice.EF;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.Text.RegularExpressions;
@@ -616,6 +605,7 @@ namespace HD.Station.Contents.SqlServer.Stores
             else
             {
                 var filterText = (!notFilter) ? $"%{Regex.Replace(filterModel.SearchText, @"\W+", "%")}%" : null;
+
                 query = DbContext.Set<Content>().Include(a => a.Episode).Where(c => notFilter
                 || EF.Functions.Like(c.Name, filterText)
                 || EF.Functions.Like(c.Description, filterText)

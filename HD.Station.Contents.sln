@@ -39,6 +39,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HD.Station.Contents.Integra
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HD.Station.Contents.Reports", "src\HD.Station.Contents.Reports\HD.Station.Contents.Reports.csproj", "{C3775BDE-1568-430E-8B56-AEB3E97839AE}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{12B8561F-7CF5-4405-96EF-26FE426C56FB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HD.Station.Contents.Test", "test\HD.Station.Contents.Test\HD.Station.Contents.Test.csproj", "{D847A034-7121-43B2-BD3A-83B51FF912C4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -92,6 +96,10 @@ Global
 		{C3775BDE-1568-430E-8B56-AEB3E97839AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C3775BDE-1568-430E-8B56-AEB3E97839AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C3775BDE-1568-430E-8B56-AEB3E97839AE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D847A034-7121-43B2-BD3A-83B51FF912C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D847A034-7121-43B2-BD3A-83B51FF912C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D847A034-7121-43B2-BD3A-83B51FF912C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D847A034-7121-43B2-BD3A-83B51FF912C4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -109,6 +117,7 @@ Global
 		{2BC8F239-E0F7-4882-96B8-1E4450738127} = {A676F430-39BE-4968-A293-A2238631FF4E}
 		{3F3A62F1-1857-43B8-AF57-9C1B2239306F} = {A676F430-39BE-4968-A293-A2238631FF4E}
 		{C3775BDE-1568-430E-8B56-AEB3E97839AE} = {A676F430-39BE-4968-A293-A2238631FF4E}
+		{D847A034-7121-43B2-BD3A-83B51FF912C4} = {12B8561F-7CF5-4405-96EF-26FE426C56FB}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {978C168D-54F6-4B6B-84CB-1C5B4585FC68}

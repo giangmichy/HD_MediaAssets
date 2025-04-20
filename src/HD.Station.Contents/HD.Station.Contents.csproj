@@ -21,7 +21,7 @@
     <PackageReference Include="HD.Station.Upload.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Common.States.Abstractions" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Station.Audit.Abstractions" Version="$(STATION_REF_VERSION)" />
-  
+    <PackageReference Include="Juice.Measurement" Version="7.0.3" />
   </ItemGroup>
 
   <ItemGroup>

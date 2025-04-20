@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 //using HD.Station.Upload.Services;
 using HD.Station.Contents.Integration;
+using Juice.Measurement;
 
 namespace HD.Station.Contents
 {
@@ -20,6 +21,11 @@ namespace HD.Station.Contents
                 .AddViewServices()
                 .AddWorkflowCensorshipProviderNew()
                 .UseSqlServer(configuration);
+
+            if(!services.Any(x => x.ServiceType == typeof(ITimeTracker)))
+            {
+                services.AddExecutionTimeMeasurement();
+            }
         }
 
         public override void Configure(IApplicationBuilder app, IEndpointRouteBuilder routes, IWebHostEnvironment env)
