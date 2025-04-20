@@ -3021,6 +3021,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     try
                     {
+                        var programmeIds = data.Select(c => c.ProgrammeId).Distinct().ToList();
+                        var channels = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeChannels).ThenInclude(a => a.Channel).Where(a => programmeIds != null && programmeIds.Contains(a.Id))
+                            .Where(a => a.ProgrammeChannels != null)
+                            .ToDictionary(a => a.Id, a => a.ProgrammeChannels.FirstOrDefault().Channel.Name);
                         var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;
                         if (assetTypeFinal == Guid.Empty)
                         {
@@ -3090,6 +3094,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                     }
                                 }
                             }
+                            c.ChannelName = channels.ContainsKey(c.ProgrammeId) ? channels[c.ProgrammeId] : "";
 
                             return c;
                         });
