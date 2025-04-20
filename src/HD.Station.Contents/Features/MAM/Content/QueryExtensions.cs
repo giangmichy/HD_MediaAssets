@@ -354,7 +354,6 @@ namespace HD.Station.Kendo.Queryable.Extensions
                       new[] {
                         typeof(DbFunctions),
                         typeof(string),
-                        typeof(string),
                         typeof(string)
                       }
                     )!;
@@ -369,8 +368,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
                         arguments: new Expression[]{
                             efFunctions,
                             member,
-                            pattern,
-                            escapeChar
+                            pattern
                         }
                     );
             }
