@@ -220,8 +220,11 @@ namespace HD.Station.Kendo.Queryable.Extensions
 
             if (!request.IncludeSubGroupCount)
             {
-                var resultQuery = queryable.Where(c => idQueryable.Contains(EF.Property<Guid>(c, "Id")));
-
+                IQueryable resultQuery = queryable.Where(c => idQueryable.Contains(EF.Property<Guid>(c, "Id")));
+                if (sort.Any())
+                {
+                    resultQuery = resultQuery.Sort(sort);
+                }
                 dataSourceResult.Data = resultQuery.Execute(selector);
                 if (logger?.IsEnabled(LogLevel.Debug) ?? false)
                 {

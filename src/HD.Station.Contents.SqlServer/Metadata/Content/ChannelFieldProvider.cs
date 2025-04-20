@@ -1,46 +1,66 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using HD.Station.Metadata.V2;
+﻿using HD.Station.Metadata.V2;
 using HD.Station.Contents.Data;
 using HD.Station.ComponentModel;
-using HD.Station.Metadata;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+using HD.Data;
 
 namespace HD.Station.Contents.Metadata
 {
     public class ChannelFieldProvider : FieldProvider<Content>
     {
-        private IChannelManager _channelManager;
+        private ContentsDbContext _dbContext;
         private IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot;
         private ContentOptions Options => _contentOptionsSnapshot.Value;
+        private IStringLocalizer _localizer;
 
-        public ChannelFieldProvider(IChannelManager channelManager, IOptionsSnapshot<ContentOptions> contentOptionsSnapshot)
+        public ChannelFieldProvider(ContentsDbContext contentsDbContext,
+            IStringLocalizer<ChannelFieldProvider> localizer,
+            IOptionsSnapshot<ContentOptions> contentOptionsSnapshot)
         {
-            _channelManager = channelManager;
+            _dbContext = contentsDbContext;
             _contentOptionsSnapshot = contentOptionsSnapshot;
+            _localizer = localizer;
         }
         public override string ReferencedFieldName => "Content.ChannelId";
 
-        public override bool HasCustomValue => false;
+        public override bool HasCustomValue => true;
 
         public override bool HasValueOptions => true;
 
-        public override Task<StringValues> GetValueAsync(ClaimsPrincipal user, Content model, string culture) => throw new NotImplementedException();
-        public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, Content model, string culture, FormMode mode) {
+        public override async Task<StringValues> GetValueAsync(ClaimsPrincipal user, Content model, string culture)
+        {
+            if (model != null)
+            {
+                var channelId = model["ChannelId"]?.ToString();
+                if (channelId != null)
+                {
+                    return new StringValues(channelId);
+                }
+                var channels = await _dbContext.ProgrammeChannels.
+                    Where(c => c.ProgrammeId == model.ProgrammeId)
+                    .Select(c => c.ChannelId.ToString())
+                    .ToArrayAsync();
+                return new StringValues(channels);
+            }
+            return default;
+        }
+        public override async Task<IEnumerable<ValueOption>> GetValueOptionsAsync(ClaimsPrincipal user, Content model, string culture, FormMode mode)
+        {
             var operation = mode == FormMode.Create ? ContentOperations.Create
                 : mode == FormMode.Edit ? ContentOperations.Update
                 : ContentOperations.Read;
-            var channelSelectItems = new List<ValueOption>();
-            var channels = await _channelManager.GetAllAsync().Result.OrderBy(c => c.Name).ToListAsync();
+            var channelSelectItems = new List<ValueOption>()
+            {
+                new ValueOption { Value = "", Text = _localizer["Select a channel"] }
+            };
+            var channels = await _dbContext.Channels.OrderBy(c => c.Name).ToListAsync();
             var channelName = Options.ContentUIOptions.KplusChannelDefault;
             var defaultChannel = channels.Where(c => c.Name == channelName).FirstOrDefault();
-            if(defaultChannel != null)
+            if (defaultChannel != null)
             {
                 channels.Remove(defaultChannel);
                 channels.Insert(0, defaultChannel);
@@ -51,6 +71,21 @@ namespace HD.Station.Contents.Metadata
             }
             return channelSelectItems;
         }
-        public override Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode) => throw new NotImplementedException();
+        public override Task SetValueAsync(ClaimsPrincipal user, Content model, StringValues value, string culture, FormMode mode)
+        {
+            if (model != null)
+            {
+                var channelId = value.ToString();
+                if (!string.IsNullOrEmpty(channelId))
+                {
+                    model["ChannelId"] = channelId;
+                }
+                else
+                {
+                    model["ChannelId"] = null;
+                }
+            }
+            return Task.CompletedTask;
+        }
     }
 }
