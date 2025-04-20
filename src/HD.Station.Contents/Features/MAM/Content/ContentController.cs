@@ -1063,7 +1063,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var programmeIds = data.Select(c => c.ProgrammeId).Distinct().ToList();
                     var channels = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeChannels).ThenInclude(a => a.Channel).Where(a => programmeIds != null && programmeIds.Contains(a.Id))
                         .Where(a => a.ProgrammeChannels != null)
-                        .ToDictionary(a => a.Id, a => a.ProgrammeChannels.FirstOrDefault().Channel.Name);
+                        .ToDictionary(a => a.Id, a => a.ProgrammeChannels.FirstOrDefault()?.Channel?.Name);
                     try
                     {
                         var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;

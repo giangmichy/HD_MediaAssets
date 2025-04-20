@@ -1666,6 +1666,7 @@
                     style: "text-align: center"
                 },
                 filterable: false,
+                 hidden: true,
                 order: 10,
             },
             {
@@ -1841,7 +1842,7 @@
                                     style: "text-align: center"
                                 },
                                 attributes: {
-                                    style: "text-align: center;padding: 0px !important"
+                                    style: item.Style || "text-align: center;padding: 0px !important"
                                 },
                                 locked: item.Locked,
                                 order: !!item.Order ? item.Order : 100,
