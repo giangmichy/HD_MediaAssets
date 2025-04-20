@@ -936,7 +936,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 timeTracker?.Checkpoint("Get contents query");
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
-
+                
                 if (model.ProgrammeGroupId.HasValue)
                 {
                     var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
@@ -951,7 +951,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var vm = from c in contents
                              //join ce in episodes on c.Id equals ce.Id into temp
                              //from e in temp.DefaultIfEmpty()
-                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                         join cp in (await _programmeManager.QueryAsync()) on c.ProgrammeId equals cp.Id into cpjoin
                          from p in cpjoin.DefaultIfEmpty()
                          select new ContentVM
                          {
@@ -993,9 +993,16 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 timeTracker?.Checkpoint("Get DataSourceResult");
                 //var dataSourceResult = vm.ToDataSourceResult(request);
 
+                //get channels
+
+
                 using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
                 {
+                    var programmeIds = data.Select(c => c.ProgrammeId).Distinct().ToList();
+                    var channels = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeChannels).ThenInclude(a => a.Channel).Where(a => programmeIds != null && programmeIds.Contains(a.Id))
+                        .Where(a => a.ProgrammeChannels != null)
+                        .ToDictionary(a => a.Id, a => a.ProgrammeChannels.FirstOrDefault().Channel.Name);
                     try
                     {
                         var assetTypeFinal = Options?.AssetTypes?.Final ?? Guid.Empty;
@@ -1030,6 +1037,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                     c.Properties.Add(item.Key, item.Value);
                                 }
                             }
+
+                            //set channel name
+                            c.ChannelName = channels.ContainsKey(c.ProgrammeId) ? channels[c.ProgrammeId] : "";
 
                             return c;
                         });
