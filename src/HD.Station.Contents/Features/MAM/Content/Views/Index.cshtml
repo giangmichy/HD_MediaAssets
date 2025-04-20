@@ -53,6 +53,7 @@
     version = new Regex(@"[^a-zA-Z0-9.-]").Replace(version, "");
     var theme = Theme.Name ?? "toolkit-inverse";
     var AdvToolUrl = _contentOptionsSnapshot.Value.ContentUIOptions.AdvtoolBaseUrl ?? "~";
+    var AdvToolEnabled = _contentOptionsSnapshot.Value.ContentUIOptions.IsAdvtoolEnabled;
 }
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
@@ -238,9 +239,12 @@
     <li data-action="restore" data-mode="multiple" class="list-group-item p-a-0 list-group-item-info">
         <span class="k-link icon icon-ccw p-l-0 p-r-0">@Localizer["Restore"]</span>
     </li>
-    <li data-action="advtool" data-mode="single" class="list-group-item p-a-0 list-group-item-info">
+    @if(AdvToolEnabled)  
+    {  
+      <li data-action="advtool" data-mode="single" class="list-group-item p-a-0 list-group-item-info">  
         <span class="k-link icon icon-video p-l-0 p-r-0"> @Localizer["AdInsert"]</span>
-    </li>
+      </li>  
+    }
     @if (ViewBag.DefaultDownloadAssetType != null && ViewBag.DefaultDownloadAssetType != Guid.Empty)
     {
         <li data-action="download" data-mode="single" class="list-group-item p-a-0 list-group-item-primary">
