@@ -37,36 +37,36 @@ namespace HD.Station.Contents.Test
                 var contents = dbContext.Contents;
 
                 var query = from c in contents
-                //join ce in episodes on c.Id equals ce.Id into temp
-                //from e in temp.DefaultIfEmpty()
-                         join cp in dbContext.Programmes on c.ProgrammeId equals cp.Id into cpjoin
-                         from p in cpjoin.DefaultIfEmpty()
-                         select new ContentVM
-                         {
-                             Id = c.Id,
-                             Name = c.Name,
-                             Code = c.Code,
-                             Description = c.Description,
-                             ContentTypeId = c.ContentTypeId,
-                             ContentTypeName = c.ContentType.Name ?? "",
-                             ProgrammeName = p.Name ?? "",
-                             ProgrammeId = c.ProgrammeId,
-                             Archived = c.Archived,
-                             Duration = c.Duration,
-                             Status = c.Status,
-                             Revision = c.Revision,
-                             CreatedUser = c.CreatedUser,
-                             ModifiedUser = c.ModifiedUser,
-                             CreatedDate = c.CreatedDate,
-                             BroadcastDate = c.BroadcastDate,
-                             OUId = c.OUId,
-                             Group = c.Group,
-                             RemovedUser = c.RemovedUser,
-                             RemovedDate = c.RemovedDate,
-                             ContentEpisode = c.Episode,
-                             OTT = c.OTT,
-                             SerializedProperties = c.SerializedProperties
-                         };
+                                //join ce in episodes on c.Id equals ce.Id into temp
+                                //from e in temp.DefaultIfEmpty()
+                            join cp in dbContext.Programmes on c.ProgrammeId equals cp.Id into cpjoin
+                            from p in cpjoin.DefaultIfEmpty()
+                            select new ContentVM
+                            {
+                                Id = c.Id,
+                                Name = c.Name,
+                                Code = c.Code,
+                                Description = c.Description,
+                                ContentTypeId = c.ContentTypeId,
+                                ContentTypeName = c.ContentType.Name ?? "",
+                                ProgrammeName = p.Name ?? "",
+                                ProgrammeId = c.ProgrammeId,
+                                Archived = c.Archived,
+                                Duration = c.Duration,
+                                Status = c.Status,
+                                Revision = c.Revision,
+                                CreatedUser = c.CreatedUser,
+                                ModifiedUser = c.ModifiedUser,
+                                CreatedDate = c.CreatedDate,
+                                BroadcastDate = c.BroadcastDate,
+                                OUId = c.OUId,
+                                Group = c.Group,
+                                RemovedUser = c.RemovedUser,
+                                RemovedDate = c.RemovedDate,
+                                ContentEpisode = c.Episode,
+                                OTT = c.OTT,
+                                SerializedProperties = c.SerializedProperties
+                            };
 
                 IQueryable query2 = query
                     .Where(c => EF.Functions.Like(c.Name, "%Test%"))
@@ -111,7 +111,7 @@ namespace HD.Station.Contents.Test
                     {
                         item.Should().NotBeNull();
                         (item is ContentVM _).Should().BeTrue();
-                        if(item is ContentVM content)
+                        if (item is ContentVM content)
                         {
                             content.Id.Should().NotBeEmpty();
                             result.Should().Contain(content.Id);
@@ -194,8 +194,11 @@ namespace HD.Station.Contents.Test
 
                 _output.WriteLine($"ResultQuery: {resultQuery.ToQueryString()}");
 
-                var result = resultQuery.Execute<ContentVM, object>(c => new {
-                    c.Id, c.Code, c.Status
+                var result = resultQuery.Execute<ContentVM, object>(c => new
+                {
+                    c.Id,
+                    c.Code,
+                    c.Status
                 });
 
                 foreach (var item in result)
@@ -274,13 +277,17 @@ namespace HD.Station.Contents.Test
                     }
                 };
 
-                var result = query.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null);
+                var result = query.CreateDataSourceResult(request, null, c => new ContentVM1
+                {
+                    Id = c.Id,
+                    Code = c.Code
+                });
 
                 foreach (var item in result.Data)
                 {
                     item.Should().NotBeNull();
-                    (item is ContentVM _).Should().BeTrue();
-                    if (item is ContentVM content)
+                    (item is ContentVM1 _).Should().BeTrue();
+                    if (item is ContentVM1 content)
                     {
                         content.Id.Should().NotBeEmpty();
                         _output.WriteLine($"Id: {content.Id}");
@@ -289,5 +296,10 @@ namespace HD.Station.Contents.Test
             }
         }
 
+    }
+    internal class ContentVM1
+    {
+        public Guid Id { get; set; }
+        public string Code { get; set; }
     }
 }

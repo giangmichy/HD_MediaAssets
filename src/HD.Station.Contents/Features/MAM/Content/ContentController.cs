@@ -989,7 +989,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
 
                 using var _1 = timeTracker?.BeginScope("Get result");
-                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null);
+                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker);
                 timeTracker?.Checkpoint("Get DataSourceResult");
                 //var dataSourceResult = vm.ToDataSourceResult(request);
 
@@ -3014,7 +3014,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 //var dataSourceResult = await vm.ToDataSourceResultAsync(request);
                 using var _1 = timeTracker?.BeginScope("Get result");
-                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null);
+                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker);
                 timeTracker?.Checkpoint("Get DataSourceResult");
                 using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)

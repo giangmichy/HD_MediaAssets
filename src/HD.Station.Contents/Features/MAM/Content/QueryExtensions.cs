@@ -6,6 +6,7 @@ using Kendo.Mvc.UI;
 using Kendo.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Juice.Measurement;
 
 namespace HD.Station.Kendo.Queryable.Extensions
 {
@@ -93,8 +94,13 @@ namespace HD.Station.Kendo.Queryable.Extensions
             return source.Provider.CreateQuery<T>(selectCall);
         }
 
+        public static DataSourceResult CreateDataSourceResult<TModel>(this IQueryable<TModel> queryable,
+            DataSourceRequest request)
+            => queryable.CreateDataSourceResult<TModel, TModel>(request, null, null);
+
         public static DataSourceResult CreateDataSourceResult<TModel, TResult>(this IQueryable<TModel> queryable,
-            DataSourceRequest request, ModelStateDictionary modelState, Func<TModel, TResult> selector)
+            DataSourceRequest request, ModelStateDictionary? modelState, Func<TModel, TResult>? selector,
+            ITimeTracker? timeTracker = default)
         {
             DataSourceResult dataSourceResult = new DataSourceResult();
             IQueryable queryable2 = queryable;
@@ -152,6 +158,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
             if (!request.GroupPaging || !request.Groups.Any())
             {
                 dataSourceResult.Total = queryable2.SelectField<Guid>("Id").Count();
+                timeTracker?.Checkpoint("TotalCount");
             }
 
             if (!sort.Any() && queryable.Provider.IsEntityFrameworkProvider())
@@ -200,6 +207,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
                 if (request.GroupPaging)
                 {
                     dataSourceResult.Total = queryable2.Count();
+                    timeTracker?.Checkpoint("TotalCount");
                     idQueryable = queryable2.SelectField<Guid>("Id").Skip(request.Skip).Take(request.Take);
                 }
             }
@@ -209,6 +217,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
                 var resultQuery = queryable.Where(c => idQueryable.Contains(EF.Property<Guid>(c, "Id")));
 
                 dataSourceResult.Data = resultQuery.Execute(selector);
+                timeTracker?.Checkpoint("Execute get data");
             }
 
             if (modelState != null && !modelState.IsValid)
