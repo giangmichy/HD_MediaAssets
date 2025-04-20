@@ -102,5 +102,7 @@ namespace HD.Station.Contents.Features.MAM.Contents.Models
             Properties = Properties ?? new JObject();
             Properties[name] = value != null ? JToken.FromObject(value) : JValue.CreateNull();
         }
+
+        public int Score { get; set; }
     }
 }

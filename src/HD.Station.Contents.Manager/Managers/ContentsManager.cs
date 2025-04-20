@@ -531,10 +531,13 @@ namespace HD.Station.Contents.Manager
             return _contentStore.GetActivitiesByProviderAsync(ids).GetAwaiter().GetResult();
         }
         #endregion
-        public async Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel = null, string materialStatus = null, Guid[] assetTypeIds = null, params Guid[] providers)
+        public async Task<IQueryable<Content>> GetQueryByFilterProfileAsync(ContentFilterProfile filterProfile, FilterModel filterModel,
+            string materialStatus = null, Guid[] assetTypeIds = null, params Guid[] providers)
         {
             IQueryable<Content> contents
-                = (filterModel != null && !string.IsNullOrEmpty(filterModel.SearchText)) ? await _contentStore.FilterByTextAsync(filterModel, materialStatus) : await _contentStore.QueryWithMaterialStatusAsync(materialStatus);
+                = !string.IsNullOrEmpty(filterModel?.SearchText)
+                ? await _contentStore.FilterByTextAsync(filterModel, materialStatus)
+                : await _contentStore.QueryWithMaterialStatusAsync(materialStatus);
 
             if (filterProfile != ContentFilterProfile.ApprovalPendingByUser && User.Identity.IsAuthenticated)
             {

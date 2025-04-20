@@ -7,6 +7,7 @@ using Kendo.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Juice.Measurement;
+using Microsoft.Extensions.Logging;
 
 namespace HD.Station.Kendo.Queryable.Extensions
 {
@@ -100,7 +101,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
 
         public static DataSourceResult CreateDataSourceResult<TModel, TResult>(this IQueryable<TModel> queryable,
             DataSourceRequest request, ModelStateDictionary? modelState, Func<TModel, TResult>? selector,
-            ITimeTracker? timeTracker = default)
+            ITimeTracker? timeTracker = default, ILogger? logger = default)
         {
             DataSourceResult dataSourceResult = new DataSourceResult();
             IQueryable queryable2 = queryable;
@@ -158,6 +159,11 @@ namespace HD.Station.Kendo.Queryable.Extensions
             if (!request.GroupPaging || !request.Groups.Any())
             {
                 dataSourceResult.Total = queryable2.SelectField<Guid>("Id").Count();
+                if (logger?.IsEnabled(LogLevel.Debug) ?? false)
+                {
+                    logger.LogDebug("Total count: {Count}", dataSourceResult.Total);
+                    logger.LogDebug("Total count query: {Query}", queryable2.SelectField<Guid>("Id").ToQueryString());
+                }
                 timeTracker?.Checkpoint("TotalCount");
             }
 
@@ -194,7 +200,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
             var idQueryable = queryable2.SelectField<Guid>("Id");
             if (!request.GroupPaging || !request.Groups.Any())
             {
-                idQueryable = idQueryable.Skip(request.Page-1).Take(request.PageSize);
+                idQueryable = idQueryable.Skip((request.Page - 1)*request.PageSize).Take(request.PageSize);
             }
             else if (request.GroupPaging && !request.Groups.Any())
             {
@@ -217,6 +223,10 @@ namespace HD.Station.Kendo.Queryable.Extensions
                 var resultQuery = queryable.Where(c => idQueryable.Contains(EF.Property<Guid>(c, "Id")));
 
                 dataSourceResult.Data = resultQuery.Execute(selector);
+                if (logger?.IsEnabled(LogLevel.Debug) ?? false)
+                {
+                    logger.LogDebug("Data query: {Query}", resultQuery.ToQueryString());
+                }
                 timeTracker?.Checkpoint("Execute get data");
             }
 

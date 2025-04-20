@@ -13,7 +13,8 @@ namespace HD.Station.Contents.SqlServer
 {
     public static class ContentManagerExtensions
     {
-        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, List<RequestFilterModel>? request, IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
+        public static async Task<IQueryable<Content>> QueryAsync(this IContentsManager manager, AdvanceFilterModel model, List<RequestFilterModel>? request,
+            IMetadataProvider metadataProvider, string metadataKey, ContentsDbContext contentsDbContext, params Guid[] censorshipProviders)
         {
             var contents = await manager.GetQueryByFilterProfileAsync(model.FilterProfile, model.ToFulltextFilterModel(), model.MaterialStatus, censorshipProviders);
             if (contents == null)
@@ -94,6 +95,7 @@ namespace HD.Station.Contents.SqlServer
             {
                 contents = contents.Where(a => a.BroadcastDate.Value.Date >= model.StartBroadcastDate.Value.Date && a.BroadcastDate.Value.Date <= model.EndBroadcastDate.Value.Date);
             }
+
             var subjectIds = model.SubjectIds ?? new Guid[0];
             var programmeIds = model.ProgrammeIds ?? new Guid[0];
             var programmeGroupIds = model.ProgrammeGroupIds ?? new Guid[0];

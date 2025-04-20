@@ -21,6 +21,7 @@ using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
 using Juice.Measurement;
+using Kendo.Mvc;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.Infrastructure.Implementation;
 using Kendo.Mvc.UI;
@@ -28,6 +29,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -37,6 +39,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace HD.Station.Contents.Features.MAM.Contents
 {
@@ -947,39 +950,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     timeTracker?.Checkpoint("Get contents query filter by programme group");
                 }
 
-
-                var vm = from c in contents
-                             //join ce in episodes on c.Id equals ce.Id into temp
-                             //from e in temp.DefaultIfEmpty()
-                         join cp in (await _programmeManager.QueryAsync()) on c.ProgrammeId equals cp.Id into cpjoin
-                         from p in cpjoin.DefaultIfEmpty()
-                         select new ContentVM
-                         {
-                             Id = c.Id,
-                             Name = c.Name,
-                             Code = c.Code,
-                             Description = c.Description,
-                             ContentTypeId = c.ContentTypeId,
-                             ContentTypeName = c.ContentType.Name ?? "",
-                             ProgrammeName = p.Name ?? "",
-                             ProgrammeId = c.ProgrammeId,
-                             Archived = c.Archived,
-                             Duration = c.Duration,
-                             Status = c.Status,
-                             Revision = c.Revision,
-                             CreatedUser = c.CreatedUser,
-                             ModifiedUser = c.ModifiedUser,
-                             CreatedDate = c.CreatedDate,
-                             BroadcastDate = c.BroadcastDate,
-                             OUId = c.OUId,
-                             Group = c.Group,
-                             RemovedUser = c.RemovedUser,
-                             RemovedDate = c.RemovedDate,
-                             ContentEpisode = c.Episode,
-                             OTT = c.OTT,
-                             SerializedProperties = c.SerializedProperties
-                         };
-
                 if (request.Filters.Count > 0)
                 {
                     request.Filters.ExcludeMember("SubjectsName");
@@ -988,9 +958,100 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     request.Filters.ExcludeMember("GroupName");
                 }
 
-                using var _1 = timeTracker?.BeginScope("Get result");
-                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker);
-                timeTracker?.Checkpoint("Get DataSourceResult");
+                DataSourceResult dataSourceResult;
+
+                if (Options.UseFulltext && !string.IsNullOrEmpty(model.SearchText))
+                {
+                    var fulltextTerm = model.ToFulltextFilterModel().ToFullTextCondition();
+                    var fts = contentsDbContext.FtsResults
+                        .FromSqlInterpolated($@"
+                        SELECT [KEY], [RANK]  
+                        FROM CONTAINSTABLE(
+                            [MediaAssets].[Content], 
+                            ([Name], [Code], [Description], [CreatedUser]), 
+                            {fulltextTerm}
+                        )")
+                        .AsNoTracking()
+                        .Select(x => new {
+                            Id = x.KEY,
+                            Score = x.RANK
+                        });
+
+                    var vm = from f in fts
+                             join c in contents on f.Id equals c.Id
+                             join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                             from p in cpjoin.DefaultIfEmpty()
+                             orderby f.Score descending
+                             select new ContentVM
+                             {
+                                 Id = c.Id,
+                                 Name = c.Name,
+                                 Code = c.Code,
+                                 Description = c.Description,
+                                 ContentTypeId = c.ContentTypeId,
+                                 ContentTypeName = c.ContentType.Name ?? "",
+                                 ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                                 ProgrammeName = p.Name ?? "",
+                                 ProgrammeId = c.ProgrammeId,
+                                 Archived = c.Archived,
+                                 Duration = c.Duration,
+                                 Status = c.Status,
+                                 Revision = c.Revision,
+                                 CreatedUser = c.CreatedUser,
+                                 ModifiedUser = c.ModifiedUser,
+                                 CreatedDate = c.CreatedDate,
+                                 BroadcastDate = c.BroadcastDate,
+                                 OUId = c.OUId,
+                                 Group = c.Group,
+                                 RemovedUser = c.RemovedUser,
+                                 RemovedDate = c.RemovedDate,
+                                 ContentEpisode = c.Episode,
+                                 OTT = c.OTT,
+                                 SerializedProperties = c.SerializedProperties,
+                                 Score = f.Score
+                             };
+
+                    request.Sorts.Insert(0, new SortDescriptor() { Member = "Score", SortDirection = ListSortDirection.Descending });
+                    using var _1 = timeTracker?.BeginScope("Get result");
+                    dataSourceResult = await vm.ToDataSourceResultAsync(request);
+                }
+                else
+                {
+                    var vm = from c in contents
+                             join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                             from p in cpjoin.DefaultIfEmpty()
+                             select new ContentVM
+                             {
+                                 Id = c.Id,
+                                 Name = c.Name,
+                                 Code = c.Code,
+                                 Description = c.Description,
+                                 ContentTypeId = c.ContentTypeId,
+                                 ContentTypeName = c.ContentType.Name ?? "",
+                                 ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                                 ProgrammeName = p.Name ?? "",
+                                 ProgrammeId = c.ProgrammeId,
+                                 Archived = c.Archived,
+                                 Duration = c.Duration,
+                                 Status = c.Status,
+                                 Revision = c.Revision,
+                                 CreatedUser = c.CreatedUser,
+                                 ModifiedUser = c.ModifiedUser,
+                                 CreatedDate = c.CreatedDate,
+                                 BroadcastDate = c.BroadcastDate,
+                                 OUId = c.OUId,
+                                 Group = c.Group,
+                                 RemovedUser = c.RemovedUser,
+                                 RemovedDate = c.RemovedDate,
+                                 ContentEpisode = c.Episode,
+                                 OTT = c.OTT,
+                                 SerializedProperties = c.SerializedProperties,
+                             };
+
+                    using var _1 = timeTracker?.BeginScope("Get result");
+                    dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker, _logger);
+                }
+
                 //var dataSourceResult = vm.ToDataSourceResult(request);
 
                 //get channels
@@ -1053,7 +1114,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     }
                 }
                 _2?.Dispose();
-                _1?.Dispose();
                 _?.Dispose();
                 return Json(new TracingDataSourceResult
                 {
@@ -2967,8 +3027,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 timeTracker?.Checkpoint("Prepare filter");
                 await metadataProvider.UpdateModelFieldsAsync(FILTER_METADATA, model, default(AdvanceFilterModel), HttpContext.Request.Form, ComponentModel.FormMode.Edit);
                 timeTracker?.Checkpoint("Update model fields");
+
                 var contents = (await _contentManager.QueryAsync(model, requestModel, metadataProvider, FILTER_METADATA,
-                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders)).Include(a => a.OTT).Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+                                contentsDbContext, _contentOptionsSnapshot.Value.Workflow.MediaCensorProviders))
+                                .Include(a => a.OTT)
+                                .Where(m => model.ContentTypeId.HasValue ? model.ContentTypeId == m.ContentTypeId : !m.ContentTypeId.HasValue);
+
                 timeTracker?.Checkpoint("Query contents");
                 if (model.ProgrammeGroupId.HasValue)
                 {
@@ -2979,7 +3043,67 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     contents = contents.Where(m => programmeIds.Contains(m.ProgrammeId));
                     timeTracker?.Checkpoint("Filter by programme group");
                 }
-                var vm = from c in contents
+
+                DataSourceResult dataSourceResult;
+
+                if (Options.UseFulltext && !string.IsNullOrEmpty(model.SearchText))
+                {
+                    var fulltextTerm = model.ToFulltextFilterModel().ToFullTextCondition();
+                    var fts = contentsDbContext.FtsResults
+                        .FromSqlInterpolated($@"
+                        SELECT [KEY], [RANK]  
+                        FROM CONTAINSTABLE(
+                            [MediaAssets].[Content], 
+                            ([Name], [Code], [Description], [CreatedUser]), 
+                            {fulltextTerm}
+                        )")
+                        .AsNoTracking()
+                        .Select(x => new {
+                            Id = x.KEY,
+                            Score = x.RANK
+                        });
+
+                    var vm = from f in fts
+                         join c in contents on f.Id equals c.Id
+                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                         from p in cpjoin.DefaultIfEmpty()
+                         orderby f.Score descending
+                         select new ContentVM
+                         {
+                             Id = c.Id,
+                             Name = c.Name,
+                             Code = c.Code,
+                             Description = c.Description,
+                             ContentTypeId = c.ContentTypeId,
+                             ContentTypeName = c.ContentType.Name ?? "",
+                             ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                             ProgrammeName = p.Name ?? "",
+                             ProgrammeId = c.ProgrammeId,
+                             Archived = c.Archived,
+                             Duration = c.Duration,
+                             Status = c.Status,
+                             Revision = c.Revision,
+                             CreatedUser = c.CreatedUser,
+                             ModifiedUser = c.ModifiedUser,
+                             CreatedDate = c.CreatedDate,
+                             BroadcastDate = c.BroadcastDate,
+                             OUId = c.OUId,
+                             Group = c.Group,
+                             RemovedUser = c.RemovedUser,
+                             RemovedDate = c.RemovedDate,
+                             ContentEpisode = c.Episode,
+                             OTT = c.OTT,
+                             SerializedProperties = c.SerializedProperties,
+                             Score = f.Score
+                         };
+
+                    request.Sorts.Insert(0, new SortDescriptor() { Member = "Score", SortDirection = ListSortDirection.Descending});
+                    using var _1 = timeTracker?.BeginScope("Get result");
+                    dataSourceResult = await vm.ToDataSourceResultAsync(request);
+                }
+                else
+                {
+                    var vm = from c in contents
                          join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
                          from p in cpjoin.DefaultIfEmpty()
                          select new ContentVM
@@ -3008,13 +3132,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                              ContentEpisode = c.Episode,
                              OTT = c.OTT,
                              SerializedProperties = c.SerializedProperties,
-
-
                          };
 
-                //var dataSourceResult = await vm.ToDataSourceResultAsync(request);
-                using var _1 = timeTracker?.BeginScope("Get result");
-                var dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker);
+                    using var _1 = timeTracker?.BeginScope("Get result");
+                    dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker, _logger);
+                }
+                               
                 timeTracker?.Checkpoint("Get DataSourceResult");
                 using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
@@ -3107,7 +3230,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     }
                 }
                 _2?.Dispose();
-                _1?.Dispose();
                 _?.Dispose();
 
                 return Json(new TracingDataSourceResult

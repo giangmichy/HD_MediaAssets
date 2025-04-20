@@ -585,33 +585,20 @@ namespace HD.Station.Contents.SqlServer.Stores
         public async Task<IQueryable<Content>> FilterByTextAsync(FilterModel filterModel, string materialStatus)
         {
             await Task.Yield();
-            var notFilter = (filterModel != null) ? string.IsNullOrEmpty(filterModel.SearchText) : true;
+            var notFilter = string.IsNullOrEmpty(filterModel?.SearchText);
             IQueryable<Content> query;
-            if (Options.UseFulltext)
+            if (notFilter||Options.UseFulltext)
             {
-                var filterConvert = (!notFilter) ? filterModel.ToFullTextCondition() : "";
-                var filterText = (!notFilter) ? $"%{Regex.Replace(filterModel.SearchText, @"\W+", "%")}%" : null;
-                query = from c in DbContext.Set<Content>().Include(a => a.Episode)
-                        where notFilter
-                            || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Name)), filterConvert)
-                            || EF.Functions.Like(c.Name, filterText)
-                            //|| EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Description)), filterConvert)
-                            //|| EF.Functions.Like(c.Description, filterText)
-                            || EF.Functions.Like(c.Code, filterText)
-                            || EF.Functions.Like(c.CreatedUser, filterText)
-                            //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI") , filterText)
-                        select c;
+                query = _contentsDbContext.Contents;
             }
             else
             {
                 var filterText = (!notFilter) ? $"%{Regex.Replace(filterModel.SearchText, @"\W+", "%")}%" : null;
 
-                query = DbContext.Set<Content>().Include(a => a.Episode).Where(c => notFilter
-                || EF.Functions.Like(c.Name, filterText)
-                //|| EF.Functions.Like(c.Description, filterText)
-                || EF.Functions.Like(c.Code, filterText)
-                || EF.Functions.Like(c.CreatedUser, filterText)
-                //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
+                query = DbContext.Set<Content>().Where(c =>
+                    EF.Functions.Like(c.Name, filterText)
+                    || EF.Functions.Like(c.Code, filterText)
+                    || EF.Functions.Like(c.CreatedUser, filterText)
                 );
             }
             if (!string.IsNullOrEmpty(materialStatus))
@@ -937,4 +924,5 @@ namespace HD.Station.Contents.SqlServer.Stores
         }
 
     }
+
 }

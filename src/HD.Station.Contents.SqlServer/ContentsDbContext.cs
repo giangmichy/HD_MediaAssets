@@ -23,6 +23,7 @@ namespace HD.Station.Contents.Data
         }
         public virtual DbSet<Channel> Channels { get; set; }
         public virtual DbSet<Content> Contents { get; set; }
+        public virtual DbSet<FtsResult> FtsResults { get; set; }
         public virtual DbSet<OTT> OTTs { get; set; }
         public virtual DbSet<ContentEpisode> ContentEpisodes { get; set; }
         public virtual DbSet<ContentType> ContentTypes { get; set; }
@@ -143,6 +144,10 @@ namespace HD.Station.Contents.Data
                 .WithOne()
                 .HasForeignKey(c => c.ContentId);
             });
+            modelBuilder
+              .Entity<FtsResult>()
+              .HasNoKey()
+              .ToView(null);
             //OTT 
             modelBuilder.Entity<OTT>(entity =>
             {
