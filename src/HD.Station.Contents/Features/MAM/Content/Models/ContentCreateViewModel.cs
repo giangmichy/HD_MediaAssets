@@ -24,7 +24,8 @@ namespace HD.Station.Contents.Models
                 OUId = OUId,
                 IsLive = IsLive,
                 Status = Status,
-                ContentSubjects = ContentSubjects
+                ContentSubjects = ContentSubjects,
+                SerializedProperties = SerializedProperties,
             };
         }
     }
