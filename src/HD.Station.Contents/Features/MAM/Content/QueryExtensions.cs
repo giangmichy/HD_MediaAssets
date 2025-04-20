@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Juice.Measurement;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.FileSystemGlobbing.Internal;
 
 namespace HD.Station.Kendo.Queryable.Extensions
 {
@@ -343,14 +344,35 @@ namespace HD.Station.Kendo.Queryable.Extensions
                 Operator == FilterOperator.Contains)
             {
                 var member = Expression.Property(instance, Member);
-                var constant = Expression.Constant(Value);
+
+                var efFunctions = Expression.Property(
+                    null,
+                    typeof(EF).GetProperty(nameof(EF.Functions))!);
+                var likeMethod = typeof(DbFunctionsExtensions)
+                    .GetMethod(
+                      nameof(DbFunctionsExtensions.Like),
+                      new[] {
+                        typeof(DbFunctions),
+                        typeof(string),
+                        typeof(string),
+                        typeof(string)
+                      }
+                    )!;
+                var pattern = Expression.Constant($"%{Value}%");
+                var escapeChar = Expression.Constant("\0");
+
                 return Operator == FilterOperator.IsEqualTo
-                    ? Expression.Equal(member, constant)
-                    : (Expression)Expression.Call(
-                          member,
-                          nameof(string.Contains),
-                          Type.EmptyTypes,
-                          constant);
+                    ? Expression.Equal(member, pattern)
+                    : Expression.Call(
+                        instance: null,
+                        method: likeMethod,
+                        arguments: new Expression[]{
+                            efFunctions,
+                            member,
+                            pattern,
+                            escapeChar
+                        }
+                    );
             }
             // fallback for all other operators
             return base.CreateFilterExpression(instance);
