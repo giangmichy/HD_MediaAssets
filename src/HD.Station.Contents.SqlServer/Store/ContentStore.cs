@@ -595,8 +595,8 @@ namespace HD.Station.Contents.SqlServer.Stores
                         where notFilter
                             || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Name)), filterConvert)
                             || EF.Functions.Like(c.Name, filterText)
-                            || EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Description)), filterConvert)
-                            || EF.Functions.Like(c.Description, filterText)
+                            //|| EF.Functions.Contains(EF.Property<string>(c, nameof(Content.Description)), filterConvert)
+                            //|| EF.Functions.Like(c.Description, filterText)
                             || EF.Functions.Like(c.Code, filterText)
                             || EF.Functions.Like(c.CreatedUser, filterText)
                             //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI") , filterText)
@@ -608,7 +608,7 @@ namespace HD.Station.Contents.SqlServer.Stores
 
                 query = DbContext.Set<Content>().Include(a => a.Episode).Where(c => notFilter
                 || EF.Functions.Like(c.Name, filterText)
-                || EF.Functions.Like(c.Description, filterText)
+                //|| EF.Functions.Like(c.Description, filterText)
                 || EF.Functions.Like(c.Code, filterText)
                 || EF.Functions.Like(c.CreatedUser, filterText)
                 //|| EF.Functions.Like(ContentDbFunctions.JsonValue(c.SerializedProperties, $"lax $.TitleVI"), filterText)
