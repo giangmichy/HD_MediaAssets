@@ -202,6 +202,7 @@ namespace HD.Station.Security
                 {
                     Label = g.Key,
                     Description = g.Key,
+                    Expanded = false,
                     Childs = programmes.Where(p => g.Any(pc => pc.ProgrammeId == p.Id)).Select(p =>
                     {
                         var inherited = targetGroupsAssignedIds.Contains(p.Id);
@@ -471,6 +472,7 @@ namespace HD.Station.Security
                 {
                     Label = g.Key,
                     Description = g.Key,
+                    Expanded = false,
                     Childs = programmes.Where(p => g.Any(pc => pc.ProgrammeId == p.Id)).Select(p =>
                     {
                         return new ResourceClaimViewModel

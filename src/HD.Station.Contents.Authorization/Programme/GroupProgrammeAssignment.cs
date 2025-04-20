@@ -30,5 +30,12 @@ namespace HD.Station.Security
         };
         public override string Description => "Programme";
         public override string PartialView => "_PagableResourcesAssignmentPartial";
+
+        public override ResourceClaimsRequest DefaultResourceClaimsRequest => new ResourceClaimsRequest
+        {
+            Operation = PermissionRequirement.Allow,
+            Page = 1,
+            PageSize = 1000
+        };
     }
 }
