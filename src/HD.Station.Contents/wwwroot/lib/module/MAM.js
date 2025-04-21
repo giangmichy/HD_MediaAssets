@@ -88,6 +88,7 @@
                     }
                 },
                 change: _this.onGridChange,
+                reorderable: true,
                 sortable: {
                     mode: "multiple",
                     allowUnsort: true,

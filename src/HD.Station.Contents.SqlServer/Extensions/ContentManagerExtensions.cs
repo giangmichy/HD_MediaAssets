@@ -78,23 +78,43 @@ namespace HD.Station.Contents.SqlServer
                         }
                     }
                 }
-            }            
+            }
             if (model.CreatedDate.HasValue)
             {
                 contents = contents.Where(a => a.CreatedDate.Date == model.CreatedDate.Value.Date);
             }
-            else if (model.StartDate.HasValue)
+            else if (model.StartDate.HasValue && model.EndDate.HasValue)
             {
                 contents = contents.Where(a => a.CreatedDate.Date >= model.StartDate.Value.Date && a.CreatedDate.Date <= model.EndDate.Value.Date);
             }
+
+            if (model.EndDate.HasValue)
+            {
+                contents = contents.Where(a => a.CreatedDate.Date <= model.EndDate.Value.Date);
+            }
+            if (model.StartDate.HasValue)
+            {
+                contents = contents.Where(a => a.CreatedDate.Date >= model.StartDate.Value.Date);
+            }
+
             if (model.BroadcastDate.HasValue)
             {
                 contents = contents.Where(a => a.BroadcastDate.Value.Date == model.BroadcastDate.Value.Date);
             }
-            else if (model.StartBroadcastDate.HasValue)
+            else if (model.StartBroadcastDate.HasValue && model.EndBroadcastDate.HasValue)
             {
                 contents = contents.Where(a => a.BroadcastDate.Value.Date >= model.StartBroadcastDate.Value.Date && a.BroadcastDate.Value.Date <= model.EndBroadcastDate.Value.Date);
             }
+
+            if (model.EndBroadcastDate.HasValue)
+            {
+                contents = contents.Where(a => a.BroadcastDate.Value.Date <= model.EndBroadcastDate.Value.Date);
+            }
+            if (model.StartBroadcastDate.HasValue)
+            {
+                contents = contents.Where(a => a.BroadcastDate.Value.Date >= model.StartBroadcastDate.Value.Date);
+            }
+
 
             var subjectIds = model.SubjectIds ?? new Guid[0];
             var programmeIds = model.ProgrammeIds ?? new Guid[0];

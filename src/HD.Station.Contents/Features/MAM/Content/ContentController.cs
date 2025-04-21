@@ -2150,6 +2150,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 assetTypes.AddRange(Options.AssetTypes.Distribution ?? new Guid[] { });
 
             }
+            var typeWeb = Options.AssetTypes.Web;
 
 
             var assetTypeIds = assetTypes.Where(t => t != Guid.Empty).Distinct().ToArray();
@@ -2159,8 +2160,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var excludeReferenceTypes = new ReferenceType[] { ReferenceType.Default, ReferenceType.ProductReference, ReferenceType.ProductLink, ReferenceType.ProductPart };
             var result = _assetStore.Query()
                 .Where(a => a.ContentId == contentId && status.Contains(a.Status)
-                    && a.AssetTypeId.HasValue && assetTypeIds.Contains(a.AssetTypeId.Value))
-                .Where(a => !a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value))
+                    && a.AssetTypeId.HasValue && (assetTypeIds.Contains(a.AssetTypeId.Value) || (a.AssetTypeId == typeWeb && !a.ReferenceAssetId.HasValue)))
+                .Where(a => (!a.ReferenceAssetId.HasValue || !a.ReferenceType.HasValue || excludeReferenceTypes.Contains(a.ReferenceType.Value)))
                 .ToList();
 
             var assetTypeIdsForApproval = new List<Guid>();

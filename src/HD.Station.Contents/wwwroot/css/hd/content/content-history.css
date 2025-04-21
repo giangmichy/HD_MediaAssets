@@ -1,3 +1,14 @@
+#advanced-search-partial .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
+#advanced-search-partial .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    bottom: 0;
+    cursor: pointer;
+    height: auto;
+    left: calc(100% - 43px);
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: auto;
+}
 #gridLogContent .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
 #gridLogContent .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     bottom: 0;

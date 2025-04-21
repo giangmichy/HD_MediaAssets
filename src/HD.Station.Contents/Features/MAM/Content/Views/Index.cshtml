@@ -58,7 +58,8 @@
 <link rel="stylesheet" href="~/css/hd/content/content.css?@version">
 <link rel="stylesheet" href="~/css/fieldset.css?@version">
 <link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
-<link rel="stylesheet" href="~/css/hd/content/content-history.css?@version" />
+<link rel="stylesheet" href="~/css/hd/content/content-history.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hd/content/modal-@(theme).css" asp-append-version="true" />
 
 <div class="container-vertical-flex" id="rootDiv">
     <div id="detailContainer" class="flex flex-0" style="display: block;">
@@ -1382,7 +1383,7 @@
             {
                 field: "Archived", title: "@Localizer["Archived"]",
                 template: '#= Archived ? \'<div class="label label-success"><span class="icon icon-check"></span></div>\' :\'\' #',
-                width: 120, minScreenWidth: 992, minResizableWidth: 60,
+                width: 120, minResizableWidth: 60,
                 headerAttributes: {
                     style: "text-align: center"
                 },
@@ -1390,8 +1391,7 @@
                     style: "text-align: center"
                 },
                 filterable: false,
-                order: 8,
-                hidden: true
+                order: 8
             },
             {
                 field: "ProgrammeName", title: "@Localizer["Programme"]", width: 200, minResizableWidth: 200, headerAttributes: {
