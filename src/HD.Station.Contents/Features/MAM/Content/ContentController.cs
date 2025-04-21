@@ -2915,6 +2915,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
         }
+        [HttpGet]
+        [Permission("Index")]
+        public async Task<IActionResult> GetProgrammeGroupByProgrammeAsync(Guid programmeId)
+        {
+            var (state,programme) = (await _programmeManager.ReadByIdAsync(programmeId));
+            return Json(programme?.ProgrammeGroupId);
+
+        }
 
         [HttpGet]
         [Permission("Index")]
@@ -3870,6 +3878,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     ViewBag.IsEditableMessage = editAuthorization.ToString();
                     viewModel.Content = content;
+                    ViewBag.ProgrammeGroupId = content?.Programme?.ProgrammeGroupId;
                 }
                 else
                 {

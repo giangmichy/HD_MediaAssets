@@ -67,7 +67,7 @@
                 <label class="pull-left" style="margin-top: 5px;">
                     @Localizer["Content Management"]
                 </label>
-                @if (channels.Count != 1)
+               @*  @if (channels.Count != 1)
                 {
                     <select class="form-control form-sm pull-left m-l" style=" max-width: 180px;" id="channelFilter">
                         <option value="">@Localizer["All"]</option>
@@ -79,7 +79,7 @@
                             }
                         }
                     </select>
-                }
+                } *@
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs">@Localizer["History"]</a>
                 @if (wfButton && authorWorkflowChange)

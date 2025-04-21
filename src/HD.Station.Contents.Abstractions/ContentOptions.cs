@@ -42,6 +42,8 @@ namespace HD.Station.Contents
         public bool ExportContentToExcelUseReportTemplate { get; set; }
         public bool IngestContentFunction { get; set; } = false;
         public UserLogOptions UserLogOptions { get; set; } = new UserLogOptions();
+
+        public bool DisabledSelectProgrammeGroupInCreate { get; set; } // select channel -> select programme -> auto select programme group
     }
 
     public class UIOptions

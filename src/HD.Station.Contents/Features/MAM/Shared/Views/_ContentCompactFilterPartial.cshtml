@@ -1,12 +1,16 @@
 ﻿@inject HD.Station.Metadata.V2.IMetadataProvider _metadataProvider
 @using HD.Station.Contents
+@using HD.Station.Contents.Data
+@using Newtonsoft.Json
 @inject Microsoft.Extensions.Options.IOptions<HD.Station.Contents.ContentOptions> _options
 @{
     var model = (ViewBag.Filter as HD.Station.Contents.Models.AdvanceFilterModel) ?? new HD.Station.Contents.Models.AdvanceFilterModel();
     var mode = HD.Station.ComponentModel.FormMode.Edit;
     var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
-	var uiOptions = _options.Value.ContentUIOptions;
-	var isMobile = MobileDetector.IsMobileRequest(Context.Request);
+    var uiOptions = _options.Value.ContentUIOptions;
+    var isMobile = MobileDetector.IsMobileRequest(Context.Request);
+    var channels = ViewBag.Channels as List<Channel>;
+    var channelId = (Guid?)ViewBag.ChannelId;
 }
 
 <form id="filterForm" class="form-horizontal form-sm" style="display: flex; max-width: 1000px;">
@@ -17,7 +21,26 @@
             { "Mode", mode} });
 
     }
-    <div >
+    @if(channels != null && channels.Count > 1){
+        <fieldset name="fsChannel" class="custom-fieldset" style="flex-wrap: nowrap; flex-direction: row; min-width:150px;">
+    <div class="form-group  flex-1">
+
+        <div class="w-full" style="position: relative;" >
+            <select class="form-control" id="channelFilter">
+                <option value="">@Localizer["All Channel"]</option>
+                @{
+                    foreach (var option in channels.Select(c => new ValueOption { Text = c.Name, Value = c.Id.ToString() }))
+                    {
+                        var selected = option.Value.Equals(channelId?.ToString(), StringComparison.OrdinalIgnoreCase) ? "selected" : "";
+                        <!option @selected value="@option.Value">@option.Text</!option>
+                    }
+                }
+            </select>
+            </div>
+            </div>
+            </fieldset>
+            }
+    <div class="flex-3">
         <button type="submit" style="display: none"></button>
 		<button id="btn-advanced-search" type="button" title="" class="btn btn-sm btn-primary-outline icon-search @uiOptions.GetBtnClass("btn-advanced-search", isMobile)">@Localizer["Advance"]</button>
         <button id="btn-clear-advanced-search" type="button" title="" class="btn btn-sm btn-warning-outline" style="display:none">
@@ -28,6 +51,7 @@
 </form>
 <script>
     require(["jquery", "kendo.all.min"], function ($) {
+       
         $("#filterForm select[multiple]").each(function () {
             let label = $(this).data("label");
             $(this).kendoMultiSelect({
