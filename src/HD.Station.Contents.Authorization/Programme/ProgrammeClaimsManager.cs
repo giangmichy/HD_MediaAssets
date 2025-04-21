@@ -99,11 +99,6 @@ namespace HD.Station.Security
                 },
                 new OperationViewModel
                 {
-                    Name = "Download",
-                    Label = "Download"
-                },
-                new OperationViewModel
-                {
                     Name = "AdminUpdate",
                     Label = "Admin update contents"
                 }
@@ -121,8 +116,21 @@ namespace HD.Station.Security
                     Description = a.Description
                 });
 
+            var approves = activityOperations.Where(a => a.Name.Contains("approve"));
+            var activties = activityOperations.Where(a => !a.Name.Contains("approve"))
+                .OrderBy(o => o.Name.Contains("upload") ? 0
+                : o.Name.Contains("ingest") ? 1 : 2);
+
+
             var extendedOperations = await OperationFactory.GetOperationsAsync<Programme, Users>();
-            return operations.Concat(activityOperations).Concat(extendedOperations);
+            return operations.Concat(approves).Concat(new OperationViewModel[]
+            {
+                new OperationViewModel
+                {
+                    Name = "Download",
+                    Label = "Download"
+                }
+            }).Concat(activties).Concat(extendedOperations);
         }
 
         public Task<IEnumerable<ResourceClaimViewModel>> GetResourcesAsync(Users target, OperationAuthorizationRequirement operation = null)
@@ -357,16 +365,6 @@ namespace HD.Station.Security
                 },
                 new OperationViewModel
                 {
-                    Name = "Download",
-                    Label = "Download"
-                },
-                new OperationViewModel
-                {
-                    Name = "Material",
-                    Label = "Material"
-                },
-                new OperationViewModel
-                {
                     Name = "AdminDelete",
                     Label = "Admin delete contents"
                 },
@@ -374,11 +372,6 @@ namespace HD.Station.Security
                 {
                     Name = "AdminUpdate",
                     Label = "Admin update contents"
-                },
-                new OperationViewModel
-                {
-                    Name = "ApprovalAsset",
-                    Label = "Approval Asset"
                 }
             };
 
@@ -394,8 +387,20 @@ namespace HD.Station.Security
                 Description = a.Description
             });
 
-            var extendedOperations = await OperationFactory.GetOperationsAsync<Programme, Groups>();
-            return operations.Concat(activityOperations).Concat(extendedOperations);
+            var approves = activityOperations.Where(a => a.Name.Contains("approve"));
+            var activties = activityOperations.Where(a => !a.Name.Contains("approve"))
+                .OrderBy(o => o.Name.Contains("upload")? 0
+                : o.Name.Contains("ingest") ? 1 : 2);
+
+            var extendedOperations = await OperationFactory.GetOperationsAsync<Programme, Users>();
+            return operations.Concat(approves).Concat(new OperationViewModel[]
+            {
+                new OperationViewModel
+                {
+                    Name = "Download",
+                    Label = "Download"
+                }
+            }).Concat(activties).Concat(extendedOperations);
         }
 
         public Task<IEnumerable<ResourceClaimViewModel>> GetResourcesAsync(Groups target, OperationAuthorizationRequirement operation = null)
