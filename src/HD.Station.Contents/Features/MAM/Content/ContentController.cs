@@ -3879,7 +3879,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                     ViewBag.IsEditableMessage = editAuthorization.ToString();
                     viewModel.Content = content;
-                    ViewBag.ProgrammeGroupId = content?.Programme?.ProgrammeGroupId;
+                    if (_contentOptionsSnapshot.Value.DisabledSelectProgrammeGroupInCreate)
+                    {
+                        content.SetProperty(content?.Programme?.ProgrammeGroupId, "ProgrammeGroupId");
+                    }
                 }
                 else
                 {

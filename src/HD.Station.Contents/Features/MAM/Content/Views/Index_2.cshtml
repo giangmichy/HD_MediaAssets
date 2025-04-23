@@ -59,6 +59,7 @@
 <link rel="stylesheet" href="~/css/hd/content/kplus.css">
 <link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
 <link rel="stylesheet" href="~/css/hd/content/content-history.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hd/content/modal-@(theme).css" asp-append-version="true" />
 <script type="text/javascript" src="~/lib/asset/timecode.js"></script>
 
 <div class="container-vertical-flex" id="rootDiv">
@@ -105,15 +106,15 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                            <button id="export-excel-btn" class="pull-right btn-sm k-button hidden-xs">
-                                <span class="k-icon k-i-file-excel"></span>
+                            <button id="export-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                            <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
                                 @Localizer["Export to excel"]
                             </button>
                     }
                     if (authorImportExcel)
                     {
-                            <button id="import-excel-btn" class="pull-right btn-sm k-button hidden-xs">
-                                <span class="k-icon k-i-file-excel"></span>
+                            <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                                <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
                                 @Localizer["Import excel"]
                             </button>
                     }                   
@@ -988,7 +989,7 @@
                         if (grid) {
                             grid.dataSource.read();
                         }
-    @*if (data.length != itemIds.length) {
+                             @*if (data.length != itemIds.length) {
                             notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
                             } else {
                             notification.success("@Localizer["Success"]");
@@ -1440,6 +1441,7 @@
                         }
                     }
                 },
+                sortable: false,
                 order: 5
             },
             {
@@ -1452,6 +1454,7 @@
                     style: "text-align: center"
                 },
                 filterable: false,
+                sortable: false,
                 order: 6
             },
             {
@@ -1668,7 +1671,8 @@
                     style: "text-align: center"
                 },
                 filterable: false,
-                 hidden: true,
+                hidden: true,
+                sortable: false,
                 order: 10,
             },
             {
@@ -2228,6 +2232,7 @@
         $("#asset-grid .k-grid-header").addClass("hidden-xs");
         $("#channelFilter").change(function () {
             $("#asset-grid").data("kendoGrid").dataSource.read();
+            $("#asset-grid").data("kendoGrid").dataSource.page(1);
             if (typeof (refreshProgrammes) == "function") { refreshProgrammes(); }
             if (programmeFilter) { programmeFilter.dataSource.read(); }
         });
@@ -2237,7 +2242,10 @@
         });
 
         $('#filterForm').on("change", "select", function () {
-            setTimeout(function () { $("#asset-grid").data("kendoGrid").dataSource.read(); }, 1);
+            setTimeout(function () {
+                $("#asset-grid").data("kendoGrid").dataSource.read();
+                $("#asset-grid").data("kendoGrid").dataSource.page(1);
+            }, 1);
         });
 
         $('#filterForm').submit(function (event) {
@@ -2251,6 +2259,7 @@
         $('#advanceFilterForm').submit(function (event) {
             event.preventDefault();
             $("#asset-grid").data("kendoGrid").dataSource.read();
+            $("#asset-grid").data("kendoGrid").dataSource.page(1);
         });
 
         $(window).keyup(function (event) {
@@ -2340,6 +2349,9 @@
 					// $("#playerContainer").height(500);
 				}
 				var id = $(e.relatedTarget).data("id");
+                var nameValue = $("#Name").val();
+                $("#previewWindow .modal-header .modal-title").html("@Localizer["Preview and Approve"] - " + nameValue);
+
 				previewModal.LoadContent(id);
 
 			});

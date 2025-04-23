@@ -63,7 +63,7 @@
     <div class="container-flex">
         <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
             <div class="container-vertical-flex">
-                <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+                <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 2;">
                     @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
                              new ViewDataDictionary(ViewData)
                 {
@@ -94,18 +94,22 @@
                 },
                 })
                 </div>
-                <div class="flex flex-0" style="">
+                <div class="flex flex-0" style="margin-block: 0">
 
                     <form id="subTitleFormx">
                         <div class="hidden-sm hidden-xs">
                             <div id="timeTrim">
-                                <div class="col-md-4" style="width: calc(100% - 100px);">
+                                <div class="col-md-10" style=" padding-left: 0; padding-right: 10px;margin-bottom: 3px">
                                     <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
                                 </div>
-                                <div class="p-a-0">
-                                    <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+                                <div class="p-a-0" style="display: flex;gap: 5px;justify-content: center;flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
                                         <span class="icon icon-cancel"></span>
                                         @Localizer["Cancel"]
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                        <span class="icon icon-floppy">&nbsp;</span>
+                                        @Localizer["Save"]
                                     </button>
                                 </div>
                             </div>
@@ -115,31 +119,31 @@
                 @{
                     if (!sensitiveEnable)
                     {
-                                            <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                <div id="comment-items" class="panel h-100">
-                                                </div>
-                                            </div>
+                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                            <div id="comment-items" class="panel h-100">
+                            </div>
+                        </div>
                     }
                     else
                     {
-                                            <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                                    <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
                                     <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"] <span id="commentBadge" class="badge"></span></a></li>
                                     <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
-                                                    </ul>
-                                                    <div class="tab-content" style="height: calc(100% - 40px);">
-                                                        <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                            <div id="comment-items" class="panel h-100">
-                                                            </div>
-                                                        </div>
-                                                        <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                            <div id="sensitive-items" class="panel h-100">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                </ul>
+                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                        <div id="comment-items" class="panel h-100">
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                        <div id="sensitive-items" class="panel h-100">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     }
                 }
             </div>
@@ -178,13 +182,13 @@ else
         <div class="preview-modal-content modal-content container-vertical-flex">
             <div class="modal-header flex-0">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
+                <h4 class="modal-title">@Localizer["Preview and Approve"] </h4>
             </div>
             <div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 120px)">
                 <div class="container-flex">
                     <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
                         <div class="container-vertical-flex">
-                            <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
+                            <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 2;">
                                 @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
                                          new ViewDataDictionary(ViewData)
                             {
@@ -215,18 +219,21 @@ else
                             },
                             })
                             </div>
-                            <div class="flex flex-0" style="">
-
+                            <div class="flex flex-0" style="margin-block: 0">
                                 <form id="subTitleFormx">
                                     <div class="hidden-sm hidden-xs">
                                         <div id="timeTrim">
-                                            <div class="col-md-4" style="width: calc(100% - 100px);">
+                                            <div class="col-md-10" style="padding-left: 0; padding-right: 10px;margin-bottom: 3px">
                                                 <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
                                             </div>
-                                            <div class="p-a-0">
-                                                <button type="button" class="btn btn-warning-outline" id="btn-AddCaption-Cancel" style="display:none">
+                                            <div class="p-a-0" style="display: flex;gap: 5px; justify-content: center;flex-wrap: wrap;">
+                                                <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
                                                     <span class="icon icon-cancel"></span>
                                                     @Localizer["Cancel"]
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                                    <span class="icon icon-floppy">&nbsp;</span>
+                                                    @Localizer["Save"]
                                                 </button>
                                             </div>
                                         </div>
@@ -236,31 +243,31 @@ else
                             @{
                                 if (!sensitiveEnable)
                                 {
-                                                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                            <div id="comment-items" class="panel h-100">
-                                                            </div>
-                                                        </div>
+                                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                        <div id="comment-items" class="panel h-100">
+                                        </div>
+                                    </div>
                                 }
                                 else
                                 {
-                                                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
                                                 <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]  <span id="commentBadge" class="badge"></span></a></li>
                                                 <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
-                                                                </ul>
-                                                                <div class="tab-content" style="height: calc(100% - 40px);">
-                                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                                        <div id="comment-items" class="panel h-100">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                                        <div id="sensitive-items" class="panel h-100">
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                            </ul>
+                                            <div class="tab-content" style="height: calc(100% - 40px);">
+                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                    <div id="comment-items" class="panel h-100">
+                                                    </div>
+                                                </div>
+                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                    <div id="sensitive-items" class="panel h-100">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 }
                             }
                         </div>
@@ -293,9 +300,9 @@ else
                     </div>
                 </div>
             </div>
-            <div class="modal-footer flex-0">
+           @*  <div class="modal-footer flex-0">
                 <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
-            </div>
+            </div> *@
         </div>
     </div>
 }
@@ -455,12 +462,14 @@ else
             if (sceneEditting.length === 0 && sceneCommentEditting.length === 0 && repComment.length === 0) {
                 $("#txtComment").show();
                 $("#btn-AddCaption-Cancel").show();
+                $("#btn-AddCaption-Approve").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
                 }
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Cancel").hide();
+                $("#btn-AddCaption-Approve").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -474,12 +483,14 @@ else
             if (sceneEditting.length === 0 && sceneCommentEditting.length === 0 && repComment.length === 0) {
                 $("#txtComment").show();
                 $("#btn-AddCaption-Cancel").show();
+                $("#btn-AddCaption-Approve").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
                 }
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Cancel").hide();
+                $("#btn-AddCaption-Approve").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -494,10 +505,20 @@ else
                     $("#txtComment").hide();
                 }
                 $("#txtComment").val("");
+                $("#btn-AddCaption-Approve").hide();
             } else {
                 if (confirm("@Localizer["Are you sure cancel comment?"]")) {
                     ResetComment();
                 }
+            }
+        });
+
+        $("#btn-AddCaption-Approve").on('click', function () {
+            var txtComment = $("#txtComment").val().trim();
+            if (txtComment.length > 0) {
+                AddScene();
+            }else {
+                alert("@Localizer["Please enter comment!"]");
             }
         });
 
@@ -1183,6 +1204,7 @@ else
                 $("#txtComment").hide();
             }
             $("#btn-AddCaption-Cancel").hide();
+            $("#btn-AddCaption-Approve").hide();
         }
 
 
@@ -1839,6 +1861,7 @@ else
                     }
                     $("#txtComment").val("");
                     $("#btn-AddCaption-Cancel").hide();
+                    $("#btn-AddCaption-Approve").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -2092,6 +2115,7 @@ else
             $("#txtComment").hide();
             $("#txtComment").val("");
             $("#btn-AddCaption-Cancel").hide();
+            $("#btn-AddCaption-Approve").hide();
         }
         ///////////////////////////End - Sensitive object layout
         ////////////////////////////Listview Asset
@@ -2273,13 +2297,14 @@ else
     # var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
     <div class="comment media pull-right" id="#: Id #">
         <div class="media-left">
-            <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 50px;height: 50px;object-fit: cover;border-radius: 5px;position:relative">
+            <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 35px;height: 35px;object-fit: cover;border-radius: 50%;position:relative">
         </div>
         <div class="media-body">
             <div class="details" style="background: rgb(240,242,245);padding: 10px;border-radius: 10px;">
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
+                    <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="text-muted icon icon-bookmark pull-right">@Localizer["Edited"]</span>
                     #}#
@@ -2308,13 +2333,14 @@ else
     # var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
     <div class="caption media" id="#: Id #">
         <div class="media-left">
-            <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 50px;height: 50px;object-fit: cover;position:relative;border-radius: 5px;top:10px">
+            <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 35px;height: 35px;object-fit: cover;position:relative;border-radius: 50%;top:10px">
         </div>
         <div class="media-body">
             <div class="details" style="padding: 10px;">
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
+                    <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="pull-right icon icon-bookmark">@Localizer["Edited"]</span>
                     #}#
@@ -2456,7 +2482,7 @@ else
     }
 
     .media-body .caption-edit, #comment-Blank {
-        color: #51586a !important;
+        color: #51586a ;
     }
 </style>
 <style>
@@ -2654,13 +2680,13 @@ else
         color: #51586a !important;
     }
 
-        .modal-content .nav-tabs li.active {
-            a, a:hover, a:focus
-
+    .modal-content .nav-tabs li.active > a, a:hover, a:focus
     {
-        background-color: white;
-        color: #51586a !important;
+        background-color: inherit;
+        color: #51586a ;
     }
-
+    textarea {
+        max-width: 100% !important;
+        color-scheme: dark;
     }
 </style>

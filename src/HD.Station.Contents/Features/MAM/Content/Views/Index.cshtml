@@ -1324,6 +1324,7 @@
                         }
                     }
                 },
+                sortable: false,
                 order: 5
             },
             {
@@ -1336,6 +1337,7 @@
                     style: "text-align: center"
                 },
                 filterable: false,
+                sortable: false,
                 order: 6
             },
             {
@@ -1484,7 +1486,8 @@
                 },
                 filterable: false,
                 order: 10,
-                 hidden: true
+                sortable: false,
+                hidden: true
             },
             {
                 field: "CreatedDate", title: "@Localizer["Created Date"]", format: "{0: dd-MM-yyyy HH:mm:ss}", width: 150, minResizableWidth: 120, headerAttributes: {
@@ -1963,6 +1966,7 @@
         $("#asset-grid .k-grid-header").addClass("hidden-xs");
         $("#channelFilter").change(function () {
             $("#asset-grid").data("kendoGrid").dataSource.read();
+            $("#asset-grid").data("kendoGrid").dataSource.page(1);
             if (typeof (refreshProgrammes) == "function") { refreshProgrammes(); }
             if (programmeFilter) { programmeFilter.dataSource.read(); }
         });
@@ -1972,7 +1976,10 @@
         });
 
         $('#filterForm').on("change", "select", function () {
-            setTimeout(function () { $("#asset-grid").data("kendoGrid").dataSource.read(); }, 1);
+            setTimeout(function () {
+                $("#asset-grid").data("kendoGrid").dataSource.read();
+                $("#asset-grid").data("kendoGrid").dataSource.page(1);
+            }, 1);
         });
 
         $('#filterForm').submit(function (event) {
@@ -1986,6 +1993,7 @@
         $('#advanceFilterForm').submit(function (event) {
             event.preventDefault();
             $("#asset-grid").data("kendoGrid").dataSource.read();
+            $("#asset-grid").data("kendoGrid").dataSource.page(1);
         });
 
         $(window).keyup(function (event) {

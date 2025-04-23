@@ -1,1 +1,294 @@
-﻿
+﻿video {
+    width: 100% !important;
+}
+button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
+    color: #fff !important;
+}
+.listview-Container {
+    border: 1px solid #495057 !important;
+}
+
+.k-icon {
+    color: #ffffff;
+}
+.k-picker-wrap.k-state-default {
+    background-color: #434857 !important;
+}
+.k-autocomplete.k-state-default, .k-dropdown-wrap.k-state-default, .k-multiselect.k-header, .k-numeric-wrap.k-state-default, .k-picker-wrap.k-state-default {
+    border-color: #252830;
+}
+
+.media-body > .details {
+    font-size: 13px;
+    background: transparent !important;
+}
+.media-body .caption-edit, #comment-Blank {
+    color: #fff !important;
+    background-color: #434857;
+    padding: 10px;
+}
+.media-left, .media > .pull-left {
+    padding-inline: 10px;
+}
+.states-contain {
+    padding-inline: 10px;
+}
+#right-pane > h4 {
+    padding-inline: 10px;
+}
+
+textarea.caption-edit.comment-input,
+textarea.comment-edit.comment-input {
+    height: 44px;
+    max-height: 44px;
+    max-width: 70% !important;
+    min-width: 70% !important;
+    background-color: #434857;
+}
+
+textarea#txtComment {
+    max-height: 90px;
+    min-height: 90px;
+    min-width: 100%;
+}
+textarea#comment-Blank {
+    min-height: 60px;
+    min-width: 80% !important;
+    max-width: 80% !important;
+}
+    textarea#comment-Blank:focus-visible {
+        border: 1px solid #1CA8DD;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(28, 168, 221, .6);
+    }
+
+.panel-warning > .panel-heading {
+    color: #000;
+    background-color: #FFEB3B;
+    border-color: #FFEB3B;
+}
+    .panel-warning > .panel-heading > .pull-right {
+        color: #000;
+    }
+    .panel-warning > .panel-heading > .panel-title, .panel-warning > .panel-heading > .panel-title > .pull-right {
+        color: #000;
+        font-size: 13.4px;
+        font-weight: 600;
+    }
+.player-flex .flex:not(:first-child) {
+    margin-block: 6px !important;
+}
+
+.modal .form-control, .popover .form-control {
+    color: #fff;
+    border-color: #252830;
+    background: #434857;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+}
+    .modal .form-control:focus, .popover .form-control:focus {
+        border-color: #1CA8DD;
+    }
+
+.modal, .modal .h1, .modal .h2, .modal .h3, .modal .h4, .modal .h5, .modal .h6, .modal .small, .modal h1, .modal h2, .modal h3, .modal h4, .modal h5, .modal h6, .modal small, .modal-title, .popover, .popover .h1, .popover .h2, .popover .h3, .popover .h4, .popover .h5, .popover .h6, .popover .small, .popover h1, .popover h2, .popover h3, .popover h4, .popover h5, .popover h6, .popover small, .popover-title {
+    color: #fff;
+}
+
+.modal-content {
+    background-color: #252830;
+}
+
+    .modal-content .nav-tabs {
+        background-color: #1a1c22 !important;
+        color: #fff;
+    }
+
+        .modal-content .nav-tabs li.active > a, a:hover, a:focus {
+            color: #fff !important;
+            background-color: inherit;
+        }
+
+.modal-dialog .panel-default {
+    border-color: #495057;
+}
+
+.modal-dialog .hr-divider-content {
+    background-color: #252830;
+}
+
+.modal-header {
+    border-bottom: 1px solid #495057;
+}
+
+.modal-dialog .modal-header .close {
+    color: #fff;
+    opacity: .9;
+}
+
+.modal-dialog .panel-default > .panel-heading {
+    background-color: #1a1c22;
+    color: inherit;
+}
+
+.modal-footer {
+    border-top: 1px solid #495057;
+}
+
+
+/**/
+.modal-dialog .list-group-item {
+    border: 1px solid #495057;
+}
+.modal-dialog .k-grid {
+    border: 1px solid #434857;
+}
+
+    .modal-dialog .k-grid .k-grid-header {
+        background-color: #1a1c22;
+    }
+
+        .modal-dialog .k-grid .k-grid-header .k-link:link,
+        .modal-dialog .k-grid .k-grid-header .k-link:visited,
+        .modal-dialog .k-grid .k-grid-header .k-nav-current.k-state-hover .k-link {
+            color: #ffffff;
+        }
+
+    .modal-dialog .k-grid .k-grouping-header .k-link {
+        color: #fff;
+    }
+
+    .modal-dialog .k-grid .k-pager-wrap {
+        color: #1CA8DD;
+    }
+
+        .modal-dialog .k-grid .k-pager-wrap .k-link {
+            background: #252830;
+            border-color: #434857;
+            border-right: none;
+        }
+
+            .modal-dialog .k-grid .k-pager-wrap .k-link:link {
+                color: #1CA8DD;
+            }
+
+        .modal-dialog .k-grid .k-pager-wrap .k-icon {
+            color: #fff;
+        }
+
+    .modal-dialog .k-grid .k-state-selected {
+        color: #fff;
+        background-color: #1CA8DD;
+        border-color: #1CA8DD;
+    }
+
+    .modal-dialog .k-grid .k-alt:not(.k-state-selected):not(:hover) {
+        background-color: #292d36 !important;
+    }
+
+    .modal-dialog .k-grid .k-grid-content {
+        background-color: inherit;
+    }
+
+    .modal-dialog .k-grid table > tbody > tr:hover {
+        background-color: #dfefe0;
+    }
+
+        .modal-dialog .k-grid table > tbody > tr:hover > td {
+            color: #222;
+        }
+
+    .modal-dialog .k-grid table > tbody > tr {
+        background-color: inherit;
+    }
+
+        .modal-dialog .k-grid table > tbody > tr > td {
+            color: #fff;
+            border-top: 1px solid #434857;
+            border-left: 1px solid #434857;
+        }
+
+    .modal-dialog .k-grid .k-dropdown-wrap.k-state-default {
+       background-color: #434857;
+    }
+
+    .modal-dialog .k-grid .k-dropdown .k-input,
+    .modal-dialog .k-grid .k-textbox {
+        color: #fff;
+        background-color: #434857;
+    }
+
+.modal-dialog .k-input,
+.modal-dialog .k-multiselect-wrap,
+.modal-dialog .k-textbox > input,
+.modal-dialog input.k-textbox,
+.modal-dialog input.k-textbox:hover,
+.modal-dialog textarea.k-textbox,
+.modal-dialog textarea.k-textbox:hover {
+    background-color: #434857;
+    color: #fff;
+}
+
+.modal-dialog .k-tabstrip .k-content.k-state-active {
+    background-color: #252830;
+    color: #555;
+}
+
+.modal-dialog .k-tabstrip-items .k-state-active .k-link {
+    color: #555;
+}
+
+.modal-dialog .k-panelbar .k-tabstrip-top .k-tabstrip-items .k-state-active,
+.modal-dialog .k-tabstrip-top .k-tabstrip-items .k-state-active {
+    margin-bottom: -1px;
+    background: #252830;
+    border-color: #d6d6d6;
+}
+
+.modal-dialog .k-active-filter,
+.modal-dialog .k-state-active,
+.modal-dialog .k-state-active:hover,
+.modal-dialog .k-tabstrip .k-state-active {
+    background-color: #252830;
+    border-color: #d6d6d6;
+    color: #555;
+}
+
+.modal-dialog .k-checkbox-label:before {
+    background-color: #434857;
+    border-color: #d6d6d6;
+}
+.modal-dialog a.list-group-item, .modal-dialog a.list-group-item .list-group-item-heading, .modal-dialog button.list-group-item, .modal-dialog button.list-group-item .list-group-item-heading {
+    color: inherit;
+}
+
+.modal-dialog .form-control.k-dropdown,
+.modal-dialog .form-control.k-multiselect {
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background-color: #434857;
+}
+
+    .modal-dialog .form-control.k-dropdown .k-input,
+    .modal-dialog .form-control.k-multiselect .k-input,
+    .modal-dialog .form-control.k-dropdown .k-list-container,
+    .modal-dialog .form-control.k-multiselect .k-list-container,
+    .modal-dialog .form-control.k-dropdown k-textbox,
+    .modal-dialog .form-control.k-multiselect k-textbox {
+        color: #252830;
+    }
+
+    .modal-dialog .form-control.k-dropdown .k-autocomplete.k-state-default,
+    .modal-dialog .form-control.k-multiselect .k-autocomplete.k-state-default,
+    .modal-dialog .form-control.k-dropdown .k-dropdown-wrap.k-state-default,
+    .modal-dialog .form-control.k-multiselect .k-dropdown-wrap.k-state-default,
+    .modal-dialog .form-control.k-dropdown .k-multiselect.k-header,
+    .modal-dialog .form-control.k-multiselect .k-multiselect.k-header,
+    .modal-dialog .form-control.k-dropdown .k-numeric-wrap.k-state-default,
+    .modal-dialog .form-control.k-multiselect .k-numeric-wrap.k-state-default,
+    .modal-dialog .form-control.k-dropdown .k-picker-wrap.k-state-default,
+    .modal-dialog .form-control.k-multiselect .k-picker-wrap.k-state-default {
+        background-color: #434857;
+        border: none;
+    }
+
+    .modal-dialog .form-control.k-dropdown .k-multiselect-wrap,
+    .modal-dialog .form-control.k-multiselect .k-multiselect-wrap {
+        min-height: 31px;
+    }
