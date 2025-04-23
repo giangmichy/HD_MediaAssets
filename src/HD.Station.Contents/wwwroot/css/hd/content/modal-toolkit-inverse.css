@@ -1,81 +1,5 @@
-﻿video {
-    width: 100% !important;
-}
-button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
-    color: #fff !important;
-}
-.listview-Container {
-    border: 1px solid #495057 !important;
-}
-
-.k-icon {
-    color: #ffffff;
-}
-.k-picker-wrap.k-state-default {
-    background-color: #434857 !important;
-}
-.k-autocomplete.k-state-default, .k-dropdown-wrap.k-state-default, .k-multiselect.k-header, .k-numeric-wrap.k-state-default, .k-picker-wrap.k-state-default {
-    border-color: #252830;
-}
-
-.media-body > .details {
-    font-size: 13px;
-    background: transparent !important;
-}
-.media-body .caption-edit, #comment-Blank {
-    color: #fff !important;
-    background-color: #434857;
-    padding: 10px;
-}
-.media-left, .media > .pull-left {
-    padding-inline: 10px;
-}
-.states-contain {
-    padding-inline: 10px;
-}
-#right-pane > h4 {
-    padding-inline: 10px;
-}
-
-textarea.caption-edit.comment-input,
-textarea.comment-edit.comment-input {
-    height: 44px;
-    max-height: 44px;
-    max-width: 70% !important;
-    min-width: 70% !important;
-    background-color: #434857;
-}
-
-textarea#txtComment {
-    max-height: 90px;
-    min-height: 90px;
-    min-width: 100%;
-}
-textarea#comment-Blank {
-    min-height: 60px;
-    min-width: 80% !important;
-    max-width: 80% !important;
-}
-    textarea#comment-Blank:focus-visible {
-        border: 1px solid #1CA8DD;
-        box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(28, 168, 221, .6);
-    }
-
-.panel-warning > .panel-heading {
-    color: #000;
-    background-color: #FFEB3B;
-    border-color: #FFEB3B;
-}
-    .panel-warning > .panel-heading > .pull-right {
-        color: #000;
-    }
-    .panel-warning > .panel-heading > .panel-title, .panel-warning > .panel-heading > .panel-title > .pull-right {
-        color: #000;
-        font-size: 13.4px;
-        font-weight: 600;
-    }
-.player-flex .flex:not(:first-child) {
-    margin-block: 6px !important;
+﻿.modal-dialog .modal-title {
+    font-weight: 600;
 }
 
 .modal .form-control, .popover .form-control {
@@ -84,6 +8,7 @@ textarea#comment-Blank {
     background: #434857;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
 }
+
     .modal .form-control:focus, .popover .form-control:focus {
         border-color: #1CA8DD;
     }
@@ -92,7 +17,7 @@ textarea#comment-Blank {
     color: #fff;
 }
 
-.modal-content {
+.modal-content, .modal-footer, .modal-body {
     background-color: #252830;
 }
 
@@ -102,7 +27,7 @@ textarea#comment-Blank {
     }
 
         .modal-content .nav-tabs li.active > a, a:hover, a:focus {
-            color: #fff !important;
+            color: #3FB1EB !important;
             background-color: inherit;
         }
 
@@ -133,10 +58,10 @@ textarea#comment-Blank {
 }
 
 
-/**/
 .modal-dialog .list-group-item {
     border: 1px solid #495057;
 }
+
 .modal-dialog .k-grid {
     border: 1px solid #434857;
 }
@@ -206,7 +131,7 @@ textarea#comment-Blank {
         }
 
     .modal-dialog .k-grid .k-dropdown-wrap.k-state-default {
-       background-color: #434857;
+        background-color: #434857;
     }
 
     .modal-dialog .k-grid .k-dropdown .k-input,
@@ -255,6 +180,7 @@ textarea#comment-Blank {
     background-color: #434857;
     border-color: #d6d6d6;
 }
+
 .modal-dialog a.list-group-item, .modal-dialog a.list-group-item .list-group-item-heading, .modal-dialog button.list-group-item, .modal-dialog button.list-group-item .list-group-item-heading {
     color: inherit;
 }
@@ -292,3 +218,123 @@ textarea#comment-Blank {
     .modal-dialog .form-control.k-multiselect .k-multiselect-wrap {
         min-height: 31px;
     }
+
+/*Custom*/
+div#previewModal {
+    font-size: 14px !important;
+}
+
+video {
+    width: 100% !important;
+}
+
+button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
+    color: #fff !important;
+}
+
+.listview-Container {
+    border: 1px solid #495057 !important;
+}
+
+.k-icon {
+    color: #ffffff;
+}
+
+.k-picker-wrap.k-state-default {
+    background-color: #434857 !important;
+}
+
+.k-autocomplete.k-state-default, .k-dropdown-wrap.k-state-default, .k-multiselect.k-header, .k-numeric-wrap.k-state-default, .k-picker-wrap.k-state-default {
+    border-color: #252830;
+}
+
+.media-body > .details {
+    font-size: 13px;
+    background: transparent !important;
+}
+
+.media-body .caption-edit, #comment-Blank {
+    color: #fff !important;
+    background-color: #434857;
+    padding: 10px;
+}
+
+.media-left, .media > .pull-left {
+    padding-inline: 10px;
+}
+
+.states-contain {
+    padding-inline: 10px;
+}
+
+#right-pane > h4 {
+    padding-inline: 10px;
+}
+
+textarea.caption-edit.comment-input,
+textarea.comment-edit.comment-input {
+    height: 44px;
+    max-height: 44px;
+    max-width: 70% !important;
+    min-width: 70% !important;
+    background-color: #434857;
+}
+
+textarea#txtComment {
+    max-height: 90px;
+    min-height: 90px;
+    min-width: 100%;
+}
+
+textarea#comment-Blank {
+    min-height: 60px;
+    min-width: 80% !important;
+    max-width: 80% !important;
+}
+
+    textarea#comment-Blank:focus-visible {
+        border: 1px solid #1CA8DD;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(28, 168, 221, .6);
+    }
+
+
+.panel-title > a:hover, a:focus {
+    color: #222 !important;
+}
+
+.panel-default > .panel-heading > .panel-title > a:hover, a:focus {
+    color: #3FB1EB !important;
+}
+
+.panel-warning > .panel-heading {
+    color: #000;
+    background-color: #FFEB3B;
+    border-color: #FFEB3B;
+}
+
+    .panel-warning > .panel-heading > .pull-right {
+        color: #000;
+    }
+
+    .panel-warning > .panel-heading > .panel-title, .panel-warning > .panel-heading > .panel-title > .pull-right {
+        color: #000;
+        font-weight: 600;
+        font-size: 13.8px;
+    }
+
+.panel-default > .panel-heading > .panel-title,
+.panel-danger > .panel-heading > .panel-title,
+.panel-success > .panel-heading > .panel-title,
+.panel-primary > .panel-heading > .panel-title,
+.panel-default > .panel-heading > .panel-title > .pull-right,
+.panel-danger > .panel-heading > .panel-title > .pull-right,
+.panel-success > .panel-heading > .panel-title > .pull-right,
+.panel-primary > .panel-heading > .panel-title > .pull-right {
+    font-weight: 600;
+    font-size: 13.8px;
+    color: #fff
+}
+
+.player-flex .flex:not(:first-child) {
+    margin-block: 6px !important;
+}

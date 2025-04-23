@@ -316,7 +316,7 @@
 
          function handleContainerTypeV2() {
             $('#ContentTypeId').css('pointer-events', 'none');
-           $('select[name="ProgrammeGroupId"]').attr('disabled','disabled');
+           $('select[name="ProgrammeGroupId"]').attr('readonly','readonly');
                  $.ajax({
                     type: "Get",
                     url: "MAM/Content/GetAllProgrammeGroup",
@@ -910,7 +910,7 @@
             if (first) {
 
                 if (programmeGroupId === undefined) {
-                    $('select[name="ProgrammeGroupId"]').attr("disabled", "disabled");
+                    $('select[name="ProgrammeGroupId"]').attr("readonly", "readonly");
                     $('select[name="ProgrammeGroupId"] option').first().attr('selected', 'selected');
                 }
                 if (programmeId === undefined) {

@@ -13,5 +13,7 @@ namespace HD.Station.Contents.Models
         public IEnumerable<SelectListItem> ProgrammeGroups { get; set; }
         public IEnumerable<SelectListItem> Programmes { get; set; }
         public IEnumerable<SelectListItem> Workflows { get; set; }
+        public IEnumerable<SelectListItem> DiagramVersions { get; set; }
+        public Guid? DiagramVersionId { get; set; }
     }
 }

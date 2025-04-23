@@ -80,7 +80,6 @@
     <ProjectReference Include="..\src\HD.Station.Contents.Reports\HD.Station.Contents.Reports.csproj" />
     <ProjectReference Include="..\src\HD.Station.Contents.SqlServer\HD.Station.Contents.SqlServer.csproj" />
     <ProjectReference Include="..\src\HD.Station.Contents\HD.Station.Contents.csproj" />
-    <ProjectReference Include="..\src\HD.Workflow.Extensions.Upload\HD.Workflow.Extensions.Upload.csproj" />
   </ItemGroup>
 
 </Project>

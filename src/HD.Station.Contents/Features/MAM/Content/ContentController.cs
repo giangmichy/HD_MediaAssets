@@ -20,6 +20,7 @@ using HD.Station.Security.Data;
 using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
+using HD.Workflow.Data;
 using Juice.Measurement;
 using Kendo.Mvc;
 using Kendo.Mvc.Extensions;
@@ -939,7 +940,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 timeTracker?.Checkpoint("Get contents query");
                 //var episodes = (await _contentEpisodeManager.GetInfoContentEpisode());
-                
+
                 if (model.ProgrammeGroupId.HasValue)
                 {
                     var programmes = _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.List, model.ProgrammeGroupId).Result
@@ -972,7 +973,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             {fulltextTerm}
                         )")
                         .AsNoTracking()
-                        .Select(x => new {
+                        .Select(x => new
+                        {
                             Id = x.KEY,
                             Score = x.RANK
                         });
@@ -2920,7 +2922,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [Permission("Index")]
         public async Task<IActionResult> GetProgrammeGroupByProgrammeAsync(Guid programmeId)
         {
-            var (state,programme) = (await _programmeManager.ReadByIdAsync(programmeId));
+            var (state, programme) = (await _programmeManager.ReadByIdAsync(programmeId));
             return Json(programme?.ProgrammeGroupId);
 
         }
@@ -3067,86 +3069,87 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             {fulltextTerm}
                         )")
                         .AsNoTracking()
-                        .Select(x => new {
+                        .Select(x => new
+                        {
                             Id = x.KEY,
                             Score = x.RANK
                         });
 
                     var vm = from f in fts
-                         join c in contents on f.Id equals c.Id
-                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
-                         from p in cpjoin.DefaultIfEmpty()
-                         orderby f.Score descending
-                         select new ContentVM
-                         {
-                             Id = c.Id,
-                             Name = c.Name,
-                             Code = c.Code,
-                             Description = c.Description,
-                             ContentTypeId = c.ContentTypeId,
-                             ContentTypeName = c.ContentType.Name ?? "",
-                             ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
-                             ProgrammeName = p.Name ?? "",
-                             ProgrammeId = c.ProgrammeId,
-                             Archived = c.Archived,
-                             Duration = c.Duration,
-                             Status = c.Status,
-                             Revision = c.Revision,
-                             CreatedUser = c.CreatedUser,
-                             ModifiedUser = c.ModifiedUser,
-                             CreatedDate = c.CreatedDate,
-                             BroadcastDate = c.BroadcastDate,
-                             OUId = c.OUId,
-                             Group = c.Group,
-                             RemovedUser = c.RemovedUser,
-                             RemovedDate = c.RemovedDate,
-                             ContentEpisode = c.Episode,
-                             OTT = c.OTT,
-                             SerializedProperties = c.SerializedProperties,
-                             Score = f.Score
-                         };
+                             join c in contents on f.Id equals c.Id
+                             join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                             from p in cpjoin.DefaultIfEmpty()
+                             orderby f.Score descending
+                             select new ContentVM
+                             {
+                                 Id = c.Id,
+                                 Name = c.Name,
+                                 Code = c.Code,
+                                 Description = c.Description,
+                                 ContentTypeId = c.ContentTypeId,
+                                 ContentTypeName = c.ContentType.Name ?? "",
+                                 ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                                 ProgrammeName = p.Name ?? "",
+                                 ProgrammeId = c.ProgrammeId,
+                                 Archived = c.Archived,
+                                 Duration = c.Duration,
+                                 Status = c.Status,
+                                 Revision = c.Revision,
+                                 CreatedUser = c.CreatedUser,
+                                 ModifiedUser = c.ModifiedUser,
+                                 CreatedDate = c.CreatedDate,
+                                 BroadcastDate = c.BroadcastDate,
+                                 OUId = c.OUId,
+                                 Group = c.Group,
+                                 RemovedUser = c.RemovedUser,
+                                 RemovedDate = c.RemovedDate,
+                                 ContentEpisode = c.Episode,
+                                 OTT = c.OTT,
+                                 SerializedProperties = c.SerializedProperties,
+                                 Score = f.Score
+                             };
 
-                    request.Sorts.Insert(0, new SortDescriptor() { Member = "Score", SortDirection = ListSortDirection.Descending});
+                    request.Sorts.Insert(0, new SortDescriptor() { Member = "Score", SortDirection = ListSortDirection.Descending });
                     using var _1 = timeTracker?.BeginScope("Get result");
                     dataSourceResult = await vm.ToDataSourceResultAsync(request);
                 }
                 else
                 {
                     var vm = from c in contents
-                         join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
-                         from p in cpjoin.DefaultIfEmpty()
-                         select new ContentVM
-                         {
-                             Id = c.Id,
-                             Name = c.Name,
-                             Code = c.Code,
-                             Description = c.Description,
-                             ContentTypeId = c.ContentTypeId,
-                             ContentTypeName = c.ContentType.Name ?? "",
-                             ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
-                             ProgrammeName = p.Name ?? "",
-                             ProgrammeId = c.ProgrammeId,
-                             Archived = c.Archived,
-                             Duration = c.Duration,
-                             Status = c.Status,
-                             Revision = c.Revision,
-                             CreatedUser = c.CreatedUser,
-                             ModifiedUser = c.ModifiedUser,
-                             CreatedDate = c.CreatedDate,
-                             BroadcastDate = c.BroadcastDate,
-                             OUId = c.OUId,
-                             Group = c.Group,
-                             RemovedUser = c.RemovedUser,
-                             RemovedDate = c.RemovedDate,
-                             ContentEpisode = c.Episode,
-                             OTT = c.OTT,
-                             SerializedProperties = c.SerializedProperties,
-                         };
+                             join cp in await _programmeManager.QueryAsync() on c.ProgrammeId equals cp.Id into cpjoin
+                             from p in cpjoin.DefaultIfEmpty()
+                             select new ContentVM
+                             {
+                                 Id = c.Id,
+                                 Name = c.Name,
+                                 Code = c.Code,
+                                 Description = c.Description,
+                                 ContentTypeId = c.ContentTypeId,
+                                 ContentTypeName = c.ContentType.Name ?? "",
+                                 ProgrammeGroupName = p.ProgrammeGroup.Name ?? "",
+                                 ProgrammeName = p.Name ?? "",
+                                 ProgrammeId = c.ProgrammeId,
+                                 Archived = c.Archived,
+                                 Duration = c.Duration,
+                                 Status = c.Status,
+                                 Revision = c.Revision,
+                                 CreatedUser = c.CreatedUser,
+                                 ModifiedUser = c.ModifiedUser,
+                                 CreatedDate = c.CreatedDate,
+                                 BroadcastDate = c.BroadcastDate,
+                                 OUId = c.OUId,
+                                 Group = c.Group,
+                                 RemovedUser = c.RemovedUser,
+                                 RemovedDate = c.RemovedDate,
+                                 ContentEpisode = c.Episode,
+                                 OTT = c.OTT,
+                                 SerializedProperties = c.SerializedProperties,
+                             };
 
                     using var _1 = timeTracker?.BeginScope("Get result");
                     dataSourceResult = vm.CreateDataSourceResult<ContentVM, ContentVM>(request, null, null, timeTracker, _logger);
                 }
-                               
+
                 timeTracker?.Checkpoint("Get DataSourceResult");
                 using var _2 = timeTracker?.BeginScope("Post-process result");
                 if (dataSourceResult.Data is IEnumerable<ContentVM> data)
@@ -3361,11 +3364,19 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             ViewData["Message"] = $"{Request.PathBase}";
             var content = await store.GetByIdAsync(id);
-            ViewBag.ProgrammeGroupId = content.Programme.ProgrammeGroupId;
+
             if (content == null)
             {
                 return NotFound("Content not found");
             }
+            if (_contentOptionsSnapshot.Value.DisabledSelectProgrammeGroupInCreate)
+            {
+                if (string.IsNullOrEmpty(content["ProgrammeGroupId"]?.ToString()))
+                {
+                    content["ProgrammeGroupId"] = content.Programme?.ProgrammeGroupId;
+                }
+            }
+            ViewBag.ProgrammeGroupId = content.Programme.ProgrammeGroupId;
             var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
             ViewBag.IsEditable = content != null
                 && (editAuthorization).Succeeded;
@@ -4257,7 +4268,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
         #endregion
         #region change workflow
         [HttpGet]
-        public async Task<IActionResult> ChangeWorkflowAsync([FromServices] IChannelManager channelManager, [FromServices] IWorkflowDiagramStore diagramStore, Guid contentId)
+        public async Task<IActionResult> ChangeWorkflowAsync([FromServices] IChannelManager channelManager,
+            [FromServices] IWorkflowDiagramVersionStore diagramVersionStore,
+            [FromServices] IWorkflowService workflowService,
+            [FromServices] IWorkflowDiagramStore diagramStore, Guid contentId)
         {
             ViewData["PathBase"] = $"{Request.PathBase}";
             try
@@ -4265,47 +4279,53 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 ViewBag.ContentId = contentId;
                 var (state, content) = await _contentManager.GetByIdAsync(contentId);
                 var channelId = Guid.Parse(content["ChannelId"]?.ToString() ?? Guid.Empty.ToString());
+
                 var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
 
                 var channels = new List<SelectListItem>();
                 var progammeGroups = new List<SelectListItem>();
                 var progammes = new List<SelectListItem>();
                 //fill by group
-                if (_contentOptionsSnapshot.Value.Workflow.FilterGroup)
-                {
-                    //channel
-                    if (channelId != Guid.Empty)
-                    {
-                        channels = channelManager.GetAvailableChannelAsync()
-                        .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = content["ChannelId"].ToString() == c.Id.ToString() ? true : false })
-                        .OrderBy(c => c.Text).ToList();
-                    }
-                    //group by channel
-                    var group = await _programmeGroupManager.QueryAsync();
-                    if (channelId != Guid.Empty)
-                    {
-                        var programmeGroupsId = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId) && p.ProgrammeGroupId != null).Select(p => p.ProgrammeGroupId);
-                        group = group.Where(m => programmeGroupsId.Contains(m.Id));
+                channels = channelManager.GetAvailableChannelAsync()
+                       .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = content["ChannelId"].ToString() == c.Id.ToString() ? true : false })
+                       .OrderBy(c => c.Text).ToList();
 
-                    }
-                    progammeGroups = group.Select(
-                        pg => new SelectListItem
-                        {
-                            Value = pg.Id.ToString(),
-                            Text = pg.Name,
-                            Selected = pg.Id == content.Programme.ProgrammeGroupId ? true : false
-                        })
-                        .ToList();
-                    //progamme by group
+                //group by channel
+                var group = await _programmeGroupManager.QueryAsync();
+
+                if (channelId != Guid.Empty && _contentOptionsSnapshot.Value.DisabledSelectProgrammeGroupInCreate)
+                {
+                    var programmeGroupsId = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId) && p.ProgrammeGroupId != null).Select(p => p.ProgrammeGroupId);
+                    group = group.Where(m => programmeGroupsId.Contains(m.Id));
+
+                }
+                progammeGroups = group.Select(
+                    pg => new SelectListItem
+                    {
+                        Value = pg.Id.ToString(),
+                        Text = pg.Name,
+                        Selected = pg.Id == content.Programme.ProgrammeGroupId ? true : false
+                    })
+                    .ToList();
+                //progamme by group
+                if (_contentOptionsSnapshot.Value.DisabledSelectProgrammeGroupInCreate)
+                {
+                    query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId));
+                }
+                else
+                {
                     if ((content.Programme?.ProgrammeGroupId ?? Guid.Empty) != Guid.Empty)
                     {
                         query = query.Where(p => p.ProgrammeGroupId == content.Programme.ProgrammeGroupId);
                     }
                 }
+
                 progammes = query.Select(pg => new SelectListItem { Value = pg.Id.ToString(), Text = pg.Name, Selected = pg.Id == content.ProgrammeId ? true : false }).ToList();
                 //workflow
                 var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(content.ProgrammeId)).OrderBy(a => a.Name);
                 var diagram = await diagramStore.GetWorkflowDiagramByExternalIdAsync(contentId);
+
+
                 var wfSelectItems = new List<SelectListItem>();
                 if (wfIds.Count() > 0)
                 {
@@ -4330,9 +4350,38 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         }
                     }
                 }
+
+                var (statewf, wf) = await workflowService.GetByExternalIdAsync(contentId);
+                var queryVersion = (await diagramVersionStore.GetWorkflowDiagramVersionsAsync(diagram.Id));
+                var queryView = queryVersion.Select(v => new DiagrameVersionViewModel()
+                {
+                    Activated = v.Activated,
+                    CreatedDate = v.CreatedDate,
+                    CreatedUser = v.CreatedUser,
+                    Description = v.Description,
+                    Id = v.Id,
+                    WorkflowDiagramId = v.WorkflowDiagramId
+                }).OrderByDescending(a => a.CreatedDate);
+                var dataVersion = queryView.Select(a => new SelectListItem
+                {
+                    Value = a.Id.ToString(),
+                    Text = string.Format("{0}/ {1}", a?.CreatedDateString, a?.CreatedUser) +
+              (!string.IsNullOrEmpty(a?.Description) ? string.Format("/ {0}", a.Description) : "") +
+              (a.Activated ? string.Format(" ({0})", _localizer["Activated"]) : ""),
+                    Selected = a.Id == wf.WorkflowDiagramVersionId
+                });
                 var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                 ViewBag.IsEditable = content != null && editAuthorization.Succeeded;
-                return View(new WorkflowChangeViewModel { Channels = channels, ProgrammeGroups = progammeGroups, Programmes = progammes, Workflows = wfSelectItems });
+                return View(new WorkflowChangeViewModel
+                {
+                    Channels = channels,
+                    ProgrammeGroups = progammeGroups,
+                    Programmes = progammes,
+                    Workflows = wfSelectItems,
+                    DiagramVersionId = wf?.WorkflowDiagramVersionId,
+                    DiagramVersions = dataVersion,
+                }
+                );
             }
             catch (Exception ex)
             {
@@ -4348,6 +4397,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var formData = HttpContext.Request.Form;
                 var workflowId = formData["WorkflowWf"].ToString();
                 var channelId = formData["ChannelWf"].ToString();
+                var diagrameVersionId = formData["DiagramVersionId"].ToString();
+                var isChangeVersion = string.IsNullOrEmpty(formData["EnabledChangeVersion"].ToString()) ? false : bool.Parse(formData["EnabledChangeVersion"].ToString());
                 var (state, content) = await _contentManager.GetByIdAsync(model.Id);
                 if (state.Succeeded && !string.IsNullOrEmpty(workflowId) && content != null)
                 {
@@ -4359,7 +4410,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     var result = await _contentManager.UpdateAsync(content);
                     if (result.Succeeded)
                     {
-                        var wfState = await _workflowService.WorkflowChangeAsync(model.Id, Guid.Parse(workflowId));
+                        var wfState = await _workflowService.WorkflowChangeAsync(model.Id, isChangeVersion ? Guid.Parse(diagrameVersionId) : Guid.Parse(workflowId));
                         await contentLogStore.AddAsync(new ContentLog
                         {
                             ContentId = model.Id,
@@ -4399,6 +4450,31 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     Message = ex.Message,
                 });
             }
+        }
+        [HttpGet]
+        [Permission("ChangeWorkflow")]
+        public async Task<IActionResult> GetVersionsAsync([FromServices] IWorkflowDiagramVersionStore diagramVersionStore,
+            Guid workflowId)
+        {
+            var query = (await diagramVersionStore.GetWorkflowDiagramVersionsAsync(workflowId));
+            var queryView = query.Select(v => new DiagrameVersionViewModel()
+            {
+                Activated = v.Activated,
+                CreatedDate = v.CreatedDate,
+                CreatedUser = v.CreatedUser,
+                Description = v.Description,
+                Id = v.Id,
+                WorkflowDiagramId = v.WorkflowDiagramId
+            }).OrderByDescending(a => a.CreatedDate);
+            var data = queryView.Select(a => new SelectListItem
+            {
+                Value = a.Id.ToString(),
+                Text = string.Format("{0}/ {1}", a?.CreatedDateString, a?.CreatedUser) +
+              (!string.IsNullOrEmpty(a?.Description) ? string.Format("/ {0}", a.Description) : "") +
+              (a.Activated ? string.Format(" ({0})", _localizer["Activated"]) : ""),
+                Selected = a.Activated
+            });
+            return Json(data);
         }
         #endregion change workflow
 

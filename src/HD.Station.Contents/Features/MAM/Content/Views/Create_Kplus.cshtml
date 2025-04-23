@@ -52,7 +52,7 @@
     var useV2 = '@useV2' == 'True' ? true : false;
     console.log("useV2", useV2);
     if(useV2){
-        $("#ProgrammeGroupId").attr("disabled", "disabled");
+        $("#ProgrammeGroupId").attr("readonly", "readonly");
     }else{
         $("#ProgrammeId").attr("disabled", "disabled");
     }
@@ -751,7 +751,7 @@
             });
         }
         function channelChangeV2(channelId) {
-            $("#ProgrammeGroupId").attr("disabled", "disabled");
+            $("#ProgrammeGroupId").attr("readonly", "readonly");
             if(channelId != ''){
              $('select[name="ProgrammeId"]').removeAttr('disabled');
             }else{

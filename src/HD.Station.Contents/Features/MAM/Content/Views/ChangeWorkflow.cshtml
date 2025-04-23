@@ -4,19 +4,21 @@
     var contentId = ViewBag.contentId;
     var pathBase = ViewData["PathBase"];
     var disableEdit = (bool)ViewBag.IsEditable ? "" : "disabled";
+    var useV2 = _options.Value.DisabledSelectProgrammeGroupInCreate;
+    var authorizedChangeDiagramVersion = await AuthorizationService.AuthorizeAsync("ChangeDiagramVersion", "Content", "MAM");
 }
 <style>
     #contentWorkflowModal .form-control {
-        height: 35px !important;
+    height: 35px !important;
     }
 
     .date-placeholder, .datetime-placeholder {
-        position: absolute;
-        top: 0;
-        width: calc(100% - 80px);
-        letter-spacing: 1px;
-        border-style: none;
-        border-radius: 4px 0 0 4px;
+    position: absolute;
+    top: 0;
+    width: calc(100% - 80px);
+    letter-spacing: 1px;
+    border-style: none;
+    border-radius: 4px 0 0 4px;
     }
 
 </style>
@@ -32,97 +34,191 @@
         <form id="workflowChange" action="/MAM/Content/ChangeWorkflow" method="post">
             <input hidden name="Id" value="@contentId" />
             <div class="grid-container">
-            @if(Model.Channels.Any()){
-                <div class="form-group col-md-12 col-sm-6">
-                    <div class="col-lg-4 col-md-4 col-sm-3">
-                        <label class="control-label">@Localizer["Channel"]</label>
-                    </div>
-                    <div class="col-lg-8 col-md-8 col-sm-9">
-                        <select class="form-control" name="ChannelWf">
-                            @foreach(var channel in Model.Channels){
-                                if(channel.Selected){
-                                    <option value="@channel.Value" selected>@channel.Text</option>
+                @if(Model.Channels.Any()){
+                    <div class="form-group col-md-12 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+                            <label class="control-label">@Localizer["Channel"]</label>
+                        </div>
+                        <div class="col-lg-8 col-md-8 col-sm-9">
+                            <select class="form-control" name="ChannelWf">
+                                @foreach(var channel in Model.Channels){
+                                    if(channel.Selected){
+                                        <option value="@channel.Value" selected>@channel.Text</option>
+                                    }
+                                    else{
+                                        <option value="@channel.Value">@channel.Text</option>
+                                    }
                                 }
-                                else{
-                                    <option value="@channel.Value">@channel.Text</option>
-                                }
-                            }
-                        </select>
+                            </select>
+                        </div>
                     </div>
-                </div>
-            }
-            @if(Model.ProgrammeGroups.Any()){
-                <div class="form-group col-md-12 col-sm-6">
-                    <div class="col-lg-4 col-md-4 col-sm-3">
-                        <label class="control-label">@Localizer["Programme group"]</label>
-                    </div>
-                    <div class="col-lg-8 col-md-8 col-sm-9">
-                        <select class="form-control" name="ProgrammeGroupWf">
-                            @foreach(var progroup in Model.ProgrammeGroups){
-                                if(progroup.Selected){
-                                    <option value="@progroup.Value" selected>@progroup.Text</option>
+                }
+                @if (!useV2){
+                    @if(Model.ProgrammeGroups.Any()){
+                        <div class="form-group col-md-12 col-sm-6">
+                            <div class="col-lg-4 col-md-4 col-sm-3">
+                                <label class="control-label">@Localizer["Programme group"]</label>
+                            </div>
+                            <div class="col-lg-8 col-md-8 col-sm-9">
+                                <select class="form-control" name="ProgrammeGroupWf">
+                                    @foreach(var progroup in Model.ProgrammeGroups){
+                                        if(progroup.Selected){
+                                            <option value="@progroup.Value" selected>@progroup.Text</option>
+                                        }
+                                        else{
+                                            <option value="@progroup.Value">@progroup.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                    @if(Model.Programmes.Any()){
+                        <div class="form-group col-md-12 col-sm-6">
+                            <div class="col-lg-4 col-md-4 col-sm-3">
+                                <label class="control-label">@Localizer["Programme"]</label>
+                            </div>
+                            <div class="col-lg-8 col-md-8 col-sm-9">
+                                <select class="form-control" name="ProgrammeId">
+                                    @foreach(var programme in Model.Programmes){
+                                        if(programme.Selected){
+                                            <option value="@programme.Value" selected>@programme.Text</option>
+                                        }
+                                        else{
+                                            <option value="@programme.Value">@programme.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    @if (Model.Programmes.Any())
+                    {
+                        <div class="form-group col-md-12 col-sm-6">
+                            <div class="col-lg-4 col-md-4 col-sm-3">
+                                <label class="control-label">@Localizer["Programme"]</label>
+                            </div>
+                            <div class="col-lg-8 col-md-8 col-sm-9">
+                                <select class="form-control" name="ProgrammeId">
+                                    @foreach (var programme in Model.Programmes)
+                                    {
+                                        if (programme.Selected)
+                                        {
+                                            <option value="@programme.Value" selected>@programme.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@programme.Value">@programme.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                  
+                        <div class="form-group col-md-12 col-sm-6">
+                            <div class="col-lg-4 col-md-4 col-sm-3">
+                                <label class="control-label">@Localizer["Programme group"]</label>
+                            </div>
+                            <div class="col-lg-8 col-md-8 col-sm-9">
+                                <select class="form-control" name="ProgrammeGroupWf" readonly>
+                                    @foreach (var progroup in Model.ProgrammeGroups)
+                                    {
+                                        if (progroup.Selected)
+                                        {
+                                            <option value="@progroup.Value" selected>@progroup.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@progroup.Value">@progroup.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    
+                }
+                @if(Model.Workflows.Any()){
+                    <div class="form-group col-md-12 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+                            <label class="control-label">@Localizer["Workflow"]</label>
+                        </div>
+                        <div class="col-lg-8 col-md-8 col-sm-9">
+                            <select class="form-control" name="WorkflowWf">
+                                @foreach(var workflow in Model.Workflows){
+                                    if(workflow.Selected){
+                                        <option value="@workflow.Value" selected>@workflow.Text</option>
+                                    }
+                                    else{
+                                        <option value="@workflow.Value">@workflow.Text</option>
+                                    }
                                 }
-                                else{
-                                    <option value="@progroup.Value">@progroup.Text</option>
-                                }
-                            }
-                        </select>
+                            </select>
+                        </div>
                     </div>
-                </div>
-            }
-            @if(Model.Programmes.Any()){
-                <div class="form-group col-md-12 col-sm-6">
-                    <div class="col-lg-4 col-md-4 col-sm-3">
-                        <label class="control-label">@Localizer["Programme"]</label>
+                }
+                @if (authorizedChangeDiagramVersion)
+                {
+                    <div class="form-group col-md-12 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+                            <label class="control-label">@Localizer["Change Version"]</label>
+                        </div>
+                        <div class="col-lg-8 col-md-8 col-sm-9">
+                            
+                            <div class="checkbox custom-control custom-checkbox">
+                                <label>
+                                    <input class="control-center" type="checkbox" value="false" id="toggleDiagramVersion" name="EnabledChangeVersion" />
+                                    <span class="custom-control-indicator"></span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-lg-8 col-md-8 col-sm-9">
-                        <select class="form-control" name="ProgrammeId">
-                            @foreach(var programme in Model.Programmes){
-                                if(programme.Selected){
-                                    <option value="@programme.Value" selected>@programme.Text</option>
+                    <div class="form-group col-md-12 col-sm-6" id="div-version" style="display: none;">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+                            <label class="control-label">@Localizer["Version"]</label>
+                        </div>
+                        <div class="col-lg-8 col-md-8 col-sm-9" id="div-versionid">
+                            <select class="form-control" value="@Model.DiagramVersionId" id="diagramVersionSelect" name="DiagramVersionId" >
+                                @foreach (var workflow in Model.DiagramVersions)
+                                {
+                                    if (workflow.Selected)
+                                    {
+                                        <option value="@workflow.Value" selected>@workflow.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@workflow.Value">@workflow.Text</option>
+                                    }
                                 }
-                                else{
-                                    <option value="@programme.Value">@programme.Text</option>
-                                }
-                            }
-                        </select>
+                                </select>
+                        </div>
                     </div>
-                </div>
-            }
-            @if(Model.Workflows.Any()){
-                <div class="form-group col-md-12 col-sm-6">
-                    <div class="col-lg-4 col-md-4 col-sm-3">
-                        <label class="control-label">@Localizer["Workflow"]</label>
-                    </div>
-                    <div class="col-lg-8 col-md-8 col-sm-9">
-                        <select class="form-control" name="WorkflowWf">
-                            @foreach(var workflow in Model.Workflows){
-                                if(workflow.Selected){
-                                    <option value="@workflow.Value" selected>@workflow.Text</option>
-                                }
-                                else{
-                                    <option value="@workflow.Value">@workflow.Text</option>
-                                }
-                            }
-                        </select>
-                    </div>
-                </div>
-            }
+                }
         </div>
         </form>     
-        <div class="modal-footer">
-            <button id="submit-wf" type="button" class="btn btn-warning-outline" @disableEdit><span class="icon icon-action-edit"></span>@Localizer["Change"]</button>
-            <button id="btn-Close" type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
-        </div>
+        
+    </div>
+    <div class="modal-footer">
+        <button id="submit-wf" type="button" class="btn btn-warning-outline" @disableEdit><span class="icon icon-action-edit"></span>@Localizer["Change"]</button>
+        <button id="btn-Close" type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
     </div>
 </div>
 <script>
+    var useV2 = '@useV2' == 'True' ? true : false;
+    require(['jquery'], function ($) {
         $("#submit-wf").on('click', function (e) {
             console.log('submit form');
             $('#workflowChange').submit();
         });
         $('select[name="ChannelWf"]').change(function () {
+            if(useV2){
+                channelChangeV2(this.value);
+            }else{
             channelChange(this.value);
+            }
         })
         function channelChange(ChannelId) {
             var ProgrammeGroupId = $('select[name="ProgrammeGroupWf"] option[selected="selected"]').val();
@@ -161,6 +257,68 @@
                 }
             });
         }
+
+        function channelChangeV2(ChannelId) {
+            var ProgrammeGroupId = $('#workflowChange select[name="ProgrammeGroupWf"] option[selected="selected"]').val();
+            var ProgrammeId = $('#workflowChange select[name="ProgrammeId"] option[selected="selected"]').val();
+            $('#workflowChange select[name="ProgrammeId"]').empty();
+          
+            //$('select[name="WorkflowWf"]').attr("disabled", "disabled");
+
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgrammeGroup",
+                data: { ChannelId: ChannelId },
+                async: true,
+                success: function (data) {
+                    $('select[name="ProgrammeGroupWf"]').empty();
+                    $('select[name="ProgrammeGroupWf"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('select[name="ProgrammeGroupWf"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                    if (ProgrammeGroupId !== undefined) {
+                        ProgrammeGroupId = ProgrammeGroupId.toUpperCase();
+                        $(`#workflowChange select[name="ProgrammeGroupWf"] option[value=${ProgrammeGroupId}]`).attr('selected', 'selected');
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+            $.ajax({
+                type: "GET",
+                url: "MAM/Content/GetAllProgramme",
+                data: { ChannelId: ChannelId },
+                async: true,
+                success: function (data) {
+                    $('#workflowChange select[name="ProgrammeId"]').empty();
+                    $('#workflowChange select[name="ProgrammeId"]')
+                        .append($("<option></option>")
+                            .attr("value", "")
+                            .text('@Localizer["Select a item"]'));
+                    $.each(data, function (i, e) {
+                        $('#workflowChange select[name="ProgrammeId"]')
+                            .append($("<option></option>")
+                                .attr("value", e.Id.toUpperCase())
+                                .text(e.Name));
+                    });
+                    if (ProgrammeId !== undefined) {
+                        ProgrammeId = ProgrammeId.toUpperCase();
+                        $(`#workflowChange select[name="ProgrammeId"] option[value=${ProgrammeId}]`).attr('selected', 'selected');
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                }
+            });
+        }
+        if(!useV2){
         $('select[name="ProgrammeGroupWf"]').change(function () {
             $('#workflowChange select[name="ProgrammeId"]').removeAttr('disabled');
             $.ajax({
@@ -187,6 +345,7 @@
                 }
             });
         })
+        }
         $('#workflowChange select[name="ProgrammeId"]').change(function () {
             var ProgrammeId = this.value;
             $.ajax({
@@ -209,6 +368,59 @@
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
                 }
             });
+            if(useV2){
+                $.ajax({
+                    type: "Get",
+                    url: "MAM/Content/GetProgrammeGroupByProgramme",
+                    data: { programmeId: ProgrammeId },
+                    async: true,
+                    success: function (data) {
+                        console.log(data);
+                        $('select[name="ProgrammeGroupWf"]').val(data.toUpperCase());
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+                });
+ 
+            }
+        });
+
+      
+              $('#workflowChange select[name="WorkflowWf"]').change(function () {
+                var workflowId = this.value;
+                $.ajax({
+                    type: "GET",
+                    url: "MAM/Content/GetVersions",
+                    data: { workflowId: workflowId },
+                    async: true,
+                    success: function (data) {
+                        console.log(data);
+                        $('#workflowChange select[name="DiagramVersionId"]').empty();
+                        $.each(data, function (i, e) {
+                            $('#workflowChange select[name="DiagramVersionId"]')
+                                .append($("<option></option>")
+                                    .attr("value", e.Value)
+                                    .text(e.Text));
+                        });
+                        
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                    }
+            });
+            
+        });
+         
+         $('#toggleDiagramVersion').change(function () {
+             if ($('#toggleDiagramVersion').is(':checked')) {
+                $('#div-version').show();
+                $('#toggleDiagramVersion').val('true');
+             }else {
+                $('#div-version').hide();
+                $('#toggleDiagramVersion').val('false');
+             }
+         });
         })
     require(['module/manager'], function (manager) {
         manager.common.submitForm.init({
@@ -242,4 +454,5 @@
             }
         });
     });
+    
 </script>

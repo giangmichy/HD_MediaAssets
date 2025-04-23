@@ -206,7 +206,7 @@ namespace HD.Station.Startup
 
         "Jobs_SqlServer","Audit_Mvc",
             "AuditV2_SqlServer","States_SqlServer", "States_Mvc",
-              "Reports_Mvc", "Reports_SqlServer","Content_Reports"
+              "Reports_Mvc", "Reports_SqlServer","Content_Reports", "WebComponents_Upload_AssetStorage"
        })]
     public class StartupDemo : ModuleStartup
     {
