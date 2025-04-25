@@ -46,6 +46,10 @@
         margin-top: 10px;
     }
 
+    .mejs-container .captions-layer p, p.content{
+        overflow-wrap: break-word;
+    }
+
     #sensitiveBadge, #commentBadge {
         display: none;
         padding: 0.25em 0.4em;
@@ -517,6 +521,7 @@ else
             var txtComment = $("#txtComment").val().trim();
             if (txtComment.length > 0) {
                 AddScene();
+
             }else {
                 alert("@Localizer["Please enter comment!"]");
             }
@@ -1629,12 +1634,15 @@ else
         function RenderOneScene(data) {
             var commentLayout = $("#comment-items");
             var sceneId = data.Id;
-            var oneScene = $("<div class='oneScene' id=" + sceneId + "></div>");
+            var oneScene = $("<div class='oneScene' style='padding-top:12px' id=" + sceneId + "></div>");
             commentLayout.append(oneScene);
             var listComment = data.SceneComment || [];
             var listCaption = data.SceneCaptions || [];
+            var startTimeCode = convertTimeToStringDot(data.StartOffset / 1000);
+            var endTimeCode = convertTimeToStringDot((data.StartOffset + data.Duration) / 1000);
+
             for (var i = 0; i < listCaption.length; i++) {
-                RenderSceneCaption(listCaption[i], sceneId);
+                RenderSceneCaption(listCaption[i], sceneId, startTimeCode, endTimeCode);
             }
             for (var i = 0; i < listComment.length; i++) {
                 if (listCaption.length == 0 && i == 0) {
@@ -1658,9 +1666,12 @@ else
             }
         }
 
-        function RenderSceneCaption(model, parentElementId) {
+        function RenderSceneCaption(model, parentElementId,startTimeCode,endTimeCode) {
             var template = kendo.template($("#captionTemplate").html());
             var parent = $("#" + parentElementId + "");
+
+            model.StartTimeCode = startTimeCode;
+            model.EndTimeCode = endTimeCode;
             var elementObj = template(model);
             parent.append($(elementObj));
         }
@@ -1768,6 +1779,16 @@ else
                                 $("#blank").remove();
                             }
                         });
+                        $("#btn-repComment-save").bind('click', function () {
+                              var repText = $("#comment-Blank");
+                              if (repText.val().trim().length == 0) {
+                                  alert("@Localizer["Please enter comment!"]");
+                              } else {
+                                   let event = jQuery.Event('keypress', { which: 13, keyCode: 13 });
+                                   repText.trigger(event);
+                              }
+                        });
+
                     }
                     $("#blank").find("textarea").focus();
                 } else {
@@ -1842,7 +1863,7 @@ else
                 }
             });
 
-            $(`button[name=btn-caption-view]`).bind('click', function () {
+            $(`button[name=btn-caption-view],button[name=btn-caption-timecode]`).bind('click', function () {
                 var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
@@ -1874,15 +1895,60 @@ else
                 }
             });
 
+            $(`button[name=btn-caption-copy], button[name=btn-comment-copy]`).on('click', function () {
+                const mediaBody = $(this).closest('.media-body');
+                const timecode = mediaBody.find('.time-info').text().trim();
+                const contentParagraph = mediaBody.find('.content').first().text().trim();
+
+                const textToCopy = timecode ? `[${timecode}] ${contentParagraph}` : contentParagraph;
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempTextArea);
+                notification.show(`@Localizer["Copied comment!"]`);
+            });
+
             $(".oneScene .caption .details").bind("dblclick", function (e) {
-                _sceneId = $(this).closest(".oneScene").attr("id");
-                var text = $(this).find(".content")[0].innerHTML;
-                var scene = scenes.find(a => a.Id === _sceneId);
-                $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
-                $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
-                controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
-                controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
-                controls.playBack();
+                // _sceneId = $(this).closest(".oneScene").attr("id");
+                // var text = $(this).find(".content")[0].innerHTML;
+                // var scene = scenes.find(a => a.Id === _sceneId);
+                // $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+                // $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+                // controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+                // controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+                // controls.playBack();
+                var sceneAdd = $("#txtComment:visible");
+                var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+                var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+                if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+                    ResetComment();
+                    _sceneId = $(this).closest(".oneScene").attr("id");
+                    var text = $(this).closest(".oneScene").find(".content")[0].innerHTML;
+                    var scene = scenes.find(a => a.Id === _sceneId);
+                    $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+                    $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+                    controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+                    controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+                    controls.playBack();
+                    if ($("#imagePreview").length == 0) {
+                        $("#txtComment").hide();
+                    }
+                    $("#txtComment").val("");
+                    $("#btn-AddCaption-Cancel").hide();
+                    $("#btn-AddCaption-Approve").hide();
+                } else {
+                    if (typeof (notification.warning) != "undefined") {
+                        notification.warning("@Localizer["Incompleted comment!"]");
+                    } else {
+                        alert("@Localizer["Warning : Incompleted comment!"]");
+                    }
+                    sceneAdd.focus();
+                    sceneEditting.focus();
+                    sceneCommentEditting.focus();
+                }
+
             });
 
 
@@ -1892,15 +1958,16 @@ else
                 var sceneId = sceneElement.attr("id");
                 if (e.which == 13 && !e.shiftKey) {
                     var text = $(this).val();
-                    UpdateScene(sceneId, text);
-
-                    //show btn
-
-                    parent.find('button[name=btn-caption-edit]').show();
-                    parent.find('button[name=btn-caption-del]').show();
-                    parent.find('button[name=btn-caption-view]').show();
-                    parent.find('button[name=btn-comment-rep]').show();
-                    //
+                    UpdateScene(sceneId, text)
+                    .then(() => {
+                        parent.find('button[name=btn-caption-edit]').show();
+                        parent.find('button[name=btn-caption-del]').show();
+                        parent.find('button[name=btn-caption-view]').show();
+                        parent.find('button[name=btn-comment-rep]').show();
+                    })
+                    .catch(err => {
+                        console.error('UpdateScene failed: ', err);
+                    });
                 }
             });
 
@@ -1908,7 +1975,7 @@ else
                 var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
-               
+
 
                 console.log(sceneAdd);
                 console.log(sceneEditting);
@@ -1916,12 +1983,14 @@ else
                 if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
                     var parent = $(this).closest(".caption");
                     parent.find(`button[name=btn-caption-view]`).click();
+                    parent.find(`button[name=btn-caption-timecode]`).click();
                     var currentText = parent.find(".content")[0];
                     $(currentText).hide();
                     var textarea = parent.find(".caption-edit");
                     textarea.show();
                     textarea.val(currentText.innerHTML);
                     $(parent.find(`button[name=btn-editC-cancel]`)[0]).show();
+                    $(parent.find(`button[name=btn-editC-save]`)[0]).show();
                     parent.find(`button[name=btn-edit-timecode]`).show();
                     //hide btn
                     parent.find('button[name=btn-caption-edit]').hide();
@@ -1965,6 +2034,13 @@ else
                     textarea.show();
                     textarea.val(currentText.innerHTML);
                     parent.find(`button[name='${"btn-editC-cancel"}']`).show();
+                    parent.find(`button[name='${"btn-editC-save"}']`).show();
+
+                    //hide
+                    parent.find('button[name=btn-comment-edit]').hide();
+                    parent.find('button[name=btn-comment-del]').hide();
+                    parent.find('button[name=btn-comment-rep]').hide();
+
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -1986,6 +2062,7 @@ else
                     var textCaptionCurrent = parentCaption.find(".content");
                     textareaCaption.hide();
                     parentCaption.find(`button[name=btn-edit-timecode]`).hide();
+                    parentCaption.find(`button[name=btn-editC-save]`).hide();
                     textCaptionCurrent.show();
                     //show btn
 
@@ -1993,6 +2070,8 @@ else
                     parentCaption.find('button[name=btn-caption-del]').show();
                     parentCaption.find('button[name=btn-caption-view]').show();
                     parentCaption.find('button[name=btn-comment-rep]').show();
+                    parentCaption.find('button[name=btn-comment-edit]').show();
+                    parentCaption.find('button[name=btn-comment-del]').show();
                     //
 
 
@@ -2005,6 +2084,14 @@ else
 
                     $(this).hide();
                 }
+            });
+
+            $(`button[name=btn-editC-save]`).bind('click', function (e) {
+                let textarea = $(this).closest('.comment').find(`textarea[name=comment-edit]`);
+                let textareaCaption = $(this).closest('.caption').find(`textarea[name=caption-edit]`);
+                let event = jQuery.Event('keypress', { which: 13, keyCode: 13 }); 
+                textarea.trigger(event);
+                textareaCaption.trigger(event);
             });
 
             $(`button[name=btn-edit-timecode]`).bind('click', function () {
@@ -2024,6 +2111,16 @@ else
                 } else {
                     $("#blank").remove();
                 }
+            });
+
+            $("#btn-repComment-save").bind('click', function () {
+                  var repText = $("#comment-Blank");
+                  if (repText.val().trim().length == 0) {
+                      alert("@Localizer["Please enter comment!"]");
+                  } else {
+                       let event = jQuery.Event('keypress', { which: 13, keyCode: 13 });
+                       repText.trigger(event);
+                  }
             });
         }
 
@@ -2120,14 +2217,44 @@ else
         ///////////////////////////End - Sensitive object layout
         ////////////////////////////Listview Asset
         $(".oneScene .caption .details").on("dblclick", function (e) {
-            _sceneId = $(this).closest(".oneScene").attr("id");
-            var text = $(this).find(".content")[0].innerHTML;
-            var scene = scenes.find(a => a.Id === _sceneId);
-            $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
-            $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
-            controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
-            controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
-            controls.playBack();
+            // _sceneId = $(this).closest(".oneScene").attr("id");
+            // var text = $(this).find(".content")[0].innerHTML;
+            // var scene = scenes.find(a => a.Id === _sceneId);
+            // $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+            // $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+            // controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+            // controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+            // controls.playBack();
+              var sceneAdd = $("#txtComment:visible");
+                var sceneEditting = $(`textarea[name=caption-edit]:visible`);
+                var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
+                if ((sceneAdd.length === 0 && sceneEditting.length === 0 && sceneCommentEditting.length === 0) || imagePreview.length > 0) {
+                    ResetComment();
+                    _sceneId = $(this).closest(".oneScene").attr("id");
+                    var text = $(this).closest(".oneScene").find(".content")[0].innerHTML;
+                    var scene = scenes.find(a => a.Id === _sceneId);
+                    $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
+                    $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
+                    controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
+                    controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
+                    controls.playBack();
+                    if ($("#imagePreview").length == 0) {
+                        $("#txtComment").hide();
+                    }
+                    $("#txtComment").val("");
+                    $("#btn-AddCaption-Cancel").hide();
+                    $("#btn-AddCaption-Approve").hide();
+                } else {
+                    if (typeof (notification.warning) != "undefined") {
+                        notification.warning("@Localizer["Incompleted comment!"]");
+                    } else {
+                        alert("@Localizer["Warning : Incompleted comment!"]");
+                    }
+                    sceneAdd.focus();
+                    sceneEditting.focus();
+                    sceneCommentEditting.focus();
+                }
+
         });
 
         function Reset() {
@@ -2295,21 +2422,20 @@ else
 </script>
 <script type="text/x-kendo-template" id="commentTemplate">
     # var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
-    <div class="comment media pull-right" id="#: Id #">
+    <div class="comment media" id="#: Id #">
         <div class="media-left">
             <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 35px;height: 35px;object-fit: cover;border-radius: 50%;position:relative">
         </div>
         <div class="media-body">
-            <div class="details" style="background: rgb(240,242,245);padding: 10px;border-radius: 10px;">
+            <div class="details comment-reply" style="padding: 10px;border-radius: 10px;">
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
-                    <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="text-muted icon icon-bookmark pull-right">@Localizer["Edited"]</span>
                     #}#
                 </p>
-                <p class="content" style="margin: 5px 0px;">#: Text #</p>
+                <p class="content" data-id="#: Id #" style="margin: 5px 0px;">#: Text #</p>
                 <textarea placeholder="@Localizer["Type comment ..."]" class="comment-edit comment-input" name="comment-edit" style="display:none"></textarea>
             </div>
             <div class="comment-action">
@@ -2322,8 +2448,14 @@ else
                 <button class="btn btn-comment text-primary btn-comment-edit pull-right" name="btn-comment-edit">
                     <span class="icon icon-pencil"></span> @Localizer["Edit"]
                 </button>
-                <button class="btn btn-comment text-warning btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
+                <button class="btn btn-comment text-warning btn-comment-copy pull-right" name="btn-comment-copy">
+                    <span class="icon icon-docs"></span> @Localizer["Copy"]
+                </button>
+                <button class="btn btn-comment text-danger btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
                     <span class="icon icon-cancel"></span> @Localizer["Cancel"]
+                </button>
+                 <button class="btn btn-comment text-info btn-editC-save pull-right" name="btn-editC-save" style="display:none">
+                    <span class="icon icon-floppy"></span> @Localizer["Save"]
                 </button>
             </div>
         </div>
@@ -2331,29 +2463,31 @@ else
 </script>
 <script type="text/x-kendo-template" id="captionTemplate">
     # var url = "@Url.Action("ProfileImage", "Auth", new { Area = "Account", userName = "commentBy" })"; #
-    <div class="caption media" id="#: Id #">
+    <div class="caption media" id="#: Id #" style="display: flex">
         <div class="media-left">
             <img class="media-object" src="#= url.replace('commentBy', CommentBy) #" alt="#: CommentBy #" onerror="this.alt = '';" style="width: 35px;height: 35px;object-fit: cover;position:relative;border-radius: 50%;top:10px">
         </div>
-        <div class="media-body">
+        <div class="media-body col-md-11">
             <div class="details" style="padding: 10px;">
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
-                    <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderTimeComment(CommentAt) #</span>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="pull-right icon icon-bookmark">@Localizer["Edited"]</span>
                     #}#
                 </p>
-                <p class="content" style="margin: 5px 0px;">#: Text #</p>
+                <p class="content" data-id="#: Id #" style="margin: 5px 0px;">#: Text #</p>
                 <textarea placeholder="@Localizer["Type comment ..."]" class="caption-edit comment-input" name="caption-edit" style="display:none"></textarea>
             </div>
             <div class="comment-action">
                 <button class="btn btn-comment btn-comment-rep text-muted" name="btn-comment-rep">
                     <span class="icon icon-reply" style="transform: scale(-1);"></span> @Localizer["Reply"]
                 </button>
-                <button class="btn btn-comment text-info btn-caption-view" name="btn-caption-view">
+                @*<button class="btn btn-comment text-info btn-caption-view" name="btn-caption-view">
                     <span class="icon icon-eye"></span> @Localizer["View"]
+                </button>*@
+                <button class="btn btn-comment text-success btn-caption-timecode" name="btn-caption-timecode">
+                    <span class="time-info icon icon-clock">#: StartTimeCode # - #: EndTimeCode #</span>
                 </button>
                 <button class="btn btn-comment text-danger btn-caption-del pull-right" name="btn-caption-del">
                     <span class="icon icon-trash"></span> @Localizer["Delete"]
@@ -2361,11 +2495,17 @@ else
                 <button class="btn btn-comment text-primary btn-caption-edit pull-right" name="btn-caption-edit">
                     <span class="icon icon-pencil"></span> @Localizer["Edit"]
                 </button>
+                <button class="btn btn-comment text-warning btn-caption-copy pull-right" name="btn-caption-copy">
+                    <span class="icon icon-docs"></span> @Localizer["Copy"]
+                </button>
                 <button class="btn btn-comment text-success btn-edit-timecode pull-right" name="btn-edit-timecode" style="display:none">
                     <span class="icon icon-flag"></span> @Localizer["Remark"]
                 </button>
-                <button class="btn btn-comment text-warning btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
+                <button class="btn btn-comment text-danger btn-editC-cancel pull-right" name="btn-editC-cancel" style="display:none">
                     <span class="icon icon-cancel"></span> @Localizer["Cancel"]
+                </button>
+                <button class="btn btn-comment text-info btn-editC-save pull-right" name="btn-editC-save" style="display:none">
+                    <span class="icon icon-floppy"></span> @Localizer["Save"]
                 </button>
             </div>
         </div>
@@ -2385,7 +2525,7 @@ else
     </div>
 </script>
 <script type="text/x-kendo-template" id="commentBlank">
-    <div class="comment media pull-right" id="blank">
+    <div class="comment media" id="blank" style="display: flex">
         <div class="media-left">
 
         </div>
@@ -2394,8 +2534,11 @@ else
                 <textarea placeholder="@Localizer["Type comment ..."]" class="comment-input" id="comment-Blank"></textarea>
             </div>
             <div class="comment-action">
-                <button class="btn btn-comment text-warning btn-repComment-cancel pull-right" id="btn-repComment-cancel">
+                <button class="btn btn-comment text-danger btn-repComment-cancel pull-right" id="btn-repComment-cancel">
                     <span class="icon icon-cancel"></span> @Localizer["Cancel"]
+                </button>
+                <button class="btn btn-comment text-info pull-right" id="btn-repComment-save">
+                    <span class="icon icon-floppy"></span> @Localizer["Save"]
                 </button>
             </div>
         </div>

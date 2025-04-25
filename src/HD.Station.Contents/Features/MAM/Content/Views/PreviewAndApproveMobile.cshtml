@@ -50,15 +50,9 @@
 			<button type="button" class="close" data-dismiss="modal">&times;</button>
 			<h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
 		</div>
-		<div id="previewModal" class="modal-body flex-1" style="    height: calc(100% - 90px);
-    overflow: auto;
-    padding: 0;">
+		<div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 90px); overflow: auto; padding: 0;">
 			<div class="container-flex">
-				<div class="col-lg-6 col-md-7" style="    position: -webkit-sticky;
-    position: sticky;
-    top: 0;
-    background-color: white;
-    z-index: 99; padding: 10px 0;">
+				<div class="col-lg-6 col-md-7" style=" position: -webkit-sticky; position: sticky; top: 0; background-color: transparent;z-index: 99; padding: 10px 0;">
 					<div class="container-vertical-flex">
 						<div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
 							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
@@ -104,33 +98,33 @@
 						</div>
 						@{
 							if (!sensitiveEnable)
-							{
-                                                        <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                            <div id="comment-items" class="panel h-100">
-                                                            </div>
-                                                        </div>
-							}
+                            {
+                                <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                    <div id="comment-items" class="panel h-100">
+                                    </div>
+                                </div>
+                            }
 							else
-							{
-                                                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                                            <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                                                <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                                    <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
-                                                                    <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
-                                                                </ul>
-                                                                <div class="tab-content" style="height: calc(100% - 40px);">
-                                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                                        <div id="comment-items" class="panel h-100">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                                        <div id="sensitive-items" class="panel h-100">
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-							}
+                            {
+                                <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                    <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
+                                        <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                            <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]</a></li>
+                                            <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]</a></li>
+                                        </ul>
+                                        <div class="tab-content" style="height: calc(100% - 40px);">
+                                            <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                <div id="comment-items" class="panel h-100">
+                                                </div>
+                                            </div>
+                                            <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                <div id="sensitive-items" class="panel h-100">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
 						}
 					</div>
 				</div>

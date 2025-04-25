@@ -2176,8 +2176,6 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
 
             var assetHdId = result.Where(m => m.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Final && _mediaAssetService.CheckAssetIsActivated(contentId, m.Id)).Select(m => m.Id).FirstOrDefault();
-
-
             var resultModel = result.Select(a => new AssetPreviewApproveModel
             {
                 Id = a.Id,
@@ -2206,6 +2204,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
             .ToList();
             var webRefs = _assetStore.Query().Where(a => (contentId == Guid.Empty || a.ContentId == contentId) && assetIds.Contains(a.ReferenceAssetId.Value)
             && (a.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Web)).Select(a => a.ReferenceAssetId).ToList();
+            var HideInActivatedAsset = Options.ContentUIOptions.HideInActiveAsset;
+            var isAdministrator = _currentUserAccessor.ClaimsPrincipal.IsAdministrator();
+            if (HideInActivatedAsset == true && isAdministrator == false )
+            {
+                resultModel = resultModel.Where(a => a.IsActivated).ToList();
+            }
             resultModel = resultModel.Select(a => { a.HasLowres = webRefs.Contains(a.Id); return a; }).ToList();
             return resultModel;
         }

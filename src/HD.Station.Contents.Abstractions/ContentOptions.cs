@@ -63,6 +63,7 @@ namespace HD.Station.Contents
         public bool IsMobileEnabledBtn(string btnName) => MobileButtons?.Contains(btnName)??false;
         public string GetBtnClass(string btnName, bool isMobile) => (!isMobile || IsMobileEnabledBtn(btnName)) ? "" : "hidden";
         public bool ChangeWorkflowButton { get; set; } = false;
+        public bool HideInActiveAsset { get; set; } = false;
         public bool IsAdvtoolEnabled { get; set; } = false;
         public string? AdvtoolBaseUrl { get; set; }
     }
