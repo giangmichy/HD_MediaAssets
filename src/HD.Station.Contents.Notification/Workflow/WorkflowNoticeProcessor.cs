@@ -1,5 +1,4 @@
-﻿using HD.Station.Contents;
-using HD.Station.Contents.Data;
+﻿using HD.Station.Contents.Data;
 using HD.Station.Notification;
 using HD.Station.Notification.Data;
 using HD.Station.Security;
@@ -10,13 +9,11 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using HD.Station.Contents.Stores;
 using System.Globalization;
+using Microsoft.Extensions.Options;
+using HD.Station.Contents.Censorship;
+using Microsoft.EntityFrameworkCore;
 
 namespace HD.Workflow.Extensions.Notification
 {
@@ -28,10 +25,11 @@ namespace HD.Workflow.Extensions.Notification
         IUserMessageManager _messageManager;
         IMailManager _mailManager;
         ISmsStore _smsStore;
-        IResourceAuthorizationService _authorizationService;
         IUrlHelper _urlHelper;
         INoticeSubcriptionsService _subscriptionService;
         IRazorViewToStringRenderer _renderer;
+        private WorkflowNotificationOptions _options;
+        private WorkflowNotificationHelper _workflowHelper;
 
         public WorkflowNotificationProcessor(IServiceProvider serviceProvider
             , IContentStore contentStore
@@ -39,8 +37,9 @@ namespace HD.Workflow.Extensions.Notification
             , IUserStore userStore
             , IUserMessageManager messageManager
             , IMailManager mailManager
-            , IResourceAuthorizationService authorizationService
+            , WorkflowNotificationHelper helper
             , ISmsStore smsStore
+            , IOptions<WorkflowNotificationOptions> options
             , ILogger<WorkflowNotificationProcessor> logger)
         {
             _contentStore = contentStore;
@@ -49,12 +48,12 @@ namespace HD.Workflow.Extensions.Notification
             _localizer = localizer;
             _messageManager = messageManager;
             _mailManager = mailManager;
-            _authorizationService = authorizationService;
+            _workflowHelper = helper;
             _urlHelper = serviceProvider.GetService<IUrlHelper>();
             _subscriptionService = serviceProvider.GetService<INoticeSubcriptionsService>();
             _renderer = serviceProvider.GetService<IRazorViewToStringRenderer>();
             _smsStore = smsStore;
-
+            _options = options.Value;
         }
 
         protected override async Task ProcessNoticeAsync(NotificationProcessingContext context)
@@ -76,13 +75,23 @@ namespace HD.Workflow.Extensions.Notification
                             || (workflowEvent?.MailTo?.ToApprove ?? false)
                             || (workflowEvent?.SmsTo?.ToApprove ?? false)
                             ;
-                        var authorizedUsers = needAuthorizedUsers ? await GetUsersByPermissionAsync(data, content) : null;
+                        var authorizedUsers = needAuthorizedUsers ? await _workflowHelper.GetUsersShouldApproveContentAsync(content, data.ActivityKey) : null;
                         var author = content.CreatedUser;
                         var query = _userStore.Query();
                         var authorUser = query.Where(u => u.UserName == author).FirstOrDefault();
 
                         var sender = notice.Sender;
                         var senderUser = query.Where(u => u.UserName == sender).FirstOrDefault();
+
+                        var needManager = (workflowEvent?.NoticeTo?.ToManager ?? false)
+                            || (workflowEvent?.MailTo?.ToManager ?? false)
+                            || (workflowEvent?.SmsTo?.ToManager ?? false);
+
+                        var managerUsers = needManager ? await GetManagerUsersAsync(data, content) : null;
+                        if (_logger.IsEnabled(LogLevel.Debug))
+                        {
+                            _logger.LogDebug($"[WorkflowNoticeProcessor][{noticeEvent.Name}] {content.Code} Approvers: {string.Join(",", authorizedUsers?.Select(u => u.UserName) ?? new string[] { })} Author: {author} Sender: {sender} Manager: {string.Join(",", managerUsers?.Select(u => u.UserName) ?? new string[] { })}");
+                        }
                         if (!string.IsNullOrEmpty(senderUser?.Culture))
                         {
                             CultureInfo.CurrentCulture = new CultureInfo(senderUser.Culture);
@@ -94,7 +103,7 @@ namespace HD.Workflow.Extensions.Notification
 
                             if (key.Contains("media"))
                             {
-                                if (key.Contains("approve"))
+                                if (key.Contains("approve") && !_options.MAMApproval)
                                 {
                                     routes["action"] = "Files";
                                     routes["controller"] = "Story";
@@ -182,9 +191,19 @@ namespace HD.Workflow.Extensions.Notification
                                     _logger.LogDebug($"[WorkflowNoticeProcessor][{noticeEvent.Name}] Add {messages.Count()} notices to Approvers");
                                     notices.AddRange(messages);
                                 }
-                                if (noticeTarget.ToManager)
+                                if (noticeTarget.ToManager && managerUsers != null)
                                 {
-
+                                    foreach (var u in managerUsers)
+                                    {
+                                        notices.Add(new Message
+                                        {
+                                            ToUser = u.UserName,
+                                            NoticeId = notice.Id,
+                                            Title = noticeTitle,
+                                            Content = data.Note,
+                                            Url = JsonConvert.SerializeObject(routes)
+                                        });
+                                    }
                                 }
                                 if (noticeTarget.ToUsers != null && noticeTarget.ToUsers.Length > 0)
                                 {
@@ -217,7 +236,7 @@ namespace HD.Workflow.Extensions.Notification
                             var mailTarget = workflowEvent?.MailTo;
                             if (mailTarget != null)
                             {
-                                var url = routes.Count == 4 ? _urlHelper?.Action(routes["action"].ToString(), routes["controller"].ToString(), new { area = routes["area"], id = routes["id"] }) : null;
+                                var url = routes.Count >= 4 ? _urlHelper?.Action(routes["action"].ToString(), routes["controller"].ToString(), new { area = routes["area"], id = routes["id"] }) : null;
                                 var desc = !string.IsNullOrEmpty(noticeEvent.Description) ? noticeEvent.Description : noticeEvent.Name;
                                 var mailSubject = _localizer["{0} - \"{1}\" by {2}", desc, content.Name, senderName];
                                 var mailContent = url != null ? _localizer["{1} <a href='{4}'>\"{0}\"</a> by {2} with comment \"{3}\", at {4}",
@@ -240,9 +259,9 @@ namespace HD.Workflow.Extensions.Notification
                                     //TODO: send to confirmed email only
                                     mailTos.AddRange(authorizedUsers.Where(u => u.EmailConfirmed && !string.IsNullOrEmpty(u.Email)).Select(u => u.Email));
                                 }
-                                if (mailTarget.ToManager)
+                                if (mailTarget.ToManager && managerUsers != null)
                                 {
-
+                                    mailTos.AddRange(managerUsers.Where(u => u.EmailConfirmed && !string.IsNullOrEmpty(u.Email)).Select(u => u.Email));
                                 }
                                 if (mailTarget.ToUsers != null && mailTarget.ToUsers.Length > 0)
                                 {
@@ -315,18 +334,29 @@ namespace HD.Workflow.Extensions.Notification
                                                     Event = notice.Event.Name,
                                                     ContentName = content.Code + " - " + content.Name,
                                                     Time = notice.CreatedDate,
-                                                    Url = (options.GetOptionAsString("BasePath") ?? "") + url
+                                                    Url = (_options.AppUrl ?? options.GetOptionAsString("BasePath") ?? "") + url
                                                 });
                                             }
                                             catch (Exception ex)
                                             {
-                                                _logger.LogWarning("[WorkflowNoticeProcessor][{0}] Failed to render email content {1}", ex.Message);
+                                                _logger.LogWarning("[WorkflowNoticeProcessor][{0}] Failed to render email content {1}", ex.Message, content.Code);
                                             }
                                         }
-                                        await _mailManager.AddAsync(mail);
+                                        var (state, added) = await _mailManager.AddAsync(mail);
+                                        if (state.Succeeded)
+                                        {
+                                            _logger.LogDebug("[WorkflowNoticeProcessor][{0}] Email to {1} added", data.ExternalId, mail.To);
+                                        }
+                                        else
+                                        {
+                                            _logger.LogWarning("[WorkflowNoticeProcessor][{0}] Email to {1} failed {2}", data.ExternalId, mail.To, state.ToString());
+                                        }
+                                    }
+                                    else if(_logger.IsEnabled(LogLevel.Debug))
+                                    {
+                                        _logger.LogDebug("[WorkflowNoticeProcessor][{0}] No email to send", data.ExternalId);
                                     }
                                 }
-
                             }
 
                             var smsTarget = workflowEvent?.SmsTo;
@@ -343,9 +373,10 @@ namespace HD.Workflow.Extensions.Notification
                                     smsTos.AddRange(authorizedUsers.Where(u => !string.IsNullOrWhiteSpace(u.PhoneNumber) && u.PhoneNumberConfirmed)
                                         .Select(u => u.PhoneNumber));
                                 }
-                                if (smsTarget.ToManager)
+                                if (smsTarget.ToManager && managerUsers != null)
                                 {
-
+                                    smsTos.AddRange(managerUsers.Where(u => !string.IsNullOrWhiteSpace(u.PhoneNumber) && u.PhoneNumberConfirmed)
+                                        .Select(u => u.PhoneNumber));
                                 }
                                 if (smsTarget.ToUsers != null && smsTarget.ToUsers.Length > 0)
                                 {
@@ -374,7 +405,6 @@ namespace HD.Workflow.Extensions.Notification
                             }
                         }
 
-
                         context.Done();
                     }
                     else
@@ -396,25 +426,15 @@ namespace HD.Workflow.Extensions.Notification
             }
         }
 
-        async Task<IEnumerable<Users>> GetUsersByPermissionAsync(WorkflowNoticeData noticeData, Content content)
+        async Task<IEnumerable<Users>> GetManagerUsersAsync(WorkflowNoticeData noticeData, Content content)
         {
-            var operation = new WorkflowAuthorizationRequirement
-            {
-                Name = noticeData.ActivityKey
-            };
-            var users = await _authorizationService.GetUsersAsync(operation, content);
-            _logger.LogDebug("[WorkflowNoticeProcessor][AuthorizedUsers] {0} {1}", operation.Name, JsonConvert.SerializeObject(users.ToDictionary(u => u.UserName, u => u.EmployeeId)));
-            return users;
+            var options = noticeData.Parameters.GetOption<Dictionary<string, object>>("Options");
+            var providers = _options.MediaCensorProviders.ToList();
+            var diagramVersionId = options.GetValueOrDefault<Guid>("$DiagramVersionId");
+            if (diagramVersionId == default) { return new Users[0]; }
+            return await _workflowHelper.GetUsersApprovedContentOrShouldApproveContentAsync(content, diagramVersionId, providers);
         }
 
-        protected string GetConfigName(TaskState state)
-        {
-            return state == TaskState.Pending ? "OnActive"
-                : state == TaskState.Processing ? "OnProcessing"
-                : state == TaskState.Failed ? "OnFailure"
-                : state == TaskState.Succeeded ? "OnSuccess"
-                : null;
-        }
     }
 
 }

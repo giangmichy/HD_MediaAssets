@@ -1,7 +1,12 @@
 ﻿using HD.Station;
+using HD.Station.Contents.Notification.CommandHandlers;
+using HD.Station.Contents.Notification.Commands;
 using HD.Station.Notification;
 using HD.Workflow;
 using HD.Workflow.Extensions.Notification;
+using Juice;
+using MediatR;
+using Microsoft.Extensions.Configuration;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -28,14 +33,20 @@ namespace Microsoft.Extensions.DependencyInjection
         /// </summary>
         /// <param name="services"></param>
         /// <returns></returns>
-        public static IServiceCollection AddWorkflowNotificationServices(this IServiceCollection services)
+        public static IServiceCollection AddWorkflowNotificationServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.Configure<WorkflowNotificationOptions>(configuration);
             // Handle workflow state change to add content logs
             services.AddScoped<INotificationHandler, WorkflowStateChangeHandler>();
 
             // Handler workflow event to notification
             services.AddScoped<INotificationHandler, WorkflowNotificationHandler>();
             services.AddScoped<INotificationProcessor<NotificationProcessingContext>, WorkflowNotificationProcessor>();
+            services.AddScoped<WorkflowNotificationHelper>();
+
+            services.AddScoped<IRequestHandler<GetApproversEmailCommand, IOperationResult<IEnumerable<string>>>,GetApproversEmailCommandHandler>();
+            services.AddScoped<IRequestHandler<GetApprovedOrApproversEmailCommand, IOperationResult<IEnumerable<string>>>, GetApprovedOrApproversEmailCommandHandler>();
+
             services.RegisterNotificationEvent<WorkflowNotification>();
 
             return services;

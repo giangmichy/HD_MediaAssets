@@ -58,7 +58,8 @@ namespace HD.Workflow.Extensions.Notification
                                 { "RemoteIpAddress", notificationEvent.RemoteIpAddress},
                                 { "BasePath", options.GetOptionAsString("$BasePath")},
                                 { "Provider", resource.ProviderName},
-                                { "ProviderDescription", resource.ProviderDescription}
+                                { "ProviderDescription", resource.ProviderDescription},
+                                { "Options", resource.Parameters.GetOption<Dictionary<string, object>>("Options")}
                             };
 
                         OutputMapping(parameters, options);
