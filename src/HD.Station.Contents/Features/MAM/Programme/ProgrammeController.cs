@@ -63,7 +63,10 @@ namespace HD.Station.Contents.Features.MAM.Programmes
 
         [HttpGet]
         [Permission(nameof(IndexAsync))]
-        public async Task<IActionResult> GetAllAsync([FromServices] IProgramChannelStore programChannel, [DataSourceRequest] DataSourceRequest request, bool includeDisabled = false, bool orderByWorkflowAttached = false, Guid? workflowId = null, Guid? channelId = null, string filterText = null, Guid? programmeGroupId = null)
+        public async Task<IActionResult> GetAllAsync([FromServices] IProgramChannelStore programChannel,
+            [FromServices] IProgrammeWorkflowStore programmeWorkflowStore,
+            [DataSourceRequest] DataSourceRequest request, bool includeDisabled = false,
+            bool orderByWorkflowAttached = false, Guid? workflowId = null, Guid? channelId = null, string filterText = null, Guid? programmeGroupId = null)
         {
             var programmeIds = Array.Empty<Guid>();
             if (orderByWorkflowAttached && workflowId.HasValue)
@@ -92,7 +95,12 @@ namespace HD.Station.Contents.Features.MAM.Programmes
             var rs = programmes.ToDataSourceResult(request);
             var data = rs.Data.OfType<Programme>();
             var pIds = data.Select(p => p.Id).ToArray();
-            var pChannels = programChannel.Query().Where(p => pIds.Contains(p.ProgrammeId)).ToList();
+            var pChannels = programChannel.Query().Where(p => pIds.Contains(p.ProgrammeId))
+                .Select(p => new { p.ProgrammeId, p.ChannelId, ChanneName = p.Channel.Name }).ToList();
+
+            var pWorkflows = programmeWorkflowStore.Query().Where(p => pIds.Contains(p.ProgrammeId))
+                .Select(p => new { p.ProgrammeId, p.WorkflowDiagramId, WorkflowDiagramName = p.WorkflowDiagram.Name })
+                .ToList();
 
             rs.Data = data.Select(p => new ProgrammeGridViewModel
             {
@@ -107,11 +115,21 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                 ModifiedUser = p.ModifiedUser,
                 Id = p.Id,
                 Name = p.Name,
-                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => pc.Channel.Name).ToArray()),
+                ChannelsName = string.Join(", ", pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => pc.ChanneName).ToArray()),
+                ProgrammeChannels = pChannels.Where(pc => pc.ProgrammeId == p.Id).Select(pc => new RefModel
+                {
+                    Id = pc.ChannelId,
+                    Name = pc.ChanneName
+                }).ToList(),
+                ProgrammeWorkflows = pWorkflows.Where(pc => pc.ProgrammeId == p.Id).Select(pc => new RefModel
+                {
+                    Id = pc.WorkflowDiagramId,
+                    Name = pc.WorkflowDiagramName
+                }).ToList(),
                 NowShowing = p.NowShowing,
                 ProgrammeGroupId = p.ProgrammeGroupId,
                 ProgrammeGroup = p.ProgrammeGroup,
-                ProgrammeGenres = p.ProgrammeGenres,
+                ProgrammeGenres = p.ProgrammeGenres.Select(g => new RefModel { Id = g.Id, Name = g.Genre?.Name}).ToArray(),
                 NowShowingName = p.NowShowingName,
                 StartDateTime = p.StartDateTime,
                 EndDateTime = p.EndDateTime
