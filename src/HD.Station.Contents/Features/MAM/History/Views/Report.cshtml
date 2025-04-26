@@ -96,8 +96,8 @@
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
                            <select class="form-control" id="Copyright" name="Copyright">
                                <option value="">@Localizer["All"]</option>
-                                <option value="1">@Localizer["Yes"]</option>
-                                <option value="0">@Localizer["No"]</option>
+                                <option value="true">@Localizer["Yes"]</option>
+                                <option value="false">@Localizer["No"]</option>
                             </select>
                         </div>
                     </div>
@@ -165,10 +165,15 @@
         color: black;
     }
 
+    .form-control.k-multiselect.k-state-focused .k-multiselect-wrap > .k-input {
+     color: black !important;
+ }
     .form-control.k-multiselect{
         /* display: contents; */
     }
 
+   
+     
     .k-floatwrap:after{
         display: contents !important;
     }
@@ -389,9 +394,24 @@
             $("#grid").data("kendoGrid").refresh();
         }
          $("#FromDate").change(function () {
+             var fromDate = new Date($("#FromDate").val());
+            var toDate = new Date($("#ToDate").val());
+
+            if (fromDate > toDate) {
+                alert("@Localizer["From Date cannot be later than To Date. It has been reset to match To Date."]");
+                $("#FromDate").val($("#ToDate").val());
+            }
             updateExcelButtons();
          });
          $("#ToDate").change(function () {
+              var fromDate = new Date($("#FromDate").val());
+                var toDate = new Date($("#ToDate").val());
+
+                if (toDate < fromDate) {
+                    alert("@Localizer["To Date cannot be earlier than From Date. It has been reset to match From Date."]");
+                    $("#ToDate").val($("#FromDate").val());
+                }
+
             updateExcelButtons();
          });
          $("#Action").change(function () {

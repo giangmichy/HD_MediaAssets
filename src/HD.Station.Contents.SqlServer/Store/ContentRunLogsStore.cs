@@ -59,6 +59,16 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final+"'";
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value) {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
 
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -105,6 +115,17 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
             {
@@ -150,6 +171,17 @@ where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '"+ Options.Ass
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
             {
@@ -193,6 +225,17 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -239,6 +282,17 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
 
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
@@ -284,6 +338,17 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
             {
@@ -328,7 +393,17 @@ where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.As
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
             }
-
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
             {
                 return await cnn.QueryFirstAsync<int>(sql);
@@ -370,6 +445,17 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
             {
                 sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
             }
 
             using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())

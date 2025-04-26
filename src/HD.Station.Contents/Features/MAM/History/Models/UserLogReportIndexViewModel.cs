@@ -28,7 +28,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
                 FromDate = FromDate?.ToString("yyyy-MM-ddTHH:mm:ss"),
                 ToDate = ToDate?.ToString("yyyy-MM-ddTHH:mm:ss"),
                 Action = Action,
-                Copyright = Copyright,
+                Copyright = Copyright == null ? null : Copyright.HasValue && Copyright.Value ? "true" : "false",
             };
         }
     }
@@ -42,6 +42,6 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         public string? FromDate { get; set; }
         public string? ToDate { get; set; }
         public HistoryAction Action { get; set; }
-        public bool? Copyright { get; set; }
+        public string? Copyright { get; set; }
     }
 }
