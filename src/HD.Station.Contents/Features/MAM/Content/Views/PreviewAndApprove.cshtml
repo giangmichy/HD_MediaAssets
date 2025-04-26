@@ -2153,7 +2153,13 @@ else
         ///////////////////////////Sensitive object layout
         function LoadSensitive() {
             if ("@_optionsSnapshot.Value.IsEnabledSensitiveSceneDetect" == "True") {
+                //clear data
+                var empty = [];
+                $("#sensitive-items").html("");
                 console.log("AssetId: " + _assetId + " & AssetTypeId: " + _assetTypeId);
+                let videoPlayer = player.GetPlayer();
+                videoPlayer.setSensitiveSceneData(empty);
+                //get data
                 $.ajax({
                     async: false,
                     url: `@Url.Action("GetSensitiveObjectDetect", "Assets", new { area = "MediaAssets" })`,
@@ -2165,17 +2171,21 @@ else
                             sensitiveObject.length = 0;
                             sensitiveObject = data;
                         }
+                        else {
+                            sensitiveObject.length = 0;
+                            sensitiveObject = [];
+                        }
                     }
                 })
                 const sensitiveBadge = $('#sensitiveBadge');
-        if (sensitiveObject.length > 0) {
-            sensitiveBadge.text(sensitiveObject.length); 
+                if (sensitiveObject.length > 0) {
+                    sensitiveBadge.text(sensitiveObject.length); 
             
-            sensitiveBadge.show(); 
-        } else {
-            sensitiveBadge.text(0);
-            sensitiveBadge.hide();
-        }
+                    sensitiveBadge.show(); 
+                } else {
+                    sensitiveBadge.text(0);
+                    sensitiveBadge.hide();
+                }
 
                 if (sensitiveObject.length > 0) {
                     if ($("#sensitive-items").data("kendoListView")) {
