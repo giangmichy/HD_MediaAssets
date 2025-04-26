@@ -2204,13 +2204,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
             .ToList();
             var webRefs = _assetStore.Query().Where(a => (contentId == Guid.Empty || a.ContentId == contentId) && assetIds.Contains(a.ReferenceAssetId.Value)
             && (a.AssetTypeId == _assetOptionsSnapshot.Value.AssetTypes.Web)).Select(a => a.ReferenceAssetId).ToList();
+            resultModel = resultModel.Select(a => { a.HasLowres = webRefs.Contains(a.Id); return a; }).ToList();
             var HideInActivatedAsset = Options.ContentUIOptions.HideInActiveAsset;
             var isAdministrator = _currentUserAccessor.ClaimsPrincipal.IsAdministrator();
-            if (HideInActivatedAsset == true && isAdministrator == false )
+            if (HideInActivatedAsset == true && isAdministrator == false)
             {
-                resultModel = resultModel.Where(a => a.IsActivated).ToList();
+                return resultModel.Where(a => a.IsActivated).ToList();
             }
-            resultModel = resultModel.Select(a => { a.HasLowres = webRefs.Contains(a.Id); return a; }).ToList();
             return resultModel;
         }
 
