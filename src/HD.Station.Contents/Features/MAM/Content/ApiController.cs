@@ -957,7 +957,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var content = await _contentStore.ReadByIdAsync(contentId);
                 if (content == null)
                 {
-                    return Json(fileName);
+                    return Content(fileName);
                 }
                 var program = (content?.Programme?.Code?.ToValidFileNameWithSpace() ?? "UnkProgram").ToValidFileNameWithSpace();
                 var code = content?.Code.ToValidFileNameWithSpace();
@@ -1001,12 +1001,12 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     ? fileName
                     : FileNameHepler.BuildFileName(pattern, dict);
 
-                return Json(fileName);
+                return Content(fileName);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error when generate file name");
-                return Json(fileName);
+                return Content(fileName);
             }
         }
     }
