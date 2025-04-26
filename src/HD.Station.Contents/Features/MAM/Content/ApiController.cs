@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using HD.AspNetCore.Authorization;
 using HD.Data;
@@ -10,23 +12,30 @@ using HD.Station.Contents.Data;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.Stores;
+using HD.Station.Contents.ViewServices;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
 using HD.Station.Jobs.Stores;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Models;
+using HD.Station.MediaAssets.Stores;
 using HD.Station.Security;
 using HD.Station.Security.Data;
+using HD.Station.Upload.Abstractions;
+using HD.Station.Upload.Models;
 using HD.Workflow;
 using HD.Workflow.Core;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Rename;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.VisualBasic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace HD.Station.Contents.Features.MAM.Contents
 {
@@ -936,6 +945,68 @@ namespace HD.Station.Contents.Features.MAM.Contents
             else
             {
                 return Json(state.ToJsonSafetyResult());
+            }
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GenerateFileNameAsync(Guid contentId, string pattern, string fileName, string dateFormat = "yyyy_MM")
+        {
+            try
+            {
+                var content = await _contentStore.ReadByIdAsync(contentId);
+                if (content == null)
+                {
+                    return Json(fileName);
+                }
+                var program = (content?.Programme?.Code?.ToValidFileNameWithSpace() ?? "UnkProgram").ToValidFileNameWithSpace();
+                var code = content?.Code.ToValidFileNameWithSpace();
+                var name = content?.Name.ToValidFileNameWithSpace();
+                var group = content?.Group?.Name.ToValidFileNameWithSpace() ?? "UnkGroup";
+
+                var now = DateTime.Now.ToString(dateFormat);
+                var broadcastDate = content?.BroadcastDate?.ToString(dateFormat);
+                var createdDate = content?.CreatedDate.ToString(dateFormat);
+
+                var originalPath = Path.GetDirectoryName(fileName)?.ToValidFileNameWithSpace() ?? "";
+                var clientFileNameWithoutExt = Path.GetFileNameWithoutExtension(fileName).ToValidFileNameWithSpace();
+                var ext = Path.GetExtension(fileName);
+                var dict = new Dictionary<string, string?>() {
+                { "programCode", program },
+                { "contentCode", code },
+                { "contentName", name },
+                { "contentGroup", group },
+                { "uploadDate", now },
+                { "broadcastDate", broadcastDate },
+                { "createdDate", createdDate },
+                { "originalPath", originalPath },
+                { "clientFileName", clientFileNameWithoutExt },
+                { "ext", ext }
+            };
+
+                try
+                {
+                    var propContent = JsonConvert.DeserializeObject<JObject>(content.SerializedProperties);
+                    foreach (var p in propContent.Properties())
+                    {
+                        if (dict[p.Name] == null) dict[p.Name] = p.Value.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error when deserialize content properties");
+                }
+
+                fileName = string.IsNullOrEmpty(pattern)
+                    ? fileName
+                    : FileNameHepler.BuildFileName(pattern, dict);
+
+                return Json(fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error when generate file name");
+                return Json(fileName);
             }
         }
     }
