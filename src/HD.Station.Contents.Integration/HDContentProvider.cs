@@ -1,25 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using HD.Data;
-using HD.Station.Contents.Data;
-using HD.Station.Contents.Stores;
-using Newtonsoft.Json.Linq;
-using Microsoft.EntityFrameworkCore;
-using HD.Station.MediaAssets;
-using Microsoft.Extensions.Options;
-using HD.Station.MediaAssets.Data;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using HD.Station.Contents.Integration.Model;
-using System.Collections;
-using System.Xml.Linq;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-using HD.Station.Contents.Integration.Utilities;
-using Microsoft.VisualBasic;
+﻿using System.Linq.Expressions;
 using HD.Station.Contents.Censorship;
+using HD.Station.Contents.Data;
+using HD.Station.Contents.Integration.Model;
+using HD.Station.Contents.Integration.Utilities;
+using HD.Station.Contents.Stores;
+using HD.Station.MediaAssets;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json.Linq;
 
 namespace HD.Station.Contents.Integration
 {
@@ -31,16 +19,13 @@ namespace HD.Station.Contents.Integration
         private IMediaAssetService _mediaAssetService;
         private IContentActiveAssetStore _activeAssetStore;
         private IAssetStore _assetStore;
-        private INotificationService _notificationService;
         private IApprovalStateStore _approvalStateStore;
         public HDContentProvider(IContentStore contentStore,
             IContentSubjectStore contentSubjectStore,
             IMediaAssetService mediaAssetService,
             IContentActiveAssetStore contentActiveAssetStore,
             IAssetStore assetStore,
-            IContentsManager contentsManager,
-            IOptionsSnapshot<ContentOptions> contentOptions,
-            INotificationService notificationService
+            IOptionsSnapshot<ContentOptions> contentOptions
             )
         {
             _contentStore = contentStore;
@@ -49,7 +34,6 @@ namespace HD.Station.Contents.Integration
             _activeAssetStore = contentActiveAssetStore;
             _assetStore = assetStore;
             _contentOptions = contentOptions;
-            _notificationService = notificationService;
         }
 
         public override Guid Id { get; protected set; }

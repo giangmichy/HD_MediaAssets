@@ -44,7 +44,7 @@ namespace HD.Station.Contents.SqlServer.Stores
         public ContentStore(ContentsDbContext context, IServiceProvider serviceProvider, IMemoryCache cache, ILogger<ContentStore> logger
             , IOptionsSnapshot<ContentOptions> options
             , IOptions<StoreOptions> storeOptions,
-            IAuditStore auditStore, IContentEpisodeStore episodeStore
+            IContentEpisodeStore episodeStore
             ) : base(context, serviceProvider)
         {
             _contentsDbContext = context;
