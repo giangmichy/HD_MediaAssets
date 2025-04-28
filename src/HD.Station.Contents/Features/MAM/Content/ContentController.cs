@@ -4282,6 +4282,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 ViewBag.ContentId = contentId;
                 var (state, content) = await _contentManager.GetByIdAsync(contentId);
+                if (string.IsNullOrEmpty(content["ChannelId"]?.ToString()))
+                {
+                    var (stateProgramme, pro) = (await _programmeManager.GetByIdAsync(content.ProgrammeId));
+                    if (pro != null)
+                    {
+                        content["ChannelId"] = pro.ProgrammeChannels?.FirstOrDefault()?.ChannelId.ToString();
+                    }
+                }
                 var channelId = Guid.Parse(content["ChannelId"]?.ToString() ?? Guid.Empty.ToString());
 
                 var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
@@ -4289,9 +4297,10 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var channels = new List<SelectListItem>();
                 var progammeGroups = new List<SelectListItem>();
                 var progammes = new List<SelectListItem>();
+                
                 //fill by group
                 channels = channelManager.GetAvailableChannelAsync()
-                       .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = content["ChannelId"].ToString() == c.Id.ToString() ? true : false })
+                       .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = channelId == c.Id ? true : false })
                        .OrderBy(c => c.Text).ToList();
 
                 //group by channel
