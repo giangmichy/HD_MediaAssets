@@ -7,6 +7,7 @@
 	var assetTypeImageIds = _assetOptionsSnapshot.Value?.AssetTypes?.ImageTypes ?? Array.Empty<Guid>();
 	string[] imageMimeTypes = { "image/jpg", "image/jpeg", "image/pjpeg", "image/gif", "image/x-png", "image/png" };
 	string[] imageFileExtensions = { "jpg", "png", "gif", "jpeg" };
+    string[] subtitleFileExtensions = { "ass", "srt", "cip" };
 	var pdfAssetTypeId = _assetOptionsSnapshot.Value?.AssetTypes?.Pdf ?? Guid.Empty;
 	string pdfMimeType = "application/pdf";
 	string pdfFileExtension = "pdf";
@@ -233,6 +234,7 @@
 	const AssetTypePdfId = '@pdfAssetTypeId';
 	const ImageMimeTypes = '@(string.Join(",", imageMimeTypes))'.split(",");
 	const ImageFileExtension = '@(string.Join(",", imageFileExtensions))'.split(",");
+    const SubtileFileExtension = '@(string.Join(",", subtitleFileExtensions))'.split(",");
 	function isSupportedType(assetType) {
 		return SupportedTypes.includes(assetType);
 	}
@@ -258,6 +260,19 @@
 		}
 		return false;
 	}
+    function isSubtitleFile(asset) {
+        try {
+            var checkFileExtension = (asset.FileExtension != undefined && asset.FileExtension != null && SubtileFileExtension.includes(asset.FileExtension));
+            console.log("check sub " + checkFileExtension)
+
+            if (checkFileExtension) {
+                return true;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+        return false;
+    }
 	function humanFileSize(bytes, si = false) {
 		var thresh = si ? 1000 : 1024;
 		if (Math.abs(bytes) < thresh) {
@@ -377,6 +392,8 @@
 						UploadedUser: {},
 						HasAuthorizerApprovalAssets: { type: "bool" },
 						SupportApprovalMultiAsset: { type: "bool" },
+                        WebVttPath: { type: "string" },
+                        FinalVideoStream: { type: "string" }
 					}
 				}
 			},
@@ -467,7 +484,15 @@
 				} else if (isPdfFile(assetItem)) {
 					viewPdf(assetItem);
 					player.LoadSrc();
-				} else {
+				}
+                else if (isSubtitleFile(assetItem)) {
+                    console.log(assetItem);
+                    console.log(assetItem.FinalVideoStream);
+                    player.LoadSrc(assetItem.FinalVideoStream);
+                    player.LoadSubOverview(assetItem.WebVttPath);
+
+
+                } else {
 					if (assetItem.HasLowres || false) {
 						player.LoadSrc(`@Url.Action("StreamPreview", new { Controller = "Asset", area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${_assetId}")`);
 					} else if (isSupportedType(_assetTypeId)) {
