@@ -12,7 +12,7 @@ namespace HD.Workflow.Extensions.Notification
         public string ContentName { get; set; }
 		public string User { get; set; }
 		public string Description { get; set; }
-		public string IPAddress { get; set; }
+        public string IPAddress { get; set; }
 		public DateTimeOffset Time { get; set; }
 		public string Culture { get; set; }
 		public string TimezoneId { get; set; }

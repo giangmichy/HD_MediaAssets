@@ -330,9 +330,9 @@ namespace HD.Workflow.Extensions.Notification
                                                 {
                                                     User = sender,
                                                     IPAddress = options.GetOptionAsString("RemoteIpAddress"),
-                                                    Description = data.Note,
                                                     Event = notice.Event.Name,
                                                     ContentName = content.Code + " - " + content.Name,
+                                                    Description = options.GetOptionAsString("Note")?? data.Note,
                                                     Time = notice.CreatedDate,
                                                     Url = (_options.AppUrl ?? options.GetOptionAsString("BasePath") ?? "") + url
                                                 });
