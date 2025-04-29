@@ -332,7 +332,7 @@ namespace HD.Workflow.Extensions.Notification
                                                     IPAddress = options.GetOptionAsString("RemoteIpAddress"),
                                                     Event = notice.Event.Name,
                                                     ContentName = content.Code + " - " + content.Name,
-                                                    Description = options.GetOptionAsString("Note")?? data.Note,
+                                                    Description = !string.IsNullOrEmpty(options.GetOptionAsString("Note"))? options.GetOptionAsString("Note"): data.Note,
                                                     Time = notice.CreatedDate,
                                                     Url = (_options.AppUrl ?? options.GetOptionAsString("BasePath") ?? "") + url
                                                 });
@@ -393,10 +393,11 @@ namespace HD.Workflow.Extensions.Notification
 
                                 if (smsTos.Count > 0)
                                 {
-                                    var message = _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name]; ;
+                                    var message = _localizer["{1} \"{0}\"", content.Name, noticeEvent.Name];
+                                    var note = !string.IsNullOrEmpty(options.GetOptionAsString("Note")) ? options.GetOptionAsString("Note") : data.Note;
                                     await _smsStore.AddRangeAsync(smsTos.Select(number => new Sms
                                     {
-                                        Message = message,
+                                        Message =$"{message} {note}",
                                         NoticeId = notice.Id,
                                         PhoneNumber = number,
                                         State = NoticeState.Empty
