@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Globalization;
+using System.Net.WebSockets;
 using System.Text.RegularExpressions;
 using HD.Station.Common.States;
 using HD.Station.ComponentModel;
@@ -12,6 +14,7 @@ using HD.Station.HumanResource;
 using HD.Station.Jobs;
 using HD.Station.Kendo.Queryable.Extensions;
 using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Data;
 using HD.Station.MediaAssets.Models;
 using HD.Station.Metadata.V2;
 using HD.Station.Notification;
@@ -21,6 +24,7 @@ using HD.Station.Upload.Abstractions;
 using HD.Workflow;
 using HD.Workflow.Core;
 using HD.Workflow.Data;
+using HD.Workflow.Models;
 using Juice.Measurement;
 using Kendo.Mvc;
 using Kendo.Mvc.Extensions;
@@ -1788,6 +1792,35 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpPost]
         [Permission(nameof(Create))]
+        public async Task<JsonResult> GetWorkflowListItemAsync(Guid programmeId)
+        {
+            try
+            {
+                var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(programmeId)).OrderBy(a => a.Name);
+                var wfSelectItems = new List<SelectListItem>();
+                if (wfIds.Count() > 0)
+                {
+                    foreach (var temp in wfIds)
+                    {
+                        wfSelectItems.Add(new SelectListItem
+                        {
+                            Value = temp.Id.ToString(),
+                            Text = temp.Name
+                        });
+                    }
+                }
+                return Json(wfSelectItems);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+
+        [HttpPost]
+        [Permission(nameof(Create))]
         public async Task<IEnumerable<SelectListItem>> GetAuthorizedProgrammeByGroupAsync(Guid programmeGroupId, Guid? channelId)
         {
             try
@@ -3483,12 +3516,272 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 throw;
             }
         }
+        [HttpGet]
+        public async Task<IActionResult> ImportEtereAsync()
+        {
+            return View();
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> ImportEtereAsync([FromBody] ContentEtere model, [FromQuery] Guid programmeId, [FromQuery] Guid workflowId,
+           [FromServices] IContentStore store, [FromServices] IAssetLocatorStore assetLocatorStore,
+           [FromServices] IAssetStore assetStore,
+           [FromServices] ISceneStore sceneStore,
+           [FromServices] IWorkflowService workflowService,
+           [FromServices] IContentActiveAssetStore contentActiveAssetStore,
+           [FromServices] IWorkflowStore workflowStore)
+        {
+            try
+            {
+                var storageLocation = _contentOptionsSnapshot.Value.MappingStorageEtere ?? new Dictionary<string, Guid>();
+                
+                var assetType = _contentOptionsSnapshot.Value.MappingAssetTypeEtere ?? new Dictionary<string, Guid>();
+                var content = await store.Query().Where(a => a.Code == model.Code).FirstOrDefaultAsync();
+               
+                if (content != null)
+                {
+                  
+                }
+                else
+                {
+                    //crete content
+                    var contentNew = new Content()
+                    {
+                        Name = model.Name,
+                        Code = model.Code,
+                        CreatedUser = User.GetName(),
+                        CreatedDate = DateTime.Now,
+                        BroadcastDate = DateTime.Now,
+                        Duration = model.Duration,
+                        ProgrammeId = programmeId,
+                        OUId =! string.IsNullOrEmpty(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) ? Guid.Parse(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) : null,
+
+                    };
+
+                    var (state, result) = await store.AddAsync(contentNew);
+                    if (!state.Succeeded)
+                    {
+                        return Ok(new ContentClone()
+                        {
+                            Name = model.Code ?? "",
+                            Validate = StatusClone.Error,
+                            Message = state.ToString()
+                        });
+                    }
+                    else
+                    {
+                        //attact workflow
+                        var workflow = await workflowService.WorkflowAttachAsync(result.Id, workflowId, ExternalType.Content);
+                        if (workflow == null)
+                        {
+                            return Ok(new ContentClone()
+                            {
+                                Name = model.Code ?? "",
+                                Validate = StatusClone.Error,
+                                Message = ""
+                            });
+                        }
+                        //create asset
+                        var assets = model.Assets;
+                        //get asset HD
+                        var assetTypeHD = _assetOptionsSnapshot.Value.AssetTypes.Final;
+                        var assetHD =  assets.Where(a => assetType.ContainsKey(a.DeviceId.ToString()) && assetType[a.DeviceId.ToString()] == assetTypeHD).FirstOrDefault();
+                        if (assetHD != null)
+                        {
+                            var asset = new Asset()
+                            {
+                                Name = assetHD.FileName,
+                                ContentId = result.Id,
+                                AssetTypeId = assetType[assetHD.DeviceId.ToString()],
+                                Status = MediaStatus.Online,
+                                FileName = assetHD.FileName,
+                                UploadedUser = User.GetName(),
+                                UploadedDate = DateTime.Now,
+                                OriginFileName = assetHD.FileName,
+                                MediaAsset = new MediaAsset()
+                                {
+                                    Duration = model.Duration,
+                                    MarkIn = model.MarkIn,
+                                    MarkOut = model.MarkOut,
+                                }
+                            };
+                            var (stateAsset, resultAsset) = await assetStore.AddAsync(asset);
+                            if (!stateAsset.Succeeded)
+                            {
+                                return Ok(new ContentClone()
+                                {
+                                    Name = model.Code ?? "",
+                                    Validate = StatusClone.Error,
+                                    Message = stateAsset.ToString()
+                                });
+                            }
+                            else
+                            {
+                                
+                                //add asset locator
+                                var assetLocator = new AssetLocator()
+                                {
+                                    AssetId = resultAsset.Id,
+                                    StorageLocationId = storageLocation[assetHD.DeviceId.ToString()],
+                                    Path = assetHD.FileName,
+                                    UploadedDate = DateTime.Now,
+                                };
+                                var (stateAssetLocator, resultAssetLocator) = await assetLocatorStore.AddAsync(assetLocator);
+                                if (!stateAssetLocator.Succeeded)
+                                {
+                                    return Ok(new ContentClone()
+                                    {
+                                        Name = model.Code ?? "",
+                                        Validate = StatusClone.Error,
+                                        Message = stateAssetLocator.ToString()
+                                    });
+                                }
+                                else
+                                {
+                                    //active asset
+                                    var activeAsset = new ContentActiveAsset()
+                                    {
+                                        ActiveAssetId = resultAsset.Id,
+                                        ContentId = result.Id,
+                                        AssetTypeId = assetType[assetHD.DeviceId.ToString()],
+                                    };
+                                    var (stateActiveAsset, resultActiveAsset) = await _activeAssetStore.AddAsync(activeAsset);
+                                }
+                                //change state workflow
+                                var optionsOrder = new OptionCollection {
+                                                { "WorkflowId", result.Id},
+                                                { "ActivityId", _contentOptionsSnapshot.Value.EtereImportActivityId},
+                                                { "State", TaskState.Succeeded},
+                                                { "User", User.GetName()},
+                                };
+                                var stateNode = await _workflowService.SetWorkStateAsync(optionsOrder);
+                               
+                                if (stateNode == null)
+                                {
+                                    return Ok(new ContentClone()
+                                    {
+                                        Name = model.Code ?? "",
+                                        Validate = StatusClone.Error,
+                                        Message = stateNode.ToString()
+                                    });
+                                }
+                               
+
+                                //file lowres
+                                var assetTypeLowres = _assetOptionsSnapshot.Value.AssetTypes.Web;
+                                var assetLowres = assets.Where(a => assetType.ContainsKey(a.DeviceId.ToString()) && assetType[a.DeviceId.ToString()] == assetTypeLowres).FirstOrDefault();
+                                if (assetLowres != null)
+                                {
+                                    var assetLow = new Asset()
+                                    {
+                                        Name = assetLowres.FileName,
+                                        ContentId = contentNew.Id,
+                                        AssetTypeId = assetType[assetLowres.DeviceId.ToString()],
+                                        Status = MediaStatus.Online,
+                                        FileName = assetLowres.FileName,
+                                        UploadedUser = User.GetName(),
+                                        UploadedDate = DateTime.Now,
+                                        OriginFileName = assetLowres.FileName,
+                                        ReferenceAssetId = resultAsset.Id,
+                                    };
+                                    var (stateAssetLow, resultAssetLow) = await assetStore.AddAsync(assetLow);
+                                    if (!stateAssetLow.Succeeded)
+                                    {
+                                        return Ok(new ContentClone()
+                                        {
+                                            Name = model.Code ?? "",
+                                            Validate = StatusClone.Error,
+                                            Message = stateAssetLow.ToString()
+                                        });
+                                    }
+                                    else
+                                    {
+                                        var assetLocatorLow = new AssetLocator()
+                                        {
+                                            AssetId = resultAssetLow.Id,
+                                            StorageLocationId = storageLocation[assetLowres.DeviceId.ToString()],
+                                            Path = assetLowres.FileName,
+                                            UploadedDate = DateTime.Now,
+                                        };
+                                        var (stateAssetLocatorLow, resultAssetLocatorLow) = await assetLocatorStore.AddAsync(assetLocatorLow);
+                                        if (!stateAssetLocator.Succeeded)
+                                        {
+                                            return Ok(new ContentClone()
+                                            {
+                                                Name = model.Code ?? "",
+                                                Validate = StatusClone.Error,
+                                                Message = stateAssetLocator.ToString()
+                                            });
+                                        }
+                                        else
+                                        {
+                                            //active asset
+                                            var activeAssetLow = new ContentActiveAsset()
+                                            {
+                                                ActiveAssetId = resultAssetLow.Id,
+                                                ContentId = contentNew.Id,
+                                                AssetTypeId = assetType[assetLowres.DeviceId.ToString()],
+                                            };
+                                            var (stateActiveAssetLow, resultActiveAssetLow) = await _activeAssetStore.AddAsync(activeAssetLow);
+                                        }
+                                    }
+                                }
+
+                                //add scenes
+                                var scenes = model.Scenes;
+                                var sceneNeedAdd = new List<Scene>();
+                                foreach (var item in scenes)
+                                {
+                                    var scene = new Scene()
+                                    {
+                                        AssetId = resultAsset.Id,
+                                        SceneTypeId = _contentOptionsSnapshot.Value.EtereSceneTypeId,
+                                        StartOffset = item.Markin,
+                                        Duration = item.Markout - item.Markin,
+                                        SceneCaptions = new List<SceneCaption>()
+                                        {
+                                            new SceneCaption()
+                                            {
+                                                Text = item.Description,
+                                            }
+                                        },
+                                    };
+                                    sceneNeedAdd.Add(scene);
+
+                                }
+                                if (sceneNeedAdd.Count > 0)
+                                {
+                                    var stateScene = await _sceneStore.AddRangeAsync(sceneNeedAdd.ToArray());
+                                }
+
+                            }
+                        }
+
+                    }
+                }
+                return Ok(new ContentClone()
+                {
+                    Name = model.Code ?? "",
+                    Validate = StatusClone.Successed,
+                    Message = ""
+                });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new ContentClone()
+                {
+                    Name = model.Code ?? "",
+                    Validate = StatusClone.Error,
+                    Message = ex.Message
+                });
+            }
+        }
         [HttpGet]
         public async Task<IActionResult> ImportVODAsync()
         {
             return View();
         }
+
         [HttpPost]
         public async Task<IActionResult> ImportVODAsync([FromQuery] string templateStr, [FromBody] B2BModel model,
             [FromServices] IContentStore store, [FromServices] IContentEpisodeStore episodeStore)

@@ -61,7 +61,7 @@ namespace HD.Station.Contents.Censorship
             {
                 var contentId = activity.Parameters.GetOption<Guid>("$ExternalId");
                 var activityId = activity.ActivityId;
-                var user = activity.Parameters.GetOption<string>("$User");
+                var user = string.IsNullOrEmpty(activity.Parameters.GetOption<string>("$User")) ? activity.UserName : activity.Parameters.GetOption<string>("$User");
                 var conn = ConnectionFactory.CreateDbConnection();
                 {
                     await conn.ExecuteAsync(@"

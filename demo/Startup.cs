@@ -196,7 +196,7 @@ namespace HD.Station.Startup
 
             "HumanResource_SqlServer",
             "Workflow_Invoker", "Workflow_DiagramContextFactory",
-            "WebComponents_Upload_AssetStorage",
+            //"WebComponents_Upload_AssetStorage",
             "Metadata_SqlServer",
             "Security_SqlServer",
             "Security",

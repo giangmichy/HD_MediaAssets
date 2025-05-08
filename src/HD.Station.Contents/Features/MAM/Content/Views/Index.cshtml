@@ -43,6 +43,7 @@
     var isMobile = MobileDetector.IsMobileRequest(Context.Request);
     var wfButton = _contentOptionsSnapshot.Value.ContentUIOptions.ChangeWorkflowButton;
     var authorWorkflowChange = await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
+    var  authorImportXml = _contentOptionsSnapshot.Value.EnabledImportXml && await AuthorizationService.AuthorizeAsync("ImportEtere", "Content", "MAM");
 
     var exportTemplateId = _contentOptionsSnapshot.Value.DefaultReportTemplateId;
     var exportName = $"{Localizer["MAM Export"].Value}_{DateTimeOffset.Now.ToString("dd_MM_yyyy")}.xlsx";
@@ -117,6 +118,13 @@
                         </button>
                         }
                     }
+                    if (authorImportXml)
+                    {
+                        <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                            <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
+                            @Localizer["Import xml"]
+                        </button>
+                    }
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
             </div>
@@ -126,7 +134,22 @@
         </div>
     </div>
 </div>
+<div id="importExcelWindow" class="modal fade col-lg-12" role="dialog" data-backdrop="static">
+    <div class="modal-dialog w-full">
+        <div class="modal-content col-md-12 col-lg-10 col-lg-offset-1">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Import Xml"]</h4>
+            </div>
+            <div id="importExcelModal" class="modal-body">
+            </div>
+            <div class="modal-footer">
 
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
 <style>
     #advanced-search-partial .k-input {
         color: black;
