@@ -62,6 +62,7 @@ namespace HD.Station.Contents.Censorship
                 var contentId = activity.Parameters.GetOption<Guid>("$ExternalId");
                 var activityId = activity.ActivityId;
                 var user = string.IsNullOrEmpty(activity.Parameters.GetOption<string>("$User")) ? activity.UserName : activity.Parameters.GetOption<string>("$User");
+                var createdDate = activity.CreatedAt ?? DateTimeOffset.Now;
                 var conn = ConnectionFactory.CreateDbConnection();
                 {
                     await conn.ExecuteAsync(@"
@@ -71,6 +72,7 @@ namespace HD.Station.Contents.Censorship
 	                        State = @state,
 	                        StateName = @stateName,
 	                        ContentId = @contentId,
+                            CreatedDate = @createdDate,
 	                        SerializedParameters = @serializedParameters 
                         WHERE WorkflowId=@workflowId and ActivityId=@activityId;
  
@@ -85,9 +87,10 @@ namespace HD.Station.Contents.Censorship
 	                        Note,
 	                        CreatedUser,
 	                        ContentId,
+                            CreatedDate,
 	                        SerializedParameters 
                         )
-                          VALUES(@activityId, @workflowId, @stateName, @state, @note, @user, @contentId, @serializedParameters);
+                          VALUES(@activityId, @workflowId, @stateName, @state, @note, @user, @contentId, @createdDate, @serializedParameters);
                         END
 
 					", new
@@ -99,6 +102,7 @@ namespace HD.Station.Contents.Censorship
                         @contentId = contentId,
                         @workflowId = workflowId,
                         @activityId = activityId,
+                        @createdDate = createdDate,
                         @serializedParameters = activity.SerializedParameters
                     });
 
