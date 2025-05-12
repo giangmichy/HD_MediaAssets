@@ -2195,8 +2195,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 ApprovalState = a.ApprovalState,
                 HasAuthorizerApprovalAssets = hasAuthorizerApprovalAssets,
                 SupportApprovalMultiAsset = assetTypeIdsForApproval.Contains(a.AssetTypeId.Value),
-                WebVttPath = (a.AssetTypeId == Options.AssetTypes.SubTitle) ? Url.Action("SubOverview", new { id = a.Id, area = "MediaAssets", controller = "Asset" }) : null,
-                FinalVideoStream = (a.AssetTypeId == Options.AssetTypes.SubTitle) ? Url.Action("StreamPreview", new { id = assetHdId, area = "MediaAssets", controller = "Asset" }) : null
+                WebVttPath = Url.Action("SubOverview", new { id = a.Id, area = "MediaAssets", controller = "Asset" }),
+                FinalVideoStream = Url.Action("StreamPreview", new { id = assetHdId, area = "MediaAssets", controller = "Asset" })
 
 
             })

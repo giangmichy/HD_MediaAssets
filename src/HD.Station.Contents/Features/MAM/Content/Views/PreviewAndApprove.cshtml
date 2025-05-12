@@ -686,12 +686,7 @@ else
                     player.LoadSrc();
                 }
                 else if (isSubtitleFile(assetItem)) {
-                    console.log(assetItem);
-                    console.log(assetItem.FinalVideoStream);
-                    player.LoadSrc(assetItem.FinalVideoStream);
-                    player.LoadSubOverview(assetItem.WebVttPath);
-                   
-                   
+                    player.LoadSrc(assetItem.FinalVideoStream);                                                     
                 }
                 else if (isPdfFile(assetItem)) {
                     viewPdf(assetItem);
@@ -712,6 +707,7 @@ else
             } else {
                 console.log("Asset not found => Id:" + _assetId);
             }
+            player.LoadSubOverview(assetItem.WebVttPath);
             LoadSensitive();
             RefreshScenesOfAsset();
             ResetComment();
