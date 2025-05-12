@@ -49,14 +49,16 @@ namespace HD.Workflow.Extensions.Notification
                     _logger.LogInformation($"[WorkflowStateChange] Logging on {JsonConvert.SerializeObject(logging)}");
                     if (logging.Contains(resource.State))
                     {
-
+                        var content = await _contentStore.ReadByIdAsync(contentId);
+                        var key = resource.Parameters.GetOptionAsString("_ActivityKey");
                         await _contentLogStore.AddAsync(new HD.Station.Contents.Data.ContentLog
                         {
                             ContentId = contentId,
                             Name = resource.ActivityDescription ?? (resource.ActivityName ?? ""),
                             Description = $"{resource.StateName} - {resource.Note ?? ""}",
                             User = resource.Parameters.GetOption<string>("$User") ?? resource.UserName,
-                            CreatedDate = resource.CreatedAt
+                            CreatedDate = (resource.ActivityId == Guid.Parse("fd497cf4-b1c0-e711-8458-00155d0a2e00") || key == "start") //node start
+                            ? content?.CreatedDate ?? resource.CreatedAt :  resource.CreatedAt
                         });
                     }
                 }

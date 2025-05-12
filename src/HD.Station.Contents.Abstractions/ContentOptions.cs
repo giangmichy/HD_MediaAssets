@@ -44,6 +44,12 @@ namespace HD.Station.Contents
         public UserLogOptions UserLogOptions { get; set; } = new UserLogOptions();
 
         public bool DisabledSelectProgrammeGroupInCreate { get; set; } // select channel -> select programme -> auto select programme group
+
+        public Dictionary<string, Guid> MappingStorageEtere { get; set; }
+        public Dictionary<string, Guid> MappingAssetTypeEtere { get; set; }
+        public Guid EtereImportActivityId { get; set; } = Guid.Parse("4171543e-f36b-1410-818b-009c3de8f61f");
+        public Guid EtereSceneTypeId { get; set; } = Guid.Parse("264F99BF-4EA7-E811-8486-00155D0A2E00");
+        public bool EnabledImportXml { get; set; } = false;
     }
 
     public class UIOptions

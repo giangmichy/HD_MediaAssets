@@ -25,6 +25,7 @@
             $("#viewdoc-btn").off().on('click', contentDetail.viewDocs);
             $("#binasset-btn").off().on('click', contentDetail.manageFiles);
             $("#ingest-content-btn").off().on('click', contentDetail.ingestContent);
+            $("#import-excel-btn").off().on('click', contentDetail.importExcel);
         },
         openUpload: function (event) {
             event.preventDefault();
@@ -189,6 +190,14 @@
             var height = window.innerHeight;
             $("#ingestContentModal").height(height - 200);
             $("#ingestContentWindow").modal("show");
+        },
+        importExcel: function () {
+            var _this = contentDetail;
+            $().html("");
+            $("#importExcelModal").load(contentDetail.configs.basePath + "MAM/Content/ImportEtere");
+            var height = window.innerHeight;
+            $("#importExcelModal").height(height - 200);
+            $("#importExcelWindow").modal("show");
         }
     }
     return {
