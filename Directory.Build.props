@@ -34,4 +34,8 @@
     <PackageReference Include="HD.Build" Version="4.6.0-ci.*" />
     <PackageReference Include="Microsoft.SourceLink.AzureDevOpsServer.Git" Version="1.*" PrivateAssets="All" Condition="'$(TF_BUILD)' == 'true'"/>
   </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
 </Project>
