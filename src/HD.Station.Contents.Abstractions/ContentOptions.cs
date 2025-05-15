@@ -71,6 +71,7 @@ namespace HD.Station.Contents
         public bool ChangeWorkflowButton { get; set; } = false;
         public bool HideInActiveAsset { get; set; } = false;
         public bool IsAdvtoolEnabled { get; set; } = false;
+        public bool IsMarkCut { get; set; } = false;
         public string? AdvtoolBaseUrl { get; set; }
     }
 

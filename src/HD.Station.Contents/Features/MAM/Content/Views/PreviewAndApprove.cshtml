@@ -15,7 +15,9 @@
     var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
     var sensitiveEnable = _optionsSnapshot.Value.IsEnabledSensitiveSceneDetect;
     var autoLoad = _optionsSnapshot.Value.ContentUIOptions.AutoLoadPreview;
-    var mode = ViewData["Mode"]?.ToString()??"";
+    var mode = ViewData["Mode"]?.ToString()?? "";
+    var CurrentUser = User.GetName() ?? string.Empty;
+    var IsmarkCutScene = _optionsSnapshot.Value.ContentUIOptions.IsMarkCut;
 }
 <head>
 
@@ -230,7 +232,7 @@ else
                                             <div class="col-md-10" style="padding-left: 0; padding-right: 10px;margin-bottom: 3px">
                                                 <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
                                             </div>
-                                            <div class="p-a-0" style="display: flex;gap: 5px; justify-content: center;flex-wrap: wrap;">
+                                        <div class="p-a-0" style="display: flex;gap: 10px;margin-block: 3px;flex-wrap: wrap;">
                                                 <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
                                                     <span class="icon icon-cancel"></span>
                                                     @Localizer["Cancel"]
@@ -239,6 +241,13 @@ else
                                                     <span class="icon icon-floppy">&nbsp;</span>
                                                     @Localizer["Save"]
                                                 </button>
+                                                @if (IsmarkCutScene)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-danger" id="btn-MarkCutScene" style="display:none">
+                                                        <span class="icon icon-scissors rotate-270">&nbsp;</span>
+                                                        @Localizer["Mark Cut"]
+                                                    </button>
+                                                }
                                             </div>
                                         </div>
                                     </div>
@@ -259,6 +268,25 @@ else
                                             <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
                                                 <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]  <span id="commentBadge" class="badge"></span></a></li>
                                                 <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
+                                                <li class="pull-right">
+                                                    <a name="btn-copy-all" style="padding: 3px;">
+                                                        <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none"> @Localizer["Copy All"]</span>
+                                                    </a>
+                                                </li>
+                                                @*<li class="dropdown pull-right">
+                                                    <a class="dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                                        <i class="icon icon-cog"></i>
+                                                        <b class="caret"></b>
+                                                    </a>
+                                                    <ul class="dropdown-menu" id="tab_Menu">
+                                                        <li>
+                                                            <a name="btn-copy-all">
+                                                                <span class="btn btn-xs icon icon-docs" id="btn-CopyAll"> @Localizer["Copy All"]</span>
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </li>*@
+
                                             </ul>
                                             <div class="tab-content" style="height: calc(100% - 40px);">
                                                 <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
@@ -304,9 +332,43 @@ else
                     </div>
                 </div>
             </div>
-           @*  <div class="modal-footer flex-0">
-                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
-            </div> *@
+             @if (IsmarkCutScene)
+            {
+                <div class="modal-footer" style="padding-block: 5px">
+                    <div class="dropup">
+                        <button type="button" class="btn btn-xs btn-warning" data-toggle="dropdown" style="color: #222">
+                            <span class="icon icon-plus">@Localizer["Queue File"]</span>
+                            <span class="caret"></span>
+                        </button>
+                        <div class="dropdown-menu col-sm-3 panel panel-default" id="queueFileDropdown" style="left: auto; right: 0; padding-block: 0">
+                            <div class="panel-heading" style="background-color: #ecedf0;color: #51586a;border-bottom: 1px solid #e5e5e5">
+                                <h5 class="panel-title">@Localizer["Queue File Form"]</h5>
+                             </div>
+                            <form id="CutFileForPreviewAndApproveForm" style="padding: 16px">
+                                <input type="text" class="form-control hidden" id="assetId" />
+                                <input type="text" class="form-control hidden" id="contentId" />
+                                <input type="text" class="form-control hidden" id="code" />
+                                <div class="form-group">
+                                    <label class="control-label" for="inputFileName">@Localizer["Name"]</label>
+                                    <input type="text" class="form-control" id="inputFileName" placeholder="Enter file name">
+                                </div>
+                                <div class="form-group">
+                                    <div class="checkbox custom-control custom-checkbox">
+                                        <label style="line-height:1.6em;">
+                                            <input id="createNewContent" type="checkbox" class="form-control hidden" value="False">
+                                            <span class="custom-control-indicator"></span>
+                                            @Localizer["Clone content"]
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-sm btn-danger"><span class="icon icon-publish">&nbsp;@Localizer["Queue"]</span></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     </div>
 }
@@ -467,6 +529,7 @@ else
                 $("#txtComment").show();
                 $("#btn-AddCaption-Cancel").show();
                 $("#btn-AddCaption-Approve").show();
+                $("#btn-MarkCutScene").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
@@ -474,6 +537,7 @@ else
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Cancel").hide();
                 $("#btn-AddCaption-Approve").hide();
+                $("#btn-MarkCutScene").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -488,6 +552,7 @@ else
                 $("#txtComment").show();
                 $("#btn-AddCaption-Cancel").show();
                 $("#btn-AddCaption-Approve").show();
+                $("#btn-MarkCutScene").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
@@ -495,6 +560,7 @@ else
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Cancel").hide();
                 $("#btn-AddCaption-Approve").hide();
+                $("#btn-MarkCutScene").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -510,6 +576,7 @@ else
                 }
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Approve").hide();
+                $("#btn-MarkCutScene").hide();
             } else {
                 if (confirm("@Localizer["Are you sure cancel comment?"]")) {
                     ResetComment();
@@ -525,6 +592,10 @@ else
             }else {
                 alert("@Localizer["Please enter comment!"]");
             }
+        });
+
+        $("#btn-MarkCutScene").on('click', function () {
+             AddCutScene();
         });
 
         $("#txtComment").on('keypress', function (e) {
@@ -1039,7 +1110,7 @@ else
                     AssetId: _assetId,
                     Markin: markInVal,
                     Markout: markOutVal,
-                    Text: commentText
+                    Text: commentText 
                 };
                 $.ajax({
                     type: "POST",
@@ -1071,6 +1142,48 @@ else
             }
 
         }
+
+        function AddCutScene() {
+            var markInVal = convertStringToMs($("#startTimeTrim").val());
+            var markOutVal = convertStringToMs($("#endTimeTrim").val());
+            var commentText = $("#txtComment").val().trim() +'<span class="badge badge-pill badge-warning" style="font-size: 13px;margin-left:10px">@Localizer["CUT"]</span>';
+            var imgPreview = $("#imagePreview");  
+            if (markOutVal <= markInVal && imgPreview.length == 0)  
+                alert("@Localizer["Mark out value must be greater than Mark in value!"]");  
+            else {  
+                var vM = {  
+                    AssetId: _assetId,  
+                    Markin: markInVal,  
+                    Markout: markOutVal,  
+                    Text: commentText  
+                };
+                $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("AddCaption", new { area = "MAM", controller = "Content" })",
+                    data: { viewModel: vM },
+                    async: true,
+                    success: function (msg) {
+                        console.log(msg);
+                        if (msg.Succeeded) {
+                            if (notification && typeof (notification.success) != "undefined") {
+                                notification.success("@Localizer["Add scene successfully!"]");
+                            } else {
+                                alert("@Localizer["Add cut scene successfully!"]");
+                            }
+                            ResetComment();
+                            RefreshScenesOfAsset();
+                        } else {
+                            alert("@Localizer["Error"]" + ": " + msg.Exception);
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        console.log(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
+                        alert("@Localizer["A network error occur, try again or review your network connection!"]");
+                    }
+                });
+            }
+        }
+
         function UpdateScene(sceneId, text) {
             var markInVal = convertStringToMs($("#startTimeTrim").val());
             var markOutVal = convertStringToMs($("#endTimeTrim").val());
@@ -1206,6 +1319,7 @@ else
             }
             $("#btn-AddCaption-Cancel").hide();
             $("#btn-AddCaption-Approve").hide();
+            $("#btn-MarkCutScene").hide();
         }
 
 
@@ -1602,11 +1716,13 @@ else
                        const commentBadge = $('#commentBadge');
                         if (scenes.length > 0) {
                             commentBadge.text(scenes.length);
-
                             commentBadge.show();
+                            $("#btn-CopyAll").show();
+
                         } else {
                             commentBadge.text(0);
                             commentBadge.hide();
+                            $("#btn-CopyAll").hide();
                         }
                     } else {
                         scenes.length = 0;
@@ -1625,6 +1741,16 @@ else
             for (var i = 0; i < scenes.length; i++) {
                 RenderOneScene(scenes[i]);
             }
+            var CurrentUser = '@CurrentUser';
+            // Hide edit/delete buttons for comments/captions not created by current user
+            function hideButtons(selectors, currentUser) {
+              $(selectors).each(function() {
+                if ($(this).data("user") !== currentUser) { $(this).hide(); }
+              });
+            }
+
+            hideButtons('button[name=btn-comment-del], button[name=btn-comment-edit]', CurrentUser);
+            hideButtons('button[name=btn-caption-del], button[name=btn-caption-edit]', CurrentUser);
         }
 
         function RenderOneScene(data) {
@@ -1879,6 +2005,7 @@ else
                     $("#txtComment").val("");
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
+                    $("#btn-MarkCutScene").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -1894,7 +2021,10 @@ else
             $(`button[name=btn-caption-copy], button[name=btn-comment-copy]`).on('click', function () {
                 const mediaBody = $(this).closest('.media-body');
                 const timecode = mediaBody.find('.time-info').text().trim();
-                const contentParagraph = mediaBody.find('.content').first().text().trim();
+                // const contentParagraph = mediaBody.find('.content').first().text().trim();
+                const contentParagraph = mediaBody.find('.content').contents().filter(function() {
+                    return this.nodeType === Node.TEXT_NODE;
+                }).text().trim();
 
                 const textToCopy = timecode ? `[${timecode}] ${contentParagraph}` : contentParagraph;
                 const tempTextArea = document.createElement('textarea');
@@ -1905,6 +2035,32 @@ else
                 document.body.removeChild(tempTextArea);
                 notification.show(`@Localizer["Copied comment!"]`);
             });
+
+            $(`a[name=btn-copy-all]`).on('click', function () {
+                let allContent = "";
+                $(".content[data-type='caption']").each(function() {
+                    const timecode = $(this).data("timecode");
+                    const text = $(this).html().replace(/\n/g, ' ');
+                    allContent += `[${timecode}] ${text}\n`;
+                });
+
+                // Copy to clipboard using the alternative method
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = allContent.trim();
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand("copy");
+                    document.body.removeChild(tempTextArea);
+                    notification.success(`Copied all comment!`); 
+                } catch (err) {
+                    console.error("Failed to copy: ", err);
+                    alert("Failed to copy content. Please try again.");
+                } finally {
+                    document.body.removeChild(tempTextArea); 
+                }
+            });
+
 
             $(".oneScene .caption .details").bind("dblclick", function (e) {
                 // _sceneId = $(this).closest(".oneScene").attr("id");
@@ -1934,6 +2090,7 @@ else
                     $("#txtComment").val("");
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
+                    $("#btn-MarkCutScene").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -1981,14 +2138,20 @@ else
                     parent.find(`button[name=btn-caption-view]`).click();
                     parent.find(`button[name=btn-caption-timecode]`).click();
                     var currentText = parent.find(".content")[0];
+                    var span = $(currentText).find("span")[0];
+                    if (span) {
+                        sessionStorage.setItem('savedSpan', span.outerHTML);
+                    }
                     $(currentText).hide();
                     var textarea = parent.find(".caption-edit");
                     textarea.show();
-                    textarea.val(currentText.innerHTML);
+                    var contentHTML = currentText.innerHTML.replace(/<span[^>]*>.*?<\/span>/, '');
+                    textarea.val(contentHTML.trim());
                     $(parent.find(`button[name=btn-editC-cancel]`)[0]).show();
                     $(parent.find(`button[name=btn-editC-save]`)[0]).show();
                     parent.find(`button[name=btn-edit-timecode]`).show();
-                    //hide btn
+
+                    // Hide buttons
                     parent.find('button[name=btn-caption-edit]').hide();
                     parent.find('button[name=btn-caption-del]').hide();
                     parent.find('button[name=btn-caption-view]').hide();
@@ -2062,15 +2225,17 @@ else
                     textCaptionCurrent.show();
                     //show btn
 
-                    parentCaption.find('button[name=btn-caption-edit]').show();
-                    parentCaption.find('button[name=btn-caption-del]').show();
+                    var CurrentUser = '@CurrentUser';
+                    function toggleButtons(parent, buttonSelectors, currentUser) {
+                      parent.find(buttonSelectors).each(function() {
+                        $(this).toggle($(this).data("user") === currentUser);
+                      });
+                    }
+                    toggleButtons(parentCaption, 'button[name=btn-caption-edit], button[name=btn-caption-del]', CurrentUser);
+                    toggleButtons(parentComment, 'button[name=btn-comment-edit], button[name=btn-comment-del]', CurrentUser);
                     parentCaption.find('button[name=btn-caption-view]').show();
                     parentCaption.find('button[name=btn-comment-rep]').show();
-                    parentCaption.find('button[name=btn-comment-edit]').show();
-                    parentCaption.find('button[name=btn-comment-del]').show();
                     //
-
-
                     var textareaComment = parentComment.find(`textarea[name=comment-edit]`);
                     var textCommentCurrent = parentComment.find(".content");
                     textareaComment.hide();
@@ -2219,6 +2384,7 @@ else
             $("#txtComment").val("");
             $("#btn-AddCaption-Cancel").hide();
             $("#btn-AddCaption-Approve").hide();
+            $("#btn-MarkCutScene").hide();
         }
         ///////////////////////////End - Sensitive object layout
         ////////////////////////////Listview Asset
@@ -2250,6 +2416,7 @@ else
                     $("#txtComment").val("");
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
+                    $("#btn-MarkCutScene").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -2448,10 +2615,10 @@ else
                 <button class="btn btn-comment btn-comment-rep text-muted" name="btn-comment-rep">
                     <span class="icon icon-reply" style="transform: scale(-1);"></span> @Localizer["Reply"]
                 </button>
-                <button class="btn btn-comment text-danger btn-comment-del pull-right" name="btn-comment-del">
+                <button class="btn btn-comment text-danger btn-comment-del pull-right" data-user="#: CommentBy #" name="btn-comment-del">
                     <span class="icon icon-trash"></span> @Localizer["Delete"]
                 </button>
-                <button class="btn btn-comment text-primary btn-comment-edit pull-right" name="btn-comment-edit">
+                <button class="btn btn-comment text-primary btn-comment-edit pull-right" data-user="#: CommentBy #" name="btn-comment-edit">
                     <span class="icon icon-pencil"></span> @Localizer["Edit"]
                 </button>
                 <button class="btn btn-comment text-warning btn-comment-copy pull-right" name="btn-comment-copy">
@@ -2478,11 +2645,12 @@ else
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
+                   
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="pull-right icon icon-bookmark">@Localizer["Edited"]</span>
                     #}#
                 </p>
-                <p class="content" data-id="#: Id #" style="margin: 5px 0px;">#: Text #</p>
+              <p class="content" data-id="#: Id #" style="margin: 5px 0px;" data-type="caption" data-timecode="#: StartTimeCode # - #: EndTimeCode #">#= Text #</p>
                 <textarea placeholder="@Localizer["Type comment ..."]" class="caption-edit comment-input" name="caption-edit" style="display:none"></textarea>
             </div>
             <div class="comment-action">
@@ -2495,10 +2663,10 @@ else
                 <button class="btn btn-comment text-success btn-caption-timecode" name="btn-caption-timecode">
                     <span class="time-info icon icon-clock">#: StartTimeCode # - #: EndTimeCode #</span>
                 </button>
-                <button class="btn btn-comment text-danger btn-caption-del pull-right" name="btn-caption-del">
+                <button class="btn btn-comment text-danger btn-caption-del pull-right" data-user="#: CommentBy #" name="btn-caption-del">
                     <span class="icon icon-trash"></span> @Localizer["Delete"]
                 </button>
-                <button class="btn btn-comment text-primary btn-caption-edit pull-right" name="btn-caption-edit">
+                <button class="btn btn-comment text-primary btn-caption-edit pull-right" data-user="#: CommentBy #" name="btn-caption-edit">
                     <span class="icon icon-pencil"></span> @Localizer["Edit"]
                 </button>
                 <button class="btn btn-comment text-warning btn-caption-copy pull-right" name="btn-caption-copy">
