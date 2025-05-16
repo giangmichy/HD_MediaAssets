@@ -48,6 +48,7 @@ namespace HD.Station.Contents
         public Dictionary<string, Guid> MappingStorageEtere { get; set; }
         public Dictionary<string, Guid> MappingAssetTypeEtere { get; set; }
         public Guid EtereImportActivityId { get; set; } = Guid.Parse("4171543e-f36b-1410-818b-009c3de8f61f");
+        public Guid EtereThubmnailActivityId { get; set; } = Guid.Parse("89877f27-55c5-e811-8486-00155d0a2e00");
         public Guid EtereSceneTypeId { get; set; } = Guid.Parse("264F99BF-4EA7-E811-8486-00155D0A2E00");
         public bool EnabledImportXml { get; set; } = false;
     }
@@ -86,8 +87,15 @@ namespace HD.Station.Contents
     public class UserLogOptions
     {
         public Guid TemplateId { get; set; } = Guid.Parse("381edffd-c4e6-4f73-45ef-08dd60487ef2");
-        public Guid CensorActivityId { get; set; }
-        public Guid CensorDepartmentActivityId { get; set; }
+        public Guid BroadCastActivityId { get; set; }
+        public List<FilterCensor> FilterCensors { get; set; } = new List<FilterCensor>(); // intvalue min 4
+    }
+
+    public class FilterCensor
+    {
+        public int IntValue { get; set; }
+        public Guid ActivityId { get; set; }
+        public string Name { get; set; }
     }
 
     public class JobTemplates

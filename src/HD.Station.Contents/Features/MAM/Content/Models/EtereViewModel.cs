@@ -31,6 +31,7 @@ namespace HD.Station.Contents.Models
         public int Id { get; set; }
         public string Code { get; set; }
         public string Name { get; set; }
+        public string NewType { get; set; }
         public long MarkIn { get; set; }
         public long MarkOut { get; set; }
         public long Duration { get; set; }

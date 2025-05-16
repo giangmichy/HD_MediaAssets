@@ -108,7 +108,7 @@ namespace HD.Station.Contents.Reports
             switch (userLogFilter.Action)
             {
 
-                case HistoryAction.Download:
+                case var action when action == HistoryAction.Download.IntValue():
                     {
 
                         result = (await _contentRunLogsManager.GetLogDownloadAsync(userLogFilter)).OrderByDescending(a => a.Date)
@@ -117,33 +117,33 @@ namespace HD.Station.Contents.Reports
 
                     }
                     break;
-                case HistoryAction.Censor:
-                    {
-                        var activityId = _contentOptions.Value.UserLogOptions.CensorActivityId;
-                        result = (await _contentRunLogsManager.GetLogCensorAsync(userLogFilter, activityId)).OrderByDescending(a => a.Date)
-                             .Select(a => new UserLogItemViewModel(a))
-                                    .ToList();
-                    }
-                    break;
-                case HistoryAction.CensorDepartment:
-                    {
-                        var activityId = _contentOptions.Value.UserLogOptions.CensorDepartmentActivityId;
-                        result = (await _contentRunLogsManager.GetLogCensorAsync(userLogFilter, activityId)).OrderByDescending(a => a.Date)
-                             .Select(a => new UserLogItemViewModel(a))
-                                    .ToList();
-                    }
-                    break;
-                case HistoryAction.Removed:
+                case var action when action == HistoryAction.Removed.IntValue():
                     {
                         result = (await _contentRunLogsManager.GetLogRemoveAsync(userLogFilter)).OrderByDescending(a => a.Date)
                              .Select(a => new UserLogItemViewModel(a))
                                     .ToList();
                     }
                     break;
-                case HistoryAction.Upload:
+                case var action when action == HistoryAction.Upload.IntValue():
                     {
                         var assetTypeId = _assetOptions.Value.AssetTypes.Final;
                         result = (await _contentRunLogsManager.GetLogUploadAsync(userLogFilter)).OrderByDescending(a => a.Date)
+                             .Select(a => new UserLogItemViewModel(a))
+                                    .ToList();
+                    }
+                    break;
+                case var action when action == HistoryAction.BroadCast.IntValue():
+                    {
+                        var activityId = _contentOptions.Value.UserLogOptions.BroadCastActivityId;
+                        result = (await _contentRunLogsManager.GetLogBroadCastAsync(userLogFilter, activityId)).OrderByDescending(a => a.Date)
+                             .Select(a => new UserLogItemViewModel(a))
+                                    .ToList();
+                    }
+                    break;
+                default:
+                    {
+                        var activityId = _contentOptions.Value.UserLogOptions.FilterCensors.FirstOrDefault(a => a.IntValue == userLogFilter.Action)?.ActivityId ?? Guid.Empty;
+                        result = (await _contentRunLogsManager.GetLogCensorAsync(userLogFilter, activityId)).OrderByDescending(a => a.Date)
                              .Select(a => new UserLogItemViewModel(a))
                                     .ToList();
                     }
@@ -175,34 +175,35 @@ namespace HD.Station.Contents.Reports
             switch (userLogFilter.Action)
             {
 
-                case HistoryAction.Download:
+                case var action when action == HistoryAction.Download.IntValue():
                     {
 
                         result = (await _contentRunLogsManager.GetCountLogDownloadAsync(userLogFilter));
 
                     }
                     break;
-                case HistoryAction.Censor:
+                case var action when action == HistoryAction.BroadCast.IntValue():
                     {
-                        var activityId = _contentOptions.Value.UserLogOptions.CensorActivityId;
-                        result = (await _contentRunLogsManager.GetCountLogCensorAsync(userLogFilter, activityId));
+                        var activityId = _contentOptions.Value.UserLogOptions.BroadCastActivityId;
+                        result = (await _contentRunLogsManager.GetCountLogBroadCastAsync(userLogFilter, activityId));
                     }
                     break;
-                case HistoryAction.CensorDepartment:
-                    {
-                        var activityId = _contentOptions.Value.UserLogOptions.CensorDepartmentActivityId;
-                        result = (await _contentRunLogsManager.GetCountLogCensorAsync(userLogFilter, activityId));
-                    }
-                    break;
-                case HistoryAction.Removed:
+               
+                case var action when action == HistoryAction.Removed.IntValue():
                     {
                         result = (await _contentRunLogsManager.GetCountLogRemoveAsync(userLogFilter));
                     }
                     break;
-                case HistoryAction.Upload:
+                case var action when action == HistoryAction.Upload.IntValue():
                     {
                         var assetTypeId = _assetOptions.Value.AssetTypes.Final;
                         result = (await _contentRunLogsManager.GetCountLogUploadAsync(userLogFilter));
+                    }
+                    break;
+                default:
+                    {
+                        var activityId = _contentOptions.Value.UserLogOptions.FilterCensors.FirstOrDefault(a => a.IntValue == userLogFilter.Action)?.ActivityId ?? Guid.Empty;
+                        result = (await _contentRunLogsManager.GetCountLogCensorAsync(userLogFilter, activityId));
                     }
                     break;
 
@@ -227,7 +228,42 @@ namespace HD.Station.Contents.Reports
             data["Users"] = userLogFilter.Users != null ? string.Join(", ", userLogFilter.Users) : null;
             data["FromDate"] = userLogFilter.FromDate?.ToString("dd/MM/yyyy");
             data["ToDate"] = userLogFilter.ToDate?.ToString("dd/MM/yyyy");
-            data["Action"] = _localizer[userLogFilter.Action.ToString()].Value;
+            var actionName = "";
+                switch (userLogFilter.Action)
+            {
+
+                case var action when action == HistoryAction.Download.IntValue():
+                    {
+
+                        actionName = _localizer[HistoryAction.Download.StringValue()].Value;
+
+                    }
+                    break;
+                case var action when action == HistoryAction.BroadCast.IntValue():
+                    {
+                        actionName = _localizer[HistoryAction.BroadCast.StringValue()].Value;
+                    }
+                    break;
+
+                case var action when action == HistoryAction.Removed.IntValue():
+                    {
+                        actionName = _localizer[HistoryAction.Removed.StringValue()].Value;
+                    }
+                    break;
+                case var action when action == HistoryAction.Upload.IntValue():
+                    {
+                        actionName = _localizer[HistoryAction.Upload.StringValue()].Value;
+                    }
+                    break;
+                default:
+                    {
+                        var activity = _contentOptions.Value.UserLogOptions.FilterCensors.FirstOrDefault(a => a.IntValue == userLogFilter.Action);
+                        actionName = activity?.Name;
+                    }
+                    break;
+
+            }
+            data["Action"] = actionName;
             data["DateTime"] = userLogFilter.FromDate?.ToString("dd/MM/yyyy") + " - " + userLogFilter.ToDate?.ToString("dd/MM/yyyy");
             data["Copyright"] = userLogFilter.Copyright == null ? _localizer["All"].Value : _localizer[userLogFilter.Copyright.ToString()].Value;
 

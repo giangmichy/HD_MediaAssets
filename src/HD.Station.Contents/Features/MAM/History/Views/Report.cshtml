@@ -7,7 +7,8 @@
     var message = ViewBag.Notice as NoticeModel;
     var fileName = Localizer["User log report"].Value;
     var templateId = _options.Value.UserLogOptions.TemplateId;
-    
+    var filterCensors = _options.Value.UserLogOptions.FilterCensors;
+
     var dataFilter = new
     {
         UserLogFilter = JsonConvert.SerializeObject(Model.ToModel())
@@ -20,10 +21,10 @@
                 <label class="pull-left" style="margin-top: 5px;">
                     @Localizer["User log report"]
                 </label>
-             
+
             </div>
-         
-                <div class="panel-body">
+
+            <div class="panel-body">
                 <div class="form-filter">
                     <div class="form-group col-md-4 col-sm-6">
                         <div class="col-lg-4 col-md-4 col-sm-3">
@@ -94,8 +95,8 @@
                         </div>
 
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
-                           <select class="form-control" id="Copyright" name="Copyright">
-                               <option value="">@Localizer["All"]</option>
+                            <select class="form-control" id="Copyright" name="Copyright">
+                                <option value="">@Localizer["All"]</option>
                                 <option value="true">@Localizer["Yes"]</option>
                                 <option value="false">@Localizer["No"]</option>
                             </select>
@@ -109,13 +110,18 @@
 
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
                             <select name="Action" id="Action" value="" class="form-control">
-                                @* <option value="">@Localizer["All"]</option> *@
                                 <option value="0">@Localizer["Download"]</option>
                                 <option value="1">@Localizer["Upload"]</option>
-                                <option value="2">@Localizer["Censor"]</option>
-                                <option value="3">@Localizer["Censor department"]</option>
-                                <option value="4">@Localizer["Remove"]</option>
-                                <option value="5">@Localizer["Broadcast"]</option>
+                                <option value="2">@Localizer["Remove"]</option>
+                                <option value="3">@Localizer["Broadcast"]</option>
+                                @if (filterCensors != null && filterCensors.Count() > 0)
+                                {
+                                    foreach (var filterCensor in filterCensors)
+                                    {
+                                        <option value="@filterCensor.IntValue">@filterCensor.Name</option>
+                                    }
+                                }
+
                             </select>
                         </div>
                     </div>

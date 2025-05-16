@@ -14,7 +14,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         public List<Guid>? ProgrammeGroupIds { get; set; }
         public DateTimeOffset? FromDate { get; set; }
         public DateTimeOffset? ToDate { get; set; }
-        public HistoryAction Action { get; set; }
+        public int Action { get; set; } //HistoryAction
         public bool? Copyright { get; set; }
 
         public UserLogReportIndexViewModelFilter ToModel()
@@ -41,7 +41,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         public List<Guid>? ProgrammeGroupIds { get; set; }
         public string? FromDate { get; set; }
         public string? ToDate { get; set; }
-        public HistoryAction Action { get; set; }
+        public int Action { get; set; }
         public string? Copyright { get; set; }
     }
 }

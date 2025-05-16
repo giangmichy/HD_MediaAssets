@@ -244,6 +244,62 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             }
         }
 
+        public async Task<IEnumerable<UserLogViewModel>> GetLogBroadCastAsync(UserLogFilter filter, Guid activityId)
+        {
+            var sql = @"select c.Name as ContentName, c.Id as ContentId,p.Name as ProgrammeName,  a.Id as AssetId, c.CreatedUser as [User], ca.CreatedDate as [Date], a.PackageSize as FileSize , m.Duration, m.MarkIn, m.MarkOut
+from Jobs.BackgroundJob ca
+inner join Workflow.Workflow w on w.Id = ca.WorkflowId
+inner join MediaAssets.Content c on c.Id = w.ExternalId
+inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
+inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
+inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
+inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
+where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.AssetTypes.Final + "' and ca.State = 3";
+            if (filter.FromDate.HasValue)
+            {
+                sql += " and ca.CreatedDate >= '" + filter.FromDate.Value.ToString("yyyy-MM-dd") + "'";
+            }
+            if (filter.ToDate.HasValue)
+            {
+                sql += " and ca.CreatedDate < '" + filter.ToDate.Value.AddDays(1).ToString("yyyy-MM-dd") + "'";
+            }
+
+            if (filter.Users != null && filter.Users.Count > 0)
+            {
+                sql += " and c.CreatedUser in (" + Utils.ParseToString(filter.Users) + ")";
+            }
+
+            if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)
+            {
+                sql += " and c.ProgrammeId in (" + Utils.ParseGuidsToString(filter.ProgrammeIds) + ")";
+            }
+
+            if (filter.ProgrammeGroupIds != null && filter.ProgrammeGroupIds.Count > 0)
+            {
+                sql += " and p.ProgrammeGroupId in (" + Utils.ParseGuidsToString(filter.ProgrammeGroupIds) + ")";
+            }
+            if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
+            {
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
+
+            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+            {
+                return await cnn.QueryAsync<UserLogViewModel>(sql);
+            }
+        }
 
         public async Task<int> GetCountLogDownloadAsync(UserLogFilter filter)
         {
@@ -378,6 +434,61 @@ where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.As
             if (filter.Users != null && filter.Users.Count > 0)
             {
                 sql += " and ca.CreatedUser in (" + Utils.ParseToString(filter.Users) + ")";
+            }
+
+            if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)
+            {
+                sql += " and c.ProgrammeId in (" + Utils.ParseGuidsToString(filter.ProgrammeIds) + ")";
+            }
+
+            if (filter.ProgrammeGroupIds != null && filter.ProgrammeGroupIds.Count > 0)
+            {
+                sql += " and p.ProgrammeGroupId in (" + Utils.ParseGuidsToString(filter.ProgrammeGroupIds) + ")";
+            }
+            if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
+            {
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
+            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+            {
+                return await cnn.QueryFirstAsync<int>(sql);
+            }
+        }
+
+        public async Task<int> GetCountLogBroadCastAsync(UserLogFilter filter, Guid activityId)
+        {
+            var sql = @"select count(*) 
+from Jobs.BackgroundJob ca
+inner join Workflow.Workflow w on w.Id = ca.WorkflowId
+inner join MediaAssets.Content c on c.Id = w.ExternalId
+inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
+inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
+inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
+where ca.ActivityId = '" + activityId + "' and caa.AssetTypeId = '" + Options.AssetTypes.Final + "' and ca.State = 3";
+            if (filter.FromDate.HasValue)
+            {
+                sql += " and ca.CreatedDate >= '" + filter.FromDate.Value.ToString("yyyy-MM-dd") + "'";
+            }
+            if (filter.ToDate.HasValue)
+            {
+                sql += " and ca.CreatedDate < '" + filter.ToDate.Value.AddDays(1).ToString("yyyy-MM-dd") + "'";
+            }
+
+            if (filter.Users != null && filter.Users.Count > 0)
+            {
+                sql += " and c.CreatedUser in (" + Utils.ParseToString(filter.Users) + ")";
             }
 
             if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)

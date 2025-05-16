@@ -11,11 +11,13 @@ namespace HD.Station.Contents.Stores
         Task<IEnumerable<UserLogViewModel>> GetLogUploadAsync(UserLogFilter filter);
         Task<IEnumerable<UserLogViewModel>> GetLogCensorAsync(UserLogFilter filter, Guid activityId);
         Task<IEnumerable<UserLogViewModel>> GetLogRemoveAsync(UserLogFilter filter);
+        Task<IEnumerable<UserLogViewModel>> GetLogBroadCastAsync(UserLogFilter filter, Guid activityId);
 
         Task<int> GetCountLogDownloadAsync(UserLogFilter filter);
         Task<int> GetCountLogUploadAsync(UserLogFilter filter);
         Task<int> GetCountLogCensorAsync(UserLogFilter filter, Guid activityId);
         Task<int> GetCountLogRemoveAsync(UserLogFilter filter);
+        Task<int> GetCountLogBroadCastAsync(UserLogFilter filter, Guid activityId);
 
     }
 }

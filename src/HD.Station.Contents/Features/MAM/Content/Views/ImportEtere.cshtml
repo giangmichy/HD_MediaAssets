@@ -12,8 +12,8 @@
     <div class="col-12">
         <form class="form-inline" id="importForm">
             <div class="form-group">
-                <label class="col-form-label">@Localizer["Programme"]: </label>
-                <input id="ImportProgrammeId"  width="300" style="min-width: 300px;"  class="form-control" />
+                <label class="col-form-label">@Localizer["Channel"]: </label>
+                <input id="ImportChannelId"  width="300" style="min-width: 300px;"  class="form-control" />
              </div>
             <div class="form-group">
                 <label class="col-form-label">@Localizer["Workflow"]: </label>
@@ -40,14 +40,15 @@
 <script>
      require(["jquery",'kendo.all.min'], function ($) {
     //init Programme
-    $("#ImportProgrammeId").kendoDropDownList({
+    $("#ImportChannelId").kendoDropDownList({
         dataTextField: "Name",
         dataValueField: "Id",
-         optionLabel: '@Localizer["select programme"]',
+         optionLabel: '@Localizer["select channel"]',
+          filter: "contains",
         dataSource: {
             transport: {
                 read: {
-                    url: '@Url.Action("GetAllProgramme", "Content")',
+                    url: '@Url.Action("GetAllChannel", "Content")',
                     type: "GET",
                     dataType: "json"
                 }
@@ -56,7 +57,6 @@
         change: function (e) {
             var value = this.value();
             if (value) {
-                $("#ImportWorkflowId").data("kendoDropDownList").dataSource.read();
 
             }else{
                 $('#queueJobButton').attr('disabled', 'disabled');
@@ -65,7 +65,7 @@
     }).data("kendoDropDownList");
     var getDataWF = function(){
         return {
-            programmeId : $("#ImportProgrammeId").data("kendoDropDownList").value()
+            channel : $("#ImportChannelId").data("kendoDropDownList").value()
         }
     }
     //init Workflow
@@ -74,12 +74,12 @@
         dataValueField: "Value",
         optionLabel: '@Localizer["Select workflow"]',
         autoBind: false,
+        filter: "contains",
         dataSource: {
             transport: {
                 read: {
-                   type: "POST",
-                    url: "MAM/Content/GetWorkflowListItem",
-                    data: getDataWF,
+                   type: "GET",
+                    url: "MAM/Content/GetAllWorkflowListItem",
                 }
             }
         },
@@ -130,6 +130,7 @@
                         Id: asset.getElementsByTagName("Id")[0]?.textContent,
                         Code: asset.getElementsByTagName("Code")[0]?.textContent,
                         Name: asset.getElementsByTagName("Name")[0]?.textContent,
+                        NewType: asset.getElementsByTagName("NewType")[0]?.textContent,
                         MarkIn: asset.getElementsByTagName("MarkIn")[0]?.textContent,
                         MarkOut: asset.getElementsByTagName("MarkOut")[0]?.textContent,
                         Duration: asset.getElementsByTagName("Duration")[0]?.textContent,
@@ -173,11 +174,11 @@
     function ImportEtereRequest(content){
         var validate = $("#vl-" + content.Code);
         var message = $("#mss-" + content.Code);
-        var programmeId = $("#ImportProgrammeId").data("kendoDropDownList").value();
+        var channelId = $("#ImportChannelId").data("kendoDropDownList").value();
         var workflowId = $("#ImportWorkflowId").data("kendoDropDownList").value();
         return $.ajax({
             type: 'Post',
-            url: 'MAM/Content/ImportEtere?programmeId=' + programmeId + '&workflowId=' + workflowId ,
+            url: 'MAM/Content/ImportEtere?channelId=' + channelId + '&workflowId=' + workflowId ,
             data: JSON.stringify(content),
             contentType: "application/json; charset=utf-8",
             success: function (data) {
@@ -235,7 +236,7 @@
     var success = 0;
     var fail = 0;
     $("#queueJobButton").click(function () {
-        var programmeId = $('#ImportProgrammeId').data("kendoDropDownList").value();
+        var programmeId = $('#ImportChannelId').data("kendoDropDownList").value();
         var workflowId = $('#ImportWorkflowId').data("kendoDropDownList").value();
         if (programmeId == "" || workflowId == "") {
             alert('@Localizer["Please select programme and workflow"]');
@@ -265,6 +266,7 @@
                         Id: { type: "string" },
                         Code: { type: "string" },
                         Name: { type: "string" },
+                        NewType: {type: "string" },
                         MarkIn: { type: "string" },
                         MarkOut: { type: "string" },
                         Duration: { type: "string" },
@@ -282,6 +284,7 @@
                 { field: "Id", title: "Id", width: 100 },
                 { field: "Code", title: "Code", width: 200 },
                 { field: "Name", title: "Name", width: 200 },
+                { field: "NewType", title: "NewType", width: 100 },
                 { field: "MarkIn", title: "MarkIn" },
                 { field: "MarkOut", title: "MarkOut" },
                 { field: "Duration", title: "Duration" },

@@ -1790,13 +1790,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
-        [HttpPost]
+        [HttpGet]
         [Permission(nameof(Create))]
-        public async Task<JsonResult> GetWorkflowListItemAsync(Guid programmeId)
+        public async Task<JsonResult> GetAllWorkflowListItemAsync([FromServices] IWorkflowDiagramStore workflowStore)
         {
             try
             {
-                var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(programmeId)).OrderBy(a => a.Name);
+                var wfIds = await workflowStore.FindAllAsync(a => !a.Disabled);
                 var wfSelectItems = new List<SelectListItem>();
                 if (wfIds.Count() > 0)
                 {
@@ -1817,6 +1817,21 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
 
+        [HttpGet]
+        [Permission(nameof(Create))]
+        public async Task<JsonResult> GetAllChannelAsync([FromServices] IChannelManager channelManager)
+        {
+            try
+            {
+                var channels = (await channelManager.GetAllAsync()).Where(a => !a.Disabled).OrderBy(a => a.Name);
+               
+                return Json(channels);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
 
 
         [HttpPost]
@@ -3523,7 +3538,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
 
         [HttpPost]
-        public async Task<IActionResult> ImportEtereAsync([FromBody] ContentEtere model, [FromQuery] Guid programmeId, [FromQuery] Guid workflowId,
+        public async Task<IActionResult> ImportEtereAsync([FromBody] ContentEtere model, [FromQuery] Guid channelId, [FromQuery] Guid workflowId,
            [FromServices] IContentStore store, [FromServices] IAssetLocatorStore assetLocatorStore,
            [FromServices] IAssetStore assetStore,
            [FromServices] ISceneStore sceneStore,
@@ -3544,8 +3559,45 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 else
                 {
-                    //crete content
-                    var contentNew = new Content()
+                    var programme = (await _programmeManager.QueryAsync()).Where(a => a.Code == model.Code).FirstOrDefault();
+                    var programmeId = Guid.Empty;
+                    if (programme != null)
+                    {
+                        programmeId = programme.Id;
+                    }
+                    else
+                    {
+                        var (stateProgramme, resultProgramme) = await _programmeManager.CreateAsync(new Programme()
+                        {
+                            Name = model.Name,
+                            Code = model.Code,
+                            CreatedUser = User.GetName(),
+                            CreatedDate = DateTime.Now,
+                            ProgrammeChannels = new List<ProgrammeChannel>()
+                            {
+                                new ProgrammeChannel()
+                                {
+                                    ChannelId = channelId,
+                                }
+                            },
+                        });
+
+                        if (!stateProgramme.Succeeded)
+                        {
+                            return Ok(new ContentClone()
+                            {
+                                Name = model.Code ?? "",
+                                Validate = StatusClone.Error,
+                                Message = stateProgramme.ToString()
+                            });
+                        }
+                        else
+                        {
+                            programmeId = resultProgramme.Id;
+                        }
+                    }
+                        //crete content
+                        var contentNew = new Content()
                     {
                         Name = model.Name,
                         Code = model.Code,
@@ -3662,7 +3714,26 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                     {
                                         Name = model.Code ?? "",
                                         Validate = StatusClone.Error,
-                                        Message = stateNode.ToString()
+                                        Message = "Error Update node Upload"
+                                    });
+                                }
+
+                                //change state workflow
+                                var optionsThumbnail = new OptionCollection {
+                                                { "WorkflowId", result.Id},
+                                                { "ActivityId", _contentOptionsSnapshot.Value.EtereThubmnailActivityId},
+                                                { "State", TaskState.Pending},
+                                                { "User", User.GetName()},
+                                };
+                                var stateNodeThubmnail = await _workflowService.SetWorkStateAsync(optionsThumbnail);
+
+                                if (stateNodeThubmnail == null)
+                                {
+                                    return Ok(new ContentClone()
+                                    {
+                                        Name = model.Code ?? "",
+                                        Validate = StatusClone.Error,
+                                        Message = "Error Update Thumbnail"
                                     });
                                 }
 

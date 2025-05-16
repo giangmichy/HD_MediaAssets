@@ -33,6 +33,10 @@ namespace HD.Station.Contents.Manager.Managers
         {
             return await _contentRunLogsStore.GetCountLogUploadAsync(filter);
         }
+        public async Task<int> GetCountLogBroadCastAsync(UserLogFilter filter, Guid activityId)
+        {
+            return await _contentRunLogsStore.GetCountLogBroadCastAsync(filter, activityId);
+        }
 
         public async Task<IEnumerable<UserLogViewModel>> GetLogCensorAsync(UserLogFilter filter, Guid activityId)
         {
@@ -49,6 +53,10 @@ namespace HD.Station.Contents.Manager.Managers
         public async Task<IEnumerable<UserLogViewModel>> GetLogUploadAsync(UserLogFilter filter)
         {
             return await _contentRunLogsStore.GetLogUploadAsync(filter);
+        }
+        public async Task<IEnumerable<UserLogViewModel>> GetLogBroadCastAsync(UserLogFilter filter, Guid activityId)
+        {
+            return await _contentRunLogsStore.GetLogBroadCastAsync(filter,activityId);
         }
 
         public override async Task<IQueryable<ContentRunLogs>> QueryAsync(string filterText = null, bool includeDisabled = false)

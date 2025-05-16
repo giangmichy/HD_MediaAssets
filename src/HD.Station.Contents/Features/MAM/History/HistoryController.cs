@@ -377,7 +377,7 @@ namespace HD.Station.Contents.Features.MAM.History
             {
                 FromDate = DateTime.Now.AddMonths(-1),
                 ToDate = DateTime.Now,
-                Action = HistoryAction.Download,
+                Action = HistoryAction.Download.IntValue(),
             };
             return View(model);
         }
@@ -405,7 +405,7 @@ namespace HD.Station.Contents.Features.MAM.History
                 switch (filter.Action)
                 {
                     
-                    case HistoryAction.Download:
+                    case var action when action == HistoryAction.Download.IntValue():
                         {
                             
                                 result = (await ContentRunLogsManager.GetLogDownloadAsync(filter)).OrderByDescending(a => a.Date)
@@ -413,34 +413,36 @@ namespace HD.Station.Contents.Features.MAM.History
                             
                         }
                         break;
-                    case HistoryAction.Censor:
-                        {
-                            var activityId = _contentOptions.Value.UserLogOptions.CensorActivityId;
-                            result = (await ContentRunLogsManager.GetLogCensorAsync(filter,activityId)).OrderByDescending(a => a.Date)
-                                        .ToList();
-                        }
-                        break;
-                    case HistoryAction.CensorDepartment:
-                        {
-                            var activityId = _contentOptions.Value.UserLogOptions.CensorDepartmentActivityId;
-                            result = (await ContentRunLogsManager.GetLogCensorAsync(filter, activityId)).OrderByDescending(a => a.Date)
-                                        .ToList();
-                        }
-                        break;
-                    case HistoryAction.Removed:
+                   
+                    case var action when action == HistoryAction.Removed.IntValue():
                         {
                             result = (await ContentRunLogsManager.GetLogRemoveAsync(filter)).OrderByDescending(a => a.Date)
                                         .ToList();
                         }
                         break;
-                    case HistoryAction.Upload:
+                    case var action when action == HistoryAction.Upload.IntValue():
                         {
                             var assetTypeId = _assetOptions.Value.AssetTypes.Final;
                             result = (await ContentRunLogsManager.GetLogUploadAsync(filter)).OrderByDescending(a => a.Date)
                                         .ToList();
                         }
                             break;
-                        
+                    case var action when action == HistoryAction.BroadCast.IntValue():
+                        {
+                            var activityId = _contentOptions.Value.UserLogOptions.BroadCastActivityId;
+                            result = (await ContentRunLogsManager.GetLogBroadCastAsync(filter, activityId)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                        break;
+                    default:
+                        {
+                           
+                            var activityId = _contentOptions.Value.UserLogOptions.FilterCensors.FirstOrDefault(a => a.IntValue == filter.Action)?.ActivityId ?? Guid.Empty;
+                            result = (await ContentRunLogsManager.GetLogCensorAsync(filter, activityId)).OrderByDescending(a => a.Date)
+                                        .ToList();
+                        }
+                        break;
+
                 }
                 return Json(result.ToDataSourceResult(request));
 

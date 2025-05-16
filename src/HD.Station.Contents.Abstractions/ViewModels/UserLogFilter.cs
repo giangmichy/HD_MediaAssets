@@ -14,7 +14,7 @@ namespace HD.Station.Contents
         public List<Guid>? ProgrammeGroupIds { get; set; }
         public DateTimeOffset? FromDate { get; set; }
         public DateTimeOffset? ToDate { get; set; }
-        public HistoryAction Action { get; set; }
+        public int Action { get; set; } //HistoryAction
         public bool? Copyright { get; set; }
         
     }
@@ -23,8 +23,6 @@ namespace HD.Station.Contents
     {
         Download,
         Upload,
-        Censor,
-        CensorDepartment,
         Removed,
         BroadCast
     }
