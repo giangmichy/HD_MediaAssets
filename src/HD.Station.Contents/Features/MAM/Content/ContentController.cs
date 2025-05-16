@@ -9,6 +9,7 @@ using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Features.MAM.Shared;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.SqlServer;
+using HD.Station.Contents.SqlServer.Stores;
 using HD.Station.Contents.Stores;
 using HD.Station.HumanResource;
 using HD.Station.Jobs;
@@ -3534,13 +3535,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
             try
             {
                 var storageLocation = _contentOptionsSnapshot.Value.MappingStorageEtere ?? new Dictionary<string, Guid>();
-                
+
                 var assetType = _contentOptionsSnapshot.Value.MappingAssetTypeEtere ?? new Dictionary<string, Guid>();
                 var content = await store.Query().Where(a => a.Code == model.Code).FirstOrDefaultAsync();
-               
+
                 if (content != null)
                 {
-                  
+
                 }
                 else
                 {
@@ -3554,7 +3555,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         BroadcastDate = DateTime.Now,
                         Duration = model.Duration,
                         ProgrammeId = programmeId,
-                        OUId =! string.IsNullOrEmpty(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) ? Guid.Parse(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) : null,
+                        OUId = !string.IsNullOrEmpty(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) ? Guid.Parse(_currentUserAccessor.ClaimsPrincipal.GetManagedOUId()) : null,
 
                     };
 
@@ -3585,7 +3586,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         var assets = model.Assets;
                         //get asset HD
                         var assetTypeHD = _assetOptionsSnapshot.Value.AssetTypes.Final;
-                        var assetHD =  assets.Where(a => assetType.ContainsKey(a.DeviceId.ToString()) && assetType[a.DeviceId.ToString()] == assetTypeHD).FirstOrDefault();
+                        var assetHD = assets.Where(a => assetType.ContainsKey(a.DeviceId.ToString()) && assetType[a.DeviceId.ToString()] == assetTypeHD).FirstOrDefault();
                         if (assetHD != null)
                         {
                             var asset = new Asset()
@@ -3617,7 +3618,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             }
                             else
                             {
-                                
+
                                 //add asset locator
                                 var assetLocator = new AssetLocator()
                                 {
@@ -3655,7 +3656,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                                 { "User", User.GetName()},
                                 };
                                 var stateNode = await _workflowService.SetWorkStateAsync(optionsOrder);
-                               
+
                                 if (stateNode == null)
                                 {
                                     return Ok(new ContentClone()
@@ -3665,7 +3666,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                         Message = stateNode.ToString()
                                     });
                                 }
-                               
+
 
                                 //file lowres
                                 var assetTypeLowres = _assetOptionsSnapshot.Value.AssetTypes.Web;
@@ -4590,7 +4591,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var channels = new List<SelectListItem>();
                 var progammeGroups = new List<SelectListItem>();
                 var progammes = new List<SelectListItem>();
-                
+
                 //fill by group
                 channels = channelManager.GetAvailableChannelAsync()
                        .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name, Selected = channelId == c.Id ? true : false })
@@ -4869,5 +4870,99 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
         }
         #endregion ingest content
+
+        #region export sensitive
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public async Task<IActionResult> ExportSensitiveAsync()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        [Permission("PreviewAndApprove")]
+        public async Task<IActionResult> ExportSensitiveDataAsync([DataSourceRequest] DataSourceRequest request, [FromServices] ISceneStore sceneStore, DateTime startDate ,DateTime endDate)
+        {
+            var scenes = sceneStore.GetSensitiveScenes()
+                .Where(m => m.SensitiveObjectPosition != null
+                && m.SensitiveObjectPosition.CreatedAt.Date >= startDate.Date
+                && m.SensitiveObjectPosition.CreatedAt.Date <= endDate.Date);
+               
+            if (scenes.Any())
+            {
+                var sceneModels=scenes.Select(m => new { m.AssetId, m.SceneType, m.StartOffset, m.Duration, m.SensitiveObjectPosition.XCenterCoordinates, m.SensitiveObjectPosition.YCenterCoordinates });
+                var assetIds = scenes.Select(m => m.AssetId).Distinct().ToList();
+                var assets = _assetStore.Query()
+                    .Where(m => assetIds.Contains(m.Id))
+                    .Select(m => new { m.Id, m.ContentId, m.Name })
+                    .ToList();
+
+                var contentIds = assets.Select(m => m.ContentId).Distinct().ToList();
+                var contents = (await _contentManager.QueryAsync())
+                    .Where(m => contentIds.Contains(m.Id))
+                    .Select(m => new { m.Id, m.Name, m.Code })
+                    .ToList();
+
+                var data =
+                    from c in contents
+                    join ast in assets on c.Id equals ast.ContentId into temp
+                    from e in temp.DefaultIfEmpty()
+                    join s in sceneModels on e.Id equals s.AssetId into temp2
+                    from p in temp2.DefaultIfEmpty()
+                    group new
+                    {
+                        ContentId = c.Id,
+                        ContentName = c.Name,
+                        ContentCode=c.Code,
+                        AssetId = e?.Id,
+                        SceneType = p?.SceneType,
+                        StartOffset = p?.StartOffset,
+                        Duration =p?.Duration,
+                        XCenterCoordinates = p?.XCenterCoordinates,
+                        YCenterCoordinates = p?.YCenterCoordinates
+                    } by c.Id into grouped
+                    select new SensitiveDataExport
+                    {
+                        ContentId = grouped.Key,
+                        ContentName = grouped.FirstOrDefault()?.ContentName,
+                        ContentCode = grouped.FirstOrDefault()?.ContentCode,
+                        SensitiveObjects = grouped.Select(g => new SensitiveObject
+                        {
+                            AssetId = g.AssetId,
+                            SceneType = g.SceneType,
+                            StartOffset = g.StartOffset,
+                            Duration = g.Duration,
+                            XCenterCoordinates = g.XCenterCoordinates,
+                            YCenterCoordinates = g.YCenterCoordinates
+                        }).ToList()
+                    };
+                var result = data.ToDataSourceResult(request);
+                return Json(result);
+            }
+
+            return Json(new List<object>());
+
+
+        }
+        #endregion
+    }
+    public class SensitiveDataExport
+    {
+        public Guid ContentId { get; set; }
+        public string ContentCode { get; set; }
+        public string ContentName { get; set; }
+        public List<SensitiveObject> SensitiveObjects { get; set; }
+        
+    }
+    public class SensitiveObject
+    {
+        public Guid? AssetId { get; set; }
+        public SceneType SceneType { get; set; }
+        public long? StartOffset { get; set; }
+        public long? Duration { get; set; }
+        public string StartOffsetString => TimeCodeHelper.FromMiliseconds(StartOffset,null).ToString();
+        public double? XCenterCoordinates { get; set; }
+        public double? YCenterCoordinates { get; set; }
+
     }
 }

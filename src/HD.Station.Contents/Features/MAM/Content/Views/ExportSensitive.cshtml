@@ -1,0 +1,115 @@
+
+<div class="container-flex" style="flex-direction:column">
+    <div class="form-inline" action="" style="padding:2px">
+        <div class="form-group">
+            <label for="StartDate">@Localizer["Start"]:</label>
+            <input type="date" class="form-control" id="StartDate" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+        </div>
+        <div class="form-group">
+            <label for="EndDate">@Localizer["End"]:</label>
+            <input type="date" class="form-control" id="EndDate" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+        </div>
+        <button id="btnFilter" class="btn btn-success-outline"><i class="icon icon-search"></i></button>
+    </div>
+    <div class="flex-1">
+        <div class="panel panel-default container-vertical-flex">
+            <div class="panel-body p-a-0 flex-1">
+                <div id="sensitive-export-grid" class="grid-sm"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    require(["jquery", "kendo.all.min", 'kendo.aspnetmvc.min'], function ($, kendo) {
+        function preprocessData(data) {
+            if (!Array.isArray(data) || data.length === 0) {
+                console.warn("Invalid or empty data passed to preprocessData:", data);
+                return []; // Return an empty array if data is invalid
+            }
+            return data.map(item => {
+                // Join SensitiveObjects into a single string
+                // const detail = item.SensitiveObjects.map(obj => {
+                //     return `${obj.StartOffsetString} -> ${obj.SceneType.Name} <i class="text-warning">${obj.SceneType.Description}</i>`;
+                // }).join("<br>");
+
+
+                var sensitiveObjectsString = Object.entries(
+                    item.SensitiveObjects.reduce((acc, obj) => {
+                        acc[obj.SceneType.Description] = (acc[obj.SceneType.Description] || 0) + 1;
+                        return acc;
+                    }, {})
+                ).map(([name, count]) => {
+                    return `<span style="color:red">${count}</span> ${name}`;
+                }).join("<br>");
+
+
+
+                const stringContentUrl = window.location.origin + "/MAM/Content/Index_2/" + item.ContentId + "?isEmbeded=false&showDetail=true"
+
+                // Add the joined string as a new property
+                return {
+                    ContentId: item.ContentId,
+                    ContentCode: item.ContentCode,
+                    ContentName: item.ContentName,
+                    SensitiveObjectsString: sensitiveObjectsString,
+                    ContentUrl: stringContentUrl
+                };
+            });
+        }
+
+
+       $("#sensitive-export-grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "@Url.Action("ExportSensitiveData", "Content", new { Area = "MAM" })",
+                        dataType: "json",
+                        type: "GET",
+                        data: function () {
+                            var startPicker = $("#StartDate").val();
+                            var endPicker = $("#EndDate").val();
+
+                            return {
+                                search: $("#searchBox").val(),
+                                startDate: startPicker,
+                                endDate: endPicker,
+                            };
+                        }
+                    }
+                },
+                schema: {
+                    data: function (response) {
+                        // Preprocess the data before binding it to the grid
+                        return preprocessData(response.Data);
+                    },
+                    total: "Total", // Path to the total count for pagination
+                    model: {
+                        fields: {
+                            ContentName: { type: "string" },
+                            ContentCode: { type: "string" }
+                        }
+                    }
+                },
+                pageSize: 20, // Number of items per page
+                serverPaging: true, // Enable server-side paging
+                serverSorting: true, // Enable server-side sorting
+                serverFiltering: true // Enable server-side filtering
+            },
+            pageable: true,
+            sortable: true,
+            filterable: false,
+            resizable: true,
+            columns: [
+                { field: "ContentName", title: '@Localizer["Content Name"]', width: "200px" },
+                { field: "ContentCode", title: '@Localizer["Content Code"]', width: "200px" },
+                { field: "SensitiveObjectsString", title: "Sensitive Objects", width: "300px", encoded: false },
+                { field: "ContentUrl", title: "Url", template: "<a target='_blank' href='#:ContentUrl#'>Link</a>" }
+            ]
+        });
+        $("#btnFilter").click(function () {
+            $("#sensitive-export-grid").data("kendoGrid").dataSource.read();
+            $("#sensitive-export-grid").data("kendoGrid").refresh();
+        });
+    });
+</script>
