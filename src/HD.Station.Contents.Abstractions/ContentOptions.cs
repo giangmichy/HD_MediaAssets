@@ -106,6 +106,7 @@ namespace HD.Station.Contents
         public Guid[] ProgrammeArchiveTemplateIds { get; set; }
         public Guid? VODTemplateId { get; set; }
         public Guid? AVODTemplateId { get; set; }
+        public Guid? CutFileCloneTemplateId { get; set; } = Guid.Parse("77d95aee-fb2a-f011-8593-0c42a12723cb");
     }
 
     public class AssetTypes : MediaAssets.AssetTypes

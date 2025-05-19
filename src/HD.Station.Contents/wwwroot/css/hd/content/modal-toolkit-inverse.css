@@ -220,29 +220,33 @@
     }
 
 /*Custom*/
-#contentDetailForm .control-label > small{
+#contentDetailForm .control-label > small {
     font-size: 12px;
 }
+
 div#main-navigator, ul.nav.navbar-nav.navbar-right {
     font-size: 14px;
 }
+
 #queueFileDropdown {
     color: #222;
     background-color: #fff;
 }
-#queueFileDropdown .form-control {
-    color: #51586a;
-    border-color: rgba(0, 0, 0, .2);
-    background: #fff;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
-}
 
-#queueFileDropdown .panel-heading > .panel-title,
-#queueFileDropdown .panel-heading > .panel-title > .pull-right {
-    font-weight: 600;
-    font-size: 13.8px;
-    color: #222;
-}
+    #queueFileDropdown .form-control {
+        color: #51586a;
+        border-color: rgba(0, 0, 0, .2);
+        background: #fff;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+    }
+
+    #queueFileDropdown .panel-heading > .panel-title,
+    #queueFileDropdown .panel-heading > .panel-title > .pull-right {
+        font-weight: 600;
+        font-size: 13.8px;
+        color: #222;
+    }
+
 #tab_Menu {
     background-color: #252830 !important;
     color: #fff !important;
@@ -260,9 +264,14 @@ div#main-navigator, ul.nav.navbar-nav.navbar-right {
 #btn-CopyAll:hover {
     color: #e48036 !important
 }
+button.btn.btn-secondary {
+    color: #222;
+}
+
 .m-0 {
     margin: 0 !important;
 }
+
 #systemNotificationModal .modal-dialog, #systemNotificationModal .modal-header, #systemNotificationModal .modal-body, #systemNotificationModal .modal-footer {
     background-color: #fff;
     color: #222;
@@ -271,9 +280,11 @@ div#main-navigator, ul.nav.navbar-nav.navbar-right {
 #systemNotificationModal .modal-header {
     border-bottom: 1px solid #cfd2da;
 }
+
 #systemNotificationModal .modal-footer {
     border-top: 1px solid #cfd2da;
 }
+
 #systemNotificationModal .btn-link:active, #systemNotificationModal .btn-link:focus, #systemNotificationModal .btn-link:hover {
     color: #137499 !important;
 }
@@ -289,9 +300,11 @@ div#main-navigator, ul.nav.navbar-nav.navbar-right {
 #systemNotificationModal strong#myModalLabel {
     color: #51586a;
 }
+
 button#export-excel-btn {
     padding: 3px 10px;
 }
+
 th .k-header .k-with-icon:hover {
     color: #52c0e9 !important;
 }
@@ -315,27 +328,36 @@ button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
 .k-menu .k-popup {
     color: #fff;
 }
+
 .k-menu .k-item > .k-link > input[type="checkbox"] {
     margin-right: 10px;
     accent-color: #e64759;
 }
+.k-dropdown .k-input, .k-dropdown .k-state-focused .k-input, .k-menu .k-popup {
+    color: #9c9c9c;
+}
+
 .k-menu .k-link.k-state-active, .k-menu .k-state-hover > .k-link {
     background-color: #1ca8dd !important;
     border-color: #52c0e9;
     background-image: none;
     color: #fff;
 }
+
 .k-state-hover, .k-state-hover:hover {
-    background-color: #1ca8dd ;
+    background-color: #1ca8dd;
     border-color: #52c0e9;
     color: #fff;
 }
+
 .k-menu .k-state-hover .k-link.k-state-active {
     background-color: #1ca8dd;
 }
+
 .k-column-menu, .k-column-menu .k-item, .k-overflow-container .k-overflow-group {
     border-color: #51586a;
 }
+
     .k-column-menu.k-popup.k-group.k-reset.k-state-border-up > ul {
         background-color: #252830;
     }
@@ -351,32 +373,37 @@ button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
 .k-autocomplete.k-state-default, .k-dropdown-wrap.k-state-default, .k-multiselect.k-header, .k-numeric-wrap.k-state-default, .k-picker-wrap.k-state-default {
     border-color: #252830;
 }
+
 .k-filter-menu.k-popup.k-group.k-reset.k-state-border-up {
     background-color: #252830;
 }
+
 .k-action-buttons {
     border: none !important;
     margin: auto !important;
 }
+
 .media-body {
     width: 93% !important;
 }
-.media-body > .details,
-.media-body > .details.comment-reply {
-    background-color: #2D3036 !important;
-/*    max-width: 90%;*/
-    border-radius: 5px;
-}
-.media-body > .comment-action{
-/*    max-width: 90%;*/
-    padding-block: 2px;
-}
 
-.media-body .caption-edit, #comment-Blank {
-    color: #fff !important;
-    background-color: #434857;
-    padding: 10px;
-}
+    .media-body > .details,
+    .media-body > .details.comment-reply {
+        background-color: #2D3036 !important;
+        /*    max-width: 90%;*/
+        border-radius: 5px;
+    }
+
+    .media-body > .comment-action {
+        /*    max-width: 90%;*/
+        padding-block: 2px;
+    }
+
+    .media-body .caption-edit, #comment-Blank {
+        color: #fff !important;
+        background-color: #434857;
+        padding: 10px;
+    }
 
 .media-left, .media > .pull-left {
     padding-inline: 18px;
@@ -389,6 +416,7 @@ button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
 #right-pane > h4 {
     padding-inline: 10px;
 }
+
 #previewWindow > .modal-dialog.w-full.h-100 {
     margin: 0 !important;
 }
@@ -459,4 +487,13 @@ span.pull-right.icon.icon-bookmark {
 
 .player-flex .flex:not(:first-child) {
     margin-block: 6px !important;
+}
+
+.footer.footer.navbar-fixed-bottom {
+    white-space: nowrap;
+}
+@media (min-width: 768px) {
+    .form-horizontal .control-label {
+        text-align: left !important;
+    }
 }

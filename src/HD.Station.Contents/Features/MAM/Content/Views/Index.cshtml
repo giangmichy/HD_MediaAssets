@@ -1667,66 +1667,70 @@
         }
 
         function GridColumnHidding() {
-            var grid = $("#asset-grid").data('kendoGrid');
-            var gridColumnsHidden = getCookieValue('gridColumnsHidden', []);
-            var gridColumnsShow = getCookieValue('gridColumnsShow', []);
-            for (var i = 0; i < gridColumnsHidden.length; i++) {
-                grid.hideColumn(gridColumnsHidden[i]);
-            }
-            for (var j = 0; j < gridColumnsShow.length; j++) {
-                grid.showColumn(gridColumnsShow[j]);
-            }
-            console.log("Hide Grid Column: ", gridColumnsHidden);
-            console.log("Show Grid Column: ", gridColumnsShow);
+                var grid = $("#asset-grid").data('kendoGrid');
+                var gridColumnsHidden = JSON.parse(localStorage.getItem('gridColumnsHidden')) || [];
+                var gridColumnsShow = JSON.parse(localStorage.getItem('gridColumnsShow')) || [];
 
-            setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
-            setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
+                gridColumnsHidden.forEach(col => grid.hideColumn(col));
+                gridColumnsShow.forEach(col => grid.showColumn(col));
 
-            grid.bind("columnHide", function (e) {
-                var fieldName = e.column.field;
-                if (!gridColumnsHidden.includes(fieldName)) {
-                    gridColumnsHidden.push(fieldName);
-                    setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
-                }
-                var showIndex = gridColumnsShow.indexOf(fieldName);
-                if (showIndex !== -1) {
-                    gridColumnsShow.splice(showIndex, 1);
-                    setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
-                }
-            });
+                console.log("Hide Grid Column: ", gridColumnsHidden);
+                console.log("Show Grid Column: ", gridColumnsShow);
 
-            grid.bind("columnShow", function (e) {
-                var fieldName = e.column.field;
-                var hiddenIndex = gridColumnsHidden.indexOf(fieldName);
-                if (hiddenIndex !== -1) {
-                    gridColumnsHidden.splice(hiddenIndex, 1);
-                    setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
-                }
-                if (!gridColumnsShow.includes(fieldName)) {
-                    gridColumnsShow.push(fieldName);
-                    setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
-                }
-            });
-        }
-        function setCookie(name, value, days) {
-            var expires = "";
-            if (days) {
-                var date = new Date();
-                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                expires = "; expires=" + date.toUTCString();
-            }
-            document.cookie = name + "=" + (value || "") + expires + "; path=/";
+                grid.bind("columnHide", function (e) {
+                    var fieldName = e.column.field;
+                    if (!gridColumnsHidden.includes(fieldName)) {
+                        gridColumnsHidden.push(fieldName);
+                        localStorage.setItem('gridColumnsHidden', JSON.stringify(gridColumnsHidden));
+                    }
+                    gridColumnsShow = gridColumnsShow.filter(col => col !== fieldName);
+                    localStorage.setItem('gridColumnsShow', JSON.stringify(gridColumnsShow));
+                });
+
+                grid.bind("columnShow", function (e) {
+                    var fieldName = e.column.field;
+                    gridColumnsHidden = gridColumnsHidden.filter(col => col !== fieldName);
+                    localStorage.setItem('gridColumnsHidden', JSON.stringify(gridColumnsHidden));
+
+                    if (!gridColumnsShow.includes(fieldName)) {
+                        gridColumnsShow.push(fieldName);
+                        localStorage.setItem('gridColumnsShow', JSON.stringify(gridColumnsShow));
+                    }
+                });
         }
 
-        function getCookieValue(name, defaultValue) {
-            var nameEQ = name + "=";
-            var ca = document.cookie.split(';');
-            for (var i = 0; i < ca.length; i++) {
-                var c = ca[i];
-                while (c.charAt(0) == ' ') c = c.substring(1, c.length);
-                if (c.indexOf(nameEQ) == 0) return JSON.parse(c.substring(nameEQ.length, c.length));
+        function GridColumnsOrder() {
+            const grid = $("#asset-grid").data('kendoGrid');
+
+            grid.bind("columnReorder", () => {
+                setTimeout(() => {
+                    const columnOrder = grid.columns.reduce((acc, col, index) => {
+                        acc[col.field || `col_${index}`] = index;
+                        return acc;
+                    }, {});
+                    localStorage.setItem('gridColumnsOrder', JSON.stringify(columnOrder));
+                    console.log("Saved column order:", columnOrder);
+                    notification.success('@Localizer["Column is reorder"]');
+                }, 100);
+            });
+
+            const savedColumnOrder = JSON.parse(localStorage.getItem('gridColumnsOrder'));
+            if (savedColumnOrder) {
+                console.log("Applying saved column order:", savedColumnOrder);
+
+                const sortedColumns = grid.columns.slice().sort((a, b) => {
+                    const aField = a.field || `col_${grid.columns.indexOf(a)}`;
+                    const bField = b.field || `col_${grid.columns.indexOf(b)}`;
+                    return (savedColumnOrder[aField] ?? 999) - (savedColumnOrder[bField] ?? 999);
+                });
+
+                sortedColumns.forEach((col, i) => {
+                    const currentIndex = grid.columns.findIndex(c => c.field === col.field || (!c.field && !col.field && c === col));
+                    if (currentIndex !== -1 && currentIndex !== i) {
+                        grid.reorderColumn(i, grid.columns[currentIndex]);
+                    }
+                });
             }
-            return defaultValue;
         }
 
         function loadWfStates() {
@@ -1906,6 +1910,7 @@
             },
             gridBound: function (e) {
                 GridColumnHidding();
+                GridColumnsOrder();
                 markjs();
                 console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {

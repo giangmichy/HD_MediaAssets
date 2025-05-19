@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net.WebSockets;
 using System.Text.RegularExpressions;
 using HD.Station.Common.States;
@@ -7,6 +6,7 @@ using HD.Station.ComponentModel;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Features.MAM.Contents.Models;
 using HD.Station.Contents.Features.MAM.Shared;
+using HD.Station.Contents.Manager;
 using HD.Station.Contents.Models;
 using HD.Station.Contents.SqlServer;
 using HD.Station.Contents.Stores;
@@ -2704,6 +2704,39 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return OperationResult.Failed(ex);
             }
         }
+
+        [HttpPost]
+        [Permission("PreviewAndApprove")]
+        public async Task<OperationResult> AddCutSceneAsync(SceneViewModel viewModel)
+        {
+            try
+            {
+                var lstSceneComment = new List<MediaAssets.Data.SceneCaption>
+                {
+                    new MediaAssets.Data.SceneCaption
+                    {
+                        Text = viewModel.Text,
+                        CommentAt = DateTime.Now,
+                        CommentBy = _currentUserAccessor.ClaimsPrincipal.GetName(),
+                        MarkCut = "true",
+                    }
+                };
+                var (State, Value) = await _sceneStore.AddAsync(new MediaAssets.Data.Scene
+                {
+                    AssetId = viewModel.AssetId,
+                    SceneTypeId = _sceneManager.GetCommentSceneTypeAsync().Result.Id,
+                    StartOffset = viewModel.Markin,
+                    Duration = viewModel.Markout - viewModel.Markin,
+                    SceneCaptions = lstSceneComment
+                });
+                return State;
+            }
+            catch (Exception ex)
+            {
+                return OperationResult.Failed(ex);
+            }
+        }
+
         [HttpPost]
         [Permission("PreviewAndApprove")]
         public async Task<OperationResult> UpdateCaptionAsync(SceneViewModel viewModel)
@@ -2806,7 +2839,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                 CommentAt = a.CommentAt,
                                 CommentBy = a.CommentBy,
                                 LastEditAt = a.LastEditAt,
-                                LastEditBy = a.LastEditBy
+                                LastEditBy = a.LastEditBy,
+                                MarkCut = a.MarkCut,
                             })
                             .ToList();
                     }
@@ -3954,6 +3988,104 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         #endregion
 
+        #region Clone Content (Cut File)
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> CutFilePreviewAsync([FromBody] CloneCutFileVM model, [FromServices] IContentStore store, [FromServices] IContentEpisodeStore episodeStore)
+        {
+            try
+            {
+                var contentProperties = new Dictionary<string, object>();
+                var episodeProperties = new Dictionary<string, object>();
+                var jobParameters = new Dictionary<string, object>();
+                var content = await _contentManager.ReadByIdAsync(model.Id);
+                var listJobs = new List<Job>();
+                Guid? templateId = null;
+                templateId = Options.JobTemplates.CutFileCloneTemplateId;
+                contentProperties.Add("CutFileForPreviewAndApprove", true);
+                if (templateId == null)
+                {
+                    return BadRequest("Missing template config");
+                }
+                if (model.IsCloneContent)
+                {
+                    var workflowId = model.WorkflowId;
+                    var cloneContent = new ContentCreateViewModel()
+                    {
+                        Name = model.Name ?? content.ViewItem.Name,
+                        Code = content.ViewItem.Code,
+                        BroadcastDate = content.ViewItem.BroadcastDate,
+                        Archived = content.ViewItem.Archived,
+                        ContentTypeId = content.ViewItem.ContentTypeId,
+                        Description = content.ViewItem.Description,
+                        Duration = content.ViewItem.Duration,
+                        ProgrammeId = content.ViewItem.ProgrammeId,
+                        IsLive = content.ViewItem.IsLive,
+                        Status = content.ViewItem.Status,
+                        ContentSubjects = content.ViewItem.ContentSubjects,
+                        SerializedProperties = content.ViewItem.SerializedProperties,
+                        CreatedUser = content.ViewItem.CreatedUser ?? User.GetName(),
+                        WorkflowId = workflowId,
+                        OUId = content.ViewItem.OUId,
+                    };
+
+                    var (state, newContent) = await _contentManager.CreateAsync(cloneContent.ToModel());
+                    if (!state.Succeeded)
+                    {
+                        return BadRequest(state.Message);
+                    }
+                    if (state.Succeeded && workflowId != Guid.Empty)
+                    {
+                        var wfState = await _workflowService.WorkflowAttachAsync(newContent.Id, workflowId);
+                        var rs = new OperationResult { Message = wfState.Message }.OperationSucceeded();
+                        rs.Data = newContent;
+                    }
+                    content = await _contentManager.ReadByIdAsync(newContent.Id);
+                   
+                }
+                var (templateState, template) = await _templateManager.ReadByIdAsync(templateId.Value);
+                if (template != null)
+                {
+                    var stateE = await episodeStore.UpdatePropertiesAsync(content.ViewItem.Id, episodeProperties);
+                    var stateC = await store.UpdatePropertiesAsync(content.ViewItem.Id, contentProperties);
+                    if (stateE.Succeeded && stateC.Succeeded)
+                    {
+                        jobParameters["$ExternalId"] = content.ViewItem.Id;
+                        jobParameters["$AssetId"] = model.AssetId;
+                        jobParameters["$WorkflowId"] = model.WorkflowId;
+                        var job = new Job
+                        {
+                            JobTemplateId = template.Id,
+                            Name = template.Name,
+                            Description = $"{content.ViewItem.Code} - {content.ViewItem.Name}",
+                            Priority = Priority.Immediate,
+                            CreatedUser = User.GetName(),
+                            JobState = JobState.Empty,
+                            JobStatus = JobStatus.New,
+                            Parameters = JsonConvert.SerializeObject(jobParameters)
+                        };
+                        var (sa, result) = await _jobManager.AddAsync(job);
+                    }
+                }
+                return Ok("CutFileForPreviewAndApprove push to job");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        public class CloneCutFileVM
+        {
+            public Guid Id { get; set; }
+            public string? Name { get; set; }
+            public bool IsCloneContent { get; set; }
+            public Guid AssetId { get; set; }
+            public Guid WorkflowId { get; set; }
+        }
+
+        #endregion
+
         #region create series
         [Permission(nameof(Create))]
         public async Task<IActionResult> CloneContentAsync(Guid contentId)
@@ -4260,7 +4392,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     viewModel.Content = content;
                     if (_contentOptionsSnapshot.Value.DisabledSelectProgrammeGroupInCreate)
                     {
-                        content.SetProperty(content?.Programme?.ProgrammeGroupId, "ProgrammeGroupId");
+                        try
+                        {
+                            content.SetProperty(content?.Programme?.ProgrammeGroupId, "ProgrammeGroupId");
+                        }
+                        catch (Exception)
+                        {
+                            return View("~/Features/Shared/Views/NotFound.cshtml");
+                        }
                     }
                 }
                 else

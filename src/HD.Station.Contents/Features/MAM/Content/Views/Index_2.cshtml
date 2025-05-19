@@ -215,6 +215,21 @@
         </div>
     </div>
 </div>
+<div id="ingestContentWindow" class="modal fade col-lg-12" role="dialog">
+    <div class="modal-dialog w-full">
+        <div class="modal-content col-md-12 col-lg-10 col-lg-offset-1">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Ingest Content"]</h4>
+            </div>
+            <div id="ingestContentModal" class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div id="queueJobModal" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -1902,67 +1917,72 @@
             }
             gridColumns = gridColumns.sort((a, b) => parseInt(a.order) - parseInt(b.order));
         }
+
         function GridColumnHidding() {
             var grid = $("#asset-grid").data('kendoGrid');
-            var gridColumnsHidden = getCookieValue('gridColumnsHidden', []);
-            var gridColumnsShow = getCookieValue('gridColumnsShow', []);
-            for (var i = 0; i < gridColumnsHidden.length; i++) {
-                grid.hideColumn(gridColumnsHidden[i]);
-            }
-            for (var j = 0; j < gridColumnsShow.length; j++) {
-                grid.showColumn(gridColumnsShow[j]);
-            }
+            var gridColumnsHidden = JSON.parse(localStorage.getItem('gridColumnsHidden')) || [];
+            var gridColumnsShow = JSON.parse(localStorage.getItem('gridColumnsShow')) || [];
+
+            gridColumnsHidden.forEach(col => grid.hideColumn(col));
+            gridColumnsShow.forEach(col => grid.showColumn(col));
+
             console.log("Hide Grid Column: ", gridColumnsHidden);
             console.log("Show Grid Column: ", gridColumnsShow);
-
-            setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
-            setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
 
             grid.bind("columnHide", function (e) {
                 var fieldName = e.column.field;
                 if (!gridColumnsHidden.includes(fieldName)) {
                     gridColumnsHidden.push(fieldName);
-                    setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
+                    localStorage.setItem('gridColumnsHidden', JSON.stringify(gridColumnsHidden));
                 }
-                var showIndex = gridColumnsShow.indexOf(fieldName);
-                if (showIndex !== -1) {
-                    gridColumnsShow.splice(showIndex, 1);
-                    setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
-                }
+                gridColumnsShow = gridColumnsShow.filter(col => col !== fieldName);
+                localStorage.setItem('gridColumnsShow', JSON.stringify(gridColumnsShow));
             });
 
             grid.bind("columnShow", function (e) {
                 var fieldName = e.column.field;
-                var hiddenIndex = gridColumnsHidden.indexOf(fieldName);
-                if (hiddenIndex !== -1) {
-                    gridColumnsHidden.splice(hiddenIndex, 1);
-                    setCookie('gridColumnsHidden', JSON.stringify(gridColumnsHidden), 365);
-                }
+                gridColumnsHidden = gridColumnsHidden.filter(col => col !== fieldName);
+                localStorage.setItem('gridColumnsHidden', JSON.stringify(gridColumnsHidden));
+
                 if (!gridColumnsShow.includes(fieldName)) {
                     gridColumnsShow.push(fieldName);
-                    setCookie('gridColumnsShow', JSON.stringify(gridColumnsShow), 365);
+                    localStorage.setItem('gridColumnsShow', JSON.stringify(gridColumnsShow));
                 }
-            });
-        }
-        function setCookie(name, value, days) {
-            var expires = "";
-            if (days) {
-                var date = new Date();
-                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                expires = "; expires=" + date.toUTCString();
-            }
-            document.cookie = name + "=" + (value || "") + expires + "; path=/";
+            });          
         }
 
-        function getCookieValue(name, defaultValue) {
-            var nameEQ = name + "=";
-            var ca = document.cookie.split(';');
-            for (var i = 0; i < ca.length; i++) {
-                var c = ca[i];
-                while (c.charAt(0) == ' ') c = c.substring(1, c.length);
-                if (c.indexOf(nameEQ) == 0) return JSON.parse(c.substring(nameEQ.length, c.length));
+        function GridColumnsOrder() {
+            const grid = $("#asset-grid").data('kendoGrid');
+
+            grid.bind("columnReorder", () => {
+                setTimeout(() => {
+                    const columnOrder = grid.columns.reduce((acc, col, index) => {
+                        acc[col.field || `col_${index}`] = index;
+                        return acc;
+                    }, {});
+                    localStorage.setItem('gridColumnsOrder', JSON.stringify(columnOrder));
+                    console.log("Saved column order:", columnOrder);
+                    notification.success('@Localizer["Column is reorder"]');
+                }, 100);
+            });
+
+            const savedColumnOrder = JSON.parse(localStorage.getItem('gridColumnsOrder'));
+            if (savedColumnOrder) {
+                console.log("Applying saved column order:", savedColumnOrder);
+
+                const sortedColumns = grid.columns.slice().sort((a, b) => {
+                    const aField = a.field || `col_${grid.columns.indexOf(a)}`;
+                    const bField = b.field || `col_${grid.columns.indexOf(b)}`;
+                    return (savedColumnOrder[aField] ?? 999) - (savedColumnOrder[bField] ?? 999);
+                });
+
+                sortedColumns.forEach((col, i) => {
+                    const currentIndex = grid.columns.findIndex(c => c.field === col.field || (!c.field && !col.field && c === col));
+                    if (currentIndex !== -1 && currentIndex !== i) {
+                        grid.reorderColumn(i, grid.columns[currentIndex]);
+                    }
+                });
             }
-            return defaultValue;
         }
 
         function loadWfStates() {
@@ -2145,6 +2165,7 @@
             },
             gridBound: function (e) {
                 GridColumnHidding();
+                GridColumnsOrder();
                 markjs();
 				console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {
@@ -2337,29 +2358,32 @@
 
         var player = previewModal.GetPlayer();
 
-		$('#previewWindow').on('hidden.bs.modal', function (e) {
-			if (player) {
-				player.GetPlayer().pause();
-				player.GetPlayer().first();
-			} else {
-				$(this).find('video')[0].currentTime = 0;
-				$(this).find('video')[0].pause();
-			}
-		})
-			.on("shown.bs.modal", function (e) {
-				document.activeElement.blur();
-				if ($(window).height() < 760) {
-					$("#playerContainer").height(300);
-				} else {
-					// $("#playerContainer").height(500);
-				}
-				var id = $(e.relatedTarget).data("id");
+        $('#previewWindow').on('hidden.bs.modal', function (e) {
+            if (player) {
+                player.GetPlayer().pause();
+                player.GetPlayer().first();
+            } else {
+                $(this).find('video')[0].currentTime = 0;
+                $(this).find('video')[0].pause();
+            }
+        })
+            .on("shown.bs.modal", function (e) {
+                document.activeElement.blur();
+                if ($(window).height() < 760) {
+                    $("#playerContainer").height(300);
+                } else {
+                    // $("#playerContainer").height(500);
+                }
+                var id = $(e.relatedTarget).data("id");
                 var nameValue = $("#Name").val();
+                var WorkflowId = $('#Workflow').find(":selected").val(); ;
+                $("#Cutfile_Name").val(nameValue);
+                $("#Cutfile_WorkflowId").val(WorkflowId);
                 $("#previewWindow .modal-header .modal-title").html("@Localizer["Preview and Approve"] - " + nameValue);
 
-				previewModal.LoadContent(id);
+                previewModal.LoadContent(id);
 
-			});
+            });
         var lastMouseMove = new Date();
         document.onmousemove = function (event) {
             lastMouseMove = new Date();

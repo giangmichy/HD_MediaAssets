@@ -230,18 +230,18 @@ else
                                     <div class="hidden-sm hidden-xs">
                                         <div id="timeTrim">
                                             <div class="col-md-10" style="padding-left: 0; padding-right: 10px;margin-bottom: 3px">
-                                                <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+                                                <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control" required></textarea>
                                             </div>
                                         <div class="p-a-0" style="display: flex;gap: 10px;margin-block: 3px;flex-wrap: wrap;">
-                                                <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
-                                                    <span class="icon icon-cancel"></span>
-                                                    @Localizer["Cancel"]
-                                                </button>
-                                                <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
-                                                    <span class="icon icon-floppy">&nbsp;</span>
-                                                    @Localizer["Save"]
-                                                </button>
-                                                @if (IsmarkCutScene)
+                                            <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
+                                                <span class="icon icon-cancel"></span>
+                                                @Localizer["Cancel"]
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                                <span class="icon icon-floppy">&nbsp;</span>
+                                                @Localizer["Save"]
+                                            </button>
+                                            @if (IsmarkCutScene)
                                                 {
                                                     <button type="button" class="btn btn-sm btn-danger" id="btn-MarkCutScene" style="display:none">
                                                         <span class="icon icon-scissors rotate-270">&nbsp;</span>
@@ -273,20 +273,6 @@ else
                                                         <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none"> @Localizer["Copy All"]</span>
                                                     </a>
                                                 </li>
-                                                @*<li class="dropdown pull-right">
-                                                    <a class="dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                                                        <i class="icon icon-cog"></i>
-                                                        <b class="caret"></b>
-                                                    </a>
-                                                    <ul class="dropdown-menu" id="tab_Menu">
-                                                        <li>
-                                                            <a name="btn-copy-all">
-                                                                <span class="btn btn-xs icon icon-docs" id="btn-CopyAll"> @Localizer["Copy All"]</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </li>*@
-
                                             </ul>
                                             <div class="tab-content" style="height: calc(100% - 40px);">
                                                 <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
@@ -332,43 +318,6 @@ else
                     </div>
                 </div>
             </div>
-             @if (IsmarkCutScene)
-            {
-                <div class="modal-footer" style="padding-block: 5px">
-                    <div class="dropup">
-                        <button type="button" class="btn btn-xs btn-warning" data-toggle="dropdown" style="color: #222">
-                            <span class="icon icon-plus">@Localizer["Queue File"]</span>
-                            <span class="caret"></span>
-                        </button>
-                        <div class="dropdown-menu col-sm-3 panel panel-default" id="queueFileDropdown" style="left: auto; right: 0; padding-block: 0">
-                            <div class="panel-heading" style="background-color: #ecedf0;color: #51586a;border-bottom: 1px solid #e5e5e5">
-                                <h5 class="panel-title">@Localizer["Queue File Form"]</h5>
-                             </div>
-                            <form id="CutFileForPreviewAndApproveForm" style="padding: 16px">
-                                <input type="text" class="form-control hidden" id="assetId" />
-                                <input type="text" class="form-control hidden" id="contentId" />
-                                <input type="text" class="form-control hidden" id="code" />
-                                <div class="form-group">
-                                    <label class="control-label" for="inputFileName">@Localizer["Name"]</label>
-                                    <input type="text" class="form-control" id="inputFileName" placeholder="Enter file name">
-                                </div>
-                                <div class="form-group">
-                                    <div class="checkbox custom-control custom-checkbox">
-                                        <label style="line-height:1.6em;">
-                                            <input id="createNewContent" type="checkbox" class="form-control hidden" value="False">
-                                            <span class="custom-control-indicator"></span>
-                                            @Localizer["Clone content"]
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <button type="submit" class="btn btn-sm btn-danger"><span class="icon icon-publish">&nbsp;@Localizer["Queue"]</span></button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            }
         </div>
     </div>
 }
@@ -542,6 +491,73 @@ else
                 sceneCommentEditting.focus();
                 repComment.focus();
             }
+        });
+
+        $('#firstBtn').each(function() {
+            var cutFileContainer = $(`
+                <div class="" style="display: inline-block">
+                    <button type="button" class="btn btn-sm btn-danger-outline" data-toggle="dropdown" id="btn-cutFileAction" title="@Localizer["CutFile"]" style="display: none;margin-right: 4px">
+                        <span class="icon icon-scissors rotate-270"></span>
+                    </button>
+                   <div class="dropdown-menu col-sm-3 panel panel-default" id="queueFileDropdown" style="left: auto; padding-block: 0; min-width:20vw">
+                            <form id="CutFileForPreviewAndApproveForm" style="padding: 24px">
+                                <input type="text" class="form-control hidden" id="Cutfile_assetId" />
+                                <input type="text" class="form-control hidden" id="Cutfile_contentId" />
+                                <input type="text" class="form-control hidden" id="Cutfile_WorkflowId" />
+                                <div class="form-group">
+                                    <label class="control-label" for="Cutfile_Name">@Localizer["Name"]</label>
+                                    <input type="text" class="form-control" id="Cutfile_Name" placeholder="Enter file name">
+                                </div>
+                                <div class="form-group">
+                                    <div class="checkbox">
+                                        <label>
+                                            <input id="createNewContent" type="checkbox" value="False">
+                                            @Localizer["Clone content"]
+                                        </label>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-danger"><span class="icon icon-publish">&nbsp;@Localizer["Queue"]</span></button>
+                            </form>
+                        </div>
+                </div>`);
+
+            if ('@IsmarkCutScene.ToString().ToLower()' === 'true')
+            {
+                $(this).before(cutFileContainer);
+            }
+        });
+
+        $("#CutFileForPreviewAndApproveForm").on('submit', function (e) {
+            e.preventDefault();
+            var assetId = $("#Cutfile_assetId").val();
+            var contentId = $("#Cutfile_contentId").val();
+            var fileName = $("#Cutfile_Name").val().trim();
+            if (fileName.length === 0) {
+                alert("@Localizer["Please enter file name!"]");
+                return;
+            }
+            var isCloneContent = $('#createNewContent').is(':checked');
+            var workflowID =$("#Cutfile_WorkflowId").val();
+
+            var vM = {
+                AssetId: assetId,
+                Id: contentId,
+                Name: fileName,
+                IsCloneContent: isCloneContent,
+                WorkflowId: workflowID,
+            };
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("CutFilePreview", "Content", new { area = "MAM" })',
+                data: JSON.stringify(vM),
+                contentType: "application/json",
+                success: function(response) {
+                    alert('Completed: ' + (response.Message || 'Success'));
+                },
+                error: function(xhr) {
+                    alert('Failed: ' + (xhr.responseText || 'Unknown error'));
+                }
+            });
         });
 
         $(player.GetPlayer()).on('endTimeTrim', function () {
@@ -1146,10 +1162,13 @@ else
         function AddCutScene() {
             var markInVal = convertStringToMs($("#startTimeTrim").val());
             var markOutVal = convertStringToMs($("#endTimeTrim").val());
-            var commentText = $("#txtComment").val().trim() +'<span class="badge badge-pill badge-warning" style="font-size: 13px;margin-left:10px">@Localizer["CUT"]</span>';
+            var commentText = $("#txtComment").val().trim();
             var imgPreview = $("#imagePreview");  
-            if (markOutVal <= markInVal && imgPreview.length == 0)  
-                alert("@Localizer["Mark out value must be greater than Mark in value!"]");  
+            if (markOutVal <= markInVal && imgPreview.length == 0)
+                alert("@Localizer["Mark out value must be greater than Mark in value!"]");
+            else if (commentText === null || commentText === '') {
+                alert("@Localizer["Comment text cannot be null!"]");
+            }
             else {  
                 var vM = {  
                     AssetId: _assetId,  
@@ -1159,7 +1178,7 @@ else
                 };
                 $.ajax({
                     type: "POST",
-                    url: "@Url.Action("AddCaption", new { area = "MAM", controller = "Content" })",
+                    url: "@Url.Action("AddCutScene", new { area = "MAM", controller = "Content" })",
                     data: { viewModel: vM },
                     async: true,
                     success: function (msg) {
@@ -1713,16 +1732,20 @@ else
                 success: function (result) {
                     if (result.Succeeded) {
                         scenes = result.Data;
-                       const commentBadge = $('#commentBadge');
+                        const commentBadge = $('#commentBadge');
+                        const copyAllbtn = $("#btn-CopyAll");
+                        const cutFilebtn = $("#btn-cutFileAction");
                         if (scenes.length > 0) {
                             commentBadge.text(scenes.length);
                             commentBadge.show();
-                            $("#btn-CopyAll").show();
+                            copyAllbtn.show();
+                            cutFilebtn.show();
 
                         } else {
                             commentBadge.text(0);
                             commentBadge.hide();
-                            $("#btn-CopyAll").hide();
+                            copyAllbtn.hide();
+                            cutFilebtn.hide();
                         }
                     } else {
                         scenes.length = 0;
@@ -2021,10 +2044,7 @@ else
             $(`button[name=btn-caption-copy], button[name=btn-comment-copy]`).on('click', function () {
                 const mediaBody = $(this).closest('.media-body');
                 const timecode = mediaBody.find('.time-info').text().trim();
-                // const contentParagraph = mediaBody.find('.content').first().text().trim();
-                const contentParagraph = mediaBody.find('.content').contents().filter(function() {
-                    return this.nodeType === Node.TEXT_NODE;
-                }).text().trim();
+                const contentParagraph = mediaBody.find('.content').first().text().trim().replace(/\n/g, ' ');
 
                 const textToCopy = timecode ? `[${timecode}] ${contentParagraph}` : contentParagraph;
                 const tempTextArea = document.createElement('textarea');
@@ -2040,7 +2060,7 @@ else
                 let allContent = "";
                 $(".content[data-type='caption']").each(function() {
                     const timecode = $(this).data("timecode");
-                    const text = $(this).html().replace(/\n/g, ' ');
+                    const text = $(this).text().trim().replace(/\n/g, ' ');
                     allContent += `[${timecode}] ${text}\n`;
                 });
 
@@ -2052,7 +2072,7 @@ else
                 try {
                     document.execCommand("copy");
                     document.body.removeChild(tempTextArea);
-                    notification.success(`Copied all comment!`); 
+                    notification.show(`Copied all comment!`);
                 } catch (err) {
                     console.error("Failed to copy: ", err);
                     alert("Failed to copy content. Please try again.");
@@ -2138,15 +2158,10 @@ else
                     parent.find(`button[name=btn-caption-view]`).click();
                     parent.find(`button[name=btn-caption-timecode]`).click();
                     var currentText = parent.find(".content")[0];
-                    var span = $(currentText).find("span")[0];
-                    if (span) {
-                        sessionStorage.setItem('savedSpan', span.outerHTML);
-                    }
                     $(currentText).hide();
                     var textarea = parent.find(".caption-edit");
                     textarea.show();
-                    var contentHTML = currentText.innerHTML.replace(/<span[^>]*>.*?<\/span>/, '');
-                    textarea.val(contentHTML.trim());
+                    textarea.val(currentText.innerHTML.replace(/\n/g, ' '));
                     $(parent.find(`button[name=btn-editC-cancel]`)[0]).show();
                     $(parent.find(`button[name=btn-editC-save]`)[0]).show();
                     parent.find(`button[name=btn-edit-timecode]`).show();
@@ -2289,6 +2304,10 @@ else
             $("#blank").remove();
             GetAllSceneOfAsset();
             BindEventCommentLayout();
+
+            $("#Cutfile_assetId").val(_assetId);
+            $("#Cutfile_contentId").val(_contentId);
+
             try {
                 let videoPlayer = player.GetPlayer();
                 var listCap = [];
@@ -2645,7 +2664,9 @@ else
                 <p class="text-muted">
                     <strong>#: CommentBy #</strong>
                     <span title="#: RenderDetailsTime(CommentAt) #" class="time-comment" style="font-size:13px;">#: RenderDetailsTime(CommentAt) #</span>
-                   
+                    # if(MarkCut!=null && MarkCut!=undefined){#
+                       <span class="badge badge-pill badge-warning" style="font-size: 13px;margin-left:10px">@Localizer["CUT"]</span>
+                    #}#
                     # if(LastEditAt!=null && LastEditAt!=undefined){#
                     <span title="#: RenderHistory(data) #" class="pull-right icon icon-bookmark">@Localizer["Edited"]</span>
                     #}#

@@ -25,6 +25,7 @@ define(['module/manager', 'kendo.all.min'], function (manager) {
             $("#viewdoc-btn").off().on('click', contentDetail.viewDocs);
             $("#binasset-btn").off().on('click', contentDetail.manageFiles);
             $("#import-excel-btn").off().on('click', contentDetail.importExcel);
+            $("#ingest-content-btn").off().on('click', contentDetail.ingestContent);
         },
         openUpload: function (event) {
             event.preventDefault();
@@ -184,6 +185,12 @@ define(['module/manager', 'kendo.all.min'], function (manager) {
             $("#detail-partial").load(contentDetail.configs.basePath + "MAM/Content/Edit_Kplus/" + contentDetail.configs.contentId, function () {
                 $("#detail-partial").animate({ opacity: 0.1 }, 0).animate({ opacity: 1 }, 200);
             })
+        },
+        ingestContent: function () {
+            $("#ingestContentModal").load(contentDetail.configs.basePath + "MAM/Content/IngestContent");
+            var height = window.innerHeight;
+            $("#ingestContentModal").height(height - 200);
+            $("#ingestContentWindow").modal("show");
         },
         importExcel: function () {
             var _this = contentDetail;
