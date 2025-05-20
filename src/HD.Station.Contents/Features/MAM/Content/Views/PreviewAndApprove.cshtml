@@ -69,7 +69,7 @@
     <div class="container-flex">
         <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
             <div class="container-vertical-flex">
-                <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 2;">
+                <div class="flex flex-0 player-flex" id="playerContainer" style="">
                     @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
                              new ViewDataDictionary(ViewData)
                 {
@@ -194,7 +194,7 @@ else
                 <div class="container-flex">
                     <div class="col-lg-6 col-md-7 p-a-0 flex" style="flex: 3;">
                         <div class="container-vertical-flex">
-                            <div class="flex flex-0 player-flex" id="playerContainer" style="flex: 2;">
+                            <div class="flex flex-0 player-flex" id="playerContainer" style="">
                                 @await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
                                          new ViewDataDictionary(ViewData)
                             {
