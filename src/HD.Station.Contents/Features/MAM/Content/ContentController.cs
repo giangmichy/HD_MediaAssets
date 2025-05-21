@@ -4273,7 +4273,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         {
             ViewBag.Layout = isEmbeded ? "_EmbededLayout" : "_Layout";
             ViewBag.IsEmbeded = isEmbeded;
-            ViewBag.ShowDetail = showDetail || !isEmbeded;
+            ViewBag.ShowDetail = showDetail;
             ViewBag.ContentLogModalView = Options?.ContentUIOptions?.ContentLogModalView ?? false;
             ViewBag.UseFullTextSearch = Options?.UseFulltext;
 

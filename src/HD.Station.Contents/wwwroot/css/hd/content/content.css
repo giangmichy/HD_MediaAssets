@@ -143,6 +143,9 @@ a:hover {
 fieldsets[name="AdvanceFilterModel"] .fieldset-container {
     flex-wrap: nowrap !important;
 }
+#detailContainer:not(.show-detail) .field-detail{
+    display: none !important;
+}
 @media only screen and (max-width: 500px) {
     .media .media-left {
         position: relative;

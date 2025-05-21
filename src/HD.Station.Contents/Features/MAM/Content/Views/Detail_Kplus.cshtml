@@ -219,46 +219,13 @@
             resizeObserver.observe($("#detailContainer")[0]);
 
             var metadataName = '@Html.Raw(_contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content")';
-            var open = $("#showDetail").hasClass("open");
 
             if (metadataName === "MAM.Content") {
-                if (!open) {
-                    $("fieldset[name='Episode']").hide();
-                    $(".vod").hide();
-                }
+                
                 var gridWidget = $("#asset-grid").data("kendoGrid");
                 if (gridWidget) {
                     gridWidget.resize();
                 }
-               
-                var detailBtn = $("#showDetail");
-                detailBtn.unbind("click");
-                detailBtn.on("click", function (e) {
-                    e.preventDefault();
-                    var link = $(this);
-                    $("fieldset[name='Episode']").toggle(function () {
-                        let gridWidget = $("#asset-grid").data("kendoGrid");
-                        if ($(this).is(":visible")) {
-                            link.text('@Localizer["Hide"]');
-                            showDetail = true;
-                            link.addClass("open");
-                            gridWidget.resize()
-                        }
-                        else {
-                            link.text('@Localizer["Detail"]');
-                            showDetail = false;
-                            link.removeClass("open");
-                            gridWidget.resize()
-                        }
-                    });
-                    $(".vod").toggle();
-                    // if (!open) {
-                    //     $("#VOD").removeAttr('disabled');
-                    //     $("fieldset[name='Episode']").hide();
-                    //     $(".vod").hide();
-                    //     $(".panel-default").css("overflow", "hidden");
-                    // }
-                });
             }
 
             require(['kendo.multiselect.min'], function () {

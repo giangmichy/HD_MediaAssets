@@ -84,7 +84,7 @@
                 } *@
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
-                <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
+				<a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
                 @if (authorWorkflowChange)
                 {
                     <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change workflow"]</a>
@@ -2201,6 +2201,52 @@
                 }
         });
 
+		function getFormMode(){
+			if($("#contentCreateForm", "#detail-partial").length>0){
+				return "create";
+			}else if($("#contentEditForm", "#detail-partial").length>0){
+				return "edit";
+			}
+			return "detail";
+		}
+
+		let showDetail =  @Html.Raw(Json.Serialize(ViewBag.ShowDetail));
+
+		function doShowDetail(){
+			let formMode = getFormMode();
+			if(formMode != "detail"){return;}
+			if(showDetail){
+				$("#detailContainer").addClass("show-detail");
+				$("#showDetail").text("@Localizer["Hide"]");
+				if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
+					$("fieldset[name='Episode']").show();
+					$(".vod").show();
+				}
+			}else{
+				$("#detailContainer").removeClass("show-detail");
+				$("#showDetail").text("@Localizer["Detail"]");
+				if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
+					$("fieldset[name='Episode']").hide();
+					$(".vod").hide();
+				}
+			}
+		}
+		doShowDetail();
+
+		function toggleShowDetail() {
+			let formMode = getFormMode();
+			console.debug("formMode", formMode);
+			if(formMode != "detail"){return;}
+			showDetail = !showDetail;
+			doShowDetail();
+		}
+		$("#showDetail").click(function (e) {
+			e.preventDefault();
+			toggleShowDetail();
+		});
+
+		console.log("init showDetail event");
+
 		$("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
 			console.log("content grid request end");
 			if (e.type === "read" && e.response) {
@@ -2370,7 +2416,7 @@
             .on("shown.bs.modal", function (e) {
                 document.activeElement.blur();
                 if ($(window).height() < 760) {
-                    $("#playerContainer").height(300);
+                    // $("#playerContainer").height(300);
                 } else {
                     // $("#playerContainer").height(500);
                 }
@@ -2596,7 +2642,7 @@
         </div>
         <div class="media-body">
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
-            <p class="">#=data.ProgrammeName#</p>
+			<p class="text-wrap" class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
 			<span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
@@ -2639,7 +2685,7 @@
     }
 
     .text-wrap {
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
         white-space: pre-line;
     }
 

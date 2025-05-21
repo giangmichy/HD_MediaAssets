@@ -672,12 +672,6 @@
         resizeObserver.observe($("#detailContainer")[0]);
 
         if (metadataName === "MAM.Content") {
-            $("#showDetail").off();
-            var open = $("#showDetail").hasClass("open");
-            if (open) {
-                $("#showDetail").removeClass("open");
-                $("#showDetail").text('@Localizer["Detail"]');
-            }
             $("fieldset[name='Episode']").hide();
             $(".vod").hide();
             gridWidget.resize();
