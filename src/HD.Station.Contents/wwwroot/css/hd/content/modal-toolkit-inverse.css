@@ -264,9 +264,7 @@ div#main-navigator, ul.nav.navbar-nav.navbar-right {
 #btn-CopyAll:hover {
     color: #e48036 !important
 }
-button.btn.btn-secondary {
-    color: #222;
-}
+
 
 .m-0 {
     margin: 0 !important;
@@ -301,6 +299,9 @@ button.btn.btn-secondary {
     color: #51586a;
 }
 
+button.btn.btn-secondary {
+    color: #222;
+}
 button#export-excel-btn {
     padding: 3px 10px;
 }
@@ -496,4 +497,8 @@ span.pull-right.icon.icon-bookmark {
     .form-horizontal .control-label {
         text-align: left !important;
     }
+}
+
+.modal-body .player-sticky {
+    background-color: #252830;
 }

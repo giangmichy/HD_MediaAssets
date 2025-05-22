@@ -2,28 +2,34 @@
     font-size: 12px !important;
 }
 
-.media-object {
-    height: 20px;
-}
 
-#asset-grid table td {
-    height: 20px !important;
-    padding: 2px 10px !important;
-}
 .hide-link{
     cursor: wait;
     pointer-events: none;
     opacity: 0.5;
 }
-/*list content*/
-#asset-grid table tr {
-    height: 20px !important;
-}
-#asset-grid table th {
-    padding-right: 1px !important;
-}
-#asset-grid table .checkbox {
-    height: 20px !important;
+@media only screen and (min-width: 992px) {
+    /*list content*/
+    .media-object {
+        height: 20px;
+    }
+
+    #asset-grid table td {
+        height: 20px !important;
+        padding: 2px 10px !important;
+    }
+
+    #asset-grid table tr {
+        height: 20px !important;
+    }
+
+    #asset-grid table th {
+        padding-right: 1px !important;
+    }
+
+    #asset-grid table .checkbox {
+        height: 20px !important;
+    }
 }
 
 #AdvanceFilterModel .form-group {

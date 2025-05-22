@@ -58,6 +58,35 @@
 }
 
 @media only screen and (max-width: 992px) {
+    .media .media-left {
+        position: relative;
+    }
+
+    .media .media-object {
+        height: 40px;
+        width: 60px;
+        object-fit: fill;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        margin: auto;
+    }
+
+    .media .media-body {
+        padding-left: 60px;
+    }
+
+        .media .media-body p {
+            margin: 0;
+        }
+
+        .media .media-body .text-wrap {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
 
 }
 
@@ -147,32 +176,7 @@ fieldsets[name="AdvanceFilterModel"] .fieldset-container {
     display: none !important;
 }
 @media only screen and (max-width: 500px) {
-    .media .media-left {
-        position: relative;
-    }
-    .media .media-object {
-        height: 40px;
-        width: 60px;
-        object-fit: fill;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        margin: auto;
-    }
-    .media .media-body {
-        padding-left: 60px;
-    }
-    .media .media-body p{
-        margin: 0;
-    }
-    .media .media-body .text-wrap{
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2; 
-        -webkit-box-orient: vertical;
-    }
-
+    
     #contentDetailForm .form-group{
         display: flex;
         align-items: center;
@@ -204,4 +208,12 @@ fieldsets[name="AdvanceFilterModel"] .fieldset-container {
         margin-left: 5.6em;
         border-radius: 4px 0 0 4px;
     }
+}
+
+.player-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    padding: 10px 0;
 }
