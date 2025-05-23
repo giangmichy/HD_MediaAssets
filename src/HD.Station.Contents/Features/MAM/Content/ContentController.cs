@@ -4067,7 +4067,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         var (sa, result) = await _jobManager.AddAsync(job);
                     }
                 }
-                return Ok("CutFileForPreviewAndApprove push to job");
+                return Ok(new ContentClone() { Name = model.Name ?? "",  Validate = StatusClone.Successed, Message = "Cut file preview inprogress" });
             }
             catch (Exception ex)
             {

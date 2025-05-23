@@ -74,6 +74,7 @@ namespace HD.Station.Contents
         public bool IsAdvtoolEnabled { get; set; } = false;
         public bool IsMarkCut { get; set; } = false;
         public string? AdvtoolBaseUrl { get; set; }
+        public string? JobViewBaseUrl { get; set; }
     }
 
     public class ContentClone

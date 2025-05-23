@@ -7,7 +7,6 @@
     var pathBase = ViewData["Message"];
     var useV2 = _options.Value.DisabledSelectProgrammeGroupInCreate;
 }
-}
 @model Content
 <style>
     .custom-fieldset input[type="date"]::-webkit-calendar-picker-indicator,
@@ -22,10 +21,7 @@
     @{
         var metadataName = _contentOptionsSnapshot.Value.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == Model.ContentTypeId).Key ?? "MAM.Content";
         var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync(metadataName, Model, culture, mode);
-        await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
-    { "Mode", mode}, {"MetadataName", metadataName}
-    });
-
+        await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) { { "Mode", mode}, {"MetadataName", metadataName} });
     }
     <div class="text-center" style="margin-top: 10px">
         <div class="btn-group">
