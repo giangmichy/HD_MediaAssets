@@ -489,7 +489,7 @@
                     console.log(assetItem);
                     console.log(assetItem.FinalVideoStream);
                     player.LoadSrc(assetItem.FinalVideoStream);
-                    player.LoadSubOverview(assetItem.WebVttPath);
+                    
 
 
                 } else {
@@ -509,6 +509,7 @@
 				console.log("Asset not found => Id:" + _assetId);
 			}
 			LoadSensitive();
+            player.LoadSubOverview(assetItem.WebVttPath);
 			RefreshScenesOfAsset();
 			ResetComment();
 		}
