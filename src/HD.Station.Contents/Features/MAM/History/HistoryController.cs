@@ -453,6 +453,114 @@ namespace HD.Station.Contents.Features.MAM.History
             }
         }
 
+
+        public async Task<IActionResult> ContentRunLogAsync()
+        {
+            var startDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month - 1, 1);
+            var model = new ContentRunLogIndexViewModel
+            {
+                FromDate = startDate,
+                ToDate = startDate.AddMonths(1).AddDays(-1),
+            };
+            return View(model);
+        }
+        [Permission(nameof(IndexAsync))]
+        public virtual async Task<IActionResult> ReadContentRunLogAsync([DataSourceRequest] DataSourceRequest request, ContentRunLogFilter filter, [FromServices] IContentRunLogsManager contentRunLogsManager)
+        {
+            try
+            {
+                var result = new List<UserLogViewModel>();
+
+
+                if (!filter.FromDate.HasValue)
+                {
+                    filter.FromDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month - 1, 1);
+
+                }
+                if (!filter.ToDate.HasValue)
+                {
+                    filter.ToDate = filter.FromDate.Value.AddMonths(1).AddDays(-1);
+
+                }
+                var contentRunLogs = (await contentRunLogsManager.QueryAsync()).Where(a => a.DateTime >= filter.FromDate).Where(a => a.DateTime < filter.ToDate.Value.AddDays(1)).Select(a => a.ContentId);
+
+                var query = (await ContentManager.QueryAsync())
+                     .Where(a => contentRunLogs.Contains(a.Id))
+                     .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.ProgrammeId))
+                     .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.OUId.HasValue && filter.DepartmentIds.Contains(a.OUId.Value)))
+                      .Where(a => a.BroadcastDate >= filter.FromDate).Where(a => a.BroadcastDate < filter.ToDate.Value.AddDays(1))
+                     .Select(a => new ContentRunLogViewModel
+                     {
+                         ContentName = a.Name,
+                         ProgrammeName = a.Programme != null ? a.Programme.Name : "",
+                         BroadcastDate = a.BroadcastDate.Value,
+                         Code = a.Code,
+                         DepartmentName = a.Group != null ? a.Group.Name : "",
+                     }).OrderBy(a => a.BroadcastDate);
+
+                return Json(query.ToDataSourceResult(request));
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new { ex.Message, ex.StackTrace });
+            }
+        }
+        [HttpGet]
+        public async Task<IActionResult> ExportWordAsync([FromServices] IContentRunLogsManager contentRunLogsManager, ContentRunLogFilter filter)
+        {
+
+            if (!filter.FromDate.HasValue)
+            {
+                filter.FromDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month - 1, 1);
+
+            }
+            if (!filter.ToDate.HasValue)
+            {
+                filter.ToDate = filter.FromDate.Value.AddMonths(1).AddDays(-1);
+
+            }
+            var contentRunLogs = (await contentRunLogsManager.QueryAsync()).Where(a => a.DateTime >= filter.FromDate).Where(a => a.DateTime < filter.ToDate.Value.AddDays(1)).Select(a => a.ContentId);
+
+            var query = (await ContentManager.QueryAsync())
+                 .Where(a => contentRunLogs.Contains(a.Id))
+                 .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.ProgrammeId))
+                 .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.OUId.HasValue && filter.DepartmentIds.Contains(a.OUId.Value)))
+                 .Where(a => a.BroadcastDate >= filter.FromDate).Where(a => a.BroadcastDate < filter.ToDate.Value.AddDays(1))
+                 .Select(a => new ContentRunLogViewModel
+                 {
+                     ContentName = a.Name,
+                     ProgrammeName = a.Programme != null ? a.Programme.Name : "",
+                     BroadcastDate = a.BroadcastDate.Value,
+                     Code = a.Code,
+                     DepartmentName = a.Group != null ? a.Group.Name : "",
+                 }).GroupBy(item => string.IsNullOrEmpty(item.DepartmentName) ? " " : item.DepartmentName)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group
+                        .GroupBy(item => item.ProgrammeName ?? " ")
+                        .ToDictionary(
+                            subGroup => subGroup.Key,
+                            subGroup => subGroup.ToList()
+                        )
+                );
+
+            var exportFileName = $"{Localizer["Report Content Run Log"].Value} {filter.FromDate.Value.ToString("dd-MM-yyyy")}_{filter.ToDate.Value.ToString("dd-MM-yyyy")}.docx";
+            ViewBag.FileName = exportFileName;
+
+
+
+            var model = new ContentRunLogExportViewModel()
+            {
+                GroupedContent = query,
+                Filter = filter,
+            };
+
+            return View(model);
+
+        }
+
+
         [HttpPost]
         [Permission(nameof(IndexAsync))]
         public async Task<IEnumerable<DropdownlistOption>> GetProgrammesDropdownAsync(List<Guid>? channelIds)

@@ -1,0 +1,216 @@
+﻿@{
+    Layout = null;
+}
+@model ContentRunLogExportViewModel
+
+@{
+    var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+    var today = TimeZoneInfo.ConvertTime(DateTimeOffset.Now, vnTimeZone);
+
+    var startDate = Model.Filter.ToDate.Value;
+    
+        var filename = ViewBag.FileName;
+    
+}
+
+
+<script type="text/javascript" src="~/lib/jquery/jquery-3.4.1.min.js"></script>
+<script type="text/javascript" src="~/lib/jquery/FileSaver.min.js"></script>
+<div id="source-html">
+    <div class="row">
+        <div class="col-md-12">
+            <table style="border: none; border-collapse: collapse; padding: 5px; width: 100%; margin: 5px">
+                <thead>
+                    <tr>
+                        <th style="padding: 5px; text-align: center; border: none; width: 50%; font-size: 14px;">
+                            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 20px;text-align: center;
+    height: 150px;
+    width: 33.33%;
+    margin-right: auto;">
+                                <h3 style="margin: 5px;font-weight: bold;">TỔNG CỤC CHÍNH TRỊ</h3>
+                                <h4 style="margin: 5px;font-weight: normal">KÊNH TRUYỀN HÌNH QUỐC PHÒNG VIỆT NAM</h4>
+                                <p style="margin: 5px;font-weight: bold;">PHÊ DUYỆT</p>
+                                <p style="margin: 5px;font-weight: normal; font-style: italic;">Hà Nội, ngày   @today.Day   tháng    @today.Month     năm @today.Year</p>
+                                <p style="margin: 5px;font-weight: bold;">GIÁM ĐỐC</p>
+                            </div>
+
+                        </th>
+                        <th style="padding: 5px; border: none; width: 50%; text-align: center; font-size: 14px;">
+
+                        </th>
+                       
+                    </tr>
+                </thead>
+
+            </table>
+        </div>
+    </div>
+  
+    <br>
+    <br>
+    <br>
+    <br>
+    <div style="text-align: center; margin-bottom: 20px;">
+       
+        <h3 style="margin-top: 20px;font-weight: bold;">PHIẾU XÁC NHẬN PHÁT SÓNG TRÊN KÊNH TRUYỀN HÌNH QUỐC PHÒNG VIỆT NAM</h3>
+        <h4 style="margin: 0;font-weight: bold;">Tháng @startDate.Month/@startDate.Year</h4>
+    </div>
+
+    <table style="border: 1px solid #000; border-collapse: collapse; padding: 5px; width: 100%; margin: 5px">
+        <thead>
+            <tr style="background-color: #d5d5d5">
+                <th class="header" style="width: 10px; border: 1px solid #000"><span>STT</span></th>
+                <th class="header" style="width: 150px; border: 1px solid #000"><span>Phòng Ban</span></th>
+                <th class="header" style="width: 150px; border: 1px solid #000"><span>Chuyên mục</span></th>
+                <th class="header" style="width: 300px; border: 1px solid #000"><span>Tên chương trình</span></th>
+                <th class="header" style="width: 100px; border: 1px solid #000"><span>Mã ID</span></th>
+                <th class="header" style="width: 100px; border: 1px solid #000"><span>Giờ, ngày phát sóng</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.GroupedContent != null && Model.GroupedContent.Any())
+            {
+                var index = 1; 
+                foreach (var departmentGroup in Model.GroupedContent.OrderBy(a => a.Key))
+                {
+                    var departmentName = departmentGroup.Key; 
+                    var categories = departmentGroup.Value; 
+                    var departmentRowSpan = categories.Sum(c => c.Value.Count); 
+
+                    var isFirstCategory = true; 
+                    foreach (var categoryGroup in categories.OrderBy(a => a.Key))
+                    {
+                        var categoryName = categoryGroup.Key; 
+                        var items = categoryGroup.Value;
+
+                        // Render rows for each item
+                        foreach (var item in items.OrderBy(a => a.BroadcastDate))
+                        {
+                            <tr>
+                                <td style="border: 1px solid #000; text-align: center;">@index</td> 
+                                @if (isFirstCategory)
+                                {
+                                    <td style="border: 1px solid #000;" rowspan="@departmentRowSpan">@departmentName</td>
+                                    isFirstCategory = false; // Set to false after the first category
+                                }
+                                @if (item == items.First())
+                                {
+                                    <td style="border: 1px solid #000;" rowspan="@items.Count">@categoryName</td>
+                                }
+                                <td style="border: 1px solid #000;">@item.ContentName</td>
+                                <td style="border: 1px solid #000; text-align: center;">@item.Code</td>
+                                <td style="border: 1px solid #000; text-align: center;">@item.BroadcastDateStr</td>
+                            </tr>
+                            index++; // Increment index for each item
+                        }
+                    }
+                }
+            }
+        </tbody>
+    </table>
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <table style="border: none; border-collapse: collapse; padding: 5px; width: 100%; margin: 5px">
+                <thead>
+                    <tr>
+                      
+                        <th style="padding: 5px; border: none; width: 50%; text-align: center; font-size: 14px;">
+                            <p contenteditable style="text-transform: uppercase; font-weight: bold;">HỘI ĐỒNG NGHIỆM THU</p>
+
+                        </th>
+                        <th style="padding: 5px; border: none; width: 50%; text-align: center; font-size: 14px;">
+                            <p contenteditable style="text-transform: uppercase; font-weight: bold;"> PHÒNG THƯ KÝ BIÊN TẬP</p>
+                        </th>
+                    </tr>
+                </thead>
+                
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    
+    
+    function exportHTML() {
+        var headstr = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+            "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+            "xmlns='http://www.w3.org/TR/REC-html40'>" +
+            "<head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></head><body>";
+            var footstr = "</"+"body></html>";
+        var sourceHTML = headstr + document.getElementById("source-html").innerHTML + footstr;
+
+        var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+        var fileDownload = document.createElement("a");
+        document.body.appendChild(fileDownload);
+        fileDownload.href = source;
+        fileDownload.download = '@filename';
+        fileDownload.click();
+        document.body.removeChild(fileDownload);
+    }
+     function wordExport(fileName = '@filename') {
+        fileName = typeof fileName !== 'undefined' ? fileName : "jQuery-Word-Export";
+        var static = {
+            mhtml: {
+                top: "Mime-Version: 1.0\nContent-Base: " + location.href + "\nContent-Type: Multipart/related; boundary=\"NEXT.ITEM-BOUNDARY\";type=\"text/html\"\n\n--NEXT.ITEM-BOUNDARY\nContent-Type: text/html; charset=\"utf-8\"\nContent-Location: " + location.href + "\n\n<!DOCTYPE html>\n<html>\n_html_</html>",
+                head: "<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n<style>\n_styles_\n</style>\n</head>\n",
+                body: "<body>_body_" + "</"+"body>"
+            }
+        };
+        var options = {
+            maxWidth: 624
+        };
+        // Clone selected element before manipulating it
+        var markup = $("#source-html");
+
+        // Remove hidden elements from the output
+        markup.each(function () {
+            var self = $(this);
+            if (self.is(':hidden'))
+                self.remove();
+        });
+
+       
+        // Prepare bottom of mhtml file with image data
+        var mhtmlBottom = "\n";
+       
+        mhtmlBottom += "--NEXT.ITEM-BOUNDARY--";
+
+        //TODO: load css from included stylesheet
+        var styles = "";
+
+        // Aggregate parts of the file together
+        var fileContent = static.mhtml.top.replace("_html_", static.mhtml.head.replace("_styles_", styles) + static.mhtml.body.replace("_body_", markup.html())) + mhtmlBottom;
+
+        // Create a Blob with the file contents
+        var blob = new Blob([fileContent], {
+            type: "application/msword;charset=utf-8"
+        });
+         saveAs(blob, fileName + ".doc");
+
+         window.history.back();
+    };
+    function toDataURL(url, callback) {
+      var xhr = new XMLHttpRequest();
+      xhr.onload = function() {
+        var reader = new FileReader();
+        reader.onloadend = function() {
+          callback(reader.result);
+        }
+        reader.readAsDataURL(xhr.response);
+      };
+      xhr.open('GET', url);
+      xhr.responseType = 'blob';
+      xhr.send();
+    }
+
+    $(document).ready(function () {
+       
+        
+           
+               wordExport('@filename');
+           
+    });
+
+</script>

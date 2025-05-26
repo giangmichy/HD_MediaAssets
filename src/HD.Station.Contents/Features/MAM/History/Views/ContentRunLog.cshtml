@@ -1,0 +1,348 @@
+﻿@using HD.Station
+@using HD.Station.Contents.Data
+@model ContentRunLogIndexViewModel
+@{
+    ViewBag.Title = Localizer["ContentRunLog report"].Value;
+    Layout = "_Layout";
+    var message = ViewBag.Notice as NoticeModel;
+    var fileName = Localizer["ContentRunLog report"].Value;
+   
+}
+<div class="container-vertical-flex" id="rootDiv">
+    <div id="detailContainer" class="flex flex-0" style="display: block;">
+        <div class="panel panel-flex panel-default panel-sm">
+            <div class="panel-heading panel-sm" style="font-weight:bold">
+                <label class="pull-left" style="margin-top: 5px;">
+                    @Localizer["ContentRunLog report"]
+                </label>
+             
+            </div>
+         
+                <div class="panel-body">
+                <div class="fieldset-container">
+                    <div class="form-group col-md-6 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Programme"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ProgrammeIds" name="ProgrammeIds">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Department"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="DepartmentIds" name="DepartmentIds">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["From Date"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="FromDate" name="FromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-md-6 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["To Date"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ToDate" name="ToDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-md-12" style="margin-top: 10px">
+                    <div class="btn-group p-l p-r" style="display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;">
+                        <button id="search-btn" type="button" class="btn btn-primary-outline "><span class="icon icon-search"></span> @Localizer["Search"]</button>
+                       
+                        <button id="export-btn" class="btn btn-success-outline" >
+                                <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
+                        </button>
+                     
+                       
+                    </div>
+
+                </div>
+                </div>
+        </div>
+    </div>
+    <div class="flex flex-1">
+        <div class="panel panel-default panel-sm">
+           
+            <div class="panel-body p-a-0" style="height:calc(100% - 45px);">
+                <div id="grid" class="grid-sm h-100" style="display: block;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="tagTemplate" type="text/x-kendo-template">
+    # if (values.length < 2) { #
+        # for (var idx = 0; idx < values.length; idx++) { #
+            # var di = dataItems[idx]; #
+            <span class='text-template'>#:di.Name#</spam>
+            # if (idx < values.length - 1) {#, # } #
+        # } #
+    # } else { #
+       #:values.length# @Localizer["item(s) selected"]
+    # } #
+</script>
+<style>
+    #advanced-search-partial .k-input {
+        color: black;
+    }
+
+    .k-floatwrap:after {
+        display: contents !important;
+    }
+
+    .k-autocomplete #filterText.k-input {
+        height: 100%;
+        padding: 0px 0px;
+    }
+    @@media (min-width: 992px) {
+        #advanced-search-partial {
+            font-size: 11px;
+        }
+
+        .form-filter .col-md-4, .form-filter .col-sm-6 {
+            padding-left: 5px !important;
+        }
+    }
+
+    @@media (min-width: 1200px) {
+        #advanced-search-partial {
+            font-size: inherit;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        #panel-filter-partial {
+            height: auto !important;
+        }
+    }
+</style>
+<script>
+
+   
+    require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.multiselect.min'], function ($) {
+        
+        $("#ProgrammeIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select programme"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
+            autoClose: false,
+            change: function (e) {
+               refreshData();
+            },
+
+        });
+        $("#DepartmentIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select programme group"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetDepartmentsDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
+            autoClose: false,
+              change: function (e) {
+               refreshData();
+            },
+        });
+        var getData = function () {
+            return {
+                DepartmentIds: $('#DepartmentIds').data("kendoMultiSelect").value(),
+                ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                FromDate: $('#FromDate').val(),
+                ToDate: $('#ToDate').val(),
+
+            }
+        }
+       
+        $("#search-btn").click(function () {
+          refreshData();
+        });
+        var refreshData = function () {
+            var grid = $("#grid").data("kendoGrid");
+            grid.dataSource.transport.options.read.data = getData;
+            $("#grid").data("kendoGrid").dataSource.read();
+            $("#grid").data("kendoGrid").refresh();
+        }
+        $("#FromDate").change(function () {
+             var fromDate = new Date($("#FromDate").val());
+            var toDate = new Date($("#ToDate").val());
+
+            if (fromDate > toDate) {
+                alert("@Localizer["From Date cannot be later than To Date. It has been reset to match To Date."]");
+                $("#FromDate").val($("#ToDate").val());
+            }
+
+             refreshData();
+         });
+         $("#ToDate").change(function () {
+              var fromDate = new Date($("#FromDate").val());
+                var toDate = new Date($("#ToDate").val());
+
+                if (toDate < fromDate) {
+                    alert("@Localizer["To Date cannot be earlier than From Date. It has been reset to match From Date."]");
+                    $("#ToDate").val($("#FromDate").val());
+                }
+
+             refreshData();
+         });
+          $("#export-btn").click(function (e) {
+            //var grid = $("#grid").data("kendoGrid");
+            //grid.saveAsExcel();
+            var url = "@Url.Action("ExportWord", "History", new { area = "MAM" })";
+            var data = getData();
+            var queryString = $.param(data);
+            var fullUrl = url + "?" + queryString;
+           document.location.href = fullUrl;
+
+        });
+        $("#grid").kendoGrid({
+            dataSource: {
+                transport: {
+                    read: {
+                        url: "MAM/History/ReadContentRunlog",
+                        dataType: "JSON",
+                        type: "POST",
+                        data: getData
+                    }
+                
+                },
+                schema: {
+                    data: "Data",
+                    total: "Total"
+                },
+                serverPaging: true,
+                serverFiltering: true,
+                serverSorting: true,
+                type: "json",
+                error: function (e) {
+                    switch (e.xhr.status) {
+                        case 401: // unauthorize
+                            alert("Session timeout, please login again!");
+                            var returnUrl = location.origin + "/Home/Auth/LogIn?ReturnUrl=" + location.pathname;
+                            location.replace(returnUrl);
+                            break;
+                        case 500: // inner server error
+                            alert("Internal Server Error");
+                            break;
+                        case 404: // Not Found
+                            alert("Not Found");
+                            break;
+                        case 403: // unauthenticaion
+                            alert("Not have perrmission");
+                            break;
+                    }
+                },
+            },
+            columns: [
+                 {
+                    field: "DepartmentName",
+                    title: "@Localizer["Department"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    groupable: true
+                },
+                 {
+                    field: "ProgrammeName",
+                    title: "@Localizer["Programme"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    groupable: true
+                },
+                {
+                    field: "ContentName",
+                    title: "@Localizer["Content Name"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    }
+                },
+              
+                {
+                    field: "Code",
+                    title: "@Localizer["Code"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                     width: 150, minResizableWidth: 150
+                },
+                {
+                    field: "BroadcastDateStr",
+                    title: "@Localizer["Broadcast Date"]",
+                    headerAttributes: {
+                        "class": "text-center"
+                    },
+                    attributes: {
+                        "class": "text-center"
+                    },
+                     width: 150, minResizableWidth: 150
+                }
+            ],
+            columnMenu: true,
+            filterable: false,
+            sortable: true,
+            pageable: {
+                pageSize: 100,
+                refresh: true,
+                pageSizes: [100, 200, 500, "All"],
+                buttonCount: 5
+            },
+            resizable: true,
+        });
+
+    
+    })
+
+
+</script>
+<style>
+    .k-autocomplete #filterText.k-input {
+        height: 100%;
+        padding: 0px 0px;
+    }
+</style>
