@@ -89,6 +89,7 @@ namespace HD.Station.Contents
     {
         public Guid TemplateId { get; set; } = Guid.Parse("381edffd-c4e6-4f73-45ef-08dd60487ef2");
         public Guid BroadCastActivityId { get; set; }
+        public Guid[] UploadActivityIds { get; set; } = new Guid[] { Guid.Parse("c23a669b-cfcd-e711-8460-00155d0a2e00") };
         public List<FilterCensor> FilterCensors { get; set; } = new List<FilterCensor>(); // intvalue min 4
     }
 

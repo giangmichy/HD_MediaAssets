@@ -132,6 +132,62 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
                 return await cnn.QueryAsync<UserLogViewModel>(sql);
             }
         }
+        public async Task<IEnumerable<UserLogViewModel>> GetLogActivityRunningAsync(UserLogFilter filter, List<Guid> activityIds)
+        {
+            var sql = @"select c.Name as ContentName, c.Id as ContentId,p.Name as ProgrammeName,  a.Id as AssetId, ca.CreatedUser as [User], ca.CreatedDate as [Date], a.PackageSize as FileSize , c.Duration, m.MarkIn, m.MarkOut
+from Workflow.ActivityRunning ca
+inner join MediaAssets.Content c on c.Id = ca.ContentId
+inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
+inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
+inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
+inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
+where ca.ActivityId in (" + Utils.ParseGuidsToString(activityIds) + ") and caa.AssetTypeId = '" + Options.AssetTypes.Final + "' and ca.State = 3";
+            if (filter.FromDate.HasValue)
+            {
+                sql += " and ca.CreatedDate >= '" + filter.FromDate.Value.ToString("O") + "'";
+            }
+            if (filter.ToDate.HasValue)
+            {
+                sql += " and ca.CreatedDate < '" + filter.ToDate.Value.AddDays(1).ToString("O") + "'";
+            }
+
+            if (filter.Users != null && filter.Users.Count > 0)
+            {
+                sql += " and ca.CreatedUser in (" + Utils.ParseToString(filter.Users) + ")";
+            }
+
+            if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)
+            {
+                sql += " and c.ProgrammeId in (" + Utils.ParseGuidsToString(filter.ProgrammeIds) + ")";
+            }
+
+            if (filter.ProgrammeGroupIds != null && filter.ProgrammeGroupIds.Count > 0)
+            {
+                sql += " and p.ProgrammeGroupId in (" + Utils.ParseGuidsToString(filter.ProgrammeGroupIds) + ")";
+            }
+            if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
+            {
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
+
+            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+            {
+                return await cnn.QueryAsync<UserLogViewModel>(sql);
+            }
+        }
+
 
         public async Task<IEnumerable<UserLogViewModel>> GetLogCensorAsync(UserLogFilter filter, Guid activityId)
         {
@@ -542,6 +598,62 @@ where a.AssetTypeId = '" + Options.AssetTypes.Final + "'";
             if (filter.Users != null && filter.Users.Count > 0)
             {
                 sql += " and ad.RemovedUser in (" + Utils.ParseToString(filter.Users) + ")";
+            }
+
+            if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)
+            {
+                sql += " and c.ProgrammeId in (" + Utils.ParseGuidsToString(filter.ProgrammeIds) + ")";
+            }
+
+            if (filter.ProgrammeGroupIds != null && filter.ProgrammeGroupIds.Count > 0)
+            {
+                sql += " and p.ProgrammeGroupId in (" + Utils.ParseGuidsToString(filter.ProgrammeGroupIds) + ")";
+            }
+            if (filter.ChannelIds != null && filter.ChannelIds.Count > 0)
+            {
+                sql += " and pc.ChannelId in (" + Utils.ParseGuidsToString(filter.ChannelIds) + ")";
+            }
+            if (filter.Copyright.HasValue)
+            {
+                if (filter.Copyright.Value)
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') = 'true'";
+                }
+                else
+                {
+                    sql += " and JSON_VALUE(c.Properties,'$.CopyRight') != 'true'";
+                }
+            }
+
+            using (var cnn = ConnectionFactory.CreateReadOnlyDbConnection())
+            {
+                return await cnn.QueryFirstAsync<int>(sql);
+            }
+        }
+
+        public async Task<int> GetCountLogActivityRunningAsync(UserLogFilter filter, List<Guid> activityIds)
+        {
+            var sql = @"select count(*)
+from Workflow.ActivityRunning ca
+inner join MediaAssets.Content c on c.Id = ca.ContentId
+inner join MediaAssets.Programme p on p.Id = c.ProgrammeId
+inner join MediaAssets.ProgrammeChannel pc on pc.ProgrammeId = p.Id
+inner join MediaAssets.ContentActiveAsset caa on c.Id = caa.ContentId
+inner join MediaAssets.Asset a on a.Id = caa.ActiveAssetId
+inner join MediaAssets.MediaAsset m on m.AssetId = a.Id
+where ca.ActivityId in (" + Utils.ParseGuidsToString(activityIds) + ") and caa.AssetTypeId = '" + Options.AssetTypes.Final + "' and ca.State = 3";
+            if (filter.FromDate.HasValue)
+            {
+                sql += " and ca.CreatedDate >= '" + filter.FromDate.Value.ToString("O") + "'";
+            }
+            if (filter.ToDate.HasValue)
+            {
+                sql += " and ca.CreatedDate < '" + filter.ToDate.Value.AddDays(1).ToString("O") + "'";
+            }
+
+            if (filter.Users != null && filter.Users.Count > 0)
+            {
+                sql += " and ca.CreatedUser in (" + Utils.ParseToString(filter.Users) + ")";
             }
 
             if (filter.ProgrammeIds != null && filter.ProgrammeIds.Count > 0)

@@ -67,5 +67,14 @@ namespace HD.Station.Contents.Manager.Managers
                 ))
                 ;
         }
+
+        public async Task<IEnumerable<UserLogViewModel>> GetLogActivityRunningAsync(UserLogFilter filter, List<Guid> activityIds)
+        {
+            return await _contentRunLogsStore.GetLogActivityRunningAsync(filter, activityIds);
+        }
+        public async Task<int> GetCountLogActivityRunningAsync(UserLogFilter filter, List<Guid> activityIds)
+        {
+            return await _contentRunLogsStore.GetCountLogActivityRunningAsync(filter, activityIds);
+        }
     }
 }

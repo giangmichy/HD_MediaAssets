@@ -422,8 +422,9 @@ namespace HD.Station.Contents.Features.MAM.History
                         break;
                     case var action when action == HistoryAction.Upload.IntValue():
                         {
-                            var assetTypeId = _assetOptions.Value.AssetTypes.Final;
-                            result = (await ContentRunLogsManager.GetLogUploadAsync(filter)).OrderByDescending(a => a.Date)
+                            var activityIds = _contentOptions.Value.UserLogOptions.UploadActivityIds?.ToList() ?? new List<Guid>();
+
+                            result = (await ContentRunLogsManager.GetLogActivityRunningAsync(filter, activityIds)).OrderByDescending(a => a.Date)
                                         .ToList();
                         }
                             break;

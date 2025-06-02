@@ -126,8 +126,8 @@ namespace HD.Station.Contents.Reports
                     break;
                 case var action when action == HistoryAction.Upload.IntValue():
                     {
-                        var assetTypeId = _assetOptions.Value.AssetTypes.Final;
-                        result = (await _contentRunLogsManager.GetLogUploadAsync(userLogFilter)).OrderByDescending(a => a.Date)
+                        var activityIds = _contentOptions.Value.UserLogOptions.UploadActivityIds?.ToList() ?? new List<Guid>();
+                        result = (await _contentRunLogsManager.GetLogActivityRunningAsync(userLogFilter,activityIds)).OrderByDescending(a => a.Date)
                              .Select(a => new UserLogItemViewModel(a))
                                     .ToList();
                     }
@@ -196,8 +196,8 @@ namespace HD.Station.Contents.Reports
                     break;
                 case var action when action == HistoryAction.Upload.IntValue():
                     {
-                        var assetTypeId = _assetOptions.Value.AssetTypes.Final;
-                        result = (await _contentRunLogsManager.GetCountLogUploadAsync(userLogFilter));
+                        var activityIds = _contentOptions.Value.UserLogOptions.UploadActivityIds?.ToList() ?? new List<Guid>();
+                        result = (await _contentRunLogsManager.GetCountLogActivityRunningAsync(userLogFilter,activityIds));
                     }
                     break;
                 default:
