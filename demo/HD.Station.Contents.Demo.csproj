@@ -37,6 +37,7 @@
     <PackageReference Include="HD.Station.WebComponents.Mediainfojs" Version="$(STATION_REF_VERSION)" />
     <!--<PackageReference Include="HD.Station.WebComponents.Upload" Version="$(STATION_REF_VERSION)" />-->
     <PackageReference Include="HD.Station.Upload" Version="$(STATION_REF_VERSION)" />
+    <PackageReference Include="HD.Station.Storage" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.Data.SqlServer" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.WebComponents" Version="$(STATION_REF_VERSION)" />
     <PackageReference Include="HD.Workflow.KendoDiagramContextFactory" Version="$(STATION_REF_VERSION)" />

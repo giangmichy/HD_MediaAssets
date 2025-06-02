@@ -84,7 +84,7 @@
                 } *@
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
-				<a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
+                <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
                 @if (authorWorkflowChange)
                 {
                     <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change workflow"]</a>
@@ -106,19 +106,19 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                            <button id="export-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                        <button id="export-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
                             <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
-                                @Localizer["Export to excel"]
-                            </button>
+                            @Localizer["Export to excel"]
+                        </button>
                     }
                     if (authorImportExcel)
                     {
-                            <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
-                                <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
-                                @Localizer["Import excel"]
-                            </button>
+                        <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                            <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
+                            @Localizer["Import excel"]
+                        </button>
                     }
-                    
+
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
             </div>
@@ -157,10 +157,10 @@
 </style>
 
 <div id="previewWindow" class="modal fade col-sm-12 p-a-0" role="dialog">
-	@{
-		if (MobileDetector.IsMobileRequest(Context.Request)) { await Html.RenderPartialAsync("PreviewAndApproveMobile"); }
-		else { await Html.RenderPartialAsync("PreviewAndApprove"); }
-	}
+    @{
+        if (MobileDetector.IsMobileRequest(Context.Request)) { await Html.RenderPartialAsync("PreviewAndApproveMobile"); }
+        else { await Html.RenderPartialAsync("PreviewAndApprove"); }
+    }
 </div>
 <div id="deleteModal" class="modal fade col-sm-offset-2 col-sm-8 col-md-6 col-md-offset-3 p-a-0" role="dialog">
     <div class="modal-dialog w-full">
@@ -260,8 +260,8 @@
     <li data-action="restore" data-mode="multiple" class="list-group-item p-a-0 list-group-item-info">
         <span class="k-link icon icon-ccw p-l-0 p-r-0">@Localizer["Restore"]</span>
     </li>
-    @if(AdvToolEnabled)  
-    {  
+    @if (AdvToolEnabled)
+    {
         <li data-action="advtool" data-mode="single" class="list-group-item p-a-0 list-group-item-info">
             <span class="k-link icon icon-video p-l-0 p-r-0"> @Localizer["AdInsert"]</span>
         </li>
@@ -292,9 +292,9 @@
         {
             foreach (var template in templates)
             {
-                  <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
-                       <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
-                  </li>
+                <li data-action="queue" data-templateid="@template.Id" class="list-group-item p-a-0 list-group-item-warning">
+                    <span class="k-link text-primary icon icon-flow-cascade p-l-0 p-r-0">@template.Name</span>
+                </li>
             }
         }
     }
@@ -378,16 +378,16 @@
 </script>
 
 <script id="boolTemplate" type="text/x-kendo-template">
-    #if(data == 'True' || data == 'true' || data == '1'){#
-    <div style="line-height:24px;" class="alert-success">
-        <span class="icon icon-check"></span>
-    </div>
+     #if(data == 'True' || data == 'true' || data == '1'){#
+     <div style="line-height:24px;" class="alert-success">
+         <span class="icon icon-check"></span>
+     </div>
 
-    #}else{#
-   <div style="line-height:24px;" class="alert-danger">
-        <span class="icon icon-cancel"></span>
-    </div>
-    #}#
+     #}else{#
+    <div style="line-height:24px;" class="alert-danger">
+         <span class="icon icon-cancel"></span>
+     </div>
+     #}#
 
 </script>
 
@@ -445,7 +445,7 @@
     }
     function TranslateMaterialStatusDescription(status) {
         if (materialStatus != null && materialStatus.length > 0) {
-            var statusDict = @Html.Raw(Json.Serialize(materialStatus.ToDictionary(e=>e.Name, e=> Localizer[string.IsNullOrEmpty(e.Description)?e.Name:e.Description].Value)));
+            var statusDict = @Html.Raw(Json.Serialize(materialStatus.ToDictionary(e => e.Name, e => Localizer[string.IsNullOrEmpty(e.Description) ? e.Name : e.Description].Value)));
             return statusDict[status];
         }
         return "";
@@ -843,7 +843,7 @@
                 $.ajax(
                     {
                         type: 'GET',
-                        url: `@Url.Action("Delete_Kplus", new { id= Guid.Empty}).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
+                        url: `@Url.Action("Delete_Kplus", new { id = Guid.Empty }).Replace(Guid.Empty.ToString(), "${itemIds[0]}")`,
                         success: function (response) {
                             $("#deleteModal .modal-content").html(response);
                             $("#deleteModal").modal("show");
@@ -916,7 +916,7 @@
                         contentId: itemIds[0],
                         assetTypeId: defaultDownloadAssetTypeId
                     },
-                    url: "@Url.Action("GetActivatedAsset", new { area="MediaAssets", controller = "api"})",
+                    url: "@Url.Action("GetActivatedAsset", new { area = "MediaAssets", controller = "api" })",
                     success: function (asset) {
                         if (asset) {
                             downloadAsset(asset);
@@ -932,7 +932,7 @@
         }
 
         function downloadAsset(asset) {
-            var url = `@Html.Raw(Url.Action("GetLinkDownload", new { Controller = "Asset", Area = "MediaAssets", Id = Guid.Empty, preCheck = true, json = true}).Replace(Guid.Empty.ToString(), "${asset.Id}"))`;
+            var url = `@Html.Raw(Url.Action("GetLinkDownload", new { Controller = "Asset", Area = "MediaAssets", Id = Guid.Empty, preCheck = true, json = true }).Replace(Guid.Empty.ToString(), "${asset.Id}"))`;
             $.ajax({
                 type: "GET",
                 url: url,
@@ -996,7 +996,7 @@
         function requestMaterial(itemId, state) {
             $.ajax({
                 type: 'POST',
-                url: `@Url.Action("RequestForMaterial","ContentMaterial")`,
+                url: `@Url.Action("RequestForMaterial", "ContentMaterial")`,
                 data: {
                     id: itemId,
                     state: state
@@ -1009,7 +1009,7 @@
                         if (grid) {
                             grid.dataSource.read();
                         }
-                             @*if (data.length != itemIds.length) {
+    @*if (data.length != itemIds.length) {
                             notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
                             } else {
                             notification.success("@Localizer["Success"]");
@@ -1337,15 +1337,15 @@
                 },
                 attributes: { "class": "image-container" },
                 template: `
-                        <pop-out><img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
-                        </pop-out>                       
+                        <pop-out><img class="media-object" style="margin:auto" height="30" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+                        </pop-out>
                         `,
                 //height: '48px',
                 filterable: false,
                 sortable: false,
                 locked: true,
                 order: 1
-            },            
+            },
             {
                 field: "Code", title: "@Localizer["Code"]", width: 160, minResizableWidth: 100, headerAttributes: {
                     style: "padding-left: 20px"
@@ -1376,7 +1376,7 @@
                 locked: true,
                 order: 2
             },
-            
+
             {
                 field: "TitleVI", title: "@Localizer["Title VN"]",
                 minResizableWidth: 150,
@@ -1481,7 +1481,7 @@
                 field: "Name", title: "@Localizer["Name"]", width: window.mobileAndTabletCheck() ? 280 : 500, minResizableWidth: 150, headerAttributes: {
                     style: "padding-left: 10px"
                 },
-                template: `#= IsNew ? '<div class="text-info">'+Name+'</div>' : '<div class="">'+Name+'</div>' #`,
+                template: `#= IsNew ? '<div class="text-info">'+getFileNameWithoutExtension(Name)+'</div>' : '<div class="">'+getFileNameWithoutExtension(Name)+'</div>' #`,
                 attributes: {
                     style: "padding-left: 10px"
                 },
@@ -1948,7 +1948,7 @@
                     gridColumnsShow.push(fieldName);
                     localStorage.setItem('gridColumnsShow', JSON.stringify(gridColumnsShow));
                 }
-            });          
+            });
         }
 
         function GridColumnsOrder() {
@@ -2036,7 +2036,7 @@
                                                 break;
                                         }
                                         $(`#ac-${acti.ActivityId}-cid-${content}`).html(template(item));
-                                        
+
                                     }
                                 }
                             }
@@ -2046,33 +2046,33 @@
             }
         }
         function loadWfStatesMobile() {
-			var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow"})";
-			var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
-			var ids = [];
-			$(".wf-container").each(function () {
-				let that = this;
-				if (!that.innerHTML) {
-					let contentId = $(that).data("id");
-					ids.push(contentId);
-				}
-			})
-			if (ids.length > 0) {
-				$.ajax({
-					type: "POST",
-					global: false,
-					url: url,
-					data: { ids: ids, activityIds: activityIds },
-					success: function (data) {
-						if (Object.keys(data).length > 0) {
-							var template = kendo.template($("#wfStateTemplate").html());
-							for (let id in data) {
-								$(`.wf-container[data-id='${id}']`).html(template(data[id]));
-							}
-						}
-					}
-				});
-			}
-		}
+            var url = "@Url.Action("BriefActivities", "Api", new { area = "Workflow" })";
+            var activityIds = @Html.Raw(Json.Serialize(_contentOptionsSnapshot.Value.ContentUIOptions.MobileActivityStateIds));
+            var ids = [];
+            $(".wf-container").each(function () {
+                let that = this;
+                if (!that.innerHTML) {
+                    let contentId = $(that).data("id");
+                    ids.push(contentId);
+                }
+            })
+            if (ids.length > 0) {
+                $.ajax({
+                    type: "POST",
+                    global: false,
+                    url: url,
+                    data: { ids: ids, activityIds: activityIds },
+                    success: function (data) {
+                        if (Object.keys(data).length > 0) {
+                            var template = kendo.template($("#wfStateTemplate").html());
+                            for (let id in data) {
+                                $(`.wf-container[data-id='${id}']`).html(template(data[id]));
+                            }
+                        }
+                    }
+                });
+            }
+        }
 
         MAM.init({
             settings: {
@@ -2166,7 +2166,7 @@
                 GridColumnHidding();
                 GridColumnsOrder();
                 markjs();
-				console.log("dataBound mobileCheck", window.mobileCheck());
+                console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {
                     loadWfStatesMobile();
                     if (!"@contentId") {
@@ -2200,58 +2200,58 @@
                 }
         });
 
-		function getFormMode(){
-			if($("#contentCreateForm", "#detail-partial").length>0){
-				return "create";
-			}else if($("#contentEditForm", "#detail-partial").length>0){
-				return "edit";
-			}
-			return "detail";
-		}
+        function getFormMode(){
+            if($("#contentCreateForm", "#detail-partial").length>0){
+                return "create";
+            }else if($("#contentEditForm", "#detail-partial").length>0){
+                return "edit";
+            }
+            return "detail";
+        }
 
-		let showDetail =  @Html.Raw(Json.Serialize(ViewBag.ShowDetail));
+        let showDetail =  @Html.Raw(Json.Serialize(ViewBag.ShowDetail));
 
-		function doShowDetail(){
-			let formMode = getFormMode();
-			if(formMode != "detail"){return;}
-			if(showDetail){
-				$("#detailContainer").addClass("show-detail");
-				$("#showDetail").text("@Localizer["Hide"]");
-				if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
-					$("fieldset[name='Episode']").show();
-					$(".vod").show();
-				}
-			}else{
-				$("#detailContainer").removeClass("show-detail");
-				$("#showDetail").text("@Localizer["Detail"]");
-				if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
-					$("fieldset[name='Episode']").hide();
-					$(".vod").hide();
-				}
-			}
-		}
-		doShowDetail();
+        function doShowDetail(){
+            let formMode = getFormMode();
+            if(formMode != "detail"){return;}
+            if(showDetail){
+                $("#detailContainer").addClass("show-detail");
+                $("#showDetail").text("@Localizer["Hide"]");
+                if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
+                    $("fieldset[name='Episode']").show();
+                    $(".vod").show();
+                }
+            }else{
+                $("#detailContainer").removeClass("show-detail");
+                $("#showDetail").text("@Localizer["Detail"]");
+                if ($("input[name='VOD']").length > 0 && $("input[name='VOD']").attr("checked") === "checked") {
+                    $("fieldset[name='Episode']").hide();
+                    $(".vod").hide();
+                }
+            }
+        }
+        doShowDetail();
 
-		function toggleShowDetail() {
-			let formMode = getFormMode();
-			console.debug("formMode", formMode);
-			if(formMode != "detail"){return;}
-			showDetail = !showDetail;
-			doShowDetail();
-		}
-		$("#showDetail").click(function (e) {
-			e.preventDefault();
-			toggleShowDetail();
-		});
+        function toggleShowDetail() {
+            let formMode = getFormMode();
+            console.debug("formMode", formMode);
+            if(formMode != "detail"){return;}
+            showDetail = !showDetail;
+            doShowDetail();
+        }
+        $("#showDetail").click(function (e) {
+            e.preventDefault();
+            toggleShowDetail();
+        });
 
-		console.log("init showDetail event");
+        console.log("init showDetail event");
 
-		$("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
-			console.log("content grid request end");
-			if (e.type === "read" && e.response) {
-				console.log(e.response.TimeTracing);
-			}
-		});
+        $("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
+            console.log("content grid request end");
+            if (e.type === "read" && e.response) {
+                console.log(e.response.TimeTracing);
+            }
+        });
 
         if (@Json.Serialize(allowExportContentToExcel)) {
             require(['jquery', 'lib/content/jszip.min.js'], function ($, JSZip) {
@@ -2334,7 +2334,7 @@
         });
 
         $(window).keyup(function (event) {
-			if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length==0) {
+            if (!event.ctrlKey && !event.shiftKey && $(event.target).is("body") && $(".modal.in").length==0) {
                 let keycode = event.keyCode;
                 var valid =
                     (keycode > 47 && keycode < 58) || // number keys
@@ -2610,23 +2610,29 @@
     }
     if (typeof isEmbeded != "undefined" && isEmbeded) {
         enterEmbededMode();
-    }    
-	function activityStateToClass(state) {
-		switch (state) {
-			case 0:
-				return "badge-default";
-			case 1:
-				return "badge-primary";
-			case 2:
-				return "badge-warning";
-			case 3:
-				return "badge-success";
-			case 4:
-				return "badge-danger";
-			default:
-				return "badge-default";
-		}
-	}
+    }
+    function activityStateToClass(state) {
+        switch (state) {
+            case 0:
+                return "badge-default";
+            case 1:
+                return "badge-primary";
+            case 2:
+                return "badge-warning";
+            case 3:
+                return "badge-success";
+            case 4:
+                return "badge-danger";
+            default:
+                return "badge-default";
+        }
+    }
+     // Utility function to trim file extensions
+    function getFileNameWithoutExtension(fileName) {
+        if (!fileName) return "";
+        return fileName.replace(/\.[^/.]+$/, "");
+    }
+
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -2637,27 +2643,27 @@
 <script id="responsive-column-template" type="text/x-kendo-template">
     <div class="media">
         <div class="media-left">
-            <img class="media-object" width="60" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id=Guid.Empty}).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
+            <img class="media-object" width="60" src="@Url.Action("Thumbnail", "Asset", new { area = "MediaAssets", Id = Guid.Empty }).Replace(Guid.Empty.ToString(), "#=data.ThumbnailAssetId#")" alt="image">
         </div>
         <div class="media-body">
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
-			<p class="text-wrap" class="">#=data.ProgrammeName#</p>
+            <p class="">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
-			<span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
+            <span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
     </div>
 </script>
 
 <script id="wfStateTemplate" type="text/x-kendo-template">
-	# for (var key in data) { var a = data[key]; #
-			<span title="#=a.UserName#" style="font-size: 11px;
-			display: flex;
-			align-items: center;
-			margin-right: 3px;
-			" class="badge badge-pill #=activityStateToClass(a.State)#">
-					#=a.Description#
-				</span>
-	# } #
+    # for (var key in data) { var a = data[key]; #
+            <span title="#=a.UserName#" style="font-size: 11px;
+            display: flex;
+            align-items: center;
+            margin-right: 3px;
+            " class="badge badge-pill #=activityStateToClass(a.State)#">
+                    #=a.Description#
+                </span>
+    # } #
 </script>
 
 <style>
@@ -2688,13 +2694,14 @@
         white-space: pre-line;
     }
 
-    #import-excel-btn{
+    #import-excel-btn {
         color: #cfd2da;
     }
-    #import-excel-btn .k-icon{
-        color: #cfd2da;
-        margin-bottom: 2px;
-    }
+
+        #import-excel-btn .k-icon {
+            color: #cfd2da;
+            margin-bottom: 2px;
+        }
 
     #import-xml-btn {
         color: #cfd2da;
@@ -2719,9 +2726,9 @@
             padding: 3px 10px;
         }
 
-        button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
-            color: #fff !important;
-        }
+            button#export-excel-btn:hover > span.k-icon.k-i-file-excel {
+                color: #fff !important;
+            }
 
 
         div#main-navigator, ul.nav.navbar-nav.navbar-right {
@@ -2828,7 +2835,7 @@
         @@media (min-width: 768px) {
             #contentDetailForm .form-horizontal .control-label,
             #contentCreateForm .form-horizontal .control-label,
-            #contentEditForm .form-horizontal .control-label{
+            #contentEditForm .form-horizontal .control-label {
                 text-align: left !important;
             }
         }

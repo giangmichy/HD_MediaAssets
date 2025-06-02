@@ -8,7 +8,7 @@
     var pathBase = ViewData["Message"];
     var exception = ViewData["Exception"] ?? "";
     var uiOptions = _options.Value.ContentUIOptions;
-	var isMobile = MobileDetector.IsMobileRequest(Context.Request);
+    var isMobile = MobileDetector.IsMobileRequest(Context.Request);
 
     var docTypeId = _options.Value.AssetTypes.Docs;
     var docExists = false;
@@ -46,7 +46,7 @@
 
         if (_contentOptionsSnapshot.Value.MetadataProfileSupport)
         {
-                <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault()})'><i class="icon icon-layout"></i></a>
+            <a style="position: absolute;right: 0px;z-index:10;" href='@Url.Action("DesignByProfile","Metadata", new {Area="Metadata",id=fieldsets.Fieldsets.Select(m=>m.MetadataId).FirstOrDefault()})'><i class="icon icon-layout"></i></a>
 
         }
 
@@ -58,85 +58,87 @@
     @*@await Component.InvokeAsync("HD.Station.WebComponents.Fieldset", new { id = Model.Id, profileId = profileId, mode = mode })*@
 
 
-	<div class="text-center" style="margin-top: 10px">
-		<div class="btn-group p-l p-r" style="display: flex;
+    <div class="text-center" style="margin-top: 10px">
+        <div class="btn-group p-l p-r" style="display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;">
-			<button id="create-btn" type="button" class="btn btn-primary-outline @uiOptions.GetBtnClass("create-btn", isMobile)"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
-			<button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline @uiOptions.GetBtnClass("edit-btn", isMobile)"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
+            <button id="create-btn" type="button" class="btn btn-primary-outline @uiOptions.GetBtnClass("create-btn", isMobile)"><span class="icon icon-plus"></span> @Localizer["Create"] </button>
+            <button id="edit-btn" @disableRead type="button" @disableEdit title="@disableEditMessage" class="btn btn-warning-outline @uiOptions.GetBtnClass("edit-btn", isMobile)"><span class="icon icon-action-edit"></span> @Localizer["Edit"] </button>
 
-			@if (_contentOptionsSnapshot.Value.ContentClone.Enabled && metadataName == "MAM.Content")
-			{
-				<button id="clone-btn" @disableRead type="button" @disableEdit title="" class="btn btn-primary-outline @uiOptions.GetBtnClass("clone-btn", isMobile)"><span class="icon icon-docs"></span> @Localizer["Clone"] </button>
-			}
+            @if (_contentOptionsSnapshot.Value.ContentClone.Enabled && metadataName == "MAM.Content")
+            {
+                <button id="clone-btn" @disableRead type="button" @disableEdit title="" class="btn btn-primary-outline @uiOptions.GetBtnClass("clone-btn", isMobile)"><span class="icon icon-docs"></span> @Localizer["Clone"] </button>
+            }
 
 
-			<button id="delete-btn" @disableRead type="button" @disableEdit data-id="@Model.Id" class="btn btn-danger-outline @uiOptions.GetBtnClass("delete-btn", isMobile)"><span class="icon icon-action-delete"></span> @Localizer["Delete"] </button>
-			@if (useUploadDropdownButton)
-			{
-				<div class="btn-group" id="upload-btn-group">
-					@{
-						var defaultUpload = Model?.UploadTypes?.FirstOrDefault();
-						if (string.IsNullOrEmpty(defaultUpload?.DisplayName))
-						{
+            <button id="delete-btn" @disableRead type="button" @disableEdit data-id="@Model.Id" class="btn btn-danger-outline @uiOptions.GetBtnClass("delete-btn", isMobile)"><span class="icon icon-action-delete"></span> @Localizer["Delete"] </button>
+            @if (useUploadDropdownButton)
+            {
+                <div class="btn-group" id="upload-btn-group">
+                    @{
+                        var defaultUpload = Model?.UploadTypes?.FirstOrDefault();
+                        if (string.IsNullOrEmpty(defaultUpload?.DisplayName))
+                        {
 
-                                <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-upload @uiOptions.GetBtnClass("upload-btn", isMobile)"></span>@(Localizer["Upload"])</button>
-						}
-						else
-						{
-                                <a id="upload-default" @disableRead href="#" class="btn btn-primary-outline @uiOptions.GetBtnClass("upload-default", isMobile)"
-                                   data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
-                                    <span class="icon icon-action-upload"></span>
-                                    @(defaultUpload.DisplayName)
-                                </a>
-                                <button id="upload-select" @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
-                                        class="btn btn-primary-outline @uiOptions.GetBtnClass("upload-select", isMobile)" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
-                                    <span class="caret"></span>
-                                    <span class="sr-only">@Localizer["Upload options"]</span>
-                                </button>
-                                <ul @disableRead id="upload-menu" class="dropdown-menu @uiOptions.GetBtnClass("upload-menu", isMobile)">
-                                    @{
-									if (Model.UploadTypes != null)
-									{
-										foreach (var upload in Model.UploadTypes)
-										{
-                                                    <li><a href="#" data-id="@Model.Id" data-name="@upload.Name" data-uploadtype="@upload.Id" data-assettype="@upload.AssetTypeId" data-isoverwrite="@upload.IsOverwite.ToString().ToLower()">@upload.DisplayName</a></li>
-										}
-									}
+                            <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline"><span class="icon icon-action-upload @uiOptions.GetBtnClass("upload-btn", isMobile)"></span>@(Localizer["Upload"])</button>
+                        }
+                        else
+                        {
+                            <a id="upload-default" @disableRead href="#" class="btn btn-primary-outline @uiOptions.GetBtnClass("upload-default", isMobile)"
+                               data-id="@Model.Id" data-name="@defaultUpload.Name" data-uploadtype="@defaultUpload.Id" data-assettype="@defaultUpload.AssetTypeId" data-isoverwrite="@defaultUpload.IsOverwite.ToString().ToLower()">
+                                <span class="icon icon-action-upload"></span>
+                                @(defaultUpload.DisplayName)
+                            </a>
+                            <button id="upload-select" @disableRead type="button" data-id="@Model.Id" @(Model.UploadTypes?.Any() ?? false ? "" : "disabled")
+                                    class="btn btn-primary-outline @uiOptions.GetBtnClass("upload-select", isMobile)" data-toggle="dropdown" data-target="upload-menu" aria-haspopup="true" aria-expanded="false">
+                                <span class="caret"></span>
+                                <span class="sr-only">@Localizer["Upload options"]</span>
+                            </button>
+                            <ul @disableRead id="upload-menu" class="dropdown-menu @uiOptions.GetBtnClass("upload-menu", isMobile)">
+                                @{
+                                    if (Model.UploadTypes != null)
+                                    {
+                                        foreach (var upload in Model.UploadTypes)
+                                        {
+                                            <li><a href="#" data-id="@Model.Id" data-name="@upload.Name" data-uploadtype="@upload.Id" data-assettype="@upload.AssetTypeId" data-isoverwrite="@upload.IsOverwite.ToString().ToLower()">@upload.DisplayName</a></li>
+                                        }
                                     }
-                                </ul>
-						}
-					}
-				</div>
-			}
-			else
-			{
-				<button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline @(Model.Uploadable ? "" : "disabled") @uiOptions.GetBtnClass("upload-btn", isMobile)" @(Model.Uploadable ? "" : "disabled") data-id="@Model.Id"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
-				@if (metadataName == "MAM.Content")
-				{
-					<button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-btn", isMobile)"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
-				}
-			}
+                                }
+                            </ul>
+                        }
+                    }
+                </div>
+            }
+            else
+            {
+                <button @disableRead id="upload-btn" type="button" class="btn btn-primary-outline @(Model.Uploadable ? "" : "disabled") @uiOptions.GetBtnClass("upload-btn", isMobile)" @(Model.Uploadable ? "" : "disabled") data-id="@Model.Id"><span class="icon icon-action-upload"></span>@(Localizer["Upload"])</button>
+                @if (metadataName == "MAM.Content")
+                {
+                    <button @disableRead id="ingest-btn" type="button" data-id="@Model.Id" @(Model.Ingestable ? "" : "disabled") @(Model.Ingestable ? "" : "disabled") class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-btn", isMobile)"><span class="icon icon-action-upload"></span> @Localizer["Ingest"]</button>
+                }
+            }
             @if (_contentOptionsSnapshot.Value.IngestContentFunction)
             {
-                <button id="ingest-content-btn" type="button" title="" class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-content-btn", isMobile)"><span class="icon icon-action-upload"></span> @Localizer["Ingest Content"] </button>
+                <button id="ingest-content-btn" @disableEdit type="button" title="@disableEditMessage" class="btn btn-primary-outline @uiOptions.GetBtnClass("ingest-content-btn", isMobile)">
+                    <span class="icon icon-action-upload"></span> @Localizer["Ingest Content"]
+                </button>
             }
-			@if (metadataName == "MAM.Content")
-			{
-				<button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("viewWorkflow-btn", isMobile)" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
-			}
-			<button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("preview-btn", isMobile)" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
-			<button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("binasset-btn", isMobile)"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
-			@if (metadataName == "MAM.Content")
-			{
-				<button @disableRead id="btnOpenMetadata" data-mobile-btn="metadata-btn" type="button" data-id="@Model.Id" class="btn btn-success-outline @uiOptions.GetBtnClass("metadata-btn", isMobile)">
-					<span class="icon icon-menu"></span>@Localizer["Metadata"]
-				</button>
-			}
-		</div>
+            @if (metadataName == "MAM.Content")
+            {
+                <button @disableRead id="viewWorkflow-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("viewWorkflow-btn", isMobile)" data-toggle="modal" data-target="#viewWorkflowWindow"><span class="icon icon-eye"></span> @Localizer["View Workflow"] </button>
+            }
+            <button @disableRead id="preview-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("preview-btn", isMobile)" data-toggle="modal" data-target="#previewWindow"><span class="icon icon-play"></span> @Localizer["Preview and Approve"]</button>
+            <button @disableRead id="binasset-btn" type="button" data-id="@Model.Id" class="btn btn-info-outline @uiOptions.GetBtnClass("binasset-btn", isMobile)"><span class="icon icon-list"></span> @Localizer["Manage Files"]</button>
+            @if (metadataName == "MAM.Content")
+            {
+                <button @disableRead id="btnOpenMetadata" data-mobile-btn="metadata-btn" type="button" data-id="@Model.Id" class="btn btn-success-outline @uiOptions.GetBtnClass("metadata-btn", isMobile)">
+                    <span class="icon icon-menu"></span>@Localizer["Metadata"]
+                </button>
+            }
+        </div>
 
-	</div>
+    </div>
 </form>
 
 
@@ -209,6 +211,8 @@
                 $("#upload-btn").attr("title", "@Localizer["This content doesn't allow to Upload, check its workflow again!"]");
                 $("#ingest-btn").attr("disabled", true);
                 $("#ingest-btn").attr("title", "@Localizer["This content doesn't allow to Ingest, check its workflow again!"]");
+                $("#ingest-content-btn").attr("disabled", true);
+                $("#ingest-content-btn").attr("title", "@Localizer["This content doesn't allow to Ingest Content, check its workflow again!"]");
                 //$("#btnOpenOTT").attr("disabled", true);
                 //$("#btnOpenEpisode").attr("disabled", true);
             }

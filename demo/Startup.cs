@@ -24,7 +24,7 @@ namespace HD.Station.Startup
     {
         public override void ConfigureServices(IServiceCollection services, IMvcBuilder mvc, IConfigurationRoot configuration)
         {
-           
+
             services.AddOptions<ForwardedHeadersOptions>()
                 .Configure(options =>
                 {
@@ -49,7 +49,8 @@ namespace HD.Station.Startup
 
             JwtSecurityTokenHandler.DefaultMapInboundClaims = false;
 
-            var appName = configuration["AppName"] ?? configuration["App:Name"] ?? Assembly.GetAssembly(typeof(Startup))?.FullName?.Replace(".", "-") ?? "HDStation";
+            //var appName = configuration["AppName"] ?? configuration["App:Name"] ?? Assembly.GetAssembly(typeof(Startup))?.FullName?.Replace(".", "-") ?? "HDStation";
+            var appName = configuration["AppName"] ?? configuration["App:Name"] ?? Assembly.GetAssembly(typeof(Startup))?.FullName ?? "HD.Station.Oidc";
 
 
             services.AddAuthentication(options =>

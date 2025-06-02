@@ -93,6 +93,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public const string CONTENT_METADATA = "MAM.Content";
         public const string EXTENDED_METADATA = "MAM.Metadata";
 
+
         public ContentController(
             IWorkflowService workflowService,
             ISecurityGroupStore<Groups, Users, Roles> groupStore,
@@ -1824,7 +1825,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             try
             {
                 var channels = (await channelManager.GetAllAsync()).Where(a => !a.Disabled).OrderBy(a => a.Name);
-               
+
                 return Json(channels);
             }
             catch (Exception)
@@ -3630,8 +3631,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                             programmeId = resultProgramme.Id;
                         }
                     }
-                        //crete content
-                        var contentNew = new Content()
+                    //crete content
+                    var contentNew = new Content()
                     {
                         Name = model.Name,
                         Code = model.Code,
@@ -4041,7 +4042,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         rs.Data = newContent;
                     }
                     content = await _contentManager.ReadByIdAsync(newContent.Id);
-                   
+
                 }
                 var (templateState, template) = await _templateManager.ReadByIdAsync(templateId.Value);
                 if (template != null)
@@ -4067,7 +4068,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         var (sa, result) = await _jobManager.AddAsync(job);
                     }
                 }
-                return Ok(new ContentClone() { Name = model.Name ?? "",  Validate = StatusClone.Successed, Message = "Cut file preview inprogress" });
+                return Ok(new ContentClone() { Name = model.Name ?? "", Validate = StatusClone.Successed, Message = "Cut file preview inprogress" });
             }
             catch (Exception ex)
             {
@@ -4996,7 +4997,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         #region ingest content
         [HttpGet]
-        [Permission(nameof(Create))]
+        [Permission("IngestContent")]
         public async Task<IActionResult> IngestContentAsync([FromServices] IChannelManager channelManager)
         {
             ViewData["PathBase"] = $"{Request.PathBase}";
@@ -5006,8 +5007,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         .OrderBy(c => c.Text).ToList();
             return View(channels);
         }
+
         [HttpPost]
-        [Permission(nameof(Create))]
+        [Permission("IngestContent")]
         public async Task<IActionResult> CreateContentByIngestAsync(ContentCreateViewModel model, [FromQuery] Guid diagramId)
         {
             try
@@ -5078,6 +5080,166 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return BadRequest(e.Message.ToString());
             }
         }
+
+        [HttpGet]
+        [Permission("IngestContent")]
+        public async Task<JsonResult> GetAllChannelIngestAsync([FromServices] IChannelManager channelManager)
+        {
+            try
+            {
+                var channels = (await channelManager.GetAllAsync()).Where(a => !a.Disabled).OrderBy(a => a.Name);
+
+                return Json(channels);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpPost]
+        [Permission("IngestContent")]
+        public async Task<IEnumerable<SelectListItem>> GetAuthorizedProgrammeByGroupIngestAsync(Guid programmeGroupId, Guid? channelId)
+        {
+            try
+            {
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false && a.ProgrammeGroupId == programmeGroupId);
+                if (channelId.HasValue)
+                {
+                    query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+                }
+
+                var prSelectItems = new List<SelectListItem>();
+                if (query.Count() > 0)
+                {
+                    foreach (var temp in query)
+                    {
+                        prSelectItems.Add(new SelectListItem
+                        {
+                            Value = temp.Id.ToString(),
+                            Text = temp.Name
+                        });
+                    }
+                }
+                return prSelectItems;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        [HttpGet]
+        [Permission("IngestContent")]
+        public async Task<JsonResult> GetAllProgrammeIngestAsync(Guid? channelId, Guid? programmeGroupId)
+        {
+            var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+            if (channelId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeChannels.Any(pc => pc.ChannelId == channelId.Value));
+            }
+            if (programmeGroupId.HasValue)
+            {
+                query = query.Where(p => p.ProgrammeGroupId == programmeGroupId.Value);
+            }
+            var result = query.OrderBy(a => a.Name);
+
+            return Json(result);
+        }
+
+        [HttpPost]
+        [Permission("IngestContent")]
+        public async Task<IActionResult> GenerateCodeIngestAsync(Guid programmeId)
+        {
+            var code = await _contentManager.GenerateCodeAsync(programmeId);
+            return Content(code);
+        }
+
+        [HttpPost]
+        [Permission("IngestContent")]
+        public async Task<IActionResult> GetProgrammeIngestAsync(Guid programmeId)
+        {
+            var prog = (await _programmeManager.GetByIdAsync(programmeId)).EditItem;
+            return Json(prog ?? new Programme());
+        }
+
+        [HttpGet]
+        [Permission("IngestContent")]
+        public async Task<bool> CheckContentNameExistIngestAsync(string name, Guid programmeId, Guid? contentId)
+        {
+            var _checkOption = Options?.SecurityOptions?.CheckDuplicateContentName;
+            if (string.IsNullOrEmpty(_checkOption))
+            {
+                return true;
+            }
+            var exist = (await _contentManager.QueryAsync())
+                    .FirstOrDefault(
+                        a => (_checkOption.Equals("Programme"))
+                            ? (a.ProgrammeId == programmeId && a.Name.Equals(name) && a.Status != MediaStatus.Removed)
+                            : (a.Name.Equals(name) && a.Status != MediaStatus.Removed)
+                    );
+            if ((exist != null && !contentId.HasValue) || (exist != null && contentId.HasValue && exist.Id != contentId))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        [HttpPost]
+        [Permission("IngestContent")]
+        public async Task<IActionResult> CreateMetadataIngestAsync(Guid? id,
+            Content model,
+            [FromServices] IMetadataProvider metadataProvider)
+        {
+            try
+            {
+                var start = DateTime.Now;
+                var formData = HttpContext.Request.Form;
+                var contentCode = formData["Code"].FirstOrDefault();
+
+                if (contentCode == null)
+                {
+                    throw new Exception("Code is empty!");
+                }
+                Guid.TryParse(formData["ProgrammeId"], out var ProgrammeId);
+                var authorize = await _contentManager.CheckCreatePermission(new Content { ProgrammeId = ProgrammeId });
+                authorize.ThrowIfNotSuccess();
+
+                try
+                {
+                    var metadataName = Options.ContentTypes.DicValue?.FirstOrDefault(x => x.Value.Id == model.ContentTypeId).Key ?? "MAM.Content";
+
+                    _logger.LogWarning("model" + JsonConvert.SerializeObject(model));
+                    _logger.LogWarning("formData" + JsonConvert.SerializeObject(formData));
+                    var item = await metadataProvider.SaveAsync<Content, Guid>(metadataName, model, formData, ComponentModel.FormMode.Create);
+
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        Id = item.Id,
+                        Succeeded = true,
+                        Message = "Created",
+                        DebugMessage = "Success"
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return Json(new UpdateContentJsonResult()
+                    {
+                        Succeeded = false,
+                        Message = ex.Message,
+                        DebugMessage = ex.Message,
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new UpdateContentJsonResult()
+                {
+                    Succeeded = false,
+                    Message = ex.Message,
+                });
+            }
+        }
         #endregion ingest content
 
         #region export sensitive
@@ -5090,16 +5252,16 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpGet]
         [Permission("PreviewAndApprove")]
-        public async Task<IActionResult> ExportSensitiveDataAsync([DataSourceRequest] DataSourceRequest request, [FromServices] ISceneStore sceneStore, DateTime startDate ,DateTime endDate)
+        public async Task<IActionResult> ExportSensitiveDataAsync([DataSourceRequest] DataSourceRequest request, [FromServices] ISceneStore sceneStore, DateTime startDate, DateTime endDate)
         {
             var scenes = sceneStore.GetSensitiveScenes()
                 .Where(m => m.SensitiveObjectPosition != null
                 && m.SensitiveObjectPosition.CreatedAt.Date >= startDate.Date
                 && m.SensitiveObjectPosition.CreatedAt.Date <= endDate.Date);
-               
+
             if (scenes.Any())
             {
-                var sceneModels=scenes.Select(m => new { m.AssetId, m.SceneType, m.StartOffset, m.Duration, m.SensitiveObjectPosition.XCenterCoordinates, m.SensitiveObjectPosition.YCenterCoordinates });
+                var sceneModels = scenes.Select(m => new { m.AssetId, m.SceneType, m.StartOffset, m.Duration, m.SensitiveObjectPosition.XCenterCoordinates, m.SensitiveObjectPosition.YCenterCoordinates });
                 var assetIds = scenes.Select(m => m.AssetId).Distinct().ToList();
                 var assets = _assetStore.Query()
                     .Where(m => assetIds.Contains(m.Id))
@@ -5122,11 +5284,11 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     {
                         ContentId = c.Id,
                         ContentName = c.Name,
-                        ContentCode=c.Code,
+                        ContentCode = c.Code,
                         AssetId = e?.Id,
                         SceneType = p?.SceneType,
                         StartOffset = p?.StartOffset,
-                        Duration =p?.Duration,
+                        Duration = p?.Duration,
                         XCenterCoordinates = p?.XCenterCoordinates,
                         YCenterCoordinates = p?.YCenterCoordinates
                     } by c.Id into grouped
@@ -5154,5 +5316,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         }
         #endregion
+
+
     }
 }
