@@ -373,10 +373,12 @@ namespace HD.Station.Contents.Features.MAM.History
 
         public async Task<IActionResult> ReportAsync()
         {
+            var startDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, 1).AddMonths(-1);
+           
             var model = new UserLogReportIndexViewModel
             {
-                FromDate = DateTime.Now.AddMonths(-1),
-                ToDate = DateTime.Now,
+                FromDate = startDate,
+                ToDate = startDate.AddMonths(1).AddDays(-1),
                 Action = HistoryAction.Download.IntValue(),
             };
             return View(model);
@@ -392,12 +394,13 @@ namespace HD.Station.Contents.Features.MAM.History
 
                 if (!filter.FromDate.HasValue)
                 {
-                    filter.FromDate = DateTime.Now.AddMonths(-1);
+                    filter.FromDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, 1).AddMonths(-1);
+                    ;
 
                 }
                 if (!filter.ToDate.HasValue)
                 {
-                    filter.ToDate = DateTime.Now;
+                    filter.ToDate = filter.FromDate.Value.AddMonths(1).AddDays(-1);
 
                 }
 
@@ -457,7 +460,7 @@ namespace HD.Station.Contents.Features.MAM.History
 
         public async Task<IActionResult> ContentRunLogAsync()
         {
-            var startDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month - 1, 1);
+            var startDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, 1).AddMonths(-1);
             var model = new ContentRunLogIndexViewModel
             {
                 FromDate = startDate,
@@ -475,7 +478,7 @@ namespace HD.Station.Contents.Features.MAM.History
 
                 if (!filter.FromDate.HasValue)
                 {
-                    filter.FromDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month - 1, 1);
+                    filter.FromDate = new DateTime(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, 1).AddMonths(-1);
 
                 }
                 if (!filter.ToDate.HasValue)
@@ -485,19 +488,26 @@ namespace HD.Station.Contents.Features.MAM.History
                 }
                 var contentRunLogs = (await contentRunLogsManager.QueryAsync()).Where(a => a.DateTime >= filter.FromDate).Where(a => a.DateTime < filter.ToDate.Value.AddDays(1)).Select(a => a.ContentId);
 
-                var query = (await ContentManager.QueryAsync())
-                     .Where(a => contentRunLogs.Contains(a.Id))
-                     .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.ProgrammeId))
-                     .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.OUId.HasValue && filter.DepartmentIds.Contains(a.OUId.Value)))
-                      .Where(a => a.BroadcastDate >= filter.FromDate).Where(a => a.BroadcastDate < filter.ToDate.Value.AddDays(1))
-                     .Select(a => new ContentRunLogViewModel
-                     {
-                         ContentName = a.Name,
-                         ProgrammeName = a.Programme != null ? a.Programme.Name : "",
-                         BroadcastDate = a.BroadcastDate.Value,
-                         Code = a.Code,
-                         DepartmentName = a.Group != null ? a.Group.Name : "",
-                     }).OrderBy(a => a.BroadcastDate);
+                var query = (await contentRunLogsManager.QueryAsync())
+      .Include(a => a.Content)
+          .ThenInclude(a => a.Programme)
+      .Include(a => a.Content)
+          .ThenInclude(a => a.Group)
+      .Where(a => a.DateTime >= filter.FromDate)
+      .Where(a => a.DateTime < filter.ToDate.Value.AddDays(1))
+      .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.Content.ProgrammeId))
+      .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && filter.DepartmentIds.Contains(a.Content.OUId.Value)))
+      .AsEnumerable() // Switch to client-side evaluation
+      .GroupBy(a => a.ContentId)
+      .Select(g => g.OrderBy(a => a.DateTime).First())
+      .Select(a => new ContentRunLogViewModel
+      {
+          ContentName = a.Content.Name,
+          ProgrammeName = a.Content.Programme != null ? a.Content.Programme.Name : "",
+          BroadcastDate = a.DateTime,
+          Code = a.Code,
+          DepartmentName = a.Content.Group != null ? a.Content.Group.Name : ""
+      }).OrderBy(a => a.BroadcastDate);
 
                 return Json(query.ToDataSourceResult(request));
 
@@ -523,19 +533,26 @@ namespace HD.Station.Contents.Features.MAM.History
             }
             var contentRunLogs = (await contentRunLogsManager.QueryAsync()).Where(a => a.DateTime >= filter.FromDate).Where(a => a.DateTime < filter.ToDate.Value.AddDays(1)).Select(a => a.ContentId);
 
-            var query = (await ContentManager.QueryAsync())
-                 .Where(a => contentRunLogs.Contains(a.Id))
-                 .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.ProgrammeId))
-                 .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.OUId.HasValue && filter.DepartmentIds.Contains(a.OUId.Value)))
-                 .Where(a => a.BroadcastDate >= filter.FromDate).Where(a => a.BroadcastDate < filter.ToDate.Value.AddDays(1))
-                 .Select(a => new ContentRunLogViewModel
-                 {
-                     ContentName = a.Name,
-                     ProgrammeName = a.Programme != null ? a.Programme.Name : "",
-                     BroadcastDate = a.BroadcastDate.Value,
-                     Code = a.Code,
-                     DepartmentName = a.Group != null ? a.Group.Name : "",
-                 }).GroupBy(item => string.IsNullOrEmpty(item.DepartmentName) ? " " : item.DepartmentName)
+            var query = (await contentRunLogsManager.QueryAsync())
+       .Include(a => a.Content)
+           .ThenInclude(a => a.Programme)
+       .Include(a => a.Content)
+           .ThenInclude(a => a.Group)
+       .Where(a => a.DateTime >= filter.FromDate)
+       .Where(a => a.DateTime < filter.ToDate.Value.AddDays(1))
+       .Where(a => filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.Content.ProgrammeId))
+       .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && filter.DepartmentIds.Contains(a.Content.OUId.Value)))
+       .AsEnumerable() // Switch to client-side evaluation
+       .GroupBy(a => a.ContentId)
+       .Select(g => g.OrderBy(a => a.DateTime).First())
+       .Select(a => new ContentRunLogViewModel
+       {
+           ContentName = a.Content.Name,
+           ProgrammeName = a.Content.Programme != null ? a.Content.Programme.Name : "",
+           BroadcastDate = a.DateTime,
+           Code = a.Code,
+           DepartmentName = a.Content.Group != null ? a.Content.Group.Name : ""
+       }).GroupBy(item => string.IsNullOrEmpty(item.DepartmentName) ? " " : item.DepartmentName)
                 .ToDictionary(
                     group => group.Key,
                     group => group

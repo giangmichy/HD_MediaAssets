@@ -84,6 +84,7 @@
                         var items = categoryGroup.Value;
 
                         // Render rows for each item
+                        var firstItems = true;
                         foreach (var item in items.OrderBy(a => a.BroadcastDate))
                         {
                             <tr>
@@ -93,9 +94,10 @@
                                     <td style="border: 1px solid #000;" rowspan="@departmentRowSpan">@departmentName</td>
                                     isFirstCategory = false; // Set to false after the first category
                                 }
-                                @if (item == items.First())
+                                @if (firstItems)
                                 {
                                     <td style="border: 1px solid #000;" rowspan="@items.Count">@categoryName</td>
+                                    firstItems = false; // Set to false after the first item in the category
                                 }
                                 <td style="border: 1px solid #000;">@item.ContentName</td>
                                 <td style="border: 1px solid #000; text-align: center;">@item.Code</td>
