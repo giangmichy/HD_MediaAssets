@@ -233,19 +233,11 @@
         }
 
         .ingest-content-wrapper .k-widget.k-tooltip {
-            z-index: 10000 !important;
-            background-color: black !important;
-            color: white !important;
-            border: 2px solid red !important;
-            border-radius: 4px !important;
-            padding: 10px !important;
-            font-size: 14px !important;
-            max-width: 300px !important;
-            word-wrap: break-word !important;
-            box-shadow: 2px 3px 5px #999 !important;
-            opacity: 1 !important;
-            display: block !important;
-            visibility: visible !important;
+            box-shadow: 2px 3px 5px #999;
+            background-color: #fff !important;
+            color: #dc3545 !important;
+            border: 1px solid #dc3545 !important;
+            font-weight: 500 !important;
         }
 
         .ingest-content-wrapper .k-tooltip-content {
@@ -321,12 +313,12 @@
                     }
 
     /*   .ingest-content-wrapper .grid-sm .k-grid-content td span.status-invalid,
-                            .ingest-content-wrapper .grid-sm .k-grid-content td .status-invalid,
-                            .ingest-content-wrapper .grid-sm .k-grid-content td:contains('Invalid:') {
-                                color: red !important;
-                                font-weight: bold !important;
-                            }
-         */
+                        .ingest-content-wrapper .grid-sm .k-grid-content td .status-invalid,
+                        .ingest-content-wrapper .grid-sm .k-grid-content td:contains('Invalid:') {
+                            color: red !important;
+                            font-weight: bold !important;
+                        }
+     */
     .k-tooltip-content .status-invalid {
         color: red !important;
         font-weight: bold !important;
@@ -346,9 +338,9 @@
         color: #252830;
     }
     /* .ingest-content-wrapper .status-invalid {
-                color: red !important;
-                font-weight: bold !important;
-            } */
+            color: red !important;
+            font-weight: bold !important;
+        } */
 
     .ingest-content-wrapper .alert-danger {
         color: #721c24 !important;
@@ -692,9 +684,9 @@
                 existingTooltip.destroy();
             }
 
-            $("#file-grid").kendoTooltip({
+        $("#file-grid").kendoTooltip({
                 filter: ".status-cell",
-                content: function(e) {
+            content: function(e) {
                     console.log('Tooltip content function called');
                     console.log('Target element:', e.target);
 
@@ -1324,9 +1316,8 @@
                             } else {
                                 reject(xhr.responseText || '@Localizer["Failed to create content after multiple attempts"]');
                             }
-                        }
-                    });
                 }
+                    
 
                 tryCreate();
             });
@@ -1363,20 +1354,16 @@
                             try {
                                 // Store detailed validation errors for tooltip
                                 job.ValidationErrors = reason;
-
-                                // Format MediaInfo validation errors
-                                var errors = [];
+                                
+                                // Format short error message for grid display
+                                var shortErrors = [];
                                 reason.forEach(function(error) {
-                                    var msg = '@Localizer["Invalid"]: ';
                                     if (error.name) {
-                                        msg += error.name.split('.').pop() + ' ';
+                                        var shortName = error.name.split('.').pop();
+                                        shortErrors.push('@Localizer["Invalid"]: ' + shortName);
                                     }
-                                    if (error.standard) {
-                                        msg += '(Expected: ' + error.standard + ', Got: ' + (error.info || 'empty') + ')';
-                                    }
-                                    errors.push(msg);
                                 });
-                                errorMsg = '<span class="status-invalid">' + errors.join('<br/>') + '</span>';
+                                errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
                             } catch (e) {
                                 console.error('Error formatting MediaInfo validation errors:', e);
                                 errorMsg = '<span class="status-invalid">@Localizer["Invalid: Media validation failed"]</span>';
@@ -1423,54 +1410,49 @@
                 _mediainfo = "";
                 if (typeof file != "undefined" && file && typeof filter != "undefined" && filter) {
                     if (_processingFile != file.name) {
-                        _processingFile = file.name;
-                        disableUploadBtn();
-                        console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
-                        showValidationMessage('@Localizer["Validating file"]... ' + file.name, 'info');
+                            _processingFile = file.name;
+                            disableUploadBtn();
+                            console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
+                            showValidationMessage('@Localizer["Validating file"]... ' + file.name, 'info');
                         changeJobMss(job.Id, '@Localizer["Validating"]...');
 
                         mi.validate(file, filter, 15000)
-                            .done(function (format, mediainfo) {
-                                _processingFile = null;
-                                job.IsValid = true;
-                                jobs.push(job);
+                                .done(function (format, mediainfo) {
+                                    _processingFile = null;
+                                    job.IsValid = true;
                                 job.MediaInfo = JSON.stringify(mediainfo);
                                 changeJobMss(job.Id, '@Localizer["Valid"]');
-                                console.log("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
-                                showValidationMessage(file.name + ' @Localizer["is valid file"]', 'success');
-                                if (format != null && format != "") {
-                                    mediainfo["General.applyRuleFormat"] = format;
-                                    console.log("@Localizer["[Info][Validate] Matched format"]: " + format);
-                                }
-                                _mediainfo = JSON.stringify(mediainfo);
-                                enableUploadBtn();
-                            })
-                            .fail(function (reason, mediainfo, timedout, format) {
-                                _processingFile = null;
-                                job.IsValid = false;
+                                    console.log("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
+                                    showValidationMessage(file.name + ' @Localizer["is valid file"]', 'success');
+                                    if (format != null && format != "") {
+                                        mediainfo["General.applyRuleFormat"] = format;
+                                        console.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                                    }
+                                    _mediainfo = JSON.stringify(mediainfo);
+                                    enableUploadBtn();
+                                })
+                                .fail(function (reason, mediainfo, timedout, format) {
+                                    _processingFile = null;
+                                    job.IsValid = false;
                                 job.MediaInfo = JSON.stringify(mediainfo || {});
 
                                 var errorMsg = "";
-                                if (typeof reason == "string") {
+                                    if (typeof reason == "string") {
                                     errorMsg = '<span class="status-invalid">@Localizer["Invalid"]: ' + reason + '</span>';
                                 } else if (typeof reason == "object") {
                                     try {
                                         // Store detailed validation errors for tooltip
                                         job.ValidationErrors = reason;
-
-                                        // Format MediaInfo validation errors
-                                        var errors = [];
+                                        
+                                        // Format short error message for grid display
+                                        var shortErrors = [];
                                         reason.forEach(function(error) {
-                                            var msg = '@Localizer["Invalid"]: ';
                                             if (error.name) {
-                                                msg += error.name.split('.').pop() + ' ';
+                                                var shortName = error.name.split('.').pop();
+                                                shortErrors.push('@Localizer["Invalid"]: ' + shortName);
                                             }
-                                            if (error.standard) {
-                                                msg += '(Expected: ' + error.standard + ', Got: ' + (error.info || 'empty') + ')';
-                                            }
-                                            errors.push(msg);
                                         });
-                                        errorMsg = '<span class="status-invalid">' + errors.join('<br/>') + '</span>';
+                                        errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
                                     } catch (e) {
                                         console.error('Error formatting MediaInfo validation errors:', e);
                                         errorMsg = '<span class="status-invalid">@Localizer["Invalid: Media validation failed"]</span>';
@@ -1492,10 +1474,10 @@
                 } else {
                     job.StatusText = '<span class="status-invalid">@Localizer["Invalid: MIConfig not configured"]</span>';
                     changeJobMss(job.Id, job.StatusText);
-                    console.log('@Localizer["[Info][Validate] MIConfig was not be configured"]');
-                    showValidationMessage('@Localizer["[Info][Validate] MIConfig was not be configured"]', 'warning');
-                    enableUploadBtn();
-                }
+                            console.log('@Localizer["[Info][Validate] MIConfig was not be configured"]');
+                            showValidationMessage('@Localizer["[Info][Validate] MIConfig was not be configured"]', 'warning');
+                            enableUploadBtn();
+                        }
             }
         }
 
