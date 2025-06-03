@@ -1433,7 +1433,7 @@
             },
 
             {
-                field: "DurationStr", title: "@Localizer["Duration"]", width: 100, minScreenWidth: 992, minResizableWidth: 100,
+                field: "DurationStr", title: "@Localizer["Duration"]", width: 100, minResizableWidth: 100,
                 headerAttributes: {
                     style: "text-align: center"
                 },
@@ -1465,7 +1465,7 @@
                 order: 5
             },
             {
-                field: "PackageSize", title: "@Localizer["Size"]", width: 80, minScreenWidth: 992, minResizableWidth: 80,
+                field: "PackageSize", title: "@Localizer["Size"]", width: 80, minResizableWidth: 80,
                 template: `#= HasActiveAsset ? '<div class="text-success">'+humanFileSize(PackageSize)+'</div>' : '' #`,
                 headerAttributes: {
                     style: "text-align: center"
@@ -1707,7 +1707,7 @@
                 order: 11
             },
             {
-                field: "BroadcastDate", title: "@Localizer["Broadcast Date"]", format: "{0: dd-MM-yyyy}", width: 120, minResizableWidth: 120, minScreenWidth: 992, headerAttributes: {
+                field: "BroadcastDate", title: "@Localizer["Broadcast Date"]", format: "{0: dd-MM-yyyy}", width: 120, minResizableWidth: 120, headerAttributes: {
                     style: "text-align: center"
                 },
                 attributes: {
