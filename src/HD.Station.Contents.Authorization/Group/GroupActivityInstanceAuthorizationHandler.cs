@@ -68,6 +68,7 @@ namespace HD.Station.Contents.Authorization
                 var claimType = await this.GetClaimTypeAsync(activityOperation); // hd:station:resource:programme#@activityKey
 
                 var content = await contentStore.ReadByIdAsync(resource.ExternalId);
+                if(content == null) { return true; }
                 if (!content.IsLockedForRawIngest)
                 {
                     if (string.Equals(content.CreatedUser?.ToLower(), claimsPrincipal.GetName(), StringComparison.OrdinalIgnoreCase)

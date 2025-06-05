@@ -330,5 +330,91 @@ namespace HD.Station.WebComponents.Upload
         public Task<IEnumerable<UploadType>> GetUploadTypesByWorkflowAsync(Guid workflowId, params Guid[] providers) => throw new NotImplementedException();
         public Task<IEnumerable<Station.Upload.Models.UploadEndpoint>> GetEndpointsAsync(Station.Upload.Models.UploadInitAsset request) => throw new NotImplementedException();
         public Task<Station.Upload.Models.UploadOptions> GetUploadOptionsAsync(Station.Upload.Models.UploadInitAsset request) => throw new NotImplementedException();
+
+        private async Task<IEnumerable<UploadType>> GetUploadTypesInternalAsync(Workflow.Data.Workflow workflow, Guid[] providers)
+        {
+            var start = DateTimeOffset.Now;
+            var start1 = DateTimeOffset.Now;
+            if (workflow == null)
+            {
+                _logger.LogWarning("[GetUploadTypesInternal] Workflow is null");
+                return new List<UploadType>();
+            }
+
+            _logger.LogDebug($"[GetUploadTypesInternal] Get workflow instance {TimeHelper.ToHumanDuration(DateTimeOffset.Now - start)}");
+            start = DateTimeOffset.Now;
+
+            var activities = await WorkflowService.LstActivityInstanceAsync(workflow, providers.ToList(), null, false);
+            _logger.LogDebug($"[GetUploadTypesInternal] Found {activities.Count()} activities");
+
+            _logger.LogDebug($"[GetUploadTypesInternal] List activity instances {TimeHelper.ToHumanDuration(DateTimeOffset.Now - start)}");
+
+            var rs = new List<UploadType>();
+            var notUpload = new Dictionary<string, string>();
+            foreach (var a in activities.OrderByDescending(ac => ac.ActivityName))
+            {
+                if (a.Disabled)
+                {
+                    _logger.LogDebug($"[GetUploadTypesInternal] Activity {a.ActivityName} is disabled");
+                    notUpload.Add(a.ActivityName, "Disabled");
+                    continue;
+                }
+                var overwrite = AllowOverwrite(a);
+                if (a.State == a.GetStartupState() || overwrite || a.State == TaskState.Failed)
+                {
+                    var name = a.Parameters?.GetOption<string>("_ActivityKey") ?? a.ActivityName;
+                    _logger.LogDebug($"[GetUploadTypesInternal] Processing activity {name}");
+
+                    start = DateTimeOffset.Now;
+                    var authorize = _httpAccessor.HttpContext.User.Identity.IsAuthenticated ?
+                        await _authorization.AuthorizeAsync(_httpAccessor.HttpContext.User,
+                        TaskState.Processing.ToOperationAuthorizationRequirement(),
+                        new ActivityAuthorizeModel
+                        {
+                            WorkflowId = workflow.Id,
+                            ExternalId = workflow.ExternalId,
+                            ActivityKey = a.Parameters?.GetOption<string>("_ActivityKey"),
+                            Options = a.Parameters
+                        }) : OperationResult.Success;
+
+                    _logger.LogDebug($"[GetUploadTypesInternal] Authorization result for {name}: {authorize.Succeeded}");
+                    if (!authorize.Succeeded)
+                    {
+                        _logger.LogWarning($"[GetUploadTypesInternal] Activity {name} is unauthorized. Reason: {authorize.Message}");
+                        notUpload.Add(name, "Unauthorized");
+                    }
+                    else
+                    {
+                        _logger.LogDebug($"[GetUploadTypesInternal] Adding upload type for activity {name}");
+                        rs.Add(new UploadType()
+                        {
+                            Name = name,
+                            DisplayName = a.ActivityDescription,
+                            Id = a.ActivityId,
+                            AssetTypeId = GetAssetTypeId(a),
+                            MIProfileId = a.Parameters?.GetOption<Guid>(UploadParamterName.MI_PROFILE) ?? Guid.Empty,
+                            FileAccept = a.Parameters?.GetOption<string>(UploadParamterName.FILE_ACCEPT),
+                            FileExtensions = a.Parameters?.GetOption<IEnumerable<string>>(UploadParamterName.FILE_EXTENSIONS),
+                            StorageLocationId = GetStorageLocationId(a),
+                            LstBackupStorageLocationId = GetBackupStorageLocationIds(a),
+                            IsOverwite = overwrite,
+                            Options = a.Parameters
+                        });
+                    }
+                }
+                else 
+                {
+                    _logger.LogDebug($"[GetUploadTypesInternal] Activity {a.ActivityName} state {a.State} does not match required states");
+                }
+            }
+            if (!rs.Any() && notUpload.Any())
+            {
+                var message = string.Join(", ", notUpload.Select(kvp => $"{kvp.Key}: {kvp.Value}"));
+                _logger.LogWarning($"[GetUploadTypesInternal] No upload types found. Unauthorized activities: {message}");
+                throw new Exception(message);
+            }
+            _logger.LogDebug($"[GetUploadTypesInternal] Found {rs.Count} upload types");
+            return rs.OrderBy(t => t.Options.GetOption<int?>("DisplayOrder")??0);
+        }
     }
 }

@@ -235,90 +235,110 @@
         .ingest-content-wrapper .k-widget.k-tooltip {
             box-shadow: 2px 3px 5px #999;
             background-color: #fff !important;
-            color: #dc3545 !important;
-            border: 1px solid #dc3545 !important;
+            color: red !important;
             font-weight: 500 !important;
         }
 
         .ingest-content-wrapper .k-tooltip-content {
+            color: red !important;
             overflow-wrap: break-word;
             white-space: initial;
+            font-size: 15px;
+            line-height: 1.4;
         }
 
-        .ingest-content-wrapper .broadcast-date-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .ingest-content-wrapper .k-tooltip-content * {
+            color: red !important;
         }
 
-        .ingest-content-wrapper .checkbox-wrapper {
-            display: flex;
-            align-items: center;
-            min-width: 20px;
+        .ingest-content-wrapper .k-tooltip-content .status-invalid {
+            color: red !important;
+            font-weight: bold !important;
         }
 
-        .ingest-content-wrapper .date-input-wrapper {
-            flex: 1;
+        .ingest-content-wrapper .k-tooltip-content .status-valid {
+            color: black !important;
+            font-weight: bold !important;
         }
 
-            .ingest-content-wrapper .date-input-wrapper input[type="date"] {
-                width: 100%;
-                height: 34px;
-                padding: 6px 12px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                transition: border-color ease-in-out .15s;
+        .modal-dialog .alert-warning strong {
+            color: #ee5b5b;
+        }
+
+        .modal-dialog .alert-warning {
+            background-color: #ecdbdd;
+            border-color: #fff4ce;
+            color: #ee5b5b;
+        }
+
+    .ingest-content-wrapper .broadcast-date-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ingest-content-wrapper .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        min-width: 20px;
+    }
+
+    .ingest-content-wrapper .date-input-wrapper {
+        flex: 1;
+    }
+
+        .ingest-content-wrapper .date-input-wrapper input[type="date"] {
+            width: 100%;
+            height: 34px;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            transition: border-color ease-in-out .15s;
+        }
+
+            .ingest-content-wrapper .date-input-wrapper input[type="date"]:focus {
+                border-color: #66afe9;
+                outline: 0;
+                box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6);
             }
 
-                .ingest-content-wrapper .date-input-wrapper input[type="date"]:focus {
-                    border-color: #66afe9;
-                    outline: 0;
-                    box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6);
-                }
+            .ingest-content-wrapper .date-input-wrapper input[type="date"]:disabled {
+                background-color: #f5f5f5;
+                cursor: not-allowed;
+            }
 
-                .ingest-content-wrapper .date-input-wrapper input[type="date"]:disabled {
-                    background-color: #f5f5f5;
-                    cursor: not-allowed;
-                }
+    .ingest-content-wrapper .grid-sm {
+        flex: 1;
+        height: 100% !important;
+        min-height: 200px;
+        font-size: 13px;
+    }
 
-        .ingest-content-wrapper .grid-sm {
-            flex: 1;
-            height: 100% !important;
-            min-height: 200px;
-            font-size: 13px;
+        .ingest-content-wrapper .grid-sm .k-grid-header th {
+            padding: 4px 8px;
+            font-weight: 500;
         }
 
-            .ingest-content-wrapper .grid-sm .k-grid-header th {
+        .ingest-content-wrapper .grid-sm .k-grid-content {
+            overflow-y: auto;
+        }
+
+            .ingest-content-wrapper .grid-sm .k-grid-content td {
+                font-size: 15px;
                 padding: 4px 8px;
-                font-weight: 500;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
-            .ingest-content-wrapper .grid-sm .k-grid-content {
-                overflow-y: auto;
-            }
-
-                .ingest-content-wrapper .grid-sm .k-grid-content td {
-                    padding: 4px 8px;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
+                .ingest-content-wrapper .grid-sm .k-grid-content td:first-child {
+                    max-width: 200px;
                 }
 
-                    .ingest-content-wrapper .grid-sm .k-grid-content td:first-child {
-                        max-width: 200px;
-                    }
+                .ingest-content-wrapper .grid-sm .k-grid-content td[role="gridcell"] {
+                    background-color: transparent !important;
+                }
 
-                    .ingest-content-wrapper .grid-sm .k-grid-content td[role="gridcell"] {
-                        background-color: transparent !important;
-                    }
-
-    /*   .ingest-content-wrapper .grid-sm .k-grid-content td span.status-invalid,
-                        .ingest-content-wrapper .grid-sm .k-grid-content td .status-invalid,
-                        .ingest-content-wrapper .grid-sm .k-grid-content td:contains('Invalid:') {
-                            color: red !important;
-                            font-weight: bold !important;
-                        }
-     */
     .k-tooltip-content .status-invalid {
         color: red !important;
         font-weight: bold !important;
@@ -337,11 +357,6 @@
         border-color: #fff4ce;
         color: #252830;
     }
-    /* .ingest-content-wrapper .status-invalid {
-            color: red !important;
-            font-weight: bold !important;
-        } */
-
     .ingest-content-wrapper .alert-danger {
         color: #721c24 !important;
         background-color: #f8d7da !important;
@@ -375,6 +390,68 @@
         font-size: 18px;
         line-height: 1;
         margin-top: -2px;
+    }
+
+    /* CSS for MediaInfo validation errors */
+    .mediainfo-errors {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .mediainfo-errors .error-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .mediainfo-errors .error-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+        padding-left: 5px;
+    }
+
+    .mediainfo-errors .error-bullet {
+        margin-right: 5px;
+    }
+
+    .mediainfo-errors .error-name {
+        font-weight: 500;
+    }
+
+    .k-tooltip-content {
+        overflow-wrap: break-word;
+        font-size: 13px;
+        line-height: 1.4;
+        background-color: #fff !important;
+        padding: 4px 8px;
+    }
+
+    /* CSS for tooltip container */
+    .k-widget.k-tooltip {
+        background-color: #fff !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
+    }
+
+    .k-tooltip-content .status-invalid {
+        color: red !important;
+        margin: 0;
+        display: inline-block;
+    }
+
+    .k-tooltip-content .error-title {
+        margin-bottom: 2px;
+        font-weight: 500;
+    }
+
+    .k-tooltip-content .error-item {
+        margin: 2px 0;
+    }
+
+    .k-tooltip-content .error-bullet {
+        margin-right: 4px;
     }
 </style>
 <script>
@@ -508,30 +585,40 @@
         $('#ingestContent select[name="WorkflowWf"]').change(function(){
             console.log("select workflow change");
             wfId = this.value;
+            console.log("Selected workflow ID:", wfId);
             $.ajax({
                 type: "GET",
                 url: "MediaAssets/Upload/GetWorkflowUploadTypes",
                 data: {workflowId: wfId},
                 async: true,
                 success: function(data){
+                    console.log("GetWorkflowUploadTypes response:", data);
                     $('select[name="Type"]').empty();
                     if(data.data.length > 0){
+                        console.log("Found upload types:", data.data.length);
                         $.each(data.data, function (i, e) {
+                            console.log("Processing upload type:", e);
                             $('select[name="Type"]')
                                 .append($("<option></option>")
                                     .attr({value: e.Id, 'data-miprofile': e.MIProfileId, 'data-name': e.Name, 'data-assettype': e.AssetTypeId, 'data-isoverwrite': e.IsOverwite})
                                     .text(e.DisplayName));
                         });
                         uploadTypes = data.data;
-                        console.log('upload type data:', uploadTypes);
+                        console.log('Final upload types data:', uploadTypes);
                         $('#ingestContent select[name="Type"]').trigger('change');
                     }
                     else{
+                        console.log("No upload types found");
                         disableFileInput();
                     }
                 },
                 error: function(error){
-                    console.log("Get upload fail", error);
+                    console.log("Get upload types failed", error);
+                    console.log("Error details:", {
+                        status: error.status,
+                        statusText: error.statusText,
+                        responseText: error.responseText
+                    });
                 }
             });
         });
@@ -727,55 +814,33 @@
 
                     console.log('Original StatusText:', dataItem.StatusText);
 
-                    // Check if this is an invalid file with MediaInfo details
                     var tooltipContent = '';
-
+                    
+                    // Check if this is an invalid file with MediaInfo validation errors
                     if (dataItem.StatusText.toLowerCase().includes('invalid')) {
-                        // Check if we have MediaInfo data with validation errors
-                        if (dataItem.MediaInfo) {
-                            try {
-                                var mediaInfo = JSON.parse(dataItem.MediaInfo);
-                                // If MediaInfo exists, check for validation errors in the job data
-
-                                // For subtitle files
-                                if (dataItem.StatusText.includes('Subtitle file')) {
-                                    tooltipContent = '@Localizer["Invalid: Subtitle file"]<br/>@Localizer["Subtitle files are not allowed in any upload type."]';
-                                }
-                                // For format errors
-                                else if (dataItem.StatusText.includes('Unsupported format')) {
-                                    tooltipContent = '@Localizer["Invalid: Unsupported format"]<br/>@Localizer["The file format is not supported for this upload type."]';
-                                }
-                                // For MediaInfo validation errors - try to get from window.UploadManager data
-                                else {
-                                    var job = window.UploadManager.data.find(j => j.Id === dataItem.Id);
-                                    if (job && job.ValidationErrors) {
-                                        tooltipContent = '@Localizer["MediaInfo Validation Errors:"]<br/>';
-                                        job.ValidationErrors.forEach(function(error, index) {
-                                            if (index > 0) tooltipContent += '<br/>';
-                                            tooltipContent += '• ' + error.name + ': ';
-                                            tooltipContent += '@Localizer["Expected"] ' + error.standard + ', ';
-                                            tooltipContent += '@Localizer["Got"] ' + (error.info || 'empty');
-                                        });
-                                    } else {
-                                        // Fallback - show the status text
-                                        var tempDiv = $('<div>').html(dataItem.StatusText);
-                                        tooltipContent = tempDiv.text();
-                                    }
-                                }
-                            } catch (e) {
-                                console.error('Error parsing MediaInfo:', e);
-                                var tempDiv = $('<div>').html(dataItem.StatusText);
-                                tooltipContent = tempDiv.text();
-                            }
+                        var job = window.UploadManager.data.find(j => j.Id === dataItem.Id);
+                        if (job && job.ValidationErrors) {
+                            // Create detailed tooltip content without "MediaInfo Validation Errors:" header
+                            var detailErrors = [];
+                            job.ValidationErrors.forEach(function(error, index) {
+                                var errorDetail = '<div class="error-item">';
+                                errorDetail += '<span class="error-bullet">•</span>';
+                                errorDetail += '<span class="error-name">' + error.name + ':</span> ';
+                                errorDetail += '<span class="error-expected">@Localizer["Expected"] ' + error.standard + ',</span> ';
+                                errorDetail += '<span class="error-got">@Localizer["Got"] ' + (error.info || 'empty') + '</span>';
+                                errorDetail += '</div>';
+                                detailErrors.push(errorDetail);
+                            });
+                            tooltipContent = detailErrors.join('');
                         } else {
-                            // No MediaInfo, extract text from HTML
+                            // Fallback for other invalid files (subtitle, format, etc.)
                             var tempDiv = $('<div>').html(dataItem.StatusText);
-                            tooltipContent = tempDiv.text();
+                            tooltipContent = tempDiv.html();
                         }
                     } else {
-                        // For valid files or other statuses, just show the text
+                        // For valid files or other statuses
                         var tempDiv = $('<div>').html(dataItem.StatusText);
-                        tooltipContent = tempDiv.text();
+                        tooltipContent = tempDiv.html();
                     }
 
                     console.log('Tooltip content:', tooltipContent);
@@ -785,8 +850,13 @@
                         return 'Empty tooltip text';
                     }
 
-                    var cssClass = tooltipContent.toLowerCase().includes('invalid') ? 'status-invalid' :
-                                 tooltipContent.toLowerCase().includes('valid') ? 'status-valid' : '';
+                    // Determine CSS class based on StatusText
+                    var cssClass = '';
+                    if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('invalid')) {
+                        cssClass = 'status-invalid';
+                    } else if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('valid')) {
+                        cssClass = 'status-valid';
+                    }
 
                     console.log('CSS class:', cssClass);
                     console.log('Final tooltip content:', tooltipContent);
@@ -910,7 +980,7 @@
                     Asset:{
                         UploadTypeId: uploadTypeId,
                         AssetTypeId: assetTypeId,
-                        ClientFileName: fileName // Use fileName without extension
+                        ClientFileName: fileName 
                     },
                     IsValid: true
                 });
@@ -918,7 +988,7 @@
                 // Add to grid first
                 grid.dataSource.add({
                     Id: time,
-                    RelativePath: fileName, // Use fileName without extension
+                    RelativePath: fileName, 
                     Asset: {
                         Size: file.size,
                         UploadTypeId: uploadTypeId,
@@ -967,7 +1037,7 @@
             }
         });
 
-        // Thêm xử lý nút Start
+  
         $("#start-btn").on("click", function() {
             var grid = $("#file-grid").data("kendoTreeList");
             var data = grid.dataSource.data();
@@ -985,7 +1055,7 @@
             }
         });
 
-        // Giữ nguyên phần xử lý upload folder
+      
         folderInput.on("change", function(){
             var files = $(this).get(0).files;
             console.log("folder input change",typeof files);
@@ -1080,7 +1150,6 @@
 
             changeData(uploadJobs);
 
-            // Hiển thị thông báo cho các file không hợp lệ
             if(subtitleFiles.length > 0 || invalidFiles.length > 0) {
                 var message = '<div class="alert-danger">';
 
@@ -1316,8 +1385,9 @@
                             } else {
                                 reject(xhr.responseText || '@Localizer["Failed to create content after multiple attempts"]');
                             }
+                        }
+                    });
                 }
-                    
 
                 tryCreate();
             });
@@ -1335,7 +1405,7 @@
                     .done(function (format, mediainfo) {
                         job.IsValid = true;
                         job.MediaInfo = JSON.stringify(mediainfo);
-                        changeJobMss(job.Id, '@Localizer["Valid"]');
+                        changeJobMss(job.Id, '<span class="status-valid">@Localizer["Valid"]</span>');
                         console.log("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
 
                         if (format != null && format != "") {
@@ -1355,14 +1425,9 @@
                                 // Store detailed validation errors for tooltip
                                 job.ValidationErrors = reason;
                                 
-                                // Format short error message for grid display
+                                // Format short error message for grid display (chỉ hiển thị tên trường)
                                 var shortErrors = [];
-                                reason.forEach(function(error) {
-                                    if (error.name) {
-                                        var shortName = error.name.split('.').pop();
-                                        shortErrors.push('@Localizer["Invalid"]: ' + shortName);
-                                    }
-                                });
+                                shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
                                 errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
                             } catch (e) {
                                 console.error('Error formatting MediaInfo validation errors:', e);
@@ -1444,14 +1509,9 @@
                                         // Store detailed validation errors for tooltip
                                         job.ValidationErrors = reason;
                                         
-                                        // Format short error message for grid display
+                                        // Format short error message for grid display (chỉ hiển thị tên trường)
                                         var shortErrors = [];
-                                        reason.forEach(function(error) {
-                                            if (error.name) {
-                                                var shortName = error.name.split('.').pop();
-                                                shortErrors.push('@Localizer["Invalid"]: ' + shortName);
-                                            }
-                                        });
+                                        shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
                                         errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
                                     } catch (e) {
                                         console.error('Error formatting MediaInfo validation errors:', e);
