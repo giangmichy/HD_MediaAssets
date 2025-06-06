@@ -815,14 +815,14 @@
                     console.log('Original StatusText:', dataItem.StatusText);
 
                     var tooltipContent = '';
-                    
+
                     // Check if this is an invalid file with MediaInfo validation errors
                     if (dataItem.StatusText.toLowerCase().includes('invalid')) {
-                        var job = window.UploadManager.data.find(j => j.Id === dataItem.Id);
-                        if (job && job.ValidationErrors) {
+                                    var job = window.UploadManager.data.find(j => j.Id === dataItem.Id);
+                                    if (job && job.ValidationErrors) {
                             // Create detailed tooltip content without "MediaInfo Validation Errors:" header
                             var detailErrors = [];
-                            job.ValidationErrors.forEach(function(error, index) {
+                                        job.ValidationErrors.forEach(function(error, index) {
                                 var errorDetail = '<div class="error-item">';
                                 errorDetail += '<span class="error-bullet">•</span>';
                                 errorDetail += '<span class="error-name">' + error.name + ':</span> ';
@@ -830,16 +830,16 @@
                                 errorDetail += '<span class="error-got">@Localizer["Got"] ' + (error.info || 'empty') + '</span>';
                                 errorDetail += '</div>';
                                 detailErrors.push(errorDetail);
-                            });
+                                        });
                             tooltipContent = detailErrors.join('');
-                        } else {
+                                    } else {
                             // Fallback for other invalid files (subtitle, format, etc.)
-                            var tempDiv = $('<div>').html(dataItem.StatusText);
+                                        var tempDiv = $('<div>').html(dataItem.StatusText);
                             tooltipContent = tempDiv.html();
-                        }
-                    } else {
+                            }
+                        } else {
                         // For valid files or other statuses
-                        var tempDiv = $('<div>').html(dataItem.StatusText);
+                            var tempDiv = $('<div>').html(dataItem.StatusText);
                         tooltipContent = tempDiv.html();
                     }
 
@@ -976,7 +976,7 @@
                     File: file,
                     Program: program,
                     HandlerType: uploader ? 1 : 0,
-                    MediaInfo: _mediainfo,
+                    MediaInfo: "",
                     Asset:{
                         UploadTypeId: uploadTypeId,
                         AssetTypeId: assetTypeId,
@@ -1058,10 +1058,21 @@
       
         folderInput.on("change", function(){
             var files = $(this).get(0).files;
-            console.log("folder input change",typeof files);
+            console.log("folder input change", typeof files);
+            
             var arrFiles = $.map(files, function(file){
+                if (file.webkitRelativePath && 
+                    file.webkitRelativePath.split('/').length > 1 && 
+                    !file.webkitRelativePath.endsWith('/') && // Not a folder
+                    !/desktop\.ini$/i.test(file.name) && 
+                    !file.name.startsWith('.') && 
+                    file.size > 0) { 
                 return file;
+                }
             });
+
+            console.log("Filtered files:", arrFiles);
+            
             var time = new Date().getTime();
             var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
             var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
@@ -1071,14 +1082,17 @@
             var uploadJobs = [];
             var invalidFiles = [];
             var subtitleFiles = [];
-            var pendingValidations = 0;
-            var hasInvalidFile = false;
+            var invalidCount = 0;
+            var validCount = 0;
 
             // Check file format
             var fileExtRegex = getFileExtensionRegex(uploadTypeId);
 
             // Disable Start button until all validations complete
             $("#start-btn").attr("disabled", "disabled");
+
+            // Arrays to store files for sequential validation
+            var filesToValidate = [];
 
             //  Create job for all files, mark valid/invalid
             arrFiles.forEach(file => {
@@ -1097,7 +1111,7 @@
                     File: file,
                     Program: program,
                     HandlerType: uploader ? 1 : 0,
-                    MediaInfo: _mediainfo,
+                    MediaInfo: "",
                     Asset:{
                         UploadTypeId: uploadTypeId,
                         AssetTypeId: assetTypeId,
@@ -1112,7 +1126,7 @@
                     uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
                     subtitleFiles.push(file.name);
                     uploadJobs.push(uploadJob);
-                    hasInvalidFile = true;
+                    invalidCount++;
                     return;
                 }
 
@@ -1122,33 +1136,42 @@
                     uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
                     invalidFiles.push(file.name);
                     uploadJobs.push(uploadJob);
-                    hasInvalidFile = true;
+                    invalidCount++;
                     return;
                 }
 
-                // Valid file, need to check mediainfo
+                // Valid file, add to validation queue
                 uploadJob.StatusText = '@Localizer["Pending validation"]';
                 uploadJobs.push(uploadJob);
-                pendingValidations++;
-                validateFolderFile(file, uploadJob, function(isValid) {
-                    pendingValidations--;
-                    if(!isValid) {
-                        hasInvalidFile = true;
-                    }
-
-                    // If all files have been validated
-                    if(pendingValidations === 0) {
-                        if(hasInvalidFile) {
-                            showValidationMessage('@Localizer["Folder contains some invalid files"]', 'warning');
-                        } else {
-                            showValidationMessage('@Localizer["All files in folder are valid"]', 'success');
-                        }
-                        $("#start-btn").removeAttr("disabled");
-                    }
-                });
+                filesToValidate.push({file: file, job: uploadJob});
             });
 
             changeData(uploadJobs);
+
+            // Start sequential validation
+            if (filesToValidate.length > 0) {
+                console.log('Starting sequential validation for', filesToValidate.length, 'files');
+                validateFilesSequentially(filesToValidate, 0, function(finalValidCount, finalInvalidCount) {
+                    validCount = finalValidCount;
+                    invalidCount += finalInvalidCount;
+                    
+                    // Show final result
+                    if(invalidCount > 0) {
+                        showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
+                        } else {
+                        showValidationMessage('@Localizer["All"] ' + validCount + ' @Localizer["files in folder are valid"]', 'success');
+                        }
+                        $("#start-btn").removeAttr("disabled");
+                });
+            } else {
+                // No files to validate, just show result
+                if(invalidCount > 0) {
+                    showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
+                } else {
+                    showValidationMessage('@Localizer["All files processed"]', 'success');
+                }
+                $("#start-btn").removeAttr("disabled");
+            }
 
             if(subtitleFiles.length > 0 || invalidFiles.length > 0) {
                 var message = '<div class="alert-danger">';
@@ -1176,7 +1199,7 @@
                         message += '<li>@Localizer["and"] ' + (invalidFiles.length - 3) + ' @Localizer["more files..."]</li>';
                     }
                     message += '</ul>';
-                    message += '@Localizer["Folder cannot be uploaded because it contains invalid files"]';
+                    message += '@Localizer["Please check the validation status of each file"]';
                 }
                 message += '</div>';
 
@@ -1184,6 +1207,105 @@
             }
         });
 
+        // New function for sequential validation
+        function validateFilesSequentially(filesToValidate, currentIndex, callback) {
+            if (currentIndex >= filesToValidate.length) {
+                // All files processed
+                var validCount = 0;
+                var invalidCount = 0;
+                
+                filesToValidate.forEach(function(item) {
+                    if (item.job.IsValid) {
+                        validCount++;
+                    } else {
+                        invalidCount++;
+                    }
+                });
+                
+                console.log('Sequential validation completed:', validCount, 'valid,', invalidCount, 'invalid');
+                callback(validCount, invalidCount);
+                return;
+            }
+
+            var currentItem = filesToValidate[currentIndex];
+            var file = currentItem.file;
+            var job = currentItem.job;
+
+            console.log('Validating file', (currentIndex + 1), '/', filesToValidate.length, ':', file.name);
+            
+            validateFolderFileSequential(file, job, function(isValid) {
+                console.log('Validation result for', file.name, ':', isValid);
+                
+                // Add small delay before processing next file to prevent conflicts
+                setTimeout(function() {
+                    validateFilesSequentially(filesToValidate, currentIndex + 1, callback);
+                }, 50); // 50ms delay between validations
+            });
+        }
+
+        // Modified validateFolderFile for sequential processing
+        function validateFolderFileSequential(file, job, callback) {
+            var typeId = $("#ingestContent select[name=Type]").val();
+            var compareFileNameWith = getCompareFilename(typeId);
+
+            console.log('validateFolderFileSequential called for:', file.name);
+
+            if (typeof file != "undefined" && file && typeof filter != "undefined" && filter) {
+                // Clone filter để mỗi file có một bản copy riêng
+                var fileFilter;
+                try {
+                    fileFilter = JSON.parse(JSON.stringify(filter));
+                } catch (e) {
+                    console.error('Error cloning filter:', e);
+                    fileFilter = filter;
+                }
+                
+                changeJobMss(job.Id, '@Localizer["Validating"]...');
+                console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
+
+                mi.validate(file, fileFilter, 15000)
+                    .done(function (format, mediainfo) {
+                        job.IsValid = true;
+                        job.MediaInfo = JSON.stringify(mediainfo);
+                        changeJobMss(job.Id, '<span class="status-valid">@Localizer["Valid"]</span>');
+                        console.log("[@Localizer["Success"]][Validate] " + file.name + ' ' + '@Localizer["is valid file"]');
+
+                        if (format != null && format != "") {
+                            console.log("@Localizer["[Info][Validate] Matched format"]: " + format);
+                        }
+                        if(callback) callback(true);
+                    })
+                    .fail(function (reason, mediainfo, timedout, format) {
+                        job.IsValid = false;
+                        job.MediaInfo = JSON.stringify(mediainfo || {});
+
+                        var errorMsg = "";
+                        if (typeof reason == "string") {
+                            errorMsg = '<span class="status-invalid">@Localizer["Invalid"]: ' + reason + '</span>';
+                        } else if (typeof reason == "object") {
+                            try {
+                                // Store detailed validation errors for tooltip
+                                job.ValidationErrors = reason;
+                                
+                                // Format short error message for grid display
+                                var shortErrors = [];
+                                shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
+                                errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
+                            } catch (e) {
+                                console.error('Error formatting MediaInfo validation errors:', e);
+                                errorMsg = '<span class="status-invalid">@Localizer["Invalid: Media validation failed"]</span>';
+                            }
+                        }
+
+                        changeJobMss(job.Id, errorMsg);
+                        console.log("[@Localizer["Fail"]][Validate] " + file.name + ': ' + reason);
+                        if(callback) callback(false);
+                    });
+            } else {
+                changeJobMss(job.Id, '@Localizer["Validation skipped"]');
+                if(callback) callback(true);
+            }
+        }
         function clearAll(){
             window.UploadManager.data = [];
             grid.dataSource.data([]);
@@ -1194,7 +1316,7 @@
             window.UploadManager.dataChange();
         }
         function changeJobMss(id, mss){
-            dataItem = grid.dataSource.data().find(item => item.Id === id);
+            var dataItem = grid.dataSource.data().find(item => item.Id === id);
             if(dataItem){
                 console.log('found data', dataItem);
                 dataItem.set("StatusText", mss);
@@ -1397,11 +1519,16 @@
             var typeId = $("#ingestContent select[name=Type]").val();
             var compareFileNameWith = getCompareFilename(typeId);
 
+            console.log('validateFolderFile called for:', file.name, 'with filter:', filter);
+
             if (typeof file != "undefined" && file && typeof filter != "undefined" && filter) {
+                // Clone filter để mỗi file có một bản copy riêng
+                var fileFilter = JSON.parse(JSON.stringify(filter));
+                
                 changeJobMss(job.Id, '@Localizer["Validating"]...');
                 console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
 
-                mi.validate(file, filter, 15000)
+                mi.validate(file, fileFilter, 15000)
                     .done(function (format, mediainfo) {
                         job.IsValid = true;
                         job.MediaInfo = JSON.stringify(mediainfo);
@@ -1425,7 +1552,7 @@
                                 // Store detailed validation errors for tooltip
                                 job.ValidationErrors = reason;
                                 
-                                // Format short error message for grid display (chỉ hiển thị tên trường)
+                                // Format short error message for grid display
                                 var shortErrors = [];
                                 shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
                                 errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
@@ -1481,7 +1608,10 @@
                             showValidationMessage('@Localizer["Validating file"]... ' + file.name, 'info');
                         changeJobMss(job.Id, '@Localizer["Validating"]...');
 
-                        mi.validate(file, filter, 15000)
+                        // Clone filter để mỗi file có một bản copy riêng
+                        var fileFilter = JSON.parse(JSON.stringify(filter));
+
+                        mi.validate(file, fileFilter, 15000)
                                 .done(function (format, mediainfo) {
                                     _processingFile = null;
                                     job.IsValid = true;
@@ -1509,9 +1639,9 @@
                                         // Store detailed validation errors for tooltip
                                         job.ValidationErrors = reason;
                                         
-                                        // Format short error message for grid display (chỉ hiển thị tên trường)
+                                        // Format short error message for grid display
                                         var shortErrors = [];
-                                        shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
+                                            shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
                                         errorMsg = '<span class="status-invalid">' + shortErrors.join('<br/>') + '</span>';
                                     } catch (e) {
                                         console.error('Error formatting MediaInfo validation errors:', e);
@@ -1578,7 +1708,6 @@
                 var extensions = config.extensions.map(ext => ext.replace('.', '\\.'));
                 return new RegExp('(' + extensions.join('|') + ')$', 'i');
             }
-
             //
             if (fileAccept) {
                 // Convert accept string (eg ".mp4,.mov,.mxf") to regex
@@ -1591,11 +1720,9 @@
                     return new RegExp('(' + extensions.join('|') + ')$', 'i');
                 }
             }
-
             //
             return /.*/i;
         }
-
         //
         function isValidFileExtension(fileName, regex) {
             return regex.test(fileName);
