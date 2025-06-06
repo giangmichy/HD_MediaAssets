@@ -228,6 +228,7 @@ namespace HD.Station.Contents.Reports
             data["Users"] = userLogFilter.Users != null ? string.Join(", ", userLogFilter.Users) : null;
             data["FromDate"] = userLogFilter.FromDate?.ToString("dd/MM/yyyy");
             data["ToDate"] = userLogFilter.ToDate?.ToString("dd/MM/yyyy");
+            data["Month"] = userLogFilter.FromDate?.ToString("MM.yyyy");
             var actionName = "";
                 switch (userLogFilter.Action)
             {
@@ -279,8 +280,9 @@ namespace HD.Station.Contents.Reports
             }
             if (userLogFilter.ChannelIds != null)
             {
-                var programmes = (await _channelManager.GetAllAsync()).Where(a => userLogFilter.ChannelIds.Contains(a.Id)).ToList();
-                data["Channels"] = string.Join(", ", programmes.Select(a => a.Name));
+                var channels = (await _channelManager.GetAllAsync()).Where(a => userLogFilter.ChannelIds.Contains(a.Id)).ToList();
+                data["Channels"] = string.Join(", ", channels.Select(a => a.Name));
+                data["ChannelName"] = channels.FirstOrDefault()?.Description.ToUpper();
             }
 
             var template = await _templateRepository.GetByIdAsync(templateId);

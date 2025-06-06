@@ -6,7 +6,11 @@
     Layout = "_Layout";
     var message = ViewBag.Notice as NoticeModel;
     var fileName = Localizer["ContentRunLog report"].Value;
-   
+    var templateId = _options.Value.ContentRunLogTemplateId;
+    var dataFilter = new
+    {
+        ContentRunLogFilter = JsonConvert.SerializeObject(Model.ToModel())
+    };
 }
 <div class="container-vertical-flex" id="rootDiv">
     <div id="detailContainer" class="flex flex-0" style="display: block;">
@@ -15,11 +19,21 @@
                 <label class="pull-left" style="margin-top: 5px;">
                     @Localizer["ContentRunLog report"]
                 </label>
-             
+
             </div>
-         
-                <div class="panel-body">
+
+            <div class="panel-body">
                 <div class="fieldset-container">
+                    <div class="form-group col-md-6 col-sm-6">
+                        <div class="col-lg-4 col-md-4 col-sm-3">
+
+                            <label class="control-label">@Localizer["Programme Group"]</label>
+                        </div>
+
+                        <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
+                            <input class="form-control" id="ProgrammeGroupIds" name="ProgrammeGroupIds">
+                        </div>
+                    </div>
                     <div class="form-group col-md-6 col-sm-6">
                         <div class="col-lg-4 col-md-4 col-sm-3">
 
@@ -69,21 +83,24 @@
     flex-wrap: wrap;
     justify-content: center;">
                         <button id="search-btn" type="button" class="btn btn-primary-outline "><span class="icon icon-search"></span> @Localizer["Search"]</button>
-                       
-                        <button id="export-btn" class="btn btn-success-outline" >
-                                <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
-                        </button>
-                     
-                       
+
+                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new {area="Reports", id = Guid.NewGuid(), fileName = fileName, templateId = templateId, useExcelTemplate = true,dataFilter = JsonConvert.SerializeObject(dataFilter)})">
+                            <span class="icon icon-eye"></span>@Localizer["Preview"]
+                        </a>
+
+                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("Export", new { controller = "ReportApi", area = "Reports", templateId = templateId ,dataFilter = JsonConvert.SerializeObject(dataFilter) })" download="@string.Format($"{fileName.Trim()}.xlsx")">
+                            <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
+                        </a>
+
                     </div>
 
                 </div>
-                </div>
+            </div>
         </div>
     </div>
     <div class="flex flex-1">
         <div class="panel panel-default panel-sm">
-           
+
             <div class="panel-body p-a-0" style="height:calc(100% - 45px);">
                 <div id="grid" class="grid-sm h-100" style="display: block;"></div>
             </div>
@@ -110,10 +127,15 @@
         display: contents !important;
     }
 
+    .form-control.k-multiselect.k-state-focused .k-multiselect-wrap > .k-input {
+        color: black !important;
+    }
+
     .k-autocomplete #filterText.k-input {
         height: 100%;
         padding: 0px 0px;
     }
+
     @@media (min-width: 992px) {
         #advanced-search-partial {
             font-size: 11px;
@@ -137,20 +159,58 @@
     }
 </style>
 <script>
+     var dataFilter = {};
+    var updateExcelButtons = function () {
+        dataFilter = {
+            ContentRunLogFilter: JSON.stringify({
+                DepartmentIds: $('#DepartmentIds').data("kendoMultiSelect").value(),
+                ProgrammeGroupIds: $('#ProgrammeGroupIds').data("kendoMultiSelect").value(),
+                ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                FromDate: $('#FromDate').val(),
+                ToDate: $('#ToDate').val(),
+            })
+          }
+        console.log(dataFilter);
+      var id = '@templateId';
+          let dateValue = $('#FromDate').val();
 
-   
+    let date = new Date(dateValue);
+
+    let month = date.getMonth() + 1;
+
+    let year = date.getFullYear();
+
+    let formattedDate = `T${month}.${year}`;
+            let reportname = '@Html.Raw(fileName)' + ' ' + formattedDate;
+            console.log(reportname);
+            let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
+                                                                                              .Replace("_ID", "${id}")
+                                                                                               .Replace("_FILENAME", "${reportname}")
+                                                                                              .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+            $('#preview-btn').attr('href', urlPreview);
+
+
+            let urlExport = `@Html.Raw(Url.Action("Export", "ReportApi", new { area = "Reports", id = Guid.NewGuid(), templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
+                                                                                                .Replace("_ID", "${id}")
+                                                                                                .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+            $('#export-btn').attr('href', urlExport);
+            $('#export-btn').attr('download', reportname + ".xlsx");
+
+
+
+    }
+
     require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.multiselect.min'], function ($) {
-        
-        $("#ProgrammeIds").kendoMultiSelect({
+        $("#ProgrammeGroupIds").kendoMultiSelect({
             dataTextField: "Name",
             dataValueField: "Id",
             filter: "contains",
-            placeholder: "@Localizer["Select programme"]",
+            placeholder: "@Localizer["Select Programme Group"]",
             dataSource: {
                 transport: {
                     read: {
                         dataType: "json",
-                        url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))"
+                        url: "@Html.Raw(Url.Action("GetProgrammeGroupsRunLogDropdown"))"
                     },
 
                 },
@@ -160,7 +220,31 @@
             tagTemplate: kendo.template($("#tagTemplate").html()),
             autoClose: false,
             change: function (e) {
-               refreshData();
+               //refreshData();
+                updateExcelButtons();
+            },
+        });
+        $("#ProgrammeIds").kendoMultiSelect({
+            dataTextField: "Name",
+            dataValueField: "Id",
+            filter: "contains",
+            placeholder: "@Localizer["Select programme"]",
+            dataSource: {
+                transport: {
+                    read: {
+                        dataType: "json",
+                        url: "@Html.Raw(Url.Action("GetProgrammesRunLogDropdown"))"
+                    },
+
+                },
+                //group: { field: "Group" }
+            },
+            tagMode: "single",
+            tagTemplate: kendo.template($("#tagTemplate").html()),
+            autoClose: false,
+            change: function (e) {
+               //refreshData();
+               updateExcelButtons();
             },
 
         });
@@ -168,7 +252,7 @@
             dataTextField: "Name",
             dataValueField: "Id",
             filter: "contains",
-            placeholder: "@Localizer["Select programme group"]",
+            placeholder: "@Localizer["Select department"]",
             dataSource: {
                 transport: {
                     read: {
@@ -183,19 +267,53 @@
             tagTemplate: kendo.template($("#tagTemplate").html()),
             autoClose: false,
               change: function (e) {
-               refreshData();
+               //refreshData();
+                updateExcelButtons();
             },
         });
         var getData = function () {
             return {
                 DepartmentIds: $('#DepartmentIds').data("kendoMultiSelect").value(),
                 ProgrammeIds: $('#ProgrammeIds').data("kendoMultiSelect").value(),
+                ProgrammeGroupIds: $('#ProgrammeGroupIds').data("kendoMultiSelect").value(),
                 FromDate: $('#FromDate').val(),
                 ToDate: $('#ToDate').val(),
 
             }
         }
-       
+       var getDataExport = function () {
+        var departmentIds = $('#DepartmentIds').data("kendoMultiSelect").value();
+        var programmeIds = $('#ProgrammeIds').data("kendoMultiSelect").value();
+        var programmeGroupIds = $('#ProgrammeGroupIds').data("kendoMultiSelect").value();
+        var fromDate = $('#FromDate').val();
+        var toDate = $('#ToDate').val();
+
+        // Convert DepartmentIds array to DepartmentIds[index]=value format
+        var departmentIdsFormatted = {};
+        departmentIds.forEach((value, index) => {
+            departmentIdsFormatted[`DepartmentIds[${index}]`] = value;
+        });
+
+        // Convert ProgrammeIds array to ProgrammeIds[index]=value format
+        var programmeIdsFormatted = {};
+        programmeIds.forEach((value, index) => {
+            programmeIdsFormatted[`ProgrammeIds[${index}]`] = value;
+        });
+        // Convert ProgrammeGroupIds array to ProgrammeGroupIds[index]=value format
+        var programmeGroupIdsFormatted = {};
+        programmeGroupIds.forEach((value, index) => {
+            programmeGroupIdsFormatted[`ProgrammeGroupIds[${index}]`] = value;
+        });
+
+        // Combine all data into a single object
+        return {
+            ...departmentIdsFormatted,
+            ...programmeIdsFormatted,
+            ...programmeGroupIdsFormatted,
+            FromDate: fromDate,
+            ToDate: toDate
+        };
+    };
         $("#search-btn").click(function () {
           refreshData();
         });
@@ -213,8 +331,8 @@
                 alert("@Localizer["From Date cannot be later than To Date. It has been reset to match To Date."]");
                 $("#FromDate").val($("#ToDate").val());
             }
-
-             refreshData();
+            updateExcelButtons();
+            // refreshData();
          });
          $("#ToDate").change(function () {
               var fromDate = new Date($("#FromDate").val());
@@ -224,19 +342,19 @@
                     alert("@Localizer["To Date cannot be earlier than From Date. It has been reset to match From Date."]");
                     $("#ToDate").val($("#FromDate").val());
                 }
-
-             refreshData();
+                  updateExcelButtons();
+             //refreshData();
          });
-          $("#export-btn").click(function (e) {
-            //var grid = $("#grid").data("kendoGrid");
-            //grid.saveAsExcel();
-            var url = "@Url.Action("ExportWord", "History", new { area = "MAM" })";
-            var data = getData();
-            var queryString = $.param(data);
-            var fullUrl = url + "?" + queryString;
-           document.location.href = fullUrl;
+        //   $("#export-btn").click(function (e) {
+        //     //var grid = $("#grid").data("kendoGrid");
+        //     //grid.saveAsExcel();
+        //     var url = "@Url.Action("ExportWord", "History", new { area = "MAM" })";
+        //     var data = getDataExport();
+        //     var queryString = $.param(data);
+        //     var fullUrl = url + "?" + queryString;
+        //    document.location.href = fullUrl;
 
-        });
+        // });
         $("#grid").kendoGrid({
             dataSource: {
                 transport: {
@@ -246,7 +364,7 @@
                         type: "POST",
                         data: getData
                     }
-                
+
                 },
                 schema: {
                     data: "Data",
@@ -299,7 +417,7 @@
                         "class": "text-center"
                     }
                 },
-              
+
                 {
                     field: "Code",
                     title: "@Localizer["Code"]",
@@ -335,7 +453,7 @@
             resizable: true,
         });
 
-    
+
     })
 
 

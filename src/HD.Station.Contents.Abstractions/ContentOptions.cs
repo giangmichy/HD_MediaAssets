@@ -42,7 +42,8 @@ namespace HD.Station.Contents
         public bool ExportContentToExcelUseReportTemplate { get; set; }
         public bool IngestContentFunction { get; set; } = false;
         public UserLogOptions UserLogOptions { get; set; } = new UserLogOptions();
-
+        public Guid[] ReportRunLogExcludeProgrammeIds { get; set; } = new Guid[] { Guid.Parse("ed3c9d34-bc94-446e-f720-08d9ad855cc7") };
+        public Guid ContentRunLogTemplateId { get; set; } = Guid.Parse("24c313b3-5141-4d1c-472d-08dda4dc1888");
         public bool DisabledSelectProgrammeGroupInCreate { get; set; } // select channel -> select programme -> auto select programme group
 
         public Dictionary<string, Guid> MappingStorageEtere { get; set; }

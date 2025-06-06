@@ -11,6 +11,7 @@ namespace HD.Station.Contents.Reports
         {
             services.AddScoped<IReportSource, ContentDatatableSource>();
             services.AddScoped<IReportSource, UserLogReportDatatableSource>();
+            services.AddScoped<IReportSource, ContentRunLogReportDatatableSource>();
         }
     }
 }

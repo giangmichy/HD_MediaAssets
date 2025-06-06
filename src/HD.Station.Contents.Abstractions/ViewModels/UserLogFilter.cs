@@ -19,6 +19,17 @@ namespace HD.Station.Contents
         
     }
 
+    public class ContentRunLogFilter
+    {
+
+        public List<Guid>? ProgrammeIds { get; set; }
+        public List<Guid>? DepartmentIds { get; set; }
+        public List<Guid>? ProgrammeGroupIds { get; set; }
+        public DateTimeOffset? FromDate { get; set; }
+        public DateTimeOffset? ToDate { get; set; }
+
+    }
+
     public enum HistoryAction
     {
         Download,

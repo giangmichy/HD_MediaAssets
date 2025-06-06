@@ -5,7 +5,7 @@
     ViewBag.Title = Localizer["MAM"].Value;
     Layout = "_Layout";
     var message = ViewBag.Notice as NoticeModel;
-    var fileName = Localizer["User log report"].Value;
+    var fileName = Localizer["QC"].Value;
     var templateId = _options.Value.UserLogOptions.TemplateId;
     var filterCensors = _options.Value.UserLogOptions.FilterCensors;
 
@@ -237,7 +237,16 @@
           }
         console.log(dataFilter);
       var id = '@templateId';
-            let reportname = '@Html.Raw(fileName)' +"_"+ $('#Action option:selected').text() + '_' + getSelectedChannelTexts().join("-") + ' ' + $('#FromDate').val() + '_' + $('#ToDate').val();
+          let dateValue = $('#FromDate').val();
+
+    let date = new Date(dateValue);
+
+    let month = date.getMonth() + 1;
+
+    let year = date.getFullYear();
+
+    let formattedDate = `T${month}.${year}`;
+            let reportname = '@Html.Raw(fileName)' +" "+ getSelectedChannelTexts().join("-") + ' ' + formattedDate;
             console.log(reportname);
             let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
                                                                                                                .Replace("_ID", "${id}")
