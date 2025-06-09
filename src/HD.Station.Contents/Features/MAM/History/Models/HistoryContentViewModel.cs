@@ -46,5 +46,7 @@ namespace HD.Station.Contents.Features.MAM.History.Models
         AssetDeleted = 3,
         [Display(Name = "Content RunLog")]
         ContentRunLogs = 4,
+        [Display(Name = "Mail Sent")]
+        MailSent = 5,
     }
 }

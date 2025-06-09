@@ -8,6 +8,8 @@ using HD.Station.Contents.Models;
 using HD.Station.HumanResource;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
+using HD.Station.Notification;
+using HD.Station.Notification.Data;
 using HD.Station.Security;
 using HD.Station.Security.Data;
 using HD.Station.Security.Services;
@@ -36,6 +38,9 @@ namespace HD.Station.Contents.Features.MAM.History
         private IAssetDeletedManager AssetDeletedManager { get; set; }
         private AssetDownloadManager AssetDownloadManager { get; set; }
         private IAuditManager AuditManager { get; set; }
+        private IMailStore MailStore { get; set; }
+        private INoticeStore NoticeStore { get; set; }
+        private INoticeEventStore NoticeEventSt { get; set; }
 
         private IProgrammeManager _programmeManager;
         private IProgrammeGroupManager _programmeGroupManager;
@@ -61,6 +66,10 @@ namespace HD.Station.Contents.Features.MAM.History
             , IProgrammeManager programmeManager
             , IChannelManager channelManager
             , UserManager userManager
+            , IMailStore mailStore
+            , INoticeStore noticeStore
+            , INoticeEventStore noticeEventSt
+
             , IOptionsSnapshot<AssetOptions> assetOptions
             , IOptionsSnapshot<ContentOptions> contentOptions
             , ISecurityGroupStore<Groups, Users, Roles> groupStore
@@ -77,6 +86,9 @@ namespace HD.Station.Contents.Features.MAM.History
             AssetDownloadManager = assetDownloadManager;
             AuditManager = auditManager;
             Localizer = localizer;
+            MailStore = mailStore;
+            NoticeStore = noticeStore;
+            NoticeEventSt = noticeEventSt;
             _programmeManager = programmeManager;
             _programmeGroupManager = programmeGroupManager;
             _channelManager = channelManager;
@@ -271,6 +283,34 @@ namespace HD.Station.Contents.Features.MAM.History
                                     }).OrderByDescending(a => a.DateTime)
                                     .ToList();
                         }
+                    }
+                    break;
+                case ContentHistoryType.MailSent:
+                    {
+                        try
+                        {
+                            var noticeEventIds = (await NoticeEventSt.FindAllAsync(m=>m.Email)).Select(m=>m.Id).ToList();
+                            var noticeIds = (await NoticeStore.FindAllAsync(m =>noticeEventIds.Contains(m.EventId) && m.Data.Contains(id.ToString()))).Select(m => m.Id).ToList();
+
+                            var mails = (await MailStore.FindAllAsync(m => noticeIds.Contains(m.NoticeId.Value)));
+                            result = mails.Select(a => new HistoryContentModel()
+                            {
+                                Action = "Mail Sent",
+                                Description = $"To: {a.To ?? "(none)"} | CC: {a.CC ?? "(none)"} | State: {a.State} | Sent: {a.SentDate?.ToString("yyyy-MM-dd HH:mm") ?? "(not sent)"}",
+                                DateTime = a.CreatedDate,
+                                Date = a.CreatedDate.Date,
+
+                                //AssetDeleted = a
+                            }).OrderByDescending(a => a.DateTime).ToList();
+
+
+                        }
+                        catch (Exception ex) {
+
+                            throw new Exception(ex.Message);
+                        }
+                        
+
                     }
                     break;
                 //case ContentHistoryType.ContentDelete:
