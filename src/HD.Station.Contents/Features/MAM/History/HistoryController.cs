@@ -542,9 +542,9 @@ namespace HD.Station.Contents.Features.MAM.History
      .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && filter.DepartmentIds.Contains(a.Content.OUId.Value)))
      .Where(a => excludeProgrammmeIds == null || excludeProgrammmeIds.Count() == 0
      || !a.Content.Programme.ProgrammeGroupId.HasValue || !excludeProgrammmeIds.Contains(a.Content.Programme.ProgrammeGroupId.Value))
-     .Where(a => (filter.ProgrammeGroupIds == null || filter.ProgrammeGroupIds.Count() == 0 ||
-     (a.Content.Programme.ProgrammeGroupId.HasValue && filter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
-     || (filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
+    .Where(a => ((filter.ProgrammeGroupIds == null || filter.ProgrammeGroupIds.Count() == 0) && (filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0)) ||
+ ((filter.ProgrammeGroupIds != null && a.Content.Programme.ProgrammeGroupId.HasValue && filter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
+ || (filter.ProgrammeIds != null && filter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
     ;
 
               
@@ -608,9 +608,9 @@ namespace HD.Station.Contents.Features.MAM.History
     .Where(a => filter.DepartmentIds == null || filter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && filter.DepartmentIds.Contains(a.Content.OUId.Value)))
     .Where(a => excludeProgrammmeIds == null || excludeProgrammmeIds.Count() == 0
     || !a.Content.Programme.ProgrammeGroupId.HasValue || !excludeProgrammmeIds.Contains(a.Content.Programme.ProgrammeGroupId.Value))
-    .Where(a => (filter.ProgrammeGroupIds == null || filter.ProgrammeGroupIds.Count() == 0 ||
-    (a.Content.Programme.ProgrammeGroupId.HasValue && filter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
-    || (filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0 || filter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
+   .Where(a => ((filter.ProgrammeGroupIds == null || filter.ProgrammeGroupIds.Count() == 0) && (filter.ProgrammeIds == null || filter.ProgrammeIds.Count() == 0)) ||
+ ((filter.ProgrammeGroupIds != null && a.Content.Programme.ProgrammeGroupId.HasValue && filter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
+ || (filter.ProgrammeIds != null && filter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
    ;
 
 
@@ -726,20 +726,22 @@ namespace HD.Station.Contents.Features.MAM.History
             return departments;
 
         }
+
         [HttpGet]
         [Permission(nameof(IndexAsync))]
         public async Task<IEnumerable<DropdownlistOption>> GetProgrammesRunLogDropdownAsync()
         {
             var excludeProgrammmeIds = _contentOptions.Value.ReportRunLogExcludeProgrammeIds?.ToList() ?? new List<Guid>();
 
-            var data = (await _programmeManager.QueryAsync())
+            var data = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeGroup)
                 .Where(a => !a.Disabled)
                 .Where(a => excludeProgrammmeIds == null || excludeProgrammmeIds.Count() == 0 || !a.ProgrammeGroupId.HasValue || !excludeProgrammmeIds.Contains(a.ProgrammeGroupId.Value))
-            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name }).OrderBy(item => item.Name)
+            .Select(m => new DropdownlistOption() { Id = m.Id, Name = m.Name, Group = m.ProgrammeGroup != null ? m.ProgrammeGroup.Name : " " }).OrderBy(item => item.Name)
             .ToList();
             return data;
 
         }
+
 
         [HttpGet]
         [Permission(nameof(IndexAsync))]

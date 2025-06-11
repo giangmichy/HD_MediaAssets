@@ -43,7 +43,7 @@ namespace HD.Station.Contents.ViewServices
             string arg = Regex.Escape(new string(Path.GetInvalidFileNameChars()));
             string pattern = string.Format("([{0}]*\\.+$)|([{0}]+)", arg);
             name = Regex.Replace(name, pattern, "_");
-            name = Regex.Replace(name, "[^\\w().\\s]+", "_");
+            name = Regex.Replace(name, "[^\\w().\\s-]+", "_");
             name = Regex.Replace(name, "[-]+", "-");
             return Regex.Replace(name, "[_]+", "_");
         }

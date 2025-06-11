@@ -117,9 +117,9 @@ namespace HD.Station.Contents.Reports
  .Where(a => userLogFilter.DepartmentIds == null || userLogFilter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && userLogFilter.DepartmentIds.Contains(a.Content.OUId.Value)))
  .Where(a => excludeProgrammmeIds == null || excludeProgrammmeIds.Count() == 0
  || !a.Content.Programme.ProgrammeGroupId.HasValue || !excludeProgrammmeIds.Contains(a.Content.Programme.ProgrammeGroupId.Value))
- .Where(a => (userLogFilter.ProgrammeGroupIds == null || userLogFilter.ProgrammeGroupIds.Count() == 0 ||
- (a.Content.Programme.ProgrammeGroupId.HasValue && userLogFilter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
- || (userLogFilter.ProgrammeIds == null || userLogFilter.ProgrammeIds.Count() == 0 || userLogFilter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
+ .Where(a => ((userLogFilter.ProgrammeGroupIds == null || userLogFilter.ProgrammeGroupIds.Count() == 0) && (userLogFilter.ProgrammeIds == null || userLogFilter.ProgrammeIds.Count() == 0)) ||
+     ((userLogFilter.ProgrammeGroupIds != null && a.Content.Programme.ProgrammeGroupId.HasValue && userLogFilter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
+     || (userLogFilter.ProgrammeIds != null && userLogFilter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
 ;
 
 
@@ -193,9 +193,9 @@ namespace HD.Station.Contents.Reports
  .Where(a => userLogFilter.DepartmentIds == null || userLogFilter.DepartmentIds.Count() == 0 || (a.Content.OUId.HasValue && userLogFilter.DepartmentIds.Contains(a.Content.OUId.Value)))
  .Where(a => excludeProgrammmeIds == null || excludeProgrammmeIds.Count() == 0
  || !a.Content.Programme.ProgrammeGroupId.HasValue || !excludeProgrammmeIds.Contains(a.Content.Programme.ProgrammeGroupId.Value))
- .Where(a => (userLogFilter.ProgrammeGroupIds == null || userLogFilter.ProgrammeGroupIds.Count() == 0 ||
- (a.Content.Programme.ProgrammeGroupId.HasValue && userLogFilter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
- || (userLogFilter.ProgrammeIds == null || userLogFilter.ProgrammeIds.Count() == 0 || userLogFilter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
+ .Where(a => ((userLogFilter.ProgrammeGroupIds == null || userLogFilter.ProgrammeGroupIds.Count() == 0) && (userLogFilter.ProgrammeIds == null || userLogFilter.ProgrammeIds.Count() == 0)) ||
+     ((userLogFilter.ProgrammeGroupIds != null && a.Content.Programme.ProgrammeGroupId.HasValue && userLogFilter.ProgrammeGroupIds.Contains(a.Content.Programme.ProgrammeGroupId.Value)))
+     || (userLogFilter.ProgrammeIds != null && userLogFilter.ProgrammeIds.Contains(a.Content.ProgrammeId)))
 ;
 
 

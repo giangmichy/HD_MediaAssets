@@ -31,7 +31,7 @@
                         </div>
 
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
-                            <input class="form-control" id="ProgrammeGroupIds" name="ProgrammeGroupIds">
+                            <select class="form-control" id="ProgrammeGroupIds" name="ProgrammeGroupIds" multiple></select>
                         </div>
                     </div>
                     <div class="form-group col-md-6 col-sm-6">
@@ -41,7 +41,7 @@
                         </div>
 
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
-                            <input class="form-control" id="ProgrammeIds" name="ProgrammeIds">
+                            <select class="form-control" id="ProgrammeIds" name="ProgrammeIds" multiple></select>
                         </div>
                     </div>
                     <div class="form-group col-md-6 col-sm-6">
@@ -49,9 +49,8 @@
 
                             <label class="control-label">@Localizer["Department"]</label>
                         </div>
-
                         <div class="col-lg-8 col-md-8 col-sm-9 fieldset-input">
-                            <input class="form-control" id="DepartmentIds" name="DepartmentIds">
+                            <select class="form-control" id="DepartmentIds" name="DepartmentIds" multiple></select>
                         </div>
                     </div>
                     <div class="form-group col-md-6 col-sm-6">
@@ -201,7 +200,7 @@
     }
 
     require(["jquery", 'kendo.grid.min', 'kendo.all.min', 'kendo.multiselect.min'], function ($) {
-        $("#ProgrammeGroupIds").kendoMultiSelect({
+        var progr = $("#ProgrammeGroupIds").kendoMultiSelect({
             dataTextField: "Name",
             dataValueField: "Id",
             filter: "contains",
@@ -223,8 +222,8 @@
                //refreshData();
                 updateExcelButtons();
             },
-        });
-        $("#ProgrammeIds").kendoMultiSelect({
+        }).data("kendoMultiSelect");
+         var pro = $("#ProgrammeIds").kendoMultiSelect({
             dataTextField: "Name",
             dataValueField: "Id",
             filter: "contains",
@@ -237,7 +236,7 @@
                     },
 
                 },
-                //group: { field: "Group" }
+                group: { field: "Group" }
             },
             tagMode: "single",
             tagTemplate: kendo.template($("#tagTemplate").html()),
@@ -245,10 +244,11 @@
             change: function (e) {
                //refreshData();
                updateExcelButtons();
+              
             },
 
-        });
-        $("#DepartmentIds").kendoMultiSelect({
+        }).data("kendoMultiSelect");
+        var dep = $("#DepartmentIds").kendoMultiSelect({
             dataTextField: "Name",
             dataValueField: "Id",
             filter: "contains",
@@ -270,7 +270,23 @@
                //refreshData();
                 updateExcelButtons();
             },
-        });
+        }).data("kendoMultiSelect");
+        $(".k-multiselect .k-clear-value").on("mousedown", function(e) {
+        e.preventDefault(); 
+        e.stopImmediatePropagation(); 
+
+        var multiSelect = $(this).closest(".k-multiselect").find("select").data("kendoMultiSelect");
+
+        if (multiSelect) {
+            var currentValues = multiSelect.value();
+            multiSelect.value([]);
+            multiSelect.search("");
+            multiSelect._placeholder(true);
+            multiSelect.trigger("change");
+
+          
+        }
+    });
         var getData = function () {
             return {
                 DepartmentIds: $('#DepartmentIds').data("kendoMultiSelect").value(),
@@ -281,6 +297,8 @@
 
             }
         }
+
+       
        var getDataExport = function () {
         var departmentIds = $('#DepartmentIds').data("kendoMultiSelect").value();
         var programmeIds = $('#ProgrammeIds').data("kendoMultiSelect").value();
