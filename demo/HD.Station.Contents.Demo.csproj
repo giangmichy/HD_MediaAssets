@@ -73,6 +73,7 @@
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="10.0.1" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\src\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />
     <ProjectReference Include="..\src\HD.Station.Contents.Api\HD.Station.Contents.Api.csproj" />
     <ProjectReference Include="..\src\HD.Station.Contents.Authorization\HD.Station.Contents.Authorization.csproj" />
     <ProjectReference Include="..\src\HD.Station.Contents.Dashboard\HD.Station.Contents.Dashboard.csproj" />

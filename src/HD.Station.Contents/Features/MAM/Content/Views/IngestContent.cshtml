@@ -92,7 +92,7 @@
             </div>
             <div class="upload-group">
                 <button id="ingest-content" type="button" class="btn btn-primary-outline action-btn">
-                    <span class="icon icon-play"></span>@Localizer["Start"]
+                    <span class="icon icon-play"></span>@Localizer["Bắt đầu tải"]
                 </button>
             </div>
         </div>
@@ -699,6 +699,7 @@
                         fields: {
                             parentId: { from: "ReferenceId", type: "number", nullable: true },
                             Id: { field: "Id", type: "number" },
+                            BroadcastDate: { field: "BroadcastDate", type: "string" },
                             ReferenceId: { field: "ReferenceId", type: "number", nullable: true },
                         },
                         expanded: true
@@ -757,6 +758,23 @@
                             statusClass += ' valid';
                         }
                         return '<div class="' + statusClass + '">' + dataItem.StatusText + '</div>';
+                    }
+                },
+                {
+                    field: "BroadcastDate",
+                    title: "@Localizer["BroadcastDate"]",
+                    width: "180px",
+                    template: function(dataItem) {
+                        if (dataItem.StatusText && 
+                            !dataItem.StatusText.toLowerCase().includes('invalid') && 
+                            !dataItem.StatusText.toLowerCase().includes('error')) {
+                            var dateValue = dataItem.BroadcastDate || "";
+                            if (dateValue) {
+                                var date = new Date(dateValue);
+                                return kendo.toString(date, "dd/MM/yyyy");
+                            }
+                        }
+                        return "";
                     }
                 },
                 { field: "ReferenceId", hidden: true }
@@ -876,6 +894,38 @@
         // Initialize tooltip for the main grid
         initializeTooltip();
 
+        function getDefaultBroadcastDate(fileName) {
+            // Lấy phần đầu của tên file (trước khoảng trắng đầu tiên)
+            var dateStr = fileName.trim().split(" ")[0];
+            // Pattern cho định dạng DDMM (4 số)
+            var pattern4 = /^\d{4}$/;
+            var today = new Date();
+            var broadcastDate = new Date();
+
+            if (pattern4.test(dateStr)) {
+                // Nếu có định dạng DDMM, parse ngày từ tên file
+                var day = parseInt(dateStr.substring(0, 2), 10);
+                var month = parseInt(dateStr.substring(2, 4), 10) - 1; // Month is 0-indexed
+                var year = today.getFullYear();
+                broadcastDate = new Date(year, month, day);
+
+                // Kiểm tra nếu ngày đã qua trong năm nay, tự động + 1 năm
+                if (broadcastDate < today) {
+                    broadcastDate.setFullYear(year + 1);
+                }
+            } else {
+                // Nếu không có định dạng ngày, lấy ngày upload + 1
+                broadcastDate.setDate(today.getDate() + 1);
+            }
+
+            // Format date thành YYYY-MM-DD
+            var monthStr = (broadcastDate.getMonth() + 1).toString().padStart(2, '0');
+            var dayStr = broadcastDate.getDate().toString().padStart(2, '0');
+            var yearStr = broadcastDate.getFullYear();
+
+            return `${yearStr}-${monthStr}-${dayStr}`;
+        }
+
         let Config = null;
         if (!('@_oidcOptions.Value?.Authority' === '' || '@_oidcOptions.Value?.ClientId' === '' || '@_oidcOptions.Value?.ClientSecret' === '' || '@_oidcOptions.Value?.RedirectURI' === ''
             ||'@_oidcOptions.Value?.SilentRedirectURI' === '' || '@_oidcOptions.Value?.ResponseType' === ''  || '@_oidcOptions.Value?.Scope' === ''  || '@_oidcOptions.Value?.PostLogoutRedirectURI' === '')) {
@@ -958,6 +1008,7 @@
 
                 var file = files[0];
                 var time = new Date().getTime();
+                var broadcastDate = getDefaultBroadcastDate(file.name);
                 var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
                 var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
                 var uploadTypeId = $("#ingestContent").find("select[name=Type]").val();
@@ -975,6 +1026,7 @@
                     Id: time,
                     File: file,
                     Program: program,
+                    BroadcastDate: broadcastDate,
                     HandlerType: uploader ? 1 : 0,
                     MediaInfo: "",
                     Asset:{
@@ -989,6 +1041,7 @@
                 grid.dataSource.add({
                     Id: time,
                     RelativePath: fileName, 
+                    BroadcastDate: broadcastDate,
                     Asset: {
                         Size: file.size,
                         UploadTypeId: uploadTypeId,
@@ -1098,6 +1151,7 @@
             arrFiles.forEach(file => {
                 var isValid = true;
                 var statusMsg = "";
+                var broadcastDate = getDefaultBroadcastDate(file.name);
 
                 // Remove extension from file name and path
                 var filePath = file.webkitRelativePath;
@@ -1110,6 +1164,7 @@
                     Id: time++,
                     File: file,
                     Program: program,
+                    BroadcastDate: broadcastDate,
                     HandlerType: uploader ? 1 : 0,
                     MediaInfo: "",
                     Asset:{
@@ -1333,15 +1388,12 @@
             var workflowId = $('#ingestContent select[name="WorkflowWf"]').val();
             var uploadType = $('#ingestContent select[name="Type"]').val();
             var hasFiles = window.UploadManager.data && window.UploadManager.data.length > 0;
-            var broadcastDateChecked = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
-            var broadcastDate = $('#ingestContent input[name="BroadcastDate"]').val();
 
             var errors = [];
             if (!programmeId) errors.push('@Localizer["Please select a Programme"]');
             if (!workflowId) errors.push('@Localizer["Please select a Workflow"]');
             if (!uploadType) errors.push('@Localizer["Please select an Upload type"]');
             if (!hasFiles) errors.push('@Localizer["Please select files to upload"]');
-            if (broadcastDateChecked && !broadcastDate) errors.push('@Localizer["Please select Broadcast Date"]');
 
             if (errors.length > 0) {
                 alert(errors.join('\n'));
@@ -1471,11 +1523,7 @@
         }
         //Create jobs
         function createContents(job) {
-            var date;
-            var check = $('#ingestContent input[name="BroadcastDateCheckBox"]').is(':checked');
-            if (check) {
-                date = $('#ingestContent input[name="BroadcastDate"]').val();
-            }
+            var date = job.BroadcastDate;
 
             // Remove file extension from name
             var fileName = job.File.name;
@@ -1756,6 +1804,7 @@
                                 fields: {
                                     parentId: { from: "ReferenceId", type: "number", nullable: true },
                                     Id: { field: "Id", type: "number" },
+                                    BroadcastDate: { field: "BroadcastDate", type: "string" },
                                     ReferenceId: { field: "ReferenceId", type: "number", nullable: true },
                                 },
                                 expanded: true
@@ -1813,7 +1862,24 @@
                                 } else if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('valid')) {
                                     statusClass += ' valid';
                                 }
-                                return '<div class="' + statusClass + '" data-status="' + (dataItem.StatusText || '') + '">' + (dataItem.StatusText || '') + '</div>';
+                                return '<div class="' + statusClass + '">' + dataItem.StatusText + '</div>';
+                            }
+                        },
+                        {
+                            field: "BroadcastDate",
+                            title: "@Localizer["BroadcastDate"]",
+                            width: "180px",
+                            template: function(dataItem) {
+                                if (dataItem.StatusText && 
+                                    !dataItem.StatusText.toLowerCase().includes('invalid') && 
+                                    !dataItem.StatusText.toLowerCase().includes('error')) {
+                                    var dateValue = dataItem.BroadcastDate || "";
+                                    if (dateValue) {
+                                        var date = new Date(dateValue);
+                                        return kendo.toString(date, "dd/MM/yyyy");
+                                    }
+                                }
+                                return "";
                             }
                         },
                         { field: "ReferenceId", hidden: true }
