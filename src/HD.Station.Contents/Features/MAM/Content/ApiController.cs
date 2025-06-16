@@ -947,6 +947,48 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Json(state.ToJsonSafetyResult());
             }
         }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> AddContentLogAsync(Guid contentId, string name, string? description, string userName, DateTimeOffset? date,string? properties, [FromServices] IContentLogManager contentLogManager)
+        {
+            var content = await _contentStore.ReadByIdAsync(contentId);
+            if (content == null)
+            {
+                return Json(OperationResult.Failed(null, "Content Not found"));
+            }
+            if (string.IsNullOrEmpty(name))
+            {
+                return Json(OperationResult.Failed(null, "Name is required"));
+            }
+
+            if (string.IsNullOrEmpty(userName))
+            {
+                return Json(OperationResult.Failed(null, "User is required"));
+            }
+
+            var contentLog = new ContentLog
+            {
+                ContentId = contentId,
+                CreatedDate = date ?? DateTimeOffset.Now,
+                Description = description,
+                User = userName,
+                Name = name
+            };
+            var (state, log) = await contentLogManager.AddAsync(contentLog);
+            if (state.Succeeded)
+            {
+                return Json(new OperationResult
+                {
+                    Data = log
+                }.OperationSucceeded());
+            }
+            else
+            {
+                return Json(state.ToJsonSafetyResult());
+            }
+        }
         [HttpGet]
         [AllowAnonymous]
         [AllowKnownService]
