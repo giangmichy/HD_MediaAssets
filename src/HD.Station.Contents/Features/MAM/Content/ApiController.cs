@@ -17,6 +17,7 @@ using HD.Station.HumanResource;
 using HD.Station.Jobs;
 using HD.Station.Jobs.Stores;
 using HD.Station.MediaAssets;
+using HD.Station.MediaAssets.Data;
 using HD.Station.MediaAssets.Models;
 using HD.Station.MediaAssets.Stores;
 using HD.Station.Security;
@@ -951,7 +952,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
         [HttpPost]
         [AllowAnonymous]
         [AllowKnownService]
-        public async Task<IActionResult> AddContentLogAsync(Guid contentId, string name, string? description, string userName, DateTimeOffset? date,string? properties, [FromServices] IContentLogManager contentLogManager)
+        public async Task<IActionResult> AddContentLogAsync(Guid contentId, string name, string? description, string userName, DateTimeOffset? date
+            ,string? properties, [FromServices] IContentLogManager contentLogManager, [FromServices] INotificationService notificationService)
         {
             var content = await _contentStore.ReadByIdAsync(contentId);
             if (content == null)
@@ -979,6 +981,14 @@ namespace HD.Station.Contents.Features.MAM.Contents
             var (state, log) = await contentLogManager.AddAsync(contentLog);
             if (state.Succeeded)
             {
+                try
+                {
+                    var notic = new ContentLogNoticeEvent { Name = contentLog.Name, ContentId = contentId, Description = description, User = userName };
+                    var notice = await notificationService.NoticeAsync(content, notic);
+                }catch (Exception ex)
+                {
+                    _logger.LogError(ex, "[AddContentLog] Error when send content log notice");
+                }
                 return Json(new OperationResult
                 {
                     Data = log
