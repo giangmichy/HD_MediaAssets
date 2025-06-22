@@ -984,7 +984,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 try
                 {
                     var notic = new ContentLogNoticeEvent { Name = contentLog.Name, ContentId = contentId, Description = description, User = userName };
-                    var notice = await notificationService.NoticeAsync(content, notic);
+                    var notice = await notificationService.NoticeAsync(log, notic);
                 }catch (Exception ex)
                 {
                     _logger.LogError(ex, "[AddContentLog] Error when send content log notice");
