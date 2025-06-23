@@ -23,27 +23,27 @@
 <head>
     <script src="~/lib/google/diff_match_patch.js"></script>
 </head>
-<link rel="stylesheet" href="~/css/hd/content/content-history.css" />
+<link rel="stylesheet" href="~/css/hd/content/content-history.css" asp-append-version="true" />
 @{
     if (selectedHistoryType.Equals(ContentHistoryType.Audit))
     {
-                    <style>
-                        #gridLogContent {
-                            width: 60%;
-                        }
+        <style>
+            #gridLogContent {
+                width: 60%;
+            }
 
-                        @@media only screen and (max-width: 768px) {
-                            #gridLogContent {
-                                width: 100% !important
-                            }
-                        }
-                    </style>
+            @@media only screen and (max-width: 768px) {
+                #gridLogContent {
+                    width: 100% !important
+                }
+            }
+        </style>
     }
 }
 @if (contentLogModalView && contentLogModalView != null || layout.Equals("_ModalLayout"))
 {
     Layout = null;
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-fullscreen-sm-down" id="ContentLogModal">
         <div class="modal-content h-100" style="display:flex;flex-direction:column">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -69,12 +69,12 @@
                         </div>
                         <select id="contentHistoryType" class="form-control form-sm custom-contentlog-select">
                             @{
-                                            <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
+                                <option value="@selectedHistoryType.IntValue()">@Localizer[selectedHistoryType.DisplayValue()]</option>
                             }
                             @{
                                 foreach (var item in Model.ContentHistoryType.Where(a => a.Text != selectedHistoryType.DisplayValue()))
                                 {
-                                                <option value="@item.Value">@Localizer[item.Text]</option>
+                                    <option value="@item.Value">@Localizer[item.Text]</option>
                                 }
                             }
                         </select>

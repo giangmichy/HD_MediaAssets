@@ -24,6 +24,41 @@
 
 </head>
 <style>
+    #approveDiv .panel-default > .panel-heading > .panel-title,
+    #approveDiv .panel-danger > .panel-heading > .panel-title,
+    #approveDiv .panel-primary > .panel-heading > .panel-title,
+    #approveDiv .panel-success > .panel-heading > .panel-title,
+    #approveDiv .panel-default > .panel-heading > .panel-title > .pull-right,
+    #approveDiv .panel-danger > .panel-heading > .panel-title > .pull-right,
+    #approveDiv .panel-success > .panel-heading > .panel-title > .pull-right,
+    #approveDiv .panel-primary > .panel-heading > .panel-title > .pull-right {
+        font-weight: 600;
+        color: #fff;
+    }
+
+    #approveDiv .panel-title > a:hover, a:focus {
+        color: #222 !important;
+    }
+
+    #approveDiv .panel-default > .panel-heading > .panel-title > a:hover, a:focus {
+        color: #3FB1EB !important;
+    }
+
+    #approveDiv .panel-warning > .panel-heading {
+        color: #000;
+        background-color: #FFEB3B;
+        border-color: #FFEB3B;
+    }
+
+        #approveDiv .panel-warning > .panel-heading > .panel-title, #approveDiv .panel-warning > .panel-heading > .panel-title > .pull-right {
+            color: #000;
+            font-weight: 600;
+        }
+
+        #approveDiv .panel-warning > .panel-heading > .pull-right {
+            color: #000;
+        }
+
 	.player-flex .container-flex, .player-flex .container-vertical-flex {
 		height: 100%;
 		flex-wrap: nowrap;
@@ -45,19 +80,18 @@
 		margin-top: 10px;
 	}
 </style>
-<div class="modal-dialog w-full h-100">
-	<div class="modal-content h-100">
-		<div class="modal-header flex-0">
+<div class="modal-dialog modal-fullscreen" style="margin: 0 !important; ">
+	<div class="modal-content">
+		<div class="modal-header">
 			<button type="button" class="close" data-dismiss="modal">&times;</button>
 			<h4 class="modal-title">@Localizer["Preview and Approve"]</h4>
 		</div>
-		<div id="previewModal" class="modal-body flex-1" style="height: calc(100% - 90px); overflow: auto; padding: 0;">
+        <div id="previewModal" class="modal-body">
 			<div class="container-flex">
 				<div class="col-lg-6 col-md-7">
 					<div class="container-vertical-flex">
 						<div class="flex flex-0 player-flex" id="playerContainer" style="flex: 3;">
-							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null,
-																new ViewDataDictionary(ViewData)
+							@await Html.PartialAsync("/Features/MediaAssets/Shared/Views/_PlayerPartial.cshtml", null, new ViewDataDictionary(ViewData)
 							{
 							{ "playerOptions" ,
 							new {
@@ -135,14 +169,13 @@
 						<div class="flex flex-1 listview-Container">
 							<div id="listView"></div>
 						</div>
-						<div id="approveDiv" class="flex flex-0">
-						</div>
+						<div id="approveDiv" class="flex flex-0" style="overflow-y: auto"></div>
 					</div>
 
 				</div>
 			</div>
 		</div>
-		<div class="modal-footer flex-0">
+		<div class="modal-footer">
 			<button type="button" class="btn btn-default" data-dismiss="modal">@Localizer["Close"]</button>
 		</div>
 	</div>
@@ -419,7 +452,6 @@
 				dataSource: assetDataSource,
 				autoBind: false,
 				template: kendo.template($("#assetTemplate").html()),
-				selectable: "multiple",
 				dataBound: function (e) {
 					try {
 						var items = this.dataSource.data();

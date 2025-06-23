@@ -126,29 +126,26 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-12" style="margin-top: 10px">
-                    <div class="btn-group p-l p-r" style="display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;">
+                <div class="col-md-12" style="margin-top: 10px; text-align: center">
+                    <div class="btn-group p-l p-r">
                         <button id="search-btn" type="button" class="btn btn-primary-outline "><span class="icon icon-search"></span> @Localizer["Search"]</button>
-                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new {area="Reports", id = Guid.NewGuid(), fileName = fileName, templateId = templateId, useExcelTemplate = true,dataFilter = JsonConvert.SerializeObject(dataFilter)})">
-                            <span class="icon icon-eye"></span>@Localizer["Preview"]
-                            </a>
-
-                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("Export", new { controller = "ReportApi", area = "Reports", templateId = templateId ,dataFilter = JsonConvert.SerializeObject(dataFilter) })" download="@string.Format($"{fileName.Trim()}.xlsx")">
-                                <span class="k-icon k-i-file-excel"></span>@Localizer["Export"]
+                        <a id="preview-btn" type="button" title="" class="btn btn-warning-outline " target="_blank" href="@Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = fileName, templateId = templateId, useExcelTemplate = true, dataFilter = JsonConvert.SerializeObject(dataFilter) })">
+                            <span class="icon icon-eye"> @Localizer["Preview"]</span>
                         </a>
-                       
+
+                        <a id="export-btn" type="button" class="btn btn-success-outline " target="_blank" href="@Url.Action("Export", new { controller = "ReportApi", area = "Reports", templateId = templateId, dataFilter = JsonConvert.SerializeObject(dataFilter) })" download="@string.Format($"{fileName.Trim()}.xlsx")">
+                            <span class="k-icon k-i-file-excel" style="color: inherit"></span> @Localizer["Export"]
+                        </a>
+
                     </div>
 
                 </div>
-                </div>
+            </div>
         </div>
     </div>
     <div class="flex flex-1">
         <div class="panel panel-default panel-sm">
-           
+
             <div class="panel-body p-a-0" style="height:calc(100% - 45px);">
                 <div id="grid" class="grid-sm h-100" style="display: block;"></div>
             </div>
@@ -172,14 +169,14 @@
     }
 
     .form-control.k-multiselect.k-state-focused .k-multiselect-wrap > .k-input {
-     color: black !important;
- }
+        color: black !important;
+    }
     .form-control.k-multiselect{
         /* display: contents; */
     }
 
-   
-     
+
+
     .k-floatwrap:after{
         display: contents !important;
     }
@@ -214,14 +211,14 @@
         var allData = multiSelect.dataSource.view();
 
         var selectedTexts = allData
-            .filter(item => selectedIds.includes(item.Id)) 
-            .map(item => item.Name); 
+            .filter(item => selectedIds.includes(item.Id))
+            .map(item => item.Name);
 
         console.log("Selected Channel Texts:", selectedTexts);
 
         return selectedTexts;
     }
-       
+
     var updateExcelButtons = function () {
         dataFilter = {
             UserLogFilter: JSON.stringify({
@@ -249,23 +246,23 @@
             let reportname = '@Html.Raw(fileName)' +" "+ getSelectedChannelTexts().join("-") + ' ' + formattedDate;
             console.log(reportname);
             let urlPreview = `@Html.Raw(Url.Action("Preview", "Report", new { area = "Reports", id = Guid.NewGuid(), fileName = "_FILENAME", templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
-                                                                                                               .Replace("_ID", "${id}")
-                                                                                                                .Replace("_FILENAME", "${reportname}")
-                                                                                                               .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+                                                                                                                                                                                                                              .Replace("_ID", "${id}")
+                                                                                                                                                                                                                                .Replace("_FILENAME", "${reportname}")
+                                                                                                                                                                                                                              .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
             $('#preview-btn').attr('href', urlPreview);
-        
+
 
             let urlExport = `@Html.Raw(Url.Action("Export", "ReportApi", new { area = "Reports", id = Guid.NewGuid(), templateId = "_ID", useExcelTemplate = true, dataFilter = "_dataFilter" })
-                                                                                                                .Replace("_ID", "${id}")
-                                                                                                                .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
+                                                                                                                                                                                                                                .Replace("_ID", "${id}")
+                                                                                                                                                                                                                                .Replace("_dataFilter", "${JSON.stringify(dataFilter)}"))`;
             $('#export-btn').attr('href', urlExport);
             $('#export-btn').attr('download', reportname + ".xlsx");
 
 
-       
+
     }
-      
-  
+
+
     require(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min', 'kendo.multiselect.min'], function () {
         $("#Users").kendoMultiSelect({
             dataTextField: "Name",
@@ -308,7 +305,7 @@
                 var selectedChannelIds = this.value();
 
                 $.ajax({
-                    url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))", 
+                    url: "@Html.Raw(Url.Action("GetProgrammesDropdown"))",
                     type: "POST",
                     data: { channelIds: selectedChannelIds },
                     success: function (data) {
@@ -444,7 +441,7 @@
                         type: "POST",
                         //data: getData
                     }
-                
+
                 },
                 schema: {
                     data: "Data",
@@ -572,7 +569,7 @@
             resizable: true,
         });
 
-    
+
     })
 
 

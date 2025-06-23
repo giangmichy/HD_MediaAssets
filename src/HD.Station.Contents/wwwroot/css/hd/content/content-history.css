@@ -48,9 +48,6 @@
 #gridLogContent span.k-operator-hidden {
     padding-right: 0 !important;
 }
-#gridLogContent span[data-field="DateTime"] span.k-operator-hidden {
-    padding-right: 32px !important;
-}
 #gridLogContent span.k-widget.k-autocomplete.k-autocomplete-clearable.k-state-default {
     border: 0;
 }
@@ -146,10 +143,6 @@
         display: block !important;
     }
 
-    .modal-dialog {
-        margin: 5px !important;
-    }
-
     .modal-header {
         height: auto !important;
     }
@@ -181,18 +174,6 @@
     #gridLogContent-Container, #gridLogContent {
         height: auto !important;
     }
-
-    #viewWorkflow-btn {
-        color: #18b37e;
-        border-color: #18b37e;
-        background-color: transparent;
-    }
-
-        #viewWorkflow-btn.active, #viewWorkflow-btn.focus, #viewWorkflow-btn:active, #viewWorkflow-btn:focus, #viewWorkflow-btn:hover {
-            color: #fff;
-            background-color: #18b37e;
-            box-shadow: none;
-        }
 
     #asset-grid .k-pager-input {
         padding-inline: 25px;

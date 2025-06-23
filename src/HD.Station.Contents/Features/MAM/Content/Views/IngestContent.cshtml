@@ -16,7 +16,7 @@
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
             </button>
-            <strong>@Localizer["Thông báo"]:</strong> <span id="validation-message"></span>
+            <strong>@Localizer["Alert"]:</strong> <span id="validation-message"></span>
         </div>
         <div class="select-container">
             @if (Model.Any())
@@ -26,7 +26,7 @@
                         <label class="control-label">@Localizer["Channel"]</label>
                     </div>
                     <div class="col-sm-9">
-                        <select class="form-control" name="ChannelId">
+                        <select class="form-control input-sm" name="ChannelId">
                             @foreach (var channel in Model)
                             {
                                 <option value="@channel.Value">@channel.Text</option>
@@ -40,7 +40,7 @@
                     <label class="control-label">@Localizer["Programme"]</label>
                 </div>
                 <div class="col-md-9 col-sm-9">
-                    <select class="form-control" name="ProgrammeId">
+                    <select class="form-control input-sm" name="ProgrammeId">
                     </select>
                 </div>
             </div>
@@ -49,7 +49,7 @@
                     <label class="control-label">@Localizer["Workflow"]</label>
                 </div>
                 <div class="col-md-9 col-sm-9">
-                    <select class="form-control" name="WorkflowWf">
+                    <select class="form-control input-sm" name="WorkflowWf">
                     </select>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                     <label class="control-label">@Localizer["Upload type"]</label>
                 </div>
                 <div class="col-md-9 col-sm-9">
-                    <select class="form-control" name="Type">
+                    <select class="form-control input-sm" name="Type">
                     </select>
                 </div>
             </div>
@@ -67,11 +67,11 @@
                     <label class="control-label">@Localizer["BroadcastDate"]</label>
                 </div>
                 <div class="col-md-9 col-sm-9 broadcast-date-container">
+                    <div class="date-input-wrapper">
+                        <input class="form-control input-sm" name="BroadcastDate" type="date" disabled="disabled">
+                    </div>
                     <div class="checkbox-wrapper">
                         <input type="checkbox" name="BroadcastDateCheckBox" id="broadcastDateCheckbox" />
-                    </div>
-                    <div class="date-input-wrapper">
-                        <input class="form-control" name="BroadcastDate" type="date" disabled="disabled">
                     </div>
                 </div>
             </div>
@@ -79,20 +79,20 @@
         </div>
         <div class="center-btn">
             <div class="upload-group">
-                <button id="upload-file" type="button" class="btn btn-primary-outline action-btn" disabled="disabled">
+                <button id="upload-file" type="button" class="btn btn-success-outline action-btn" disabled="disabled">
                     <span class="icon icon-action-upload"></span>@Localizer["Upload File"]
                 </button>
-                <input id="file-input" class="btn btn-primary-outline" type="file" disabled="disabled">
+                <input id="file-input" class="btn btn-success-outline" type="file" disabled="disabled">
             </div>
             <div class="upload-group">
-                <button id="upload-folder" type="button" class="btn btn-primary-outline action-btn" disabled="disabled">
+                <button id="upload-folder" type="button" class="btn btn-warning-outline action-btn" disabled="disabled">
                     <span class="icon icon-action-upload"></span>@Localizer["Upload Folder"]
                 </button>
-                <input id="folder-input" class="btn btn-primary-outline" type="file" disabled="disabled" multiple="multiple" webkitdirectory directory>
+                <input id="folder-input" class="btn btn-warning btn-primary-outline" type="file" disabled="disabled" multiple="multiple" webkitdirectory directory>
             </div>
             <div class="upload-group">
-                <button id="ingest-content" type="button" class="btn btn-primary-outline action-btn">
-                    <span class="icon icon-play"></span>@Localizer["Bắt đầu tải"]
+                <button id="ingest-content" type="button" class="btn btn-info-outline action-btn">
+                    <span class="icon icon-play"></span>@Localizer["Start"]
                 </button>
             </div>
         </div>
@@ -141,11 +141,11 @@
                     margin-right: 5px;
                     margin-top: 0;
                     vertical-align: middle;
+                    accent-color: #e64759; /* Change checkbox color */
                 }
 
                 .ingest-content-wrapper #ingestContent .select-container input[disabled="disabled"] {
                     opacity: 0.6;
-                    background-color: #f5f5f5;
                 }
 
         .ingest-content-wrapper .center-btn {
@@ -162,7 +162,7 @@
 
             .ingest-content-wrapper .center-btn .action-btn {
                 min-width: 130px;
-                height: 36px;
+                height: 3.1rem;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -247,29 +247,29 @@
             line-height: 1.4;
         }
 
-        .ingest-content-wrapper .k-tooltip-content * {
-            color: red !important;
-        }
+            .ingest-content-wrapper .k-tooltip-content * {
+                color: red !important;
+            }
 
-        .ingest-content-wrapper .k-tooltip-content .status-invalid {
-            color: red !important;
-            font-weight: bold !important;
-        }
+            .ingest-content-wrapper .k-tooltip-content .status-invalid {
+                color: red !important;
+                font-weight: bold !important;
+            }
 
-        .ingest-content-wrapper .k-tooltip-content .status-valid {
-            color: black !important;
-            font-weight: bold !important;
-        }
+            .ingest-content-wrapper .k-tooltip-content .status-valid {
+                color: black !important;
+                font-weight: bold !important;
+            }
 
-        .modal-dialog .alert-warning strong {
-            color: #ee5b5b;
-        }
+    .modal-dialog .alert-warning strong {
+        color: #ee5b5b;
+    }
 
-        .modal-dialog .alert-warning {
-            background-color: #ecdbdd;
-            border-color: #fff4ce;
-            color: #ee5b5b;
-        }
+    .modal-dialog .alert-warning {
+        background-color: #ecdbdd;
+        border-color: #fff4ce;
+        color: #ee5b5b;
+    }
 
     .ingest-content-wrapper .broadcast-date-container {
         display: flex;
@@ -289,9 +289,7 @@
 
         .ingest-content-wrapper .date-input-wrapper input[type="date"] {
             width: 100%;
-            height: 34px;
-            padding: 6px 12px;
-            border: 1px solid #ccc;
+            height: 30px;
             border-radius: 4px;
             transition: border-color ease-in-out .15s;
         }
@@ -303,7 +301,6 @@
             }
 
             .ingest-content-wrapper .date-input-wrapper input[type="date"]:disabled {
-                background-color: #f5f5f5;
                 cursor: not-allowed;
             }
 
@@ -357,6 +354,7 @@
         border-color: #fff4ce;
         color: #252830;
     }
+
     .ingest-content-wrapper .alert-danger {
         color: #721c24 !important;
         background-color: #f8d7da !important;
@@ -399,25 +397,25 @@
         gap: 5px;
     }
 
-    .mediainfo-errors .error-title {
-        font-weight: bold;
-        margin-bottom: 5px;
-    }
+        .mediainfo-errors .error-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
 
-    .mediainfo-errors .error-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 5px;
-        padding-left: 5px;
-    }
+        .mediainfo-errors .error-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 5px;
+            padding-left: 5px;
+        }
 
-    .mediainfo-errors .error-bullet {
-        margin-right: 5px;
-    }
+        .mediainfo-errors .error-bullet {
+            margin-right: 5px;
+        }
 
-    .mediainfo-errors .error-name {
-        font-weight: 500;
-    }
+        .mediainfo-errors .error-name {
+            font-weight: 500;
+        }
 
     .k-tooltip-content {
         overflow-wrap: break-word;
@@ -752,9 +750,9 @@
                     width: "150px",
                     template: function(dataItem) {
                         var statusClass = 'status-cell';
-                        if (dataItem.StatusText.toLowerCase().includes('invalid')) {
+                        if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('invalid')) {
                             statusClass += ' invalid';
-                        } else if (dataItem.StatusText.toLowerCase().includes('valid')) {
+                        } else if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('valid')) {
                             statusClass += ' valid';
                         }
                         return '<div class="' + statusClass + '">' + dataItem.StatusText + '</div>';
@@ -765,8 +763,8 @@
                     title: "@Localizer["BroadcastDate"]",
                     width: "180px",
                     template: function(dataItem) {
-                        if (dataItem.StatusText && 
-                            !dataItem.StatusText.toLowerCase().includes('invalid') && 
+                        if (dataItem.StatusText &&
+                            !dataItem.StatusText.toLowerCase().includes('invalid') &&
                             !dataItem.StatusText.toLowerCase().includes('error')) {
                             var dateValue = dataItem.BroadcastDate || "";
                             if (dateValue) {
@@ -790,7 +788,7 @@
             }
 
         $("#file-grid").kendoTooltip({
-                filter: ".status-cell",
+            filter: ".status-cell",
             content: function(e) {
                     console.log('Tooltip content function called');
                     console.log('Target element:', e.target);
@@ -897,28 +895,28 @@
         function getDefaultBroadcastDate(fileName) {
             // Lấy phần đầu của tên file (trước khoảng trắng đầu tiên)
             var dateStr = fileName.trim().split(" ")[0];
-            // Pattern cho định dạng DDMM (4 số)
             var pattern4 = /^\d{4}$/;
             var today = new Date();
             var broadcastDate = new Date();
 
             if (pattern4.test(dateStr)) {
-                // Nếu có định dạng DDMM, parse ngày từ tên file
                 var day = parseInt(dateStr.substring(0, 2), 10);
-                var month = parseInt(dateStr.substring(2, 4), 10) - 1; // Month is 0-indexed
+                var month = parseInt(dateStr.substring(2, 4), 10); // 1-12
                 var year = today.getFullYear();
-                broadcastDate = new Date(year, month, day);
 
-                // Kiểm tra nếu ngày đã qua trong năm nay, tự động + 1 năm
-                if (broadcastDate < today) {
-                    broadcastDate.setFullYear(year + 1);
+                // Nếu tháng hoặc ngày không hợp lệ thì lấy ngày upload + 1
+                if (month > 12 || day > 31) {
+                    broadcastDate.setDate(today.getDate() + 1);
+                } else {
+                    if ((today.getMonth() + 1) > month) {
+                        year = year + 1;
+                    }
+                    broadcastDate = new Date(year, month - 1, day);
                 }
             } else {
-                // Nếu không có định dạng ngày, lấy ngày upload + 1
                 broadcastDate.setDate(today.getDate() + 1);
             }
 
-            // Format date thành YYYY-MM-DD
             var monthStr = (broadcastDate.getMonth() + 1).toString().padStart(2, '0');
             var dayStr = broadcastDate.getDate().toString().padStart(2, '0');
             var yearStr = broadcastDate.getFullYear();
@@ -1032,7 +1030,7 @@
                     Asset:{
                         UploadTypeId: uploadTypeId,
                         AssetTypeId: assetTypeId,
-                        ClientFileName: fileName 
+                        ClientFileName: fileName
                     },
                     IsValid: true
                 });
@@ -1040,7 +1038,7 @@
                 // Add to grid first
                 grid.dataSource.add({
                     Id: time,
-                    RelativePath: fileName, 
+                    RelativePath: fileName,
                     BroadcastDate: broadcastDate,
                     Asset: {
                         Size: file.size,
@@ -1090,7 +1088,7 @@
             }
         });
 
-  
+
         $("#start-btn").on("click", function() {
             var grid = $("#file-grid").data("kendoTreeList");
             var data = grid.dataSource.data();
@@ -1108,24 +1106,26 @@
             }
         });
 
-      
+
         folderInput.on("change", function(){
+            // Disable nút Bắt đầu tải khi bắt đầu validate folder
+            ingestBtn.attr('disabled', 'disabled');
             var files = $(this).get(0).files;
             console.log("folder input change", typeof files);
-            
+
             var arrFiles = $.map(files, function(file){
-                if (file.webkitRelativePath && 
-                    file.webkitRelativePath.split('/').length > 1 && 
+                if (file.webkitRelativePath &&
+                    file.webkitRelativePath.split('/').length > 1 &&
                     !file.webkitRelativePath.endsWith('/') && // Not a folder
-                    !/desktop\.ini$/i.test(file.name) && 
-                    !file.name.startsWith('.') && 
-                    file.size > 0) { 
+                    !/desktop\.ini$/i.test(file.name) &&
+                    !file.name.startsWith('.') &&
+                    file.size > 0) {
                 return file;
                 }
             });
 
             console.log("Filtered files:", arrFiles);
-            
+
             var time = new Date().getTime();
             var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
             var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
@@ -1140,9 +1140,6 @@
 
             // Check file format
             var fileExtRegex = getFileExtensionRegex(uploadTypeId);
-
-            // Disable Start button until all validations complete
-            $("#start-btn").attr("disabled", "disabled");
 
             // Arrays to store files for sequential validation
             var filesToValidate = [];
@@ -1209,23 +1206,25 @@
                 validateFilesSequentially(filesToValidate, 0, function(finalValidCount, finalInvalidCount) {
                     validCount = finalValidCount;
                     invalidCount += finalInvalidCount;
-                    
+
+                    // Enable lại nút Bắt đầu tải sau khi validate xong
+                    ingestBtn.removeAttr('disabled');
                     // Show final result
                     if(invalidCount > 0) {
                         showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
                         } else {
                         showValidationMessage('@Localizer["All"] ' + validCount + ' @Localizer["files in folder are valid"]', 'success');
                         }
-                        $("#start-btn").removeAttr("disabled");
                 });
             } else {
                 // No files to validate, just show result
+                // Enable lại nút Bắt đầu tải
+                ingestBtn.removeAttr('disabled');
                 if(invalidCount > 0) {
                     showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
                 } else {
                     showValidationMessage('@Localizer["All files processed"]', 'success');
                 }
-                $("#start-btn").removeAttr("disabled");
             }
 
             if(subtitleFiles.length > 0 || invalidFiles.length > 0) {
@@ -1268,7 +1267,7 @@
                 // All files processed
                 var validCount = 0;
                 var invalidCount = 0;
-                
+
                 filesToValidate.forEach(function(item) {
                     if (item.job.IsValid) {
                         validCount++;
@@ -1276,7 +1275,7 @@
                         invalidCount++;
                     }
                 });
-                
+
                 console.log('Sequential validation completed:', validCount, 'valid,', invalidCount, 'invalid');
                 callback(validCount, invalidCount);
                 return;
@@ -1287,10 +1286,10 @@
             var job = currentItem.job;
 
             console.log('Validating file', (currentIndex + 1), '/', filesToValidate.length, ':', file.name);
-            
+
             validateFolderFileSequential(file, job, function(isValid) {
                 console.log('Validation result for', file.name, ':', isValid);
-                
+
                 // Add small delay before processing next file to prevent conflicts
                 setTimeout(function() {
                     validateFilesSequentially(filesToValidate, currentIndex + 1, callback);
@@ -1314,7 +1313,7 @@
                     console.error('Error cloning filter:', e);
                     fileFilter = filter;
                 }
-                
+
                 changeJobMss(job.Id, '@Localizer["Validating"]...');
                 console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
 
@@ -1341,7 +1340,7 @@
                             try {
                                 // Store detailed validation errors for tooltip
                                 job.ValidationErrors = reason;
-                                
+
                                 // Format short error message for grid display
                                 var shortErrors = [];
                                 shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
@@ -1572,7 +1571,7 @@
             if (typeof file != "undefined" && file && typeof filter != "undefined" && filter) {
                 // Clone filter để mỗi file có một bản copy riêng
                 var fileFilter = JSON.parse(JSON.stringify(filter));
-                
+
                 changeJobMss(job.Id, '@Localizer["Validating"]...');
                 console.log('@Localizer["[Start][Validate] Try to validate file"] ' + file.name);
 
@@ -1599,7 +1598,7 @@
                             try {
                                 // Store detailed validation errors for tooltip
                                 job.ValidationErrors = reason;
-                                
+
                                 // Format short error message for grid display
                                 var shortErrors = [];
                                 shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
@@ -1686,7 +1685,7 @@
                                     try {
                                         // Store detailed validation errors for tooltip
                                         job.ValidationErrors = reason;
-                                        
+
                                         // Format short error message for grid display
                                         var shortErrors = [];
                                             shortErrors.push('@Localizer["MediaInfo Validation Errors"]');
@@ -1870,8 +1869,8 @@
                             title: "@Localizer["BroadcastDate"]",
                             width: "180px",
                             template: function(dataItem) {
-                                if (dataItem.StatusText && 
-                                    !dataItem.StatusText.toLowerCase().includes('invalid') && 
+                                if (dataItem.StatusText &&
+                                    !dataItem.StatusText.toLowerCase().includes('invalid') &&
                                     !dataItem.StatusText.toLowerCase().includes('error')) {
                                     var dateValue = dataItem.BroadcastDate || "";
                                     if (dateValue) {
@@ -1891,5 +1890,4 @@
         }
     });
 
-</script>
 </script>

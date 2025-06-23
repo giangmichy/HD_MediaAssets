@@ -53,14 +53,17 @@
     var theme = Theme.Name ?? "toolkit-inverse";
     var authorWorkflowChange = _contentOptionsSnapshot.Value.AllowChangeWorkflow && await AuthorizationService.AuthorizeAsync("ChangeWorkflow", "Content", "MAM");
     var authorImportExcel = _contentOptionsSnapshot.Value.AllowImportExcel && await AuthorizationService.AuthorizeAsync("ImportVOD", "Content", "MAM");
+    var customMobileFilter = _contentOptionsSnapshot.Value.ContentUIOptions.MobileCustomColumnFilter;
+    var customMobileColumnName = _contentOptionsSnapshot.Value.ContentUIOptions.MobileCustomColumnName;
+    var customMobilePlaceholder = _contentOptionsSnapshot.Value.ContentUIOptions.MobileCustomPlaceholder;
 }
-<link rel="stylesheet" href="~/css/hd/content/content.css?@version">
-<link rel="stylesheet" href="~/css/fieldset.css?@version">
-<link rel="stylesheet" href="~/css/hd/content/kplus.css">
-<link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css">
+<link rel="stylesheet" href="~/css/hd/content/content.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/fieldset.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/hd/content/kplus.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/hd/content/badge-@(theme).css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/hd/content/content-history.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/hd/content/modal-@(theme).css" asp-append-version="true" />
-<script type="text/javascript" src="~/lib/asset/timecode.js"></script>
+<script type="text/javascript" src="~/lib/asset/timecode.js" asp-append-version="true"></script>
 
 <div class="container-vertical-flex" id="rootDiv">
     <div id="detailContainer" class="flex flex-0" style="display: block;">
@@ -84,7 +87,7 @@
                 } *@
                 <span id="showLogModal" class="icon icon-clock pull-right text-warning" style="font-size: 20px; display:none"></span>
                 <a id="logContent" href="#" class="text-warning pull-right hidden-xs heading-item">@Localizer["History"]</a>
-                <a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
+				<a id="showDetail" class="text-info pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Detail"]</a>
                 @if (authorWorkflowChange)
                 {
                     <a id="workflowContent" class="text-primary pull-right hidden-xs heading-item" style="padding-right: 7px;">@Localizer["Change workflow"]</a>
@@ -106,19 +109,19 @@
                 @{
                     if (allowExportContentToExcel)
                     {
-                        <button id="export-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                            <button id="export-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
                             <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
-                            @Localizer["Export to excel"]
-                        </button>
+                                @Localizer["Export to excel"]
+                            </button>
                     }
                     if (authorImportExcel)
                     {
-                        <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
-                            <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
-                            @Localizer["Import excel"]
-                        </button>
+                            <button id="import-excel-btn" class="pull-right btn-success-outline btn-sm k-button hidden-xs">
+                                <span class="k-icon k-i-file-excel" style="color: #18b37e"></span>
+                                @Localizer["Import excel"]
+                            </button>
                     }
-
+                    
                 }
                 @await Html.PartialAsync("_ContentCompactFilterPartial")
             </div>
@@ -128,33 +131,7 @@
         </div>
     </div>
 </div>
-<style>
-    #advanced-search-partial .k-input {
-        color: black;
-    }
 
-    form#filterForm {
-        flex-wrap: wrap;
-    }
-
-    @@media (min-width: 992px) {
-        #advanced-search-partial {
-            font-size: 11px;
-        }
-    }
-
-    @@media (min-width: 1200px) {
-        #advanced-search-partial {
-            font-size: inherit;
-        }
-    }
-
-    @@media (max-width: 768px) {
-        #panel-filter-partial {
-            height: auto !important;
-        }
-    }
-</style>
 
 <div id="previewWindow" class="modal fade col-sm-12 p-a-0" role="dialog">
     @{
@@ -168,8 +145,8 @@
         </div>
     </div>
 </div>
-<div id="viewWorkflowWindow" class="modal fade col-lg-12" role="dialog" data-backdrop="true">
-    <div class="modal-dialog modal-lg">
+<div id="viewWorkflowWindow" class="modal fade" role="dialog" data-backdrop="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -246,6 +223,7 @@
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
 <ul id="contentGridContextMenu" class="hidden list-group" style="width: 160px">
     <li data-action="get" data-mode="multiple" class="hidden list-group-item p-a-0 list-group-item-primary">
         <span class="k-link text-primary icon icon-check p-l-0 p-r-0">@Localizer["Get items"]</span>
@@ -300,16 +278,10 @@
     }
 </ul>
 
-@*<div id="OttModal" class="modal fade" tabindex="-1" role="dialog">
-
-    </div>*@
-
-<div id="contentEpisodeModal" class="modal fade" tabindex="-1" role="dialog">
-</div>
-<div id="contentHistoryModal" class="modal fade" role="dialog">
-</div>
-<div id="contentWorkflowModal" class="modal fade" role="dialog">
-</div>
+@*<div id="OttModal" class="modal fade" tabindex="-1" role="dialog"></div>*@
+<div id="contentEpisodeModal" class="modal fade" tabindex="-1" role="dialog"></div>
+<div id="contentHistoryModal" class="modal fade" role="dialog"></div>
+<div id="contentWorkflowModal" class="modal fade" role="dialog"></div>
 
 <span id="notification" style="display:none;"></span>
 <div class="modal fade" id="requestConfirmModal" role="dialog">
@@ -832,7 +804,6 @@
             $("#viewWfModal").html("");
             var url = `@Url.Content("~/Workflow/Api/${contentId}/State?layout=_")`;
             $("#viewWfModal").load(url);
-            $("#viewWfModal").height(window.innerHeight - 200);
             $("#viewWorkflowWindow").modal("show");
             $(".k-animation-container").show();
             $("#viewWorkflowWindow .modal-header .modal-title").html("@Localizer["View Workflow"] - " + contentName);
@@ -1009,7 +980,7 @@
                         if (grid) {
                             grid.dataSource.read();
                         }
-    @*if (data.length != itemIds.length) {
+                             @*if (data.length != itemIds.length) {
                             notification.warn("@Localizer["Some contents was unauthorized to mark as archived"]");
                             } else {
                             notification.success("@Localizer["Success"]");
@@ -1376,7 +1347,7 @@
                 locked: true,
                 order: 2
             },
-
+            
             {
                 field: "TitleVI", title: "@Localizer["Title VN"]",
                 minResizableWidth: 150,
@@ -2036,7 +2007,7 @@
                                                 break;
                                         }
                                         $(`#ac-${acti.ActivityId}-cid-${content}`).html(template(item));
-
+                                        
                                     }
                                 }
                             }
@@ -2146,6 +2117,16 @@
                     }
                 }
 
+                let isBroadcast = $('#broadcastDateCollapse input[name="radioSort"]:checked').length > 0;
+                    if (isBroadcast && document.getElementById("advanceFilterForm").querySelector('[name="StartBroadcastDate"]')) {
+                        let now = new Date(),
+                            yyyy = now.getFullYear(),
+                            mm = String(now.getMonth() + 1).padStart(2, '0'),
+                            dd = String(now.getDate()).padStart(2, '0');
+                        filter.StartBroadcastDate = `${yyyy}-${mm}-${dd}`;
+                        filter.StartBroadcastDateDisplay = `${dd}/${mm}/${yyyy}`;
+                }
+
                 let compactFormData = new FormData(document.getElementById("filterForm"));
                 for (let entry of compactFormData.entries()) {
                     if (typeof (filter[entry[0]]) != "undefined" && Array.isArray(filter[entry[0]])) {
@@ -2166,7 +2147,7 @@
                 GridColumnHidding();
                 GridColumnsOrder();
                 markjs();
-                console.log("dataBound mobileCheck", window.mobileCheck());
+				console.log("dataBound mobileCheck", window.mobileCheck());
                 if (window.mobileCheck()) {
                     loadWfStatesMobile();
                     if (!"@contentId") {
@@ -2246,12 +2227,47 @@
 
         console.log("init showDetail event");
 
-        $("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
-            console.log("content grid request end");
-            if (e.type === "read" && e.response) {
-                console.log(e.response.TimeTracing);
-            }
+		$("#asset-grid").data("kendoGrid").dataSource.bind("requestEnd", function(e){
+			console.log("content grid request end");
+			if (e.type === "read" && e.response) {
+				console.log(e.response.TimeTracing);
+			}
+		});
+
+        $("#mobileActionSortSubmit").click(function () {
+            var grid = $("#asset-grid").data("kendoGrid"),
+                sortDir = $('input[name="radioSort"]:checked').val(),
+                isBroadcast = $('#broadcastDateCollapse').find('input[name="radioSort"]:checked').length;
+
+            grid.dataSource.sort(isBroadcast ? { field: "BroadcastDate", dir: "asc" } : sortDir ? { field: "Name", dir: sortDir } : []);
+
+            $("#mobileActionModal").modal("hide");
         });
+
+        $(document).ready(() => {
+            const isMobile = () => window.mobileCheck();
+            const toggleButton = () => $('#mobileActionButton').toggle(isMobile());
+            toggleButton();
+            $(window).resize(toggleButton);
+            setupMobileFilter();
+        });
+
+        function setupMobileFilter() {
+            if (window.mobileCheck() && '@customMobileFilter.ToString().ToLower()' === 'true') {
+                $("#SearchText").parent().html('<input class="form-control" enterkeyhint="search" data-label="Search" id="MobileFilter" name="MobileFilter" placeholder="@customMobilePlaceholder" type="text">');
+                $(document).on('keydown', '#MobileFilter', e => {
+                    if (e.key === 'Enter') {
+                        const grid = $("#asset-grid").data("kendoGrid");
+                        const field = '@customMobileColumnName';
+                        if (grid && field) {
+                            grid.dataSource.filter({ logic: "and", filters: [{ field, operator: "contains", value: $(e.target).val() }] });
+                            $(e.target).blur();
+                        }
+                    }
+                });
+            }
+        }
+
 
         if (@Json.Serialize(allowExportContentToExcel)) {
             require(['jquery', 'lib/content/jszip.min.js'], function ($, JSZip) {
@@ -2296,6 +2312,11 @@
         }
 
         const getSearchText = function () {
+            if (window.mobileCheck() && '@customMobileFilter.ToString().ToLower()' === 'true') {
+                const mobileFilter = $("#filterForm [name=MobileFilter]");
+                return mobileFilter.length ? mobileFilter.val() : '';
+            }
+
             return $("#advanceFilterForm [name=SearchText]").length > 0 || $("#filterForm [name=SearchText]").is(":disabled") ?
                 $("#advanceFilterForm [name=SearchText]").val() : $("#filterForm [name=SearchText]").val();
         }
@@ -2628,11 +2649,24 @@
         }
     }
      // Utility function to trim file extensions
-    function getFileNameWithoutExtension(fileName) {
+    const getFileNameWithoutExtension = fileName => {
         if (!fileName) return "";
-        return fileName.replace(/\.[^/.]+$/, "");
-    }
-
+        var knownExtensions = [
+             // Video
+             ".mp4", ".mov", ".mxf", ".avi", ".wmv", ".mpg", ".mpeg", ".m2t", ".mts", ".m2ts",
+             // Audio
+             ".mp3", ".wav", ".aac", ".wma", ".ogg", ".flac",
+             // Subtitle
+             ".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc", ".sub", ".sbv", ".vtt",
+             // Image
+             ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp",
+             // Document
+             ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"
+         ];
+        const n = fileName.split(/[\\/]/).pop();
+        const i = n.lastIndexOf('.');
+        return i > 0 && knownExtensions.includes(n.substring(i).toLowerCase()) ? n.slice(0, i) : n;
+    };
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -2647,7 +2681,7 @@
         </div>
         <div class="media-body">
             <h5 class="text-wrap" style="margin-bottom: 5px; margin-top: 5px;">#=data.Name#</h5>
-            <p class="">#=data.ProgrammeName#</p>
+            <p class="text-wrap">#=data.ProgrammeName#</p>
             <strong class="text-wrap">#=data.Code#</strong>
             <span data-id="#=data.Id#" class="wf-container" style="font-size: smaller;float: right;margin-top: 0;display: flex;"></span>
         </div> <!-- end media-body -->
@@ -2713,6 +2747,71 @@
         }
 </style>
 
+<div id="mobileActionButton" class="mobile-action-button" style="display: none;">
+    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#mobileActionModal">
+        <span class="icon icon-list">@Localizer["Sorting"]</span>
+    </button>
+</div>
+
+<div id="mobileActionModal" class="modal fade col-sm-12 p-a-0 in" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-fullscreen" role="document" style="margin: 0 !important">
+        <div class="modal-content h-100">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">@Localizer["Sorting"]</h4>
+            </div>
+            <div class="modal-body" style="overflow: auto">
+                <div class="panel-group" id="mobileActionAccordion">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#mobileActionAccordion" href="#nameCollapse"><span class="icon icon-list"></span> @Localizer["Name"] </a>
+                            </h4>
+                        </div>
+                        <div id="nameCollapse" class="panel-collapse expand">
+                            <div class="panel-body">
+                                <div class="form-check">
+                                    <label class="radio-toggle">
+                                        <input type="radio" name="radioSort" value="asc"> <span class="label-text">@Localizer["Name A -> Z"]</span>
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <label class="radio-toggle">
+                                        <input type="radio" name="radioSort" value="desc"> <span class="label-text">@Localizer["Name Z -> A"]</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#mobileActionAccordion" href="#broadcastDateCollapse">
+                                    <span class="icon icon-calendar"></span> @Localizer["Broadcast Date"]
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="broadcastDateCollapse" class="panel-collapse expand">
+                            <div class="panel-body">
+                                <div class="form-check">
+                                    <label class="radio-toggle">
+                                        <input type="radio" name="radioSort" value="asc"> <span class="label-text">@Localizer["Latest date"]</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="text-align: center">
+                <button type="button" class="btn btn-primary" id="mobileActionSortSubmit" style="width: 100px"><span class="icon icon-floppy">@Localizer["Save"]</span></button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" style="width: 100px"><span class="icon icon-cancel">@Localizer["Close"]</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 @* Index_2 dark theme *@
 
 @if (theme.ToString() == "toolkit-inverse")
@@ -2741,6 +2840,10 @@
 
         .k-action-buttons {
             border-top: 0;
+        }
+
+        .k-autocomplete.k-state-focused, .k-dropdown-wrap.k-state-focused, .k-multiselect.k-header.k-state-focused, .k-numeric-wrap.k-state-focused, .k-picker-wrap.k-state-focused {
+            background-color: #434857;
         }
 
         .k-autocomplete.k-state-default,
@@ -2800,6 +2903,30 @@
             color: #222;
         }
 
+        .k-grid.grid-sm .k-grid-header .k-filter-row th .k-picker-wrap, .k-grid.grid-sm .k-grid-header .k-filter-row th .k-numeric-wrap, .k-grid.grid-sm .k-grid-header .k-filter-row th .k-dropdown-wrap, .k-grid.grid-sm .k-grid-header .k-filter-row th .k-button, .k-grid.grid-sm .k-grid-header .k-filter-row th .k-autocomplete {
+            height: 22px;
+        }
+
+        .k-list-container {
+            background-color: #434857;
+            border-color: #434857;
+            color: #fff;
+        }
+
+        .k-group {
+            background-color: #252830;
+        }
+
+        .k-calendar th {
+            background-color: inherit;
+        }
+        .k-calendar .k-today {
+            background-color: #1ca8dd;
+        }
+
+        .k-calendar .k-footer .k-nav-today {
+            background-color: inherit;
+        }
         .m-0 {
             margin: 0 !important;
         }
@@ -2849,8 +2976,9 @@
         #viewWfModal .states-contain {
             padding-inline: 10px;
         }
+
+        textarea.field-value {
+            background-color: #434857;
+        }
     </style>
 }
-
-
-

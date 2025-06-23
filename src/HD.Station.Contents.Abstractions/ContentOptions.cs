@@ -76,6 +76,11 @@ namespace HD.Station.Contents
         public bool IsMarkCut { get; set; } = false;
         public string? AdvtoolBaseUrl { get; set; }
         public string? JobViewBaseUrl { get; set; }
+        public string? MobileCustomPlaceholder { get; set; } = "Search ...";
+        public string? MobileCustomColumnName { get; set; } = "Name";
+        public bool MobileCustomColumnFilter { get; set; } = false;
+        public bool IsEnabledGridComment { get; set; } = false;
+        public bool IsEnabledSwapCommentLayout { get; set; } = false;
     }
 
     public class ContentClone

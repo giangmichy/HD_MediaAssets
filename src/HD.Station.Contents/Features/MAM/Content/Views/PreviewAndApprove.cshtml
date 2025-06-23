@@ -14,6 +14,8 @@
     var allowApprovalAsset = ViewBag.AllowApprovalAsset != null ? (bool)ViewBag.AllowApprovalAsset : false;
     var hassupportedApprovalMultiAsset = _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive != null && _assetOptionsSnapshot.Value?.AssetTypes.SupportedMultipleActive.Count() > 0;
     var sensitiveEnable = _optionsSnapshot.Value.IsEnabledSensitiveSceneDetect;
+    var swapCommentLayout = _optionsSnapshot.Value.ContentUIOptions.IsEnabledSwapCommentLayout;
+    var gridCommentView = _optionsSnapshot.Value.ContentUIOptions.IsEnabledGridComment;
     var autoLoad = _optionsSnapshot.Value.ContentUIOptions.AutoLoadPreview;
     var mode = ViewData["Mode"]?.ToString()?? "";
     var CurrentUser = User.GetName() ?? string.Empty;
@@ -127,6 +129,11 @@
     #previewWindow > .modal-dialog.w-full.h-100 {
         margin: 0 !important;
     }
+    #previewWindow .modal-dialog .k-checkbox:checked + .k-checkbox-label:before, .modal-dialog .custom-control input:checked ~ .custom-control-indicator { 
+        background-color: #e64759;
+        border-color: #e64759;
+        color: transparent;
+    }
 
     #queueFileDropdown {
         color: #222;
@@ -209,6 +216,43 @@
         margin-left: 5px;
     }
 
+    textarea#txtComment {
+        min-height: 78px;
+        max-height: 78px;
+    }
+
+    .k-window-titlebar.k-header {
+        background-color: inherit;
+        border-color: inherit;
+    }
+    .k-window-titlebar .k-window-action {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        padding: 1px;
+        text-decoration: none;
+        vertical-align: middle;
+        opacity: .7;
+    }
+
+    a.k-button.k-button-icontext.k-grid-cancel{
+        color: #fff !important;
+        background-color: #e64759 !important;
+        border-color: #e64759 !important;
+    }
+     a.k-button.k-button-icontext.k-grid-cancel:hover{
+        border-color: #bd1a2c !important;
+        background-color: #bd1a2c !important;
+    }
+
+    #previewModal .k-checkbox-label:before {
+        height: 13px !important;
+        width: 13px !important;
+    }
+    #previewModal input.k-checkbox+label{
+        margin-bottom: 0 !important;
+    }
+
 </style>
 @if (mode == "NoneModal")
 {
@@ -246,34 +290,109 @@
                 },
                 })
                 </div>
-                <div class="flex flex-0" style="margin-block: 0">
-
-                    <form id="subTitleFormx">
-                        <div class="hidden-sm hidden-xs">
-                            <div id="timeTrim">
-                                <div class="col-md-10" style=" padding-left: 0; padding-right: 10px;margin-bottom: 3px">
-                                    <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
-                                </div>
-                                <div class="p-a-0" style="display: flex;gap: 5px;justify-content: center;flex-wrap: wrap;">
-                                    <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
-                                        <span class="icon icon-cancel"></span>
-                                        @Localizer["Cancel"]
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
-                                        <span class="icon icon-floppy">&nbsp;</span>
-                                        @Localizer["Save"]
-                                    </button>
+                @if (!swapCommentLayout)
+                {
+                    <div class="flex flex-0" style="margin-block: 0">
+                        <form id="subTitleFormx">
+                            <div class="hidden-sm hidden-xs">
+                                <div id="timeTrim">
+                                    <div class="col-md-10" style=" padding-left: 0; padding-right: 10px;margin-bottom: 3px">
+                                        <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+                                    </div>
+                                    <div class="p-a-0" style="display: flex;gap: 5px;justify-content: center;flex-wrap: wrap;">
+                                        <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
+                                            <span class="icon icon-cancel"></span>
+                                            @Localizer["Cancel"]
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                            <span class="icon icon-floppy">&nbsp;</span>
+                                            @Localizer["Save"]
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </form>
-                </div>
+                        </form>
+                    </div>
+                }
                 @{
                     if (!sensitiveEnable)
                     {
                         <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
                             <div id="comment-items" class="panel h-100">
                             </div>
+                        </div>
+                    }
+                    else
+                    {
+                        if (!swapCommentLayout)
+                        {
+                            <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
+                                <div class="pane-content panel panel-default" style="height: calc(100% - 2px);">
+                                    <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
+                                        <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"] <span id="commentBadge" class="badge"></span></a></li>
+                                        <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
+                                    </ul>
+                                    <div class="tab-content" style="height: calc(100% - 40px);">
+                                        <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                            <div id="comment-items" class="panel h-100">
+                                            </div>
+                                        </div>
+                                        <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                            <div id="sensitive-items" class="panel h-100">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="flex flex-1 listview-Container">
+                                <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                                    <div class="panel-heading">
+                                        <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+                                                    data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                                <span class="icon icon-layout"></span>
+                                            </button>
+                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+                                                    data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                                <span class="icon icon-menu"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="listView"></div>
+                                <div id="pager" class="k-pager-wrap"></div>
+                            </div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
+            <div class="container-vertical-flex">
+                @{
+                    if (!swapCommentLayout)
+                    {
+                        <div class="flex flex-1 listview-Container">
+                            <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                                <div class="panel-heading">
+                                    <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                        <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+                                                data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                            <span class="icon icon-layout"></span>
+                                        </button>
+                                        <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+                                                data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                            <span class="icon icon-menu"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="listView"></div>
+                            <div id="pager" class="k-pager-wrap"></div>
                         </div>
                     }
                     else
@@ -296,33 +415,31 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="flex flex-0" style="margin-block: 0">
+                            <form id="subTitleFormx">
+                                <div class="hidden-sm hidden-xs">
+                                    <div id="timeTrim">
+                                        <div class="col-md-10" style=" padding-left: 0; padding-right: 10px;margin-bottom: 3px">
+                                            <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control"></textarea>
+                                        </div>
+                                        <div class="p-a-0" style="display: flex;gap: 5px;justify-content: center;flex-wrap: wrap;">
+                                            <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
+                                                <span class="icon icon-cancel"></span>
+                                                @Localizer["Cancel"]
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                                <span class="icon icon-floppy">&nbsp;</span>
+                                                @Localizer["Save"]
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
                     }
                 }
-            </div>
-        </div>
-
-        <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
-            <div class="container-vertical-flex">
-                <div class="flex flex-1 listview-Container">
-                    <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
-                        <div class="panel-heading">
-                            <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
-                                <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
-                                        data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
-                                    <span class="icon icon-layout"></span>
-                                </button>
-                                <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
-                                        data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
-                                    <span class="icon icon-menu"></span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="listView"></div>
-                    <div id="pager" class="k-pager-wrap"></div>
-                </div>
-                <div id="approveDiv" class="flex flex-0">
-                </div>
+                <div id="approveDiv" class="flex flex-0"></div>
             </div>
 
         </div>
@@ -330,7 +447,7 @@
 }
 else
 {
-    <div class="modal-dialog w-full h-100">
+    <div class="modal-dialog modal-fullscreen">
         <div class="preview-modal-content modal-content container-vertical-flex">
             <div class="modal-header flex-0">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -371,94 +488,256 @@ else
                             },
                             })
                             </div>
-                            <div class="flex flex-0" style="margin-block: 0">
-                                <form id="subTitleFormx">
-                                    <div class="hidden-sm hidden-xs">
-                                        <div id="timeTrim">
-                                            <div class="col-md-10" style="padding-left: 0; padding-right: 10px;margin-bottom: 3px">
-                                                <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control" required></textarea>
-                                            </div>
-                                        <div class="p-a-0" style="display: flex;gap: 10px;margin-block: 3px;flex-wrap: wrap;">
-                                            <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
-                                                <span class="icon icon-cancel"></span>
-                                                @Localizer["Cancel"]
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
-                                                <span class="icon icon-floppy">&nbsp;</span>
-                                                @Localizer["Save"]
-                                            </button>
-                                            @if (IsmarkCutScene)
-                                                {
-                                                    <button type="button" class="btn btn-sm btn-danger" id="btn-MarkCutScene" style="display:none">
-                                                        <span class="icon icon-scissors rotate-270">&nbsp;</span>
-                                                        @Localizer["Mark Cut"]
+                            @if (!swapCommentLayout)
+                            {
+                                <div class="flex flex-0" style="margin-block: 0">
+                                    <form id="subTitleFormx">
+                                        <div class="hidden-sm hidden-xs">
+                                            <div id="timeTrim">
+                                                <div class="col-md-10" style="padding-left: 0; padding-right: 10px;margin-bottom: 3px">
+                                                    <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" style="display:none" class="form-control" required></textarea>
+                                                </div>
+                                                <div class="p-a-0" style="display: flex;gap: 10px;margin-block: 3px;flex-wrap: wrap;">
+                                                    <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel" style="display:none">
+                                                        <span class="icon icon-cancel"></span>
+                                                        @Localizer["Cancel"]
                                                     </button>
-                                                }
+                                                    <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve" style="display:none">
+                                                        <span class="icon icon-floppy">&nbsp;</span>
+                                                        @Localizer["Save"]
+                                                    </button>
+                                                    @if (IsmarkCutScene)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-danger" id="btn-MarkCutScene" style="display:none">
+                                                            <span class="icon icon-scissors rotate-270">&nbsp;</span>@Localizer["Mark Cut"]
+                                                        </button>
+                                                    }
+                                                </div>
                                             </div>
                                         </div>
+                                    </form>
+                                </div>
+                            }
+                            @switch ((sensitiveEnable, swapCommentLayout))
+                            {
+                                case (false, _):
+                                    @* Case 1: Sensitive disabled - simple comment view *@
+                                    <div class="flex flex-1 hidden-sm hidden-xs m-t-0">
+                                        <div id="comment-items" class="panel h-100"></div>
                                     </div>
-                                </form>
-                            </div>
-                            @{
-                                if (!sensitiveEnable)
-                                {
-                                    <div class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div id="comment-items" class="panel h-100">
-                                        </div>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs  m-t-0">
-                                        <div class="pane-content panel panel-default" style="    height: calc(100% - 2px);">
-                                            <ul id="assetTabs" class="nav nav-tabs  tab-primary" role="tablist" style="padding-top: 2px;">
-                                                <li role="presentation" class="active"><a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"]  <span id="commentBadge" class="badge"></span></a></li>
-                                                <li role="presentation"><a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">@Localizer["Sensitive object"]  <span id="sensitiveBadge" class="badge"></span></a></li>
+                                    break;
+
+                                case (true, false):
+                                    @* Case 2: Sensitive enabled with tabs layout *@
+                                    <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs m-t-0">
+                                        <div class="pane-content panel panel-default" style="height: calc(100% - 2px);">
+                                            <ul id="assetTabs" class="nav nav-tabs tab-primary" role="tablist" style="padding-top: 2px;">
+                                                <li role="presentation" class="active">
+                                                    <a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">@Localizer["Comment"] <span id="commentBadge" class="badge"></span></a>
+                                                </li>
+                                                <li role="presentation">
+                                                    <a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab"> @Localizer["Sensitive object"] <span id="sensitiveBadge" class="badge"></span></a>
+                                                </li>
                                                 <li class="pull-right">
                                                     <a name="btn-copy-all" style="padding: 3px;">
-                                                        <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none"> @Localizer["Copy All"]</span>
+                                                        <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none">@Localizer["Copy All"]</span>
                                                     </a>
                                                 </li>
                                             </ul>
                                             <div class="tab-content" style="height: calc(100% - 40px);">
-                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
-                                                    <div id="comment-items" class="panel h-100">
-                                                    </div>
-                                                </div>
-                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
-                                                    <div id="sensitive-items" class="panel h-100">
-                                                    </div>
-                                                </div>
+                                                <div role="tabpanel" class="tab-pane active h-100" id="commentTab"><div id="comment-items" class="panel h-100"></div> </div>
+                                                <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab"> <div id="sensitive-items" class="panel h-100"></div></div>
                                             </div>
                                         </div>
                                     </div>
-                                }
+                                    break;
+
+                                case (true, true):
+                                    @* Case 3: Sensitive enabled with swapped layout (list/grid view) *@
+                                    <div class="flex flex-1 listview-Container">
+                                        <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                                            <div class="panel-heading">
+                                                <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                                    <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout" data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                                        <span class="icon icon-layout"></span>
+                                                    </button>
+                                                    <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu" data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                                        <span class="icon icon-menu"></span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="listView"></div>
+                                        <div id="pager" class="k-pager-wrap"></div>
+                                    </div>
+                                    break;
                             }
                         </div>
                     </div>
 
                     <div class="col-lg-6 col-md-5 p-a-0 flex" style="flex: 2;">
                         <div class="container-vertical-flex">
-                            <div class="flex flex-1 listview-Container">
-                                <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
-                                    <div class="panel-heading">
-                                        <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
-                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
-                                                    data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
-                                                <span class="icon icon-layout"></span>
-                                            </button>
-                                            <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
-                                                    data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
-                                                <span class="icon icon-menu"></span>
-                                            </button>
+                            @{
+                                @* Switch case logic using tuple pattern for complex conditions *@
+                                @switch ((swapCommentLayout, sensitiveEnable, gridCommentView))
+                                {
+                                    case (false, _, _):
+                                        @* Case 1: Normal layout - List/Grid view *@
+                                        <div class="flex flex-1 listview-Container">
+                                            <div class="panel panel-default" style="display: flex;flex-direction: column;border-color: transparent;background-color: transparent;">
+                                                <div class="panel-heading">
+                                                    <div class="btn-group pull-right" style="margin-top: -5px;margin-bottom: -5px;">
+                                                        <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="layout"
+                                                                data-mode="@ViewMode.ListView.IntValue()" title="@Localizer["List view"]">
+                                                            <span class="icon icon-layout"></span>
+                                                        </button>
+                                                        <button name="viewMode" class="btn btn-primary-outline btn-sm" icon-name="menu"
+                                                                data-mode="@ViewMode.Grid.IntValue()" title="@Localizer["Grid view"]">
+                                                            <span class="icon icon-menu"></span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="listView"></div>
+                                            <div id="pager" class="k-pager-wrap"></div>
                                         </div>
-                                    </div>
-                                </div>
-                                <div id="listView"></div>
-                                <div id="pager" class="k-pager-wrap"></div>
-                            </div>
-                            <div id="approveDiv" class="flex flex-0">
-                            </div>
+                                        break;
+
+                                    case (true, false, _):
+                                        @* Case 2: Swapped layout with sensitive disabled - Simple comment view *@
+                                        <div class="flex flex-1 hidden-sm hidden-xs m-t-0">
+                                            <div id="comment-items" class="panel h-100"></div>
+                                        </div>
+                                        break;
+
+                                    case (true, true, true):
+                                        @* Case 3: Swapped layout with sensitive enabled and grid comment view *@
+                                        <div id="bottom-pane" class="flex flex-0 hidden-sm hidden-xs m-t-0" style="min-height: 40%;">
+                                            <div class="pane-content panel panel-default" style="height: calc(100% - 2px);">
+                                                <ul id="assetTabs" class="nav nav-tabs tab-primary" role="tablist" style="padding-top: 2px;">
+                                                    <li role="presentation" class="active">
+                                                        <a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">
+                                                            @Localizer["Comment"] <span id="commentBadge" class="badge"></span>
+                                                        </a>
+                                                    </li>
+                                                    <li role="presentation">
+                                                        <a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">
+                                                            @Localizer["Sensitive object"] <span id="sensitiveBadge" class="badge"></span>
+                                                        </a>
+                                                    </li>
+                                                    <li class="pull-right">
+                                                        <a name="btn-copy-all" style="padding: 3px;">
+                                                            <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none">
+                                                                @Localizer["Copy All"]
+                                                            </span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                        <div id="comment-Grid" class="panel h-100" style="border: 0; font-size: 13.3px"></div>
+                                                    </div>
+                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                        <div id="sensitive-items" class="panel h-100"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <ul id="commentGridContextMenu" class="hidden list-group" style="width: 160px">
+                                            <li data-action="edit" data-mode="single" class="list-group-item p-a-0 list-group-item-success">
+                                                <span class="k-link text-success icon icon-pencil p-l-0 p-r-0"> &nbsp;@Localizer["Edit"]</span>
+                                            </li>
+                                            <li data-action="copy" data-mode="multiple" class="list-group-item p-a-0 list-group-item-info">
+                                                <span class="k-link text-primary icon icon-docs p-l-0 p-r-0"> &nbsp;@Localizer["Copy"]</span>
+                                            </li>
+                                            <li data-action="delete" data-mode="multiple" class="list-group-item p-a-0 list-group-item-danger">
+                                                <span class="k-link icon icon-trash p-l-0 p-r-0"> &nbsp;@Localizer["Remove"]</span>
+                                            </li>
+                                        </ul>
+                                        break;
+
+                                    case (true, true, false):
+                                        @* Case 4: Swapped layout with sensitive enabled but not grid comment view *@
+                                        <div id="bottom-pane" class="flex flex-1 hidden-sm hidden-xs m-t-0">
+                                            <div class="pane-content panel panel-default" style="height: calc(100% - 2px);">
+                                                <ul id="assetTabs" class="nav nav-tabs tab-primary" role="tablist" style="padding-top: 2px;">
+                                                    <li role="presentation" class="active">
+                                                        <a href="#commentTab" aria-controls="home" role="tab" data-toggle="tab">
+                                                            @Localizer["Comment"] <span id="commentBadge" class="badge"></span>
+                                                        </a>
+                                                    </li>
+                                                    <li role="presentation">
+                                                        <a href="#sensitiveTab" aria-controls="assetInfoArea" role="tab" data-toggle="tab">
+                                                            @Localizer["Sensitive object"] <span id="sensitiveBadge" class="badge"></span>
+                                                        </a>
+                                                    </li>
+                                                    <li class="pull-right">
+                                                        <a name="btn-copy-all" style="padding: 3px;">
+                                                            <span class="btn btn-xs text-warning icon icon-docs" id="btn-CopyAll" style="padding: 3px 20px; display: none">
+                                                                @Localizer["Copy All"]
+                                                            </span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                                <div class="tab-content" style="height: calc(100% - 40px);">
+                                                    <div role="tabpanel" class="tab-pane active h-100" id="commentTab">
+                                                        <div id="comment-items" class="panel h-100"></div>
+                                                    </div>
+                                                    <div role="tabpanel" class="tab-pane h-100 container-fluid" id="sensitiveTab">
+                                                        <div id="sensitive-items" class="panel h-100"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        break;
+                                }
+
+                                @* Common form section for swapped layout cases *@
+                                @if (swapCommentLayout)
+                                {
+                                    <form id="subTitleFormx">
+                                        <div class="panel panel-default" id="CmtPanel">
+                                            <div class="panel-heading panel-heading-sm" role="tab" style="padding: 7px">
+                                                <h5 class="panel-title" style="font-size: 14px;font-weight: 600;">
+                                                    <a class="collapsed" role="button" data-toggle="expand" aria-expanded="false">
+                                                        @Localizer["Comment"]
+                                                    </a>
+                                                </h5>
+                                            </div>
+                                            <div class="panel-body" style="padding-top: 0px">
+                                                <div class="hidden-sm hidden-xs">
+                                                    <div class="form-group" id="timeTrim">
+                                                        <div class="col-md-12" style="padding-inline: 0">
+                                                            <textarea id="txtComment" placeholder="@Localizer["Type new caption ..."]" class="form-control" required></textarea>
+                                                        </div>
+                                                        <input type="hidden" id="remarkSceneId" class="form-control input-sm" />
+                                                        <input type="checkbox" id="isRemarkTimeCode" class="hidden" />
+                                                        <div class="col-md-12" style="padding-block: 5px; text-align: right; padding-inline: 0;">
+                                                            @if (IsmarkCutScene)
+                                                            {
+                                                                <button type="button" class="btn btn-sm btn-danger" id="btn-MarkCutScene"><span class="icon icon-scissors rotate-270">&nbsp;</span>
+                                                                    @Localizer["Mark Cut"]
+                                                                </button>
+                                                            }
+                                                            @*<button type="button" class="btn btn-sm btn-success" id="btn-EditCaption-Approve" style="display: none"><span class="icon icon-pencil">&nbsp;</span>
+                                                                @Localizer["Update"]
+                                                            </button>*@
+                                                             <button type="button" class="btn btn-sm btn-primary" id="btn-AddCaption-Approve"><span class="icon icon-floppy">&nbsp;</span>
+                                                                @Localizer["Save"]
+                                                            </button>
+                                                            <button type="button" class="btn btn-sm btn-default" id="btn-AddCaption-Cancel"><span class="icon icon-cancel"></span>
+                                                                @Localizer["Cancel"]
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                }
+                            }    
+                            <div id="approveDiv" class="flex flex-1" style=" overflow-y: auto;"> </div>
                         </div>
 
                     </div>
@@ -625,6 +904,7 @@ else
                 $("#btn-AddCaption-Cancel").show();
                 $("#btn-AddCaption-Approve").show();
                 $("#btn-MarkCutScene").show();
+                $("#CmtPanel").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
@@ -633,6 +913,7 @@ else
                 $("#btn-AddCaption-Cancel").hide();
                 $("#btn-AddCaption-Approve").hide();
                 $("#btn-MarkCutScene").hide();
+                $("#CmtPanel").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -728,6 +1009,7 @@ else
                 $("#btn-AddCaption-Cancel").show();
                 $("#btn-AddCaption-Approve").show();
                 $("#btn-MarkCutScene").show();
+                $("#CmtPanel").show();
             } else {
                 if ($("#imagePreview").length == 0) {
                     $("#txtComment").hide();
@@ -736,6 +1018,7 @@ else
                 $("#btn-AddCaption-Cancel").hide();
                 $("#btn-AddCaption-Approve").hide();
                 $("#btn-MarkCutScene").hide();
+                $("#CmtPanel").hide();
                 sceneEditting.focus();
                 sceneCommentEditting.focus();
                 repComment.focus();
@@ -752,6 +1035,8 @@ else
                 $("#txtComment").val("");
                 $("#btn-AddCaption-Approve").hide();
                 $("#btn-MarkCutScene").hide();
+                $("#isRemarkTimeCode").prop("checked", false);
+                $("#CmtPanel").hide();
             } else {
                 if (confirm("@Localizer["Are you sure cancel comment?"]")) {
                     ResetComment();
@@ -759,13 +1044,22 @@ else
             }
         });
 
-        $("#btn-AddCaption-Approve").on('click', function () {
+       $("#btn-AddCaption-Approve").off('click').on('click', function () {
             var txtComment = $("#txtComment").val().trim();
-            if (txtComment.length > 0) {
-                AddScene();
+            var isRemarkTimeCodeChecked = $("#isRemarkTimeCode").is(":checked");
 
-            }else {
-                alert("@Localizer["Please enter comment!"]");
+            switch (true) {
+                case isRemarkTimeCodeChecked:
+                    if (confirm("@Localizer["Are you sure you want to edit this caption?"]")) {
+                        UpdateScene($("#remarkSceneId").val(), txtComment);
+                    }
+                    break;
+                case txtComment.length > 0:
+                    AddScene();
+                    break;
+                default:
+                    alert("@Localizer["Please enter a comment!"]");
+                    break;
             }
         });
 
@@ -1498,6 +1792,8 @@ else
             $("#btn-AddCaption-Cancel").hide();
             $("#btn-AddCaption-Approve").hide();
             $("#btn-MarkCutScene").hide();
+            $("#isRemarkTimeCode").prop("checked", false);
+            $("#CmtPanel").hide();
         }
 
 
@@ -1882,43 +2178,314 @@ else
 
         ////////////////////////////Scene comment layout
         function GetAllSceneOfAsset() {
-            scenes.length = 0;
-            $("#comment-items").empty();
-            $.ajax({
-                async: false,
-                url: '@Html.Raw(Url.Action("GetAllScenesOfAsset"))',
-                data: { assetId: _assetId },
-                success: function (result) {
-                    if (result.Succeeded) {
-                        scenes = result.Data;
-                        const commentBadge = $('#commentBadge');
-                        const copyAllbtn = $("#btn-CopyAll");
-                        const cutFilebtn = $("#btn-cutFileAction");
-                        if (scenes.length > 0) {
-                            commentBadge.text(scenes.length);
-                            commentBadge.show();
-                            copyAllbtn.show();
-                            cutFilebtn.show();
 
-                        } else {
-                            commentBadge.text(0);
-                            commentBadge.hide();
-                            copyAllbtn.hide();
-                            cutFilebtn.hide();
-                        }
-                    } else {
-                        scenes.length = 0;
-                        console.log(result);
+            if('@gridCommentView.ToString().ToLower()' === 'true'){
+               InitCommentGrid();    
+            }
+            else{
+                scenes.length = 0;
+                $("#comment-items").empty();
+                $.ajax({
+                    async: false,
+                    url: '@Html.Raw(Url.Action("GetAllScenesOfAsset"))',
+                    data: { assetId: _assetId },
+                    success: function (result) {
+                        scenes = result.Succeeded ? result.Data : [];
+                        if (!result.Succeeded) console.log(result);
+    
+                        const hasData = scenes.length > 0;
+                        $('#commentBadge').text(scenes.length).toggle(hasData);
+                        $('#btn-CopyAll, #btn-cutFileAction').toggle(hasData);
+    
+                        RenderSceneOfAsset();
+                    },
+                    error: function (error) {
+                        // notify the data source that the request failed
+                        alert("Errors: " + error);
                     }
-                    RenderSceneOfAsset();
-                },
-                error: function (error) {
-                    // notify the data source that the request failed
-                    alert("Errors: " + error);
-                }
-            });
+                });
+             }
         }
 
+        //// commentDataSource
+        function InitCommentGrid() {
+            const grid = $("#comment-Grid").kendoGrid({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: '@Html.Raw(Url.Action("GetAllScenesOfAsset"))',
+                            type: "GET",
+                            dataType: "json",
+                            data: function() {
+                                return { assetId: _assetId };
+                            }
+                        },
+                        update: {
+                            url: "@Url.Action("UpdateCaption", new { area = "MAM", controller = "Content" })",
+                            type: "POST",
+                            dataType: "json",
+                            data: item => ({
+                                viewModel: {
+                                    AssetId: _assetId,
+                                    Markin: convertStringToMs(convertTimeToStringDot(item.StartOffset / 1000)),
+                                    Markout: convertStringToMs(convertTimeToStringDot((item.StartOffset + item.Duration) / 1000)),
+                                    Text: item.Text,
+                                    SceneId: item.SceneId || _sceneId
+                                }
+                            })
+                        },
+                        destroy: {
+                            url: "@Url.Action("DeleteCaption", new { area = "MAM", controller = "Content" })",
+                            type: "POST",
+                            dataType: "json",
+                            data: item => ({
+                                viewModel: {
+                                    AssetId: _assetId,
+                                    Markin: convertStringToMs(convertTimeToStringDot(item.StartOffset / 1000)),
+                                    Markout: convertStringToMs(convertTimeToStringDot((item.StartOffset + item.Duration) / 1000)),
+                                    Text: item.Text,
+                                    SceneId: item.SceneId || _sceneId
+                                }
+                            })
+                        }
+                    },
+                    schema: {
+                        data: data => {
+                            const flattened = [];
+                            data.Data?.forEach(scene => {
+                                scene.SceneCaptions?.forEach(caption => {
+                                    const startTime = convertTimeToStringDot(scene.StartOffset / 1000);
+                                    const endTime = convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000);
+                                    flattened.push({
+                                        Id: caption.Id,
+                                        SceneId: scene.Id,
+                                        AssetId: scene.AssetId,
+                                        SceneTypeId: scene.SceneTypeId,
+                                        StartOffset: scene.StartOffset,
+                                        Duration: scene.Duration,
+                                        CaptionId: caption.Id,
+                                        Text: caption.Text,
+                                        CommentBy: caption.CommentBy,
+                                        CommentAt: caption.CommentAt,
+                                        LastEditBy: caption.LastEditBy,
+                                        LastEditAt: caption.LastEditAt,
+                                        TimeCode: `${startTime} - ${endTime}`
+                                    });
+                                });
+                            });
+                            $('#commentBadge').text(flattened.length).toggle(flattened.length > 0);
+                            $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened.length > 0);
+                            return flattened;
+                        },
+                        total: data => data.Data?.reduce((total, scene) => total + (scene.SceneCaptions?.length || 0), 0) || 0,
+                        model: {
+                            id: "Id",
+                            fields: {
+                                Id: { type: "string", editable: false },
+                                SceneId: { type: "string", editable: false },
+                                AssetId: { type: "string", editable: false },
+                                SceneTypeId: { type: "string", editable: false },
+                                StartOffset: { type: "number", editable: true, validation: { min: 0 } },
+                                Duration: { type: "number", editable: true, validation: { min: 0 } },
+                                CaptionId: { type: "string", editable: false },
+                                Text: { type: "string", editable: true, validation: { required: true } },
+                                CommentBy: { type: "string", editable: false },
+                                CommentAt: { type: "date", editable: false },
+                                LastEditBy: { type: "string", editable: false },
+                                LastEditAt: { type: "date", editable: false },
+                                TimeCode: { type: "string", editable: false }
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                    error: () => console.log('@Localizer["An error occurred while loading comments. Please try again later."]')
+                },
+                height: "calc(100% - 2px)",
+                pageable: {
+                    refresh: true,
+                    pageSizes: [5, 10, 20, 50, 100],
+                    buttonCount: 5,
+                    messages: {
+                        display: "{0} - {1} @Localizer["of"] {2} @Localizer["items"]",
+                        page: '@Localizer["Page"]',
+                        of: '@Localizer["of"] {0}',
+                        itemsPerPage: '@Localizer["items per page"]',
+                        first: '@Localizer["Go to the first page"]',
+                        previous: '@Localizer["Go to the previous page"]',
+                        next: '@Localizer["Go to the next page"]',
+                        last: '@Localizer["Go to the last page"]',
+                        refresh: '@Localizer["Refresh"]',
+                        empty: '@Localizer["No items to display"]'
+                    }
+                },
+                sortable: true,
+                navigatable: true,
+                resizable: true,
+                reorderable: true,
+                noRecords: true,
+                messages: {
+                    noRecords: '@Localizer["There is no data on current page"]'
+                },
+                columnMenu: { componentType: "modern", columns: { sort: "asc" } },
+                columns: [
+                    { selectable: true, width: "40px" },
+                    { field: "Id", width: 200, minResizableWidth: 150, title: '@Localizer["ID"]', hidden: true },
+                    { field: "TimeCode", width: 200, minResizableWidth: 150, title: '@Localizer["Time Code"]',
+                      template: dataItem => `<button class="btn btn-comment text-success btn-caption-timecode m-0" name="btn-caption-grid-timecode" title="${dataItem.TimeCode}" data-id="${dataItem.Id}" data-timecode="${dataItem.TimeCode}">${dataItem.TimeCode}</button>` },
+                    { field: "Text", width: 300, minResizableWidth: 200, title: '@Localizer["Text"]', template: dataItem => `<span title="${dataItem.Text}">${dataItem.Text}</span>` },
+                    { field: "CommentBy", width: 120, title: '@Localizer["Comment By"]', template: dataItem => `<span title="${dataItem.CommentBy}">${dataItem.CommentBy}</span>` },
+                    { field: "CommentAt", width: 150, title: '@Localizer["Comment At"]',
+                      template: "#= CommentAt ? kendo.toString(CommentAt, 'yyyy-MM-dd HH:mm:ss') : '' #" },
+                    { field: "CaptionId", width: 200, minResizableWidth: 150, title: '@Localizer["Caption ID"]', hidden: true },
+                    { field: "SceneId", width: 200, minResizableWidth: 150, title: '@Localizer["Scene ID"]', hidden: true },
+                    { field: "AssetId", width: 200, minResizableWidth: 150, title: '@Localizer["Asset ID"]', hidden: true },
+                    { field: "StartOffset", width: 120, title: '@Localizer["Start Offset"]', hidden: true },
+                    { field: "Duration", width: 100, title: '@Localizer["Duration"]', hidden: true },
+                    { field: "LastEditBy", width: 150, title: '@Localizer["Last Edit By"]', hidden: true },
+                    { field: "LastEditAt", width: 180, title: '@Localizer["Last Edit At"]', hidden: true,
+                      template: "#= LastEditAt ? kendo.toString(LastEditAt, 'yyyy-MM-dd HH:mm:ss') : '' #" }
+                ],
+                save: function(e) {
+                    const item = e.model;
+                    const markInVal = convertStringToMs(convertTimeToStringDot(item.StartOffset / 1000));
+                    const markOutVal = convertStringToMs(convertTimeToStringDot((item.StartOffset + item.Duration) / 1000));
+
+                    if (markOutVal <= markInVal) {
+                        e.preventDefault();
+                        notification.error("@Localizer["Mark out value must be greater than Mark in value!"]");
+                        return;
+                    }
+                    if (!item.Text) {
+                        e.preventDefault();
+                        notification.error("@Localizer["Comment text cannot be null!"]");
+                        return;
+                    }
+
+                    grid.dataSource.sync().done(() => {
+                        notification.success("@Localizer["Update scene successfully!"]");
+                        const flattened = grid.dataSource.view().length;
+                        $('#commentBadge').text(flattened).toggle(flattened > 0);
+                        $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened > 0);
+                        ResetComment();
+                        RefreshScenesOfAsset();
+                    }).fail((error) => {
+                        console.error("Update error:", error);
+                        notification.error("@Localizer["A network error occur, try again or review your network connection!"]");
+                    });
+                },
+                dataBound: e => {
+                    let videoPlayer = player.GetPlayer();
+                    videoPlayer.setCaptionsData(e.sender.dataSource.view());
+
+                    $(e.sender.element).find("button[name='btn-caption-grid-timecode']").click(function() {
+                        const grid = e.sender, dataItem = grid.dataItem($(this).closest("tr"));
+                        $("#startTimeTrim").val(convertTimeToStringDot(dataItem.StartOffset / 1000));
+                        $("#endTimeTrim").val(convertTimeToStringDot((dataItem.StartOffset + dataItem.Duration) / 1000));
+                        controls.setMarkIn(dataItem.StartOffset / 1000);
+                        controls.setMarkOut((dataItem.StartOffset + dataItem.Duration) / 1000);
+                        controls.playBack();
+                        $("#txtComment").val("");
+                        $("#btn-AddCaption-Cancel, #btn-AddCaption-Approve, #btn-MarkCutScene, #CmtPanel").hide();
+                    });
+
+                    const flattened = e.sender.dataSource.view().length;
+                    $('#commentBadge').text(flattened).toggle(flattened > 0);
+                    $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened > 0);
+
+                }
+            }).data("kendoGrid");
+
+            $("#commentGridContextMenu").removeClass("hidden").kendoContextMenu({
+                target: "#comment-Grid",
+                filter: "tbody tr",
+                showOn: "contextmenu",
+                select: function(e) {
+                    const grid = $("#comment-Grid").data("kendoGrid");
+                    const action = $(e.item).data("action");
+                    const contextMenu = $("#commentGridContextMenu").data("kendoContextMenu");
+                    const selectedItems = $.map(grid.select(), r => grid.dataItem(r));
+                    const CurrentUser = '@CurrentUser';
+
+                    switch (action) {
+                        case "edit":
+                            if (selectedItems.length !== 1) {
+                                notification.error("@Localizer["Please select exactly one item to remark!"]");
+                                break;
+                            }
+                            if (selectedItems[0].CommentBy !== CurrentUser) {
+                                notification.error("@Localizer["You can only remark your own comments!"]");
+                                break;
+                            }
+                            $("#txtComment").val(selectedItems[0].Text);
+                            $("#startTimeTrim").val(convertTimeToStringDot(selectedItems[0].StartOffset / 1000));
+                            $("#endTimeTrim").val(convertTimeToStringDot((selectedItems[0].StartOffset + selectedItems[0].Duration) / 1000));
+                            $("#remarkSceneId").val(selectedItems[0].SceneId);
+                            $("#isRemarkTimeCode").prop("checked", true);
+                            controls.setMarkIn(selectedItems[0].StartOffset / 1000);
+                            controls.setMarkOut((selectedItems[0].StartOffset + selectedItems[0].Duration) / 1000);
+                            controls.playBack();
+
+                            $("#btn-MarkCutScene").hide();
+                            $("#btn-AddCaption-Approve").show();
+
+                            break;
+                            
+                        case "copy":
+                            const texts = selectedItems.map(item => `[${item.TimeCode}] ${item.Text.trim().replace(/\n/g, ' ')}`).join('\n');
+                            if (texts) CopyClipboard(texts);
+                            break;
+
+                        case "delete":
+                            const unauthorizedItems = selectedItems.filter(item => item.CommentBy !== CurrentUser);
+                            if (unauthorizedItems.length > 0) {
+                                notification.error("@Localizer["You can only delete your own comments!"]");
+                                break;
+                            }
+
+                            if (!confirm('@Localizer["Are you sure you want to delete selected items?"]')) break;
+                            selectedItems.forEach(item => grid.dataSource.remove(item));
+                
+                            grid.dataSource.sync()
+                                .done(() => {
+                                    notification.success("@Localizer["Delete scene successfully!"]");
+                                    const count = grid.dataSource.view().length;
+                                    $('#commentBadge').text(count).toggle(count > 0);
+                                    $('#btn-CopyAll, #btn-cutFileAction').toggle(count > 0);
+                                })
+                                .fail(() => {
+                                    notification.error("@Localizer["A network error occur, try again or review your network connection!"]");
+                                });
+                            break;
+                    }
+                    contextMenu.close();
+                },
+
+                open: function(e) {
+                    const grid = $("#comment-Grid").data("kendoGrid");
+                    const row = $(e.target).closest("tr");
+     
+                    if (!row.hasClass("k-selected")) grid.select(row);
+                    const selectedItems = $.map(grid.select(), r => grid.dataItem(r));
+
+                    const CurrentUser = '@CurrentUser';
+                    const count = selectedItems.length;
+        
+                    const canEdit = count === 1 && selectedItems[0].CommentBy === CurrentUser;
+                    const canDelete = count > 0 && selectedItems.every(item => item.CommentBy === CurrentUser);
+
+                    const menu = e.sender.element;
+
+                    menu.find('[data-mode="single"]').toggle(count === 1);
+                    menu.find('[data-mode="multiple"]').toggle(count > 0);
+                    menu.find('[data-action="edit"]').toggle(canEdit);
+                    menu.find('[data-action="delete"]').toggle(canDelete);
+
+                    return count > 0;
+                }
+            });
+
+        }
+        
         function RenderSceneOfAsset() {
             for (var i = 0; i < scenes.length; i++) {
                 RenderOneScene(scenes[i]);
@@ -2188,6 +2755,7 @@ else
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
                     $("#btn-MarkCutScene").hide();
+                    $("#CmtPanel").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -2206,50 +2774,30 @@ else
                 const contentParagraph = mediaBody.find('.content').first().text().trim().replace(/\n/g, ' ');
 
                 const textToCopy = timecode ? `[${timecode}] ${contentParagraph}` : contentParagraph;
-                const tempTextArea = document.createElement('textarea');
-                tempTextArea.value = textToCopy;
-                document.body.appendChild(tempTextArea);
-                tempTextArea.select();
-                document.execCommand("copy");
-                document.body.removeChild(tempTextArea);
-                notification.show(`@Localizer["Copied comment!"]`);
+                CopyClipboard(textToCopy);
             });
 
-            $(`a[name=btn-copy-all]`).on('click', function () {
-                let allContent = "";
-                $(".content[data-type='caption']").each(function() {
-                    const timecode = $(this).data("timecode");
-                    const text = $(this).text().trim().replace(/\n/g, ' ');
-                    allContent += `[${timecode}] ${text}\n`;
-                });
-
-                // Copy to clipboard using the alternative method
-                const tempTextArea = document.createElement('textarea');
-                tempTextArea.value = allContent.trim();
-                document.body.appendChild(tempTextArea);
-                tempTextArea.select();
-                try {
-                    document.execCommand("copy");
-                    document.body.removeChild(tempTextArea);
-                    notification.show(`Copied all comment!`);
-                } catch (err) {
-                    console.error("Failed to copy: ", err);
-                    alert("Failed to copy content. Please try again.");
-                } finally {
-                    document.body.removeChild(tempTextArea); 
+           $(`a[name=btn-copy-all]`).off('click').on('click', function () {
+                if('@gridCommentView.ToString().ToLower()' === 'true') {
+                    // Copy from grid data
+                    var grid = $("#comment-Grid").data("kendoGrid");
+                    var gridData = grid.dataSource.data();
+                    const allContent = gridData.map(function(item) {
+                        return `[${item.TimeCode}] ${item.Text.trim().replace(/\n/g, ' ')}`;
+                    });
+                    const contentToCopy = allContent.join('\n').trim();
+                    CopyClipboard(contentToCopy);
+                } else {
+                    // Copy from caption elements
+                    const allContent = $(".content[data-type='caption']").map(function() {
+                        return `[${$(this).data("timecode")}] ${$(this).text().trim().replace(/\n/g, ' ')}`;
+                    }).get();
+                    const contentToCopy = allContent.join('\n').trim();
+                    CopyClipboard(contentToCopy);
                 }
-            });
-
+           });
 
             $(".oneScene .caption .details").bind("dblclick", function (e) {
-                // _sceneId = $(this).closest(".oneScene").attr("id");
-                // var text = $(this).find(".content")[0].innerHTML;
-                // var scene = scenes.find(a => a.Id === _sceneId);
-                // $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
-                // $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
-                // controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
-                // controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
-                // controls.playBack();
                 var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
@@ -2270,6 +2818,7 @@ else
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
                     $("#btn-MarkCutScene").hide();
+                    $("#CmtPanel").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
@@ -2459,11 +3008,24 @@ else
             });
         }
 
+        function CopyClipboard(data) {
+            let copyFrom = document.createElement("textarea");
+            document.body.appendChild(copyFrom);
+            copyFrom.textContent = data;
+            copyFrom.select();
+            document.execCommand("copy");
+            copyFrom.remove();
+            console.log("Copied", data);
+            if (notification && typeof (notification.show) != "undefined") {
+                notification.success(`@Localizer["Copied to clipboard!"]`);
+            }
+        }
+
         function RefreshScenesOfAsset() {
             $("#blank").remove();
             GetAllSceneOfAsset();
             BindEventCommentLayout();
-
+            
             $("#Cutfile_assetId").val(_assetId);
             $("#Cutfile_contentId").val(_contentId);
 
@@ -2567,18 +3129,11 @@ else
             $("#btn-AddCaption-Cancel").hide();
             $("#btn-AddCaption-Approve").hide();
             $("#btn-MarkCutScene").hide();
+            $("#CmtPanel").hide();
         }
         ///////////////////////////End - Sensitive object layout
         ////////////////////////////Listview Asset
         $(".oneScene .caption .details").on("dblclick", function (e) {
-            // _sceneId = $(this).closest(".oneScene").attr("id");
-            // var text = $(this).find(".content")[0].innerHTML;
-            // var scene = scenes.find(a => a.Id === _sceneId);
-            // $("#startTimeTrim").val(convertTimeToStringDot(scene.StartOffset / 1000));
-            // $("#endTimeTrim").val(convertTimeToStringDot((scene.StartOffset + scene.Duration) / 1000));
-            // controls.setMarkIn(scene.StartOffset * 1.0 / 1000);
-            // controls.setMarkOut((scene.StartOffset + scene.Duration) * 1.0 / 1000);
-            // controls.playBack();
               var sceneAdd = $("#txtComment:visible");
                 var sceneEditting = $(`textarea[name=caption-edit]:visible`);
                 var sceneCommentEditting = $(`textarea[name=comment-edit]:visible`);
@@ -2599,6 +3154,7 @@ else
                     $("#btn-AddCaption-Cancel").hide();
                     $("#btn-AddCaption-Approve").hide();
                     $("#btn-MarkCutScene").hide();
+                    $("#CmtPanel").hide();
                 } else {
                     if (typeof (notification.warning) != "undefined") {
                         notification.warning("@Localizer["Incompleted comment!"]");
