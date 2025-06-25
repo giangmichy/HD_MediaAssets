@@ -26,6 +26,9 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IContentApprovalManager, ContentApprovalManager>();
             builder.Services.AddScoped<IProgrammeGroupManager, ProgrammeGroupManager>();
 
+            //Content Tags
+            builder.Services.AddScoped<IContentTagsManager,ContentTagsManager>();
+
             //OTT & ContentEpisode
             builder.Services.AddScoped<IOTTManager, OTTManager>();
             builder.Services.AddScoped<IContentEpisodeManager, ContentEpisodeManager>();

@@ -300,7 +300,32 @@ namespace HD.Station.Contents.Data
             //        .HasConstraintName("FK_ContentTargetAudience_TargetAudience");
             //});
 
+            modelBuilder.Entity<ContentHasTags>(entity =>
+            {
+                entity.ToTable("ContentHasTags", "MediaAssets");
+                entity.HasKey(e => new { e.ContentId, e.TagId });
+                entity.Property(e => e.ContentId).IsRequired();
+                entity.Property(e => e.TagId).IsRequired();
+                entity.HasOne(e => e.Content).WithMany()
+                      .HasForeignKey(e => e.ContentId);
+                entity.HasOne(e => e.HashTag).WithMany()
+                      .HasForeignKey(e => e.TagId);
+            });
+            modelBuilder.Entity<ContentHasTags>(entity =>
+            {
+                entity.ToTable(nameof(ContentHasTags), "MediaAssets");
+                //entity.ToTable(tb => tb.HasTrigger("Tg_AssetDurationChanged"));
+                entity.HasKey(at => new { at.ContentId, at.TagId });
+                entity.HasOne(at => at.Content)
+                .WithMany(t => t.ContentHasTags)
+                .HasForeignKey(t => t.ContentId);
+            });
 
+            modelBuilder.Entity<HashTag>(entity =>
+            {
+                entity.ToTable(nameof(HashTag), "MediaAssets");
+                entity.Property(e => e.Id).HasDefaultValueSql("newsequentialid()");
+            });
 
             modelBuilder.Entity<Genre>(entity =>
             {

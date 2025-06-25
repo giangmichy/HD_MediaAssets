@@ -55,6 +55,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         private IContentEpisodeManager _contentEpisodeManager;
         private IOTTManager _oTTManager;
+        private IContentTagsManager _contentTagsManager;
 
         private ISecurityGroupStore<Groups, Users, Roles> _groupStore;
 
@@ -75,8 +76,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
             IProgrammeStore programmeManager,
             IContentEpisodeManager contentEpisodeManager,
             IOTTManager oTTManager,
+            IContentTagsManager contentTagsManager,
             IProgrammeGroupStore programmeGroupStore,
-        IContentApprovalStore approvalStore,
+            IContentApprovalStore approvalStore,
             IOptionsSnapshot<ContentOptions> options,
             ISecurityGroupStore<Groups, Users, Roles> groupStore,
             IResourceAuthorizationService resourceAuthorization
@@ -93,6 +95,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             _diagramStore = diagramStore;
             _contentEpisodeManager = contentEpisodeManager;
             _oTTManager = oTTManager;
+            _contentTagsManager = contentTagsManager;
             _stateProvider = serviceProvider.GetService<IStateProvider<AssetMaterialModel>>();
             _assetManager = assetManager;
             _logger = logger;
@@ -1061,5 +1064,57 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return Content(fileName);
             }
         }
+
+        #region Tags
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> AddTagAsync(Guid id, string tag)
+        {
+            var rs = await _contentTagsManager.HashTagsAsync(new List<Guid> { id }, new HashTag { Title = tag });
+            return Json(rs);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> UnTagAsync(Guid id, string tag)
+        {
+            var rs = await _contentTagsManager.UnHashTagsAsync(true, new List<Guid> { id }, new HashTag { Title = tag });
+            return Json(rs);
+        }
+
+        [HttpGet]
+        //[AllowAuthenticated]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> ContentTagsAsync(Guid id, bool editable = true)
+        {
+            ViewData["ContentId"] = id;
+            ViewData["Editable"] = editable;
+            var (state, tags) = await _contentTagsManager.GetContentHasTagsAsync(id);
+            if (state.Succeeded)
+            {
+                //return PartialView("_ContentsTagsPartial", tags);
+                return Json(tags);
+            }
+            return Json(new List<HashTag>());
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> ContentTagsBatchAsync(List<Guid> ids)
+        {
+            var result = new Dictionary<Guid, List<HashTag>>();
+            foreach (var id in ids)
+            {
+                var (state, tags) = await _contentTagsManager.GetContentHasTagsAsync(id);
+                result[id] = state.Succeeded ? tags.ToList() : new List<HashTag>();
+            }
+            return Json(result);
+        }
+
+        #endregion
     }
 }

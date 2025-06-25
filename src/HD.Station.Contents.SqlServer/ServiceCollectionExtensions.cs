@@ -68,6 +68,9 @@ namespace Microsoft.Extensions.DependencyInjection {
             builder.Services.AddScoped<IAccountInfoStore, AccountInfoStore>();
             builder.Services.AddScoped<IContentChannelStore, ContentChannelStore>();
 
+            //Content Tag
+            builder.Services.AddScoped<IContentTagStore, ContentTagStore>();
+
             return builder;
         }
 
