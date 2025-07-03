@@ -339,10 +339,13 @@ namespace HD.Station.Contents.SqlServer.Stores
                 : s == ApprovalStatus.Pending ? new TaskState[] { TaskState.Pending, TaskState.Processing }
                 : new TaskState[] { TaskState.Empty }
             );
+            var approvalRequestTimeoutAfter = Options.ApprovalRequestTimeoutAfter;
             var anyUser = string.IsNullOrEmpty(user);
+            var currentTime = DateTimeOffset.Now.AddDays(-approvalRequestTimeoutAfter);
             var approvals = DbContext.Set<ContentApproval>().Where(ca => activitiesId.Contains(ca.ActivityId.Value)
                 && taskStates.Contains(ca.State)
                 && (anyUser || ca.CreatedUser == user))
+                .Where(ca => approvalRequestTimeoutAfter <= 0 || !statuses.Contains(ApprovalStatus.Pending) || (currentTime <= ca.CreatedDate))
                 .Select(ca => ca.ContentId);
             query = query.Where(c => approvals.Contains(c.Id));
             //_logger.LogDebug("[FilterByApproval] activities = {0} & programmeIds = {1}", activitiesId != null ? activitiesId.Count() : 0, programmeIds != null ? programmeIds.Count() : 0);
@@ -365,7 +368,8 @@ namespace HD.Station.Contents.SqlServer.Stores
             var activityIds = activityProgrammes.Where(kvp => activityGroups.Keys.Contains(kvp.Key))
                 .Select(kvp => kvp.Key);
             query = query.Where(c => activityIds.Any());
-
+            var approvalRequestTimeoutAfter = Options.ApprovalRequestTimeoutAfter;
+            var currentTime = DateTimeOffset.Now.AddDays(-approvalRequestTimeoutAfter);
             foreach (var activityId in activityIds)
             {
                 var pIds = activityProgrammes[activityId]?.ToArray();
@@ -378,6 +382,7 @@ namespace HD.Station.Contents.SqlServer.Stores
                     && taskStates.Contains(ca.State)
                     && ca.Workflow.IsMain && !ca.Workflow.Disabled
                     && (anyUser || ca.CreatedUser == user))
+                      .Where(ca => approvalRequestTimeoutAfter <= 0 || !statuses.Contains(ApprovalStatus.Pending) || (currentTime <= ca.CreatedDate))
                     .Select(ca => ca.ContentId);
                 predicate = predicate.Or(c => approvals.Contains(c.Id) && (anyPId || pIds.Contains(c.ProgrammeId)) && (anyGId || !c.OUId.HasValue || gIds.Contains(c.OUId.Value)));
             }

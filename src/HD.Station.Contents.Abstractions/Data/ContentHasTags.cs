@@ -4,6 +4,7 @@ namespace HD.Station.Contents.Data
 {
     public class ContentHasTags
     {
+        public Guid Id { get; set; }
         public Guid ContentId { get; set; }
         public Guid TagId { get; set; }
 

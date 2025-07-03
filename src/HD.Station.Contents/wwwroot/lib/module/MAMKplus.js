@@ -90,7 +90,7 @@ define(['jquery', 'kendo.all.min', 'kendo.aspnetmvc.min'], function () {
                 change: _this.onGridChange,
                 reorderable: true,
                 sortable: {
-                    mode: "multiple",
+                    mode: "single",
                     allowUnsort: true,
                     showIndexes: true
                 },

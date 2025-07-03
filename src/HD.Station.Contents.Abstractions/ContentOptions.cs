@@ -52,6 +52,8 @@ namespace HD.Station.Contents
         public Guid EtereThubmnailActivityId { get; set; } = Guid.Parse("89877f27-55c5-e811-8486-00155d0a2e00");
         public Guid EtereSceneTypeId { get; set; } = Guid.Parse("264F99BF-4EA7-E811-8486-00155D0A2E00");
         public bool EnabledImportXml { get; set; } = false;
+
+        public int ApprovalRequestTimeoutAfter { get; set; } = 0; // day
     }
 
     public class UIOptions
