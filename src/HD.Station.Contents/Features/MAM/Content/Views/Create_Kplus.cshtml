@@ -11,7 +11,7 @@
 @{
     if (!string.IsNullOrEmpty(Layout))
     {
-                <span id="notification" style="display:none;"></span>
+        <span id="notification" style="display:none;"></span>
     }
 }
 <style>
@@ -19,6 +19,10 @@
     .custom-fieldset input[type="datetime-local"]::-webkit-calendar-picker-indicator {
         left: calc(100% - 55px) !important;
         max-height: 23px;
+    }
+
+    #detailContainer:not(.show-detail) .field-detail {
+        display: inherit !important;
     }
 </style>
 <form id="contentCreateForm" asp-action="CreateMetadata" class="form-horizontal form-sm">
@@ -28,7 +32,7 @@
         var fieldsets = await _metadataProvider.GetMetadataFieldSetsAsync(metadataName, model, culture, mode);
         await Html.RenderPartialAsync("_FieldsetsPartial", fieldsets, new ViewDataDictionary(ViewData) {
     { "Mode", mode}, {"MetadataName", metadataName}
-        });
+    });
 
     }
     @* @await Component.InvokeAsync("HD.Station.WebComponents.Fieldset", new { id = Guid.Empty, profileId = profileId, mode = mode, fetch = true })*@
@@ -86,7 +90,8 @@
         var contentTypeData = [];
         $(document).ready(function () {
             $('select[name="Workflow"]').empty();
-            refreshProgrammes();
+
+            //refreshProgrammes();
         });
         function formatDate(date) {
             var day = date.getDate();
@@ -151,6 +156,8 @@
                 }
             }
         });
+         const contentData = getCookie("contentData");
+         console.log("contentData: ", contentData);
 
         $("#cancel-btn").on("click", function () {
             $("#detail-partial").load("@pathBase" + "/MAM/Content/Detail_Kplus/" + "@Model.LastContentId" + "?ContentTypeId=" + "@Model.ContentTypeId", function () {
@@ -314,7 +321,7 @@
         }
 
          function handleContainerTypeV2() {
-             
+
             $('#ContentTypeId').css('pointer-events', 'none');
                 $.ajax({
                     type: "Get",
@@ -397,6 +404,11 @@
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
+                    if (contentData) {
+                        if (contentData.workflowId) {
+                            $('select[name="Workflow"]').val(contentData.workflowId.toUpperCase());
+                        }
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -491,6 +503,12 @@
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
+
+                    if (contentData) {
+                        if (contentData.workflowId) {
+                            $('select[name="Workflow"]').val(contentData.workflowId);
+                        }
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -544,8 +562,10 @@
                 async: true,
                 success: function (data) {
                     console.log(data);
+                    if(data != null){
                     $('select[name="ProgrammeGroupId"]').val(data.toUpperCase());
-                    
+                    }
+
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -573,10 +593,34 @@
                 }
             }
 
-
+            saveContentToCookie();
             $("#contentCreateForm").submit();
 
         });
+         function saveContentToCookie() {
+            const channelId = $('#ChannelId').val() || "";
+            const programmeId = $('#ProgrammeId').val() || "";
+            const workflowId =  $('#Workflow').val() || "";
+            const programmeGroupId = $('#ProgrammeGroupId').val() || "";
+
+            const cookieData = {
+                channelId: channelId,
+                programmeId: programmeId,
+                workflowId: workflowId,
+                programmeGroupId: programmeGroupId
+            };
+
+            document.cookie = `contentData=${encodeURIComponent(JSON.stringify(cookieData))}; path=/;`;
+
+        }
+          function getCookie(name) {
+            const cookies = document.cookie.split("; ").reduce((acc, cookie) => {
+                const [key, value] = cookie.split("=");
+                acc[key] = decodeURIComponent(value);
+                return acc;
+            }, {});
+            return cookies[name] ? JSON.parse(cookies[name]) : null;
+        }
         function clearContainerCollection() {
             $('select[name="Episode.ContainerId"]').empty();
             $('select[name="Episode.ContainerId"]')
@@ -704,7 +748,38 @@
         }
 
         //auto select programme and programme group when select channel
-        channelChange($('select[name="ChannelId"] option:first').val());
+         
+          if (contentData) {
+               if (contentData.channelId) {
+                     console.log("contentData.channelId: ", contentData.channelId);
+                        $('select[name="ChannelId"]').val(contentData.channelId);
+                        if (useV2) {
+                            channelChangeV2(contentData.channelId);
+                        }else{
+                            channelChange(contentData.channelId);
+                        }
+            }else
+            {
+                if(useV2)
+                {
+                        channelChangeV2($('select[name="ChannelId"] option:first').val());
+                    }else
+                    {
+                       channelChange($('select[name="ChannelId"] option:first').val());
+                    }
+
+            }
+          }else{
+              if(useV2)
+              {
+                        channelChangeV2($('select[name="ChannelId"] option:first').val());
+                    }else
+                    {
+                       channelChange($('select[name="ChannelId"] option:first').val());
+                    }
+          }
+
+       // channelChange($('select[name="ChannelId"] option:first').val());
         $('select[name="ChannelId"]').change(function () {
             if(useV2){
                 channelChangeV2(this.value);
@@ -738,6 +813,12 @@
                                 .attr("value", e.Id.toUpperCase())
                                 .text(e.Name));
                     });
+                     if (contentData) {
+                         if (contentData.programmeGroupId) {
+                             $("#ProgrammeId").val(contentData.programmeGroupId);
+                             getDataWhenProgrammeChange(contentData.programmeId);
+                         }
+                     }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -769,6 +850,15 @@
                                 .attr("value", e.Id.toUpperCase())
                                 .text(e.Name));
                     });
+                    if (contentData) {
+                        if (contentData.programmeId) {
+                            console.log("contentData.programmeId: ", contentData.programmeId);
+                            $("#ProgrammeId").val(contentData.programmeId);
+                           
+                                getDataWhenProgrammeChangeV2(contentData.programmeId);
+                            
+                        }
+                    }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);

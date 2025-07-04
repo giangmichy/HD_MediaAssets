@@ -3360,7 +3360,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 if (id != Guid.Empty)
                 {
-                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
+                    var content =  store.Query().Where(m => m.Id == id).FirstOrDefault();
                     ViewBag.ProgrammeGroupId = content?.Programme?.ProgrammeGroupId;
                     viewModel.ContentTypeId = (content != null) ? content.ContentTypeId : contentTypeId;
 
@@ -4381,7 +4381,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 };
                 if (id != Guid.Empty)
                 {
-                    var content = (await _contentManager.QueryAsync()).Where(m => m.Id == id).FirstOrDefault();
+                    var content = store.Query().Where(m => m.Id == id).FirstOrDefault();
                     var editAuthorization = await _resourceAuthorization.AuthorizeAsync(HttpContext.User, ContentOperations.Update, content);
                     ViewBag.IsEditable = content != null
                         && (editAuthorization).Succeeded;

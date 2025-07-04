@@ -14,7 +14,13 @@
         left: calc(100% - 55px) !important;
         max-height: 23px;
     }
+   
+    #detailContainer:not(.show-detail) .field-detail {
+        display: inherit !important;
+    }
+
 </style>
+
 <form id="contentEditForm" asp-action="UpdateMetadata" class="form-horizontal form-sm">
 
     @*@await Component.InvokeAsync("HD.Station.WebComponents.Fieldset", new { id = Model.Id, profileId = profileId, mode = mode, fetch = true })*@
@@ -40,6 +46,7 @@
         $("#contentEditForm").removeData("unobtrusiveValidation").removeData("validator");
         $.validator.unobtrusive.parse("#contentEditForm");
 
+      
         //Set value default for container, collection
         $('select[name="Episode.CollectionId"]')
             .prepend($("<option></option>")

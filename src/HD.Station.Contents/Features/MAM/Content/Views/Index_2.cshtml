@@ -2617,11 +2617,12 @@
             $("#contentGridContextMenu [data-action=get]").removeClass("hidden");
             $("#contentGridContextMenu [data-action=workflow]").removeClass("hidden");
             $("#contentGridContextMenu [data-action=download]").removeClass("hidden");
-            var detail = @Html.Raw(Json.Serialize(ViewBag.ShowDetail));
-            if (!detail) {
-                $("#detailContainer").addClass("hidden");
-            }
-
+            
+                var detail = @Html.Raw(Json.Serialize(ViewBag.ShowDetail));
+                if (!detail) {
+                    $("#detailContainer").addClass("hidden");
+                }
+           
             $("#asset-grid").on("dragstart", "tbody tr", function (event) {
                 console.log("dragstart", event);
                 event.originalEvent.dataTransfer.effectAllowed = "all";
