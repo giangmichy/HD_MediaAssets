@@ -805,7 +805,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 FilterProfile = (ContentFilterProfile)defaultFilter
             };
 
-            var channels = channelManager.GetAvailableChannelAsync();
+            var channels = channelManager.GetAvailableChannelAsync().OrderBy(a => a.Name).ToList();
             ViewBag.Channels = channels;
 
 
@@ -4313,7 +4313,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 FilterProfile = (ContentFilterProfile)defaultFilter
             };
 
-            var channels = channelManager.GetAvailableChannelAsync();
+            var channels = channelManager.GetAvailableChannelAsync().OrderBy(a => a.Name).ToList();
             ViewBag.Channels = channels;
 
 
