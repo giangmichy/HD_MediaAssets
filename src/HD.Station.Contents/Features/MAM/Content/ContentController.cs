@@ -1766,12 +1766,13 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpPost]
         [Permission(nameof(Create))]
-        public async Task<IEnumerable<SelectListItem>> GetEditWorkflowListItemAsync(Guid programmeId)
+        public async Task<IEnumerable<SelectListItem>> GetEditWorkflowListItemAsync(Guid programmeId, [FromServices]IProgrammeWorkflowStore programmeWorkflowStore)
         {
             try
             {
                 var wfIds = (await _contentManager.GetWorkflowsWithProgrammeAsync(programmeId)).OrderBy(a => a.Name);
                 var wfSelectItems = new List<SelectListItem>();
+                var defaultWf = programmeWorkflowStore.Query().Where(a => a.ProgrammeId == programmeId && a.IsDefault).FirstOrDefault();
                 if (wfIds.Count() > 0)
                 {
                     foreach (var temp in wfIds)
@@ -1779,7 +1780,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         wfSelectItems.Add(new SelectListItem
                         {
                             Value = temp.Id.ToString(),
-                            Text = temp.Name
+                            Text = temp.Name,
+                            Selected = defaultWf != null && temp.Id == defaultWf.WorkflowDiagramId
                         });
                     }
                 }
@@ -4788,7 +4790,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 var (state, content) = await _contentManager.GetByIdAsync(contentId);
                 if (string.IsNullOrEmpty(content["ChannelId"]?.ToString()))
                 {
-                    var (stateProgramme, pro) = (await _programmeManager.GetByIdAsync(content.ProgrammeId));
+                    var pro = (await _programmeManager.QueryAsync()).Include(a => a.ProgrammeChannels).Where(a => a.Id == content.Id).FirstOrDefault();
                     if (pro != null)
                     {
                         content["ChannelId"] = pro.ProgrammeChannels?.FirstOrDefault()?.ChannelId.ToString();
@@ -4796,7 +4798,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 }
                 var channelId = Guid.Parse(content["ChannelId"]?.ToString() ?? Guid.Empty.ToString());
 
-                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Where(a => a.Disabled == false);
+                var query = (await _programmeManager.GetAuthorizedProgrammesAsync(ContentOperations.Read)).Include(a => a.ProgrammeChannels).Where(a => a.Disabled == false);
 
                 var channels = new List<SelectListItem>();
                 var progammeGroups = new List<SelectListItem>();

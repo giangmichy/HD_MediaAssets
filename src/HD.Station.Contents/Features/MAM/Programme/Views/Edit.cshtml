@@ -11,10 +11,13 @@
     var channelItems = Enumerable.Empty<SelectListItem>();
     var genreItems = Enumerable.Empty<SelectListItem>();
     var programmeGroups = Enumerable.Empty<SelectListItem>();
+    var defaultWorkflowItems = Enumerable.Empty<SelectListItem>();
+    Guid? defaultWorkflowId;
 
     try
     {
         workflowItems = _programmeViewService.GetSelectWorkflowItems();
+
         var previousWfItems = await _programmeViewService.GetEditWorkflowItemsAsync(Model.Id);
         if (previousWfItems.Count() > 0)
         {
@@ -24,7 +27,8 @@
 
             }
         }
-
+         defaultWorkflowItems = previousWfItems;
+         defaultWorkflowId = await _programmeViewService.GetDefaultWorkflowIdAsync(Model.Id);
         channelItems = _programmeViewService.GetSelectChannelItems();
         var previousChannelItems = await _programmeViewService.GetEditChannelItemsAsync(Model.Id);
         if (previousChannelItems.Count() > 0)
@@ -133,6 +137,15 @@
             <div class="col-md-8">
                 <select asp-for="WorkflowIds" id="wfSelectItems" class="form-control" type="text" asp-items="workflowItems" multiple></select>
                 <span asp-validation-for="WorkflowIds" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-4 control-label">
+                <label asp-for="WorkflowIds">@Localizer["Default Workflow"]:</label>
+            </div>
+            <div class="col-md-8">
+                <select asp-for="DefaultWorkflowId" id="defaultWfSelectItems" class="form-control" type="text" asp-items="defaultWorkflowItems"></select>
+                <span asp-validation-for="DefaultWorkflowId" class="text-danger"></span>
             </div>
         </div>
         <div class="form-group">
@@ -256,14 +269,51 @@
             placeholder: '@Localizer["Select Workflow(s)..."]',
             dataTextField: "Text",
             dataValueField: "Value",
-            dataSource: @Json.Serialize(workflowItems)
-        }).data("kendoMultiSelect");;
+            dataSource: @Json.Serialize(workflowItems),
+                  change: function (e) {
+        var selectedItems = this.value(); // Lấy các giá trị đã chọn từ wfSelectItems
+        var defaultWorkflowId = @Json.Serialize(defaultWorkflowId);
+        var workflowItems = @Json.Serialize(workflowItems);
+
+        // Sắp xếp workflowItems theo thứ tự của selectedItems
+        var sortedDataSource = selectedItems.map(function (selectedValue) {
+            return workflowItems.find(function (item) {
+                return item.Value === selectedValue; // Tìm mục khớp với Value đã chọn
+            });
+        }).filter(function (item) {
+            return item !== undefined; // Loại bỏ các mục không tìm thấy
+        });
+
+        // Cập nhật DataSource cho defaultWfSelectItems
+        var defaultWfSelectItems = $("#defaultWfSelectItems").data("kendoDropDownList");
+        defaultWfSelectItems.setDataSource(sortedDataSource);
+
+        // Kiểm tra nếu không có item nào có value = defaultWorkflowId thì chọn item đầu tiên
+        if (!sortedDataSource.some(function (item) { return item.Value === defaultWorkflowId; })) {
+            defaultWfSelectItems.value(sortedDataSource.length > 0 ? sortedDataSource[0].Value : null);
+        } else {
+            defaultWfSelectItems.value(defaultWorkflowId);
+        }
+    }
+        }).data("kendoMultiSelect");
         var selectedWf = @Json.Serialize(selectedItems);
         var selectedWfVal=[];
         $.each(selectedWf, function (i, e) {
             selectedWfVal.push(e.toUpperCase());
         });
         multiselect.value(selectedWfVal);
+
+
+        //set defaultWfSelectItem
+        var defaultWorkflowId = @Json.Serialize(defaultWorkflowId);
+         var defaultWfSelectItems = $("#defaultWfSelectItems").kendoDropDownList({
+            placeholder: '@Localizer["Select Workflow..."]',
+            dataTextField: "Text",
+            dataValueField: "Value",
+            dataSource: @Json.Serialize(defaultWorkflowItems),
+            value: '@defaultWorkflowId'
+        }).data("kendoDropDownList");
+
         var selectedChannel = @Json.Serialize(selectedChannelItems);
         //console.log(selectedChannel);
         //if (selectedChannel.length > 0) {

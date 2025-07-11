@@ -35,6 +35,7 @@ namespace HD.Station.Contents.Data {
         public DateTimeOffset? StartDateTime { get; set; }
         public DateTimeOffset? EndDateTime { get;set; }
         public bool IsUseMultiPlatform { get; set; }
+        public Guid? DefaultWorkflowId { get; set; }
 
 
     }

@@ -404,11 +404,13 @@
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
-                    if (contentData) {
-                        if (contentData.workflowId) {
-                            $('select[name="Workflow"]').val(contentData.workflowId.toUpperCase());
+
+                   
+                         const selectedValue = data.find(e => e.Selected === true)?.Value;
+                        if (selectedValue) {
+                            $('select[name="Workflow"]').val(selectedValue);
                         }
-                    }
+                    
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -497,18 +499,20 @@
                 success: function (data) {
                     console.log(data);
                     $('select[name="Workflow"]').empty();
+
                     $.each(data, function (i, e) {
                         $('select[name="Workflow"]')
                             .append($("<option></option>")
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
-
-                    if (contentData) {
-                        if (contentData.workflowId) {
-                            $('select[name="Workflow"]').val(contentData.workflowId);
+                        
+                  
+                        const selectedValue = data.find(e => e.Selected === true)?.Value;
+                        if (selectedValue) {
+                            $('select[name="Workflow"]').val(selectedValue);
                         }
-                    }
+                    
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
@@ -814,7 +818,7 @@
                                 .text(e.Name));
                     });
                      if (contentData) {
-                         if (contentData.programmeGroupId) {
+                          if (contentData.programmeId && contentData.channelId == channelId) {
                              $("#ProgrammeId").val(contentData.programmeGroupId);
                              getDataWhenProgrammeChange(contentData.programmeId);
                          }
@@ -851,7 +855,7 @@
                                 .text(e.Name));
                     });
                     if (contentData) {
-                        if (contentData.programmeId) {
+                        if (contentData.programmeId && contentData.channelId == channelId) {
                             console.log("contentData.programmeId: ", contentData.programmeId);
                             $("#ProgrammeId").val(contentData.programmeId);
                            

@@ -465,44 +465,12 @@
         var wfId = null;
         var jobs = [];
 
-
-        var SUBTITLE_EXTENSIONS = [".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc", ".sub", ".sbv", ".vtt"];
-
-        function isSubtitleFile(fileName) {
-            if (!fileName) return false;
-            var fileExt = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
-            return SUBTITLE_EXTENSIONS.includes(fileExt);
-        }
-
-        // Configure accepted file formats for each upload type
-        var fileTypeConfigs = {
-            "video": {
-                extensions: [".mp4", ".mov", ".mxf", ".avi", ".wmv", ".mpg", ".mpeg", ".m2t", ".mts", ".m2ts"],
-                description: "@Localizer["video files (mp4, mov, mxf, etc.)"]"
-            },
-            "subtitle": {
-                extensions: [".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc"],
-                description: "@Localizer["subtitle files (srt, ass, cip, etc.)"]"
-            },
-            "audio": {
-                extensions: [".mp3", ".wav", ".aac", ".wma", ".ogg", ".flac"],
-                description: "@Localizer["audio files (mp3, wav, aac, etc.)"]"
-            },
-            "image": {
-                extensions: [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp"],
-                description: "@Localizer["image files (jpg, png, gif, etc.)"]"
-            },
-            "document": {
-                extensions: [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"],
-                description: "@Localizer["document files (pdf, doc, xls, etc.)"]"
-            }
-        };
-
         var fileInput = $("#file-input");
         var folderInput = $("#folder-input");
         var ingestBtn = $("#ingest-content");
         var fileBtn = $("#upload-file");
         var folderBtn = $("#upload-folder");
+
         function enableUploadBtn(){
             ingestBtn.removeAttr('disabled');
         }
@@ -962,6 +930,15 @@
                     grid.dataSource.data(newData);
                     grid.refresh();
                 }
+
+                var hasUploading = window.UploadManager.data && window.UploadManager.data.some(function(job) {
+                    return job.StatusText && (job.StatusText.toLowerCase().includes('uploading') || job.StatusText.toLowerCase().includes('pending'));
+                });
+                if (hasUploading) {
+                    $("#ingest-content").attr('disabled', 'disabled');
+                } else {
+                    $("#ingest-content").removeAttr('disabled');
+                }
             },
             authConfig: Config,
             allCompleted: function (successCount, errors, completeState) {
@@ -1050,37 +1027,6 @@
                     StatusText: '@Localizer["Validating"]'
                 });
 
-                // Check if it is a subtitle file
-                if(isSubtitleFile(file.name)) {
-                    var message = '@Localizer["The file"] ' + file.name + ' @Localizer["is a subtitle file which is not allowed in any upload type."]';
-                    showValidationMessage(message, 'danger');
-                    uploadJob.IsValid = false;
-                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
-                    grid.dataSource.pushUpdate({
-                        Id: time,
-                        StatusText: uploadJob.StatusText
-                    });
-                    changeData([uploadJob]);
-                    return;
-                }
-
-                // Check file format
-                var fileExtRegex = getFileExtensionRegex(uploadTypeId);
-                if(!isValidFileExtension(file.name, fileExtRegex)) {
-                    var acceptedTypesDesc = getAcceptedFileTypesDescription(uploadTypeId);
-                    var message = '@Localizer["The file"] ' + file.name + ' @Localizer["does not match the allowed file types for this upload type."]';
-                    message += '<br>@Localizer["Please upload"] ' + acceptedTypesDesc + ' @Localizer["only."]';
-                    showValidationMessage(message, 'warning');
-                    uploadJob.IsValid = false;
-                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
-                    grid.dataSource.pushUpdate({
-                        Id: time,
-                        StatusText: uploadJob.StatusText
-                    });
-                    changeData([uploadJob]);
-                    return;
-                }
-
                 uploadJob.StatusText = '@Localizer["Pending validation"]';
                 validateFile(file, uploadJob);
                 changeData([uploadJob]);
@@ -1108,7 +1054,6 @@
 
 
         folderInput.on("change", function(){
-            // Disable nút Bắt đầu tải khi bắt đầu validate folder
             ingestBtn.attr('disabled', 'disabled');
             var files = $(this).get(0).files;
             console.log("folder input change", typeof files);
@@ -1133,21 +1078,14 @@
             var program = $("#ingestContent").find("select[name=ProgrammeId]").val();
             var uploader = $("input[name=Uploader]").attr("value");
             var uploadJobs = [];
-            var invalidFiles = [];
-            var subtitleFiles = [];
             var invalidCount = 0;
             var validCount = 0;
-
-            // Check file format
-            var fileExtRegex = getFileExtensionRegex(uploadTypeId);
 
             // Arrays to store files for sequential validation
             var filesToValidate = [];
 
-            //  Create job for all files, mark valid/invalid
+            //  Create job for all files
             arrFiles.forEach(file => {
-                var isValid = true;
-                var statusMsg = "";
                 var broadcastDate = getDefaultBroadcastDate(file.name);
 
                 // Remove extension from file name and path
@@ -1172,27 +1110,7 @@
                     IsValid: true
                 });
 
-                // Check if it is a subtitle file
-                if(isSubtitleFile(file.name)) {
-                    uploadJob.IsValid = false;
-                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
-                    subtitleFiles.push(file.name);
-                    uploadJobs.push(uploadJob);
-                    invalidCount++;
-                    return;
-                }
-
-                // Check file format
-                if(!isValidFileExtension(file.name, fileExtRegex)) {
-                    uploadJob.IsValid = false;
-                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
-                    invalidFiles.push(file.name);
-                    uploadJobs.push(uploadJob);
-                    invalidCount++;
-                    return;
-                }
-
-                // Valid file, add to validation queue
+                // Add to validation queue
                 uploadJob.StatusText = '@Localizer["Pending validation"]';
                 uploadJobs.push(uploadJob);
                 filesToValidate.push({file: file, job: uploadJob});
@@ -1209,7 +1127,6 @@
 
                     // Enable lại nút Bắt đầu tải sau khi validate xong
                     ingestBtn.removeAttr('disabled');
-                    // Show final result
                     if(invalidCount > 0) {
                         showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
                         } else {
@@ -1220,44 +1137,7 @@
                 // No files to validate, just show result
                 // Enable lại nút Bắt đầu tải
                 ingestBtn.removeAttr('disabled');
-                if(invalidCount > 0) {
-                    showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
-                } else {
-                    showValidationMessage('@Localizer["All files processed"]', 'success');
-                }
-            }
-
-            if(subtitleFiles.length > 0 || invalidFiles.length > 0) {
-                var message = '<div class="alert-danger">';
-
-                if(subtitleFiles.length > 0) {
-                    message += '@Localizer["The following subtitle files will not be processed:"] <br>';
-                    message += '<ul>';
-                    for(var i = 0; i < Math.min(subtitleFiles.length, 3); i++) {
-                        message += '<li>' + subtitleFiles[i] + '</li>';
-                    }
-                    if(subtitleFiles.length > 3) {
-                        message += '<li>@Localizer["and"] ' + (subtitleFiles.length - 3) + ' @Localizer["more files..."]</li>';
-                    }
-                    message += '</ul>';
-                }
-
-                if(invalidFiles.length > 0) {
-                    var acceptedTypesDesc = getAcceptedFileTypesDescription(uploadTypeId);
-                    message += '@Localizer["The following files have unsupported formats:"] <br>';
-                    message += '<ul>';
-                    for(var i = 0; i < Math.min(invalidFiles.length, 3); i++) {
-                        message += '<li>' + invalidFiles[i] + '</li>';
-                    }
-                    if(invalidFiles.length > 3) {
-                        message += '<li>@Localizer["and"] ' + (invalidFiles.length - 3) + ' @Localizer["more files..."]</li>';
-                    }
-                    message += '</ul>';
-                    message += '@Localizer["Please check the validation status of each file"]';
-                }
-                message += '</div>';
-
-                showValidationMessage(message, 'danger');
+                showValidationMessage('@Localizer["All files processed"]', 'success');
             }
         });
 
@@ -1305,7 +1185,6 @@
             console.log('validateFolderFileSequential called for:', file.name);
 
             if (typeof file != "undefined" && file && typeof filter != "undefined" && filter) {
-                // Clone filter để mỗi file có một bản copy riêng
                 var fileFilter;
                 try {
                     fileFilter = JSON.parse(JSON.stringify(filter));
@@ -1622,28 +1501,6 @@
         function validateFile(file, job) {
             var typeId = $("#ingestContent select[name=Type]").val();
 
-            if(isSubtitleFile(file.name)) {
-                var message = '@Localizer["The file"] ' + file.name + ' @Localizer["is a subtitle file which is not allowed in any upload type."]';
-                showValidationMessage(message, 'danger');
-                job.IsValid = false;
-                job.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
-                changeJobMss(job.Id, job.StatusText);
-                return false;
-            }
-
-            // Check file format
-            var fileExtRegex = getFileExtensionRegex(typeId);
-            if(!isValidFileExtension(file.name, fileExtRegex)) {
-                var acceptedTypesDesc = getAcceptedFileTypesDescription(typeId);
-                var message = '@Localizer["The file"] ' + file.name + ' @Localizer["does not match the allowed file types for this upload type."]';
-                message += '<br>@Localizer["Please upload"] ' + acceptedTypesDesc + ' @Localizer["only."]';
-                showValidationMessage(message, 'warning');
-                job.IsValid = false;
-                job.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
-                changeJobMss(job.Id, job.StatusText);
-                return false;
-            }
-
             var compareFileNameWith = getCompareFilename(typeId);
             if (!compareFileNameWith || filenameSameAsContentName(file.name, compareFileNameWith) || confirm('@Localizer["Filename is not same as content name. Please confirm for upload."]')) {
                 _mediainfo = "";
@@ -1739,55 +1596,6 @@
                 }
             }
 
-        }
-        // Function to check file format based on uploadTypeId
-        function getFileExtensionRegex(uploadTypeId) {
-            var uploadType = uploadTypes ? uploadTypes.find(t => t.Id == uploadTypeId) : null;
-            var fileAccept = "";
-
-            if (uploadType && uploadType.FileAccept) {
-                fileAccept = uploadType.FileAccept;
-            }
-
-            // If uploadType has explicit file type in configuration
-            if (uploadType && uploadType.Name && fileTypeConfigs[uploadType.Name.toLowerCase()]) {
-                var config = fileTypeConfigs[uploadType.Name.toLowerCase()];
-                var extensions = config.extensions.map(ext => ext.replace('.', '\\.'));
-                return new RegExp('(' + extensions.join('|') + ')$', 'i');
-            }
-            //
-            if (fileAccept) {
-                // Convert accept string (eg ".mp4,.mov,.mxf") to regex
-                var extensions = fileAccept.split(',')
-                    .map(ext => ext.trim())
-                    .filter(ext => ext.startsWith('.'))
-                    .map(ext => ext.replace('.', '\\.'));
-
-                if (extensions.length > 0) {
-                    return new RegExp('(' + extensions.join('|') + ')$', 'i');
-                }
-            }
-            //
-            return /.*/i;
-        }
-        //
-        function isValidFileExtension(fileName, regex) {
-            return regex.test(fileName);
-        }
-
-        // Function to get description of accepted file type based on uploadTypeId
-        function getAcceptedFileTypesDescription(uploadTypeId) {
-            var uploadType = uploadTypes ? uploadTypes.find(t => t.Id == uploadTypeId) : null;
-
-            if (uploadType && uploadType.Name && fileTypeConfigs[uploadType.Name.toLowerCase()]) {
-                return fileTypeConfigs[uploadType.Name.toLowerCase()].description;
-            }
-
-            //Fallback: generate description from FileAccept attribute
-            if (uploadType && uploadType.FileAccept) {
-                return uploadType.FileAccept.replace(/\./g, '').replace(/,/g, ', ');
-            }
-            return "@Localizer["appropriate files"]";
         }
 
         function initializeGrid() {

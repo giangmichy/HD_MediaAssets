@@ -399,7 +399,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                                     var resultTemp = await _programmeWorkflowStore.AddAsync(new ProgrammeWorkflow
                                     {
                                         ProgrammeId = viewModel.Id,
-                                        WorkflowDiagramId = id
+                                        WorkflowDiagramId = id,
+                                        IsDefault = viewModel.DefaultWorkflowId.HasValue && viewModel.DefaultWorkflowId.Value == id
                                     });
                                     result = resultTemp.State;
                                     if (result != OperationResult.Success)
@@ -423,6 +424,33 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                                         }
                                     }
                                 }
+                                else
+                                {
+                                    var wf = _programmeWorkflowStore.Query()
+                                      .Where(a => a.WorkflowDiagramId == id && a.ProgrammeId == viewModel.Id).ToList();
+                                    foreach (var obj in wf)
+                                    {
+                                        if(id != viewModel.DefaultWorkflowId && obj.IsDefault == true)
+                                        {
+                                            obj.IsDefault = false;
+                                            result = await _programmeWorkflowStore.UpdateAsync(obj);
+                                            if (result != OperationResult.Success)
+                                            {
+                                                return JsonResponse(result, ActionType.Edit, viewModel.Id);
+                                            }
+                                        }
+                                        else if (id == viewModel.DefaultWorkflowId && obj.IsDefault == false)
+                                        {
+                                            obj.IsDefault = true;
+                                            result = await _programmeWorkflowStore.UpdateAsync(obj);
+                                            if (result != OperationResult.Success)
+                                            {
+                                                return JsonResponse(result, ActionType.Edit, viewModel.Id);
+                                            }
+                                        }
+                                       
+                                    }
+                                }
                             }
                         }
                         else
@@ -432,7 +460,8 @@ namespace HD.Station.Contents.Features.MAM.Programmes
                                 var tempResult = await _programmeWorkflowStore.AddAsync(new ProgrammeWorkflow
                                 {
                                     ProgrammeId = viewModel.Id,
-                                    WorkflowDiagramId = id
+                                    WorkflowDiagramId = id,
+                                    IsDefault = viewModel.DefaultWorkflowId.HasValue && viewModel.DefaultWorkflowId.Value == id
                                 });
                                 result = tempResult.State;
                                 if (result != OperationResult.Success)

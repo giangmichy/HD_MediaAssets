@@ -76,6 +76,24 @@ namespace HD.Station.Contents.ViewServices {
                 throw;
             }
         }
+        public async Task<Guid?> GetDefaultWorkflowIdAsync(Guid programmeId)
+        {
+            try
+            {
+                var wfId = _programmeWorkflowStore.Query()
+                    .Where(c => c.ProgrammeId == programmeId)
+                    .Where(c => c.IsDefault)
+                    .Select(a => a.WorkflowDiagramId).FirstOrDefault();
+               
+                return wfId;
+
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
         public IEnumerable<SelectListItem> GetSelectChannelItems() {
             try {
                 var wfSelectItems = _channelStore.Query()

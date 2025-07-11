@@ -253,6 +253,10 @@
                                 .attr("value", e.Value)
                                 .text(e.Text));
                     });
+                      const selectedValue = data.find(e => e.Selected === true)?.Value;
+                        if (selectedValue) {
+                            $('select[name="Workflow"]').val(selectedValue);
+                        }
                 },
                 error: function (XMLHttpRequest, textStatus, errorThrown) {
                     alert(textStatus + ' ' + errorThrown + ' ' + XMLHttpRequest.responseText);
