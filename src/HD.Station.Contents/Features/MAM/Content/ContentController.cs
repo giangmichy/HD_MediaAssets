@@ -1766,7 +1766,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
         [HttpPost]
         [Permission(nameof(Create))]
-        public async Task<IEnumerable<SelectListItem>> GetEditWorkflowListItemAsync(Guid programmeId, [FromServices]IProgrammeWorkflowStore programmeWorkflowStore)
+        public async Task<IEnumerable<SelectListItem>> GetEditWorkflowListItemAsync(Guid programmeId, [FromServices] IProgrammeWorkflowStore programmeWorkflowStore)
         {
             try
             {
@@ -3362,7 +3362,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
             {
                 if (id != Guid.Empty)
                 {
-                    var content =  store.Query().Where(m => m.Id == id).FirstOrDefault();
+                    var content = store.Query().Where(m => m.Id == id).FirstOrDefault();
                     ViewBag.ProgrammeGroupId = content?.Programme?.ProgrammeGroupId;
                     viewModel.ContentTypeId = (content != null) ? content.ContentTypeId : contentTypeId;
 
@@ -5046,11 +5046,18 @@ namespace HD.Station.Contents.Features.MAM.Contents
                         ProgrammeId = model.ProgrammeId,
                         CreatedUser = _currentUserAccessor.ClaimsPrincipal.GetName(),
                         ContentTypeId = model.ContentTypeId,
+                        SerializedProperties = model.SerializedProperties
                     };
-                    //var contentExist = await _contentManager.PreCreateCheckAsync(content);
-                    //errorMessage = "Content is already exsited";
-                    //if (contentExist.Succeeded)
-                    //{
+
+                    if (model.ChannelId.HasValue && model.ChannelId.Value != Guid.Empty)
+                    {
+                        content.SetProperty(model.ChannelId.Value.ToString(), "ChannelId");
+                    }
+
+                    if (diagramId != Guid.Empty)
+                    {
+                        content.SetProperty(diagramId.ToString(), "Workflow");
+                    }
                     var (state, rs) = await _contentManager.CreateAsync(content);
                     if (state.Succeeded)
                     {

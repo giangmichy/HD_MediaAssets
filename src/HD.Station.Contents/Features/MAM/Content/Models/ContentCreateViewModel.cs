@@ -8,6 +8,7 @@ namespace HD.Station.Contents.Models
     public class ContentCreateViewModel:Content
     {
         public Guid WorkflowId { get; set; }
+        public Guid? ChannelId { get; set; }
 
         public Content ToModel()
         {

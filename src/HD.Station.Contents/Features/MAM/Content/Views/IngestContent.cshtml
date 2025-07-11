@@ -463,7 +463,7 @@
         var filter = null;
         var uploadTypes = null;
         var wfId = null;
-        var jobs = [];
+        window.jobs = [];
 
         var fileInput = $("#file-input");
         var folderInput = $("#folder-input");
@@ -755,105 +755,59 @@
                 existingTooltip.destroy();
             }
 
-        $("#file-grid").kendoTooltip({
-            filter: ".status-cell",
-            content: function(e) {
-                    console.log('Tooltip content function called');
-                    console.log('Target element:', e.target);
-
-                    // Try different ways to get the data item
+            $("#file-grid").kendoTooltip({
+                filter: ".status-cell",
+                content: function(e) {
                     var row = $(e.target).closest("tr");
                     var grid = $("#file-grid").data("kendoTreeList");
                     var uid = row.data("uid");
-                    console.log('Row UID:', uid);
-
                     var dataItem;
                     if (uid) {
                         dataItem = grid.dataSource.getByUid(uid);
                     }
-
                     if (!dataItem) {
-                        // Try alternative method
                         var rowIndex = row.index();
-                        console.log('Row index:', rowIndex);
                         dataItem = grid.dataSource.at(rowIndex);
                     }
-
                     if (!dataItem) {
-                        // Last resort - try to get directly from row data
                         dataItem = row.data("kendoTreeListItem");
                     }
-
-                    console.log('Found DataItem:', dataItem);
-
                     if (!dataItem) {
-                        console.log('No dataItem found');
                         return 'No data item';
                     }
-
                     if (!dataItem.StatusText) {
-                        console.log('No StatusText found in dataItem');
                         return dataItem.StatusText || 'No status text';
                     }
+                    if (dataItem.StatusText.toLowerCase().includes('mediainfo validation errors')) {
+                        var job = window.HDUploadData && window.HDUploadData.find(j => j.Id === dataItem.Id);
+                        if (job && job.ValidationErrors) {
 
-                    console.log('Original StatusText:', dataItem.StatusText);
+                            if (Array.isArray(job.ValidationErrors) && job.ValidationErrors.length > 0) {
+                                var detailErrors = [];
+                                job.ValidationErrors.forEach(function(error) {
+                                    var errorDetail = '<div class="error-item">';
+                                    errorDetail += '<span class="error-bullet">•</span>';
+                                    errorDetail += '<span class="error-name">' + (error.name || 'Unknown') + ':</span> ';
+                                    errorDetail += '<span class="error-expected">Expected: ' + (error.standard || 'N/A') + ',</span> ';
+                                    errorDetail += '<span class="error-got">Got: ' + (error.info || 'empty') + '</span>';
+                                    errorDetail += '</div>';
+                                    detailErrors.push(errorDetail);
+                                });
 
-                    var tooltipContent = '';
-
-                    // Check if this is an invalid file with MediaInfo validation errors
-                    if (dataItem.StatusText.toLowerCase().includes('invalid')) {
-                                    var job = window.UploadManager.data.find(j => j.Id === dataItem.Id);
-                                    if (job && job.ValidationErrors) {
-                            // Create detailed tooltip content without "MediaInfo Validation Errors:" header
-                            var detailErrors = [];
-                                        job.ValidationErrors.forEach(function(error, index) {
-                                var errorDetail = '<div class="error-item">';
-                                errorDetail += '<span class="error-bullet">•</span>';
-                                errorDetail += '<span class="error-name">' + error.name + ':</span> ';
-                                errorDetail += '<span class="error-expected">@Localizer["Expected"] ' + error.standard + ',</span> ';
-                                errorDetail += '<span class="error-got">@Localizer["Got"] ' + (error.info || 'empty') + '</span>';
-                                errorDetail += '</div>';
-                                detailErrors.push(errorDetail);
-                                        });
-                            tooltipContent = detailErrors.join('');
-                                    } else {
-                            // Fallback for other invalid files (subtitle, format, etc.)
-                                        var tempDiv = $('<div>').html(dataItem.StatusText);
-                            tooltipContent = tempDiv.html();
+                                return '<div class="mediainfo-errors" style="color:red;">' + detailErrors.join('') + '</div>';
+                            } else if (typeof job.ValidationErrors === 'object') {
+                                return '<div class="mediainfo-errors" style="color:red;"><pre>' + JSON.stringify(job.ValidationErrors, null, 2) + '</pre></div>';
                             }
-                        } else {
-                        // For valid files or other statuses
-                            var tempDiv = $('<div>').html(dataItem.StatusText);
-                        tooltipContent = tempDiv.html();
+                        }
+
+                        return '<span style="color:red;font-weight:bold;">MediaInfo Validation Errors</span>';
                     }
-
-                    console.log('Tooltip content:', tooltipContent);
-
-                    if (!tooltipContent || tooltipContent.trim() === '') {
-                        console.log('Empty tooltip content');
-                        return 'Empty tooltip text';
-                    }
-
-                    // Determine CSS class based on StatusText
-                    var cssClass = '';
-                    if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('invalid')) {
-                        cssClass = 'status-invalid';
-                    } else if (dataItem.StatusText && dataItem.StatusText.toLowerCase().includes('valid')) {
-                        cssClass = 'status-valid';
-                    }
-
-                    console.log('CSS class:', cssClass);
-                    console.log('Final tooltip content:', tooltipContent);
-
-                    return $('<div></div>').addClass(cssClass).html(tooltipContent);
+                    var tempDiv = $('<div>').html(dataItem.StatusText);
+                    return tempDiv.html();
                 },
                 width: 'auto',
-                show: function(e) {
-                    console.log('Tooltip show event triggered');
-                },
-                hide: function(e) {
-                    console.log('Tooltip hide event triggered');
-                }
+                show: function(e) {},
+                hide: function(e) {}
             });
         }
 
@@ -861,7 +815,7 @@
         initializeTooltip();
 
         function getDefaultBroadcastDate(fileName) {
-            // Lấy phần đầu của tên file (trước khoảng trắng đầu tiên)
+
             var dateStr = fileName.trim().split(" ")[0];
             var pattern4 = /^\d{4}$/;
             var today = new Date();
@@ -872,7 +826,7 @@
                 var month = parseInt(dateStr.substring(2, 4), 10); // 1-12
                 var year = today.getFullYear();
 
-                // Nếu tháng hoặc ngày không hợp lệ thì lấy ngày upload + 1
+
                 if (month > 12 || day > 31) {
                     broadcastDate.setDate(today.getDate() + 1);
                 } else {
@@ -930,19 +884,18 @@
                     grid.dataSource.data(newData);
                     grid.refresh();
                 }
-
-                var hasUploading = window.UploadManager.data && window.UploadManager.data.some(function(job) {
-                    return job.StatusText && (job.StatusText.toLowerCase().includes('uploading') || job.StatusText.toLowerCase().includes('pending'));
-                });
-                if (hasUploading) {
-                    $("#ingest-content").attr('disabled', 'disabled');
-                } else {
-                    $("#ingest-content").removeAttr('disabled');
-                }
             },
             authConfig: Config,
             allCompleted: function (successCount, errors, completeState) {
                 console.log("allCompleted is call ==========");
+                updateUploadBtnState();
+                if (completeState) {
+                    if (errors && errors.length > 0) {
+                        showValidationMessage('@Localizer["Upload completed with some errors"]', 'warning');
+                    } else {
+                        showValidationMessage('@Localizer["Upload completed successfully"]', 'success');
+                    }
+                }
             },
         });
         function formatBytes(bytes, decimals = 2) {
@@ -958,21 +911,21 @@
         }
         //Upload function --------------
         fileInput.on("click", function(){
-            jobs = [];
+            window.jobs = [];
             $(this).val('');
             folderInput.val('');
             clearAll();
             enableUploadBtn();
         });
         folderInput.on("click", function(){
-            jobs = [];
+            window.jobs = [];
             $(this).val('');
             fileInput.val('');
             clearAll();
             enableUploadBtn();
         });
         fileInput.on("change", function(e){
-            console.log("file input change");
+            disableUploadBtn();
             var files = e.target.files;
             if (files && files.length > 0) {
                 var grid = $("#file-grid").data("kendoTreeList");
@@ -981,9 +934,11 @@
                 }
                 grid.dataSource.data([]);
 
-                var file = files[0];
+
+                var validFiles = Array.from(files).filter(f => isVideoFile(f.name));
+                window.jobs = [];
                 var time = new Date().getTime();
-                var broadcastDate = getDefaultBroadcastDate(file.name);
+                var broadcastDate = getDefaultBroadcastDate(validFiles[0].name);
                 var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
                 var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
                 var uploadTypeId = $("#ingestContent").find("select[name=Type]").val();
@@ -1027,6 +982,37 @@
                     StatusText: '@Localizer["Validating"]'
                 });
 
+                // Check if it is a subtitle file
+                if(isSubtitleFile(file.name)) {
+                    var message = '@Localizer["The file"] ' + file.name + ' @Localizer["is a subtitle file which is not allowed in any upload type."]';
+                    showValidationMessage(message, 'danger');
+                    uploadJob.IsValid = false;
+                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
+                    grid.dataSource.pushUpdate({
+                        Id: time,
+                        StatusText: uploadJob.StatusText
+                    });
+                    changeData([uploadJob]);
+                    return;
+                }
+
+                // Check file format
+                var fileExtRegex = getFileExtensionRegex(uploadTypeId);
+                if(!isValidFileExtension(file.name, fileExtRegex)) {
+                    var acceptedTypesDesc = getAcceptedFileTypesDescription(uploadTypeId);
+                    var message = '@Localizer["The file"] ' + file.name + ' @Localizer["does not match the allowed file types for this upload type."]';
+                    message += '<br>@Localizer["Please upload"] ' + acceptedTypesDesc + ' @Localizer["only."]';
+                    showValidationMessage(message, 'warning');
+                    uploadJob.IsValid = false;
+                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
+                    grid.dataSource.pushUpdate({
+                        Id: time,
+                        StatusText: uploadJob.StatusText
+                    });
+                    changeData([uploadJob]);
+                    return;
+                }
+
                 uploadJob.StatusText = '@Localizer["Pending validation"]';
                 validateFile(file, uploadJob);
                 changeData([uploadJob]);
@@ -1054,23 +1040,20 @@
 
 
         folderInput.on("change", function(){
+            // Disable nút Bắt đầu tải khi bắt đầu validate folder
             ingestBtn.attr('disabled', 'disabled');
             var files = $(this).get(0).files;
-            console.log("folder input change", typeof files);
 
             var arrFiles = $.map(files, function(file){
-                if (file.webkitRelativePath &&
+                if (isVideoFile(file.name) && file.webkitRelativePath &&
                     file.webkitRelativePath.split('/').length > 1 &&
-                    !file.webkitRelativePath.endsWith('/') && // Not a folder
+                    !file.webkitRelativePath.endsWith('/') &&
                     !/desktop\.ini$/i.test(file.name) &&
                     !file.name.startsWith('.') &&
                     file.size > 0) {
-                return file;
+                    return file;
                 }
             });
-
-            console.log("Filtered files:", arrFiles);
-
             var time = new Date().getTime();
             var typeOptions = $("#ingestContent").find("select[name=Type]").get(0).options;
             var assetTypeId = typeOptions[typeOptions.selectedIndex].dataset["assettype"];
@@ -1078,25 +1061,29 @@
             var program = $("#ingestContent").find("select[name=ProgrammeId]").val();
             var uploader = $("input[name=Uploader]").attr("value");
             var uploadJobs = [];
+            var invalidFiles = [];
+            var subtitleFiles = [];
             var invalidCount = 0;
             var validCount = 0;
+
+            // Check file format
+            var fileExtRegex = getFileExtensionRegex(uploadTypeId);
 
             // Arrays to store files for sequential validation
             var filesToValidate = [];
 
-            //  Create job for all files
+            //  Create job for all files, mark valid/invalid
             arrFiles.forEach(file => {
+                var isValid = true;
+                var statusMsg = "";
                 var broadcastDate = getDefaultBroadcastDate(file.name);
-
-                // Remove extension from file name and path
                 var filePath = file.webkitRelativePath;
                 var lastDotIndex = filePath.lastIndexOf('.');
                 if (lastDotIndex !== -1) {
                     filePath = filePath.substring(0, lastDotIndex);
                 }
-
                 var uploadJob = window.UploadManager.createJob({
-                    Id: time++,
+                    Id: time + idx,
                     File: file,
                     Program: program,
                     BroadcastDate: broadcastDate,
@@ -1105,12 +1092,32 @@
                     Asset:{
                         UploadTypeId: uploadTypeId,
                         AssetTypeId: assetTypeId,
-                        ClientFileName: filePath // Use filePath without extension
+                        ClientFileName: filePath
                     },
                     IsValid: true
                 });
 
-                // Add to validation queue
+                // Check if it is a subtitle file
+                if(isSubtitleFile(file.name)) {
+                    uploadJob.IsValid = false;
+                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Subtitle file"]</span>';
+                    subtitleFiles.push(file.name);
+                    uploadJobs.push(uploadJob);
+                    invalidCount++;
+                    return;
+                }
+
+                // Check file format
+                if(!isValidFileExtension(file.name, fileExtRegex)) {
+                    uploadJob.IsValid = false;
+                    uploadJob.StatusText = '<span class="status-invalid">@Localizer["Invalid: Unsupported format"]</span>';
+                    invalidFiles.push(file.name);
+                    uploadJobs.push(uploadJob);
+                    invalidCount++;
+                    return;
+                }
+
+                // Valid file, add to validation queue
                 uploadJob.StatusText = '@Localizer["Pending validation"]';
                 uploadJobs.push(uploadJob);
                 filesToValidate.push({file: file, job: uploadJob});
@@ -1127,6 +1134,7 @@
 
                     // Enable lại nút Bắt đầu tải sau khi validate xong
                     ingestBtn.removeAttr('disabled');
+                    // Show final result
                     if(invalidCount > 0) {
                         showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
                         } else {
@@ -1137,14 +1145,51 @@
                 // No files to validate, just show result
                 // Enable lại nút Bắt đầu tải
                 ingestBtn.removeAttr('disabled');
-                showValidationMessage('@Localizer["All files processed"]', 'success');
+                if(invalidCount > 0) {
+                    showValidationMessage('@Localizer["Folder contains"] ' + invalidCount + ' @Localizer["invalid files and"] ' + validCount + ' @Localizer["valid files"]', 'warning');
+                } else {
+                    showValidationMessage('@Localizer["All files processed"]', 'success');
+                }
+            }
+
+            if(subtitleFiles.length > 0 || invalidFiles.length > 0) {
+                var message = '<div class="alert-danger">';
+
+                if(subtitleFiles.length > 0) {
+                    message += '@Localizer["The following subtitle files will not be processed:"] <br>';
+                    message += '<ul>';
+                    for(var i = 0; i < Math.min(subtitleFiles.length, 3); i++) {
+                        message += '<li>' + subtitleFiles[i] + '</li>';
+                    }
+                    if(subtitleFiles.length > 3) {
+                        message += '<li>@Localizer["and"] ' + (subtitleFiles.length - 3) + ' @Localizer["more files..."]</li>';
+                    }
+                    message += '</ul>';
+                }
+
+                if(invalidFiles.length > 0) {
+                    var acceptedTypesDesc = getAcceptedFileTypesDescription(uploadTypeId);
+                    message += '@Localizer["The following files have unsupported formats:"] <br>';
+                    message += '<ul>';
+                    for(var i = 0; i < Math.min(invalidFiles.length, 3); i++) {
+                        message += '<li>' + invalidFiles[i] + '</li>';
+                    }
+                    if(invalidFiles.length > 3) {
+                        message += '<li>@Localizer["and"] ' + (invalidFiles.length - 3) + ' @Localizer["more files..."]</li>';
+                    }
+                    message += '</ul>';
+                    message += '@Localizer["Please check the validation status of each file"]';
+                }
+                message += '</div>';
+
+                showValidationMessage(message, 'danger');
             }
         });
 
         // New function for sequential validation
         function validateFilesSequentially(filesToValidate, currentIndex, callback) {
             if (currentIndex >= filesToValidate.length) {
-                // All files processed
+
                 var validCount = 0;
                 var invalidCount = 0;
 
@@ -1244,9 +1289,11 @@
             grid.dataSource.data([]);
             grid.refresh();
         }
+
         function changeData(data){
-            window.UploadManager.data = data;
+            window.HDUploadData = data;
             window.UploadManager.dataChange();
+
         }
         function changeJobMss(id, mss){
             var dataItem = grid.dataSource.data().find(item => item.Id === id);
@@ -1255,8 +1302,8 @@
                 dataItem.set("StatusText", mss);
                 grid.refresh();
             }
-            let data = window.UploadManager.data;
-            let job = data.find(obj => obj.Id === id);
+            let data = window.HDUploadData || [];
+            let job = Array.isArray(data) ? data.find(obj => obj.Id === id) : undefined;
             if(job){
                 job.StatusText = mss;
             }
@@ -1265,8 +1312,8 @@
             var programmeId = $('#ingestContent select[name="ProgrammeId"]').val();
             var workflowId = $('#ingestContent select[name="WorkflowWf"]').val();
             var uploadType = $('#ingestContent select[name="Type"]').val();
-            var hasFiles = window.UploadManager.data && window.UploadManager.data.length > 0;
-
+            var validFiles = window.HDUploadData ? window.HDUploadData.filter(function(job){ return job.IsValid === true; }) : [];
+            var hasFiles = validFiles.length > 0;
             var errors = [];
             if (!programmeId) errors.push('@Localizer["Please select a Programme"]');
             if (!workflowId) errors.push('@Localizer["Please select a Workflow"]');
@@ -1321,14 +1368,23 @@
 
         $("#ingestContent").submit(function(e){
             e.preventDefault();
+
+            if (!window.HDUploadData || !Array.isArray(window.HDUploadData)) {
+                window.HDUploadData = window.jobs || [];
+                c
+            }
+
+            console.log('[LOG] window.HDUploadData trước submit:', window.HDUploadData);
             if (!validateRequiredFields()) {
                 return;
             }
 
+
             disableUploadBtn();
             disableFileInput();
+            showValidationMessage('@Localizer["Uploading files..."]', 'info');
 
-            excutePromises(window.UploadManager.data).then(alreadyJobs => {
+            excutePromises(window.HDUploadData).then(alreadyJobs => {
                 console.log('All request done');
                 if (alreadyJobs && alreadyJobs.length > 0) {
                     return uploadFolder(alreadyJobs);
@@ -1339,6 +1395,7 @@
                 console.log('All upload done');
                 enableUploadBtn();
                 enableFileInput();
+                showValidationMessage('@Localizer["Upload completed successfully"]', 'success');
             }).catch(error => {
                 console.error('Error:', error);
                 enableUploadBtn();
@@ -1351,7 +1408,7 @@
             if (!uploadJobs || uploadJobs.length === 0) {
                 return Promise.reject('@Localizer["No jobs to process"]');
             }
-
+            //
             // Get only valid jobs
             var validJobs = uploadJobs.filter(job => job.IsValid === true);
 
@@ -1410,6 +1467,10 @@
                 fileName = fileName.substring(0, lastDotIndex);
             }
 
+
+            var channelId = $('#ingestContent select[name="ChannelId"]').val();
+            var workflowId = wfId;
+
             return new Promise((resolve, reject) => {
                 var retryCount = 0;
                 var maxRetries = 3;
@@ -1417,8 +1478,14 @@
                 function tryCreate() {
                     $.ajax({
                         type: "POST",
-                        url: "MAM/Content/CreateContentByIngest?diagramId=" + wfId,
-                        data: { Name: fileName, ProgrammeId: job.Program, BroadcastDate: date },
+                        url: "MAM/Content/CreateContentByIngest?diagramId=" + workflowId,
+                        data: {
+                            Name: fileName,
+                            ProgrammeId: job.Program,
+                            BroadcastDate: date,
+                            ChannelId: channelId,
+                            WorkflowId: workflowId
+                        },
                         success: function(data) {
                             console.log("Content created successfully");
                             resolve(data);
@@ -1498,7 +1565,7 @@
             }
         }
         // Validate file
-        function validateFile(file, job) {
+        function validateFile(file, job, callback) {
             var typeId = $("#ingestContent select[name=Type]").val();
 
             var compareFileNameWith = getCompareFilename(typeId);
@@ -1572,6 +1639,8 @@
                             showValidationMessage('@Localizer["[Info][Validate] MIConfig was not be configured"]', 'warning');
                             enableUploadBtn();
                         }
+            } else {
+                if (callback) callback(false);
             }
         }
 
@@ -1696,6 +1765,27 @@
                 initializeTooltip();
             }
         }
+
+
+    var videoExtensions = ['.mxf','.mp4', '.mov', '.avi', '.mkv', '.wmv', '.flv', '.mpeg', '.mpg', '.m4v'];
+    function isVideoFile(filename) {
+        return videoExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+    }
+
+
+    function updateUploadBtnState() {
+        var jobs = window.UploadManager && window.UploadManager.data ? window.UploadManager.data : [];
+        var hasProcessing = jobs.some(function(job) {
+            if (!job.StatusText) return false;
+            var status = job.StatusText.toLowerCase();
+            return status.includes('uploading') || status.includes('pending');
+        });
+        if (hasProcessing || jobs.length === 0) {
+            disableUploadBtn();
+        } else {
+            enableUploadBtn();
+        }
+    }
     });
 
 </script>
