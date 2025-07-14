@@ -823,7 +823,7 @@
 
             if (pattern4.test(dateStr)) {
                 var day = parseInt(dateStr.substring(0, 2), 10);
-                var month = parseInt(dateStr.substring(2, 4), 10); // 1-12
+                var month = parseInt(dateStr.substring(2, 4), 10); 
                 var year = today.getFullYear();
 
               
@@ -985,15 +985,14 @@
                     return { file: file, job: uploadJob };
                 });
              
-                // Validate tuần tự
                 validateFilesSequentially(filesToValidate, 0, function() {
                     changeData(window.jobs);
                     initializeTooltip();
-                    updateUploadBtnState(); 
+                    enableUploadBtn(); 
                 });
             } else {
                 changeData([]);
-                updateUploadBtnState();
+                disableUploadBtn();
             }
         });
 
@@ -1082,7 +1081,7 @@
             validateFilesSequentially(filesToValidate, 0, function() {
                 changeData(window.jobs);
                 initializeTooltip();
-                updateUploadBtnState();
+                enableUploadBtn(); 
             });
         });
 
@@ -1262,6 +1261,7 @@
 
         $("#ingest-content").click(function(){
             if ($("#ingestContent").length > 0) {
+                disableUploadBtn(); 
                 $("#ingestContent").submit();
             }
         });
@@ -1275,11 +1275,11 @@
 
             console.log('[LOG] window.HDUploadData trước submit:', window.HDUploadData);
             if (!validateRequiredFields()) {
+                enableUploadBtn();
                 return;
             }
 
            
-            disableUploadBtn();
             disableFileInput();
             showValidationMessage('@Localizer["Uploading files..."]', 'info');
 
@@ -1292,12 +1292,10 @@
                 }
             }).then(() => {
                 console.log('All upload done');
-                enableUploadBtn();
                 enableFileInput();
                 showValidationMessage('@Localizer["Upload completed successfully"]', 'success');
             }).catch(error => {
                 console.error('Error:', error);
-                enableUploadBtn();
                 enableFileInput();
                 showValidationMessage(error, 'danger');
             });
@@ -1478,7 +1476,7 @@
                             showValidationMessage('@Localizer["Validating file"]... ' + file.name, 'info');
                         changeJobMss(job.Id, '@Localizer["Validating"]...');
 
-                        // Clone filter để mỗi file có một bản copy riêng
+                        // Clone filter 
                         var fileFilter = JSON.parse(JSON.stringify(filter));
 
                         mi.validate(file, fileFilter, 15000)
@@ -1689,8 +1687,6 @@
         var hasValid = jobs.some(function(job) { return job.IsValid === true; });
         if (hasProcessing || !hasValid) {
             disableUploadBtn();
-        } else {
-            enableUploadBtn();
         }
     }
     });
