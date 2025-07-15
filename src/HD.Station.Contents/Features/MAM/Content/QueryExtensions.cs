@@ -357,6 +357,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
                         typeof(string)
                       }
                     )!;
+                var value = (Value?.ToString() ?? string.Empty).Replace(' ', '%');
                 var pattern = Expression.Constant($"%{Value}%");
                 var escapeChar = Expression.Constant("\0");
 

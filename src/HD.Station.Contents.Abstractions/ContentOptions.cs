@@ -21,6 +21,7 @@ namespace HD.Station.Contents
 
         public Guid MetadataId { get; set; }
         public bool UseFulltext { get; set; }
+        public bool IsFulltextReversedColumnsSupported { get; set; }
 
         public UIOptions ContentUIOptions { get; set; } = new UIOptions();
        

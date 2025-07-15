@@ -3148,13 +3148,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
 
                 if (Options.UseFulltext && !string.IsNullOrEmpty(model.SearchText))
                 {
-                    var fulltextTerm = model.ToFulltextFilterModel().ToFullTextCondition();
+                    model.Prefix = true;
+                    var fulltextTerm = model.SearchText.ToFullTextCondition(true, Options.IsFulltextReversedColumnsSupported);
+                    var reversedColumns = Options.IsFulltextReversedColumnsSupported
+                        ? ", [ReversedName], [ReversedCode], [ReversedDescription]"
+                        : "";
                     var fts = contentsDbContext.FtsResults
                         .FromSqlInterpolated($@"
                         SELECT [KEY], [RANK]  
                         FROM CONTAINSTABLE(
                             [MediaAssets].[Content], 
-                            ([Name], [Code], [Description], [CreatedUser]), 
+                            ([Name], [Code], [Description], [CreatedUser] {reversedColumns}), 
                             {fulltextTerm}
                         )")
                         .AsNoTracking()
