@@ -2431,7 +2431,7 @@ else
                             break;
                             
                         case "copy":
-                            const texts = selectedItems.map(item => `[${item.TimeCode}] ${item.Text.trim().replace(/\n/g, ' ')}`).join('\n');
+                            const texts = selectedItems.map(item => `(${item.TimeCode}) ${item.Text.trim().replace(/\n/g, ' ')}`).join('\n');
                             if (texts) CopyClipboard(texts);
                             break;
 
@@ -2773,7 +2773,7 @@ else
                 const timecode = mediaBody.find('.time-info').text().trim();
                 const contentParagraph = mediaBody.find('.content').first().text().trim().replace(/\n/g, ' ');
 
-                const textToCopy = timecode ? `[${timecode}] ${contentParagraph}` : contentParagraph;
+                const textToCopy = timecode ? `(${timecode}) ${contentParagraph}` : contentParagraph;
                 CopyClipboard(textToCopy);
             });
 
@@ -2783,14 +2783,14 @@ else
                     var grid = $("#comment-Grid").data("kendoGrid");
                     var gridData = grid.dataSource.data();
                     const allContent = gridData.map(function(item) {
-                        return `[${item.TimeCode}] ${item.Text.trim().replace(/\n/g, ' ')}`;
+                        return `(${item.TimeCode}) ${item.Text.trim().replace(/\n/g, ' ')}`;
                     });
                     const contentToCopy = allContent.join('\n').trim();
                     CopyClipboard(contentToCopy);
                 } else {
                     // Copy from caption elements
                     const allContent = $(".content[data-type='caption']").map(function() {
-                        return `[${$(this).data("timecode")}] ${$(this).text().trim().replace(/\n/g, ' ')}`;
+                        return `(${$(this).data("timecode")}) ${$(this).text().trim().replace(/\n/g, ' ')}`;
                     }).get();
                     const contentToCopy = allContent.join('\n').trim();
                     CopyClipboard(contentToCopy);
