@@ -804,6 +804,7 @@
             $("#viewWfModal").html("");
             var url = `@Url.Content("~/Workflow/Api/${contentId}/State?layout=_")`;
             $("#viewWfModal").load(url);
+            $("#viewWfModal").height(window.innerHeight - 200);
             $("#viewWorkflowWindow").modal("show");
             $(".k-animation-container").show();
             $("#viewWorkflowWindow .modal-header .modal-title").html("@Localizer["View Workflow"] - " + contentName);
@@ -1587,7 +1588,7 @@
                         delay: 1000,
                         template: function (e) {
                             //e.element.addClass("k-textbox");
-                            programmeFilter = e.element.kendoComboBox({
+                               programmeFilter = e.element.kendoDropDownList({
                                 dataTextField: "Name",
                                 dataValueField: "Id",
                                 valuePrimitive: true,
@@ -1596,15 +1597,13 @@
                                         read: {
                                             dataType: "json",
                                             url: "@Url.Action("GetAuthorizedProgrammes")",
-                                            data: function () {
-                                                return { channelId: $("#channelFilter").val() };
-                                            }
+                                            data: () => ({ channelId: $("#channelFilter").val() })
                                         }
                                     },
                                     filter: { field: "Disabled", operator: "eq", value: false }
                                 },
                                 filter: "contains"
-                            }).data("kendoComboBox");
+                            }).data("kendoDropDownList");
                         }
                     }
                 },
@@ -2065,6 +2064,7 @@
                 var filter = {};
 
                 if (typeof (request.filter) != "undefined") {
+                    const processedFields = ["SubjectsName", "ProgrammeName", "GroupName", "MaterialStatus", "TitleVI"];
                     for (var i = 0; i < request.filter.filters.length; i++) {
                         request.filter.filters[i].value = request.filter.filters[i].value.trim();
                         if (request.filter.filters[i].field == "SubjectsName") {
@@ -2079,7 +2079,12 @@
                             filter.TitleVI = request.filter.filters[i].value;
                         }
                     }
+                    // Clear all processed fields from request after processing
+                    request.filter.filters = request.filter.filters.filter(filter =>
+                        !processedFields.includes(filter.field)
+                    );
                 }
+                console.log("<========= Request filters ========>", request.filter);
 
                 filter.SubjectIds = subjectIds;
                 filter.ProgrammeIds = programmeIds;
@@ -2252,9 +2257,28 @@
             setupMobileFilter();
         });
 
+        function loadProgrammes(channelId) {
+            $.ajax({
+                url: "@Url.Action("GetAuthorizedProgrammes")",
+                dataType: "json",
+                data: { channelId: channelId },
+                success: function(data) {
+                    let options = '<option value="">@Localizer["Programmes"]</option>';
+                    $.each(data, function(i, item) {
+                        if (!item.Disabled) {
+                            options += `<option value="${item.Id}">${item.Name}</option>`;
+                        }
+                    });
+                    $("#ProgrammeIds").html(options);
+                }
+            });
+        }
+
         function setupMobileFilter() {
             if (window.mobileCheck() && '@customMobileFilter.ToString().ToLower()' === 'true') {
                 $("#SearchText").parent().html('<input class="form-control" enterkeyhint="search" data-label="Search" id="MobileFilter" name="MobileFilter" placeholder="@customMobilePlaceholder" type="text">');
+                loadProgrammes($("#channelFilter").val());
+
                 $(document).on('keydown', '#MobileFilter', e => {
                     if (e.key === 'Enter') {
                         const grid = $("#asset-grid").data("kendoGrid");
@@ -2323,10 +2347,15 @@
 
         $("#asset-grid .k-grid-header").addClass("hidden-xs");
         $("#channelFilter").change(function () {
-            $("#asset-grid").data("kendoGrid").dataSource.read();
-            $("#asset-grid").data("kendoGrid").dataSource.page(1);
-            if (typeof (refreshProgrammes) == "function") { refreshProgrammes(); }
-            if (programmeFilter) { programmeFilter.dataSource.read(); }
+            const grid = $("#asset-grid").data("kendoGrid");
+            grid.dataSource.filter((grid.dataSource.filter()?.filters || []).filter(f =>  f.field !== "ProgrammeName" || f.operator !== "eq" ));
+            grid.dataSource.read();
+            grid.dataSource.page(1);
+
+            typeof refreshProgrammes === "function" && refreshProgrammes();
+            window.mobileCheck()
+                ? loadProgrammes($(this).val())
+                : programmeFilter && (programmeFilter.value(""), programmeFilter.dataSource.read());
         });
 
         $('#filterForm').on("reset", function () {
@@ -2649,25 +2678,29 @@
                 return "badge-default";
         }
     }
-     // Utility function to trim file extensions
-    const getFileNameWithoutExtension = fileName => {
+
+     const getFileNameWithoutExtension = fileName => {
         if (!fileName) return "";
-        var knownExtensions = [
-             // Video
-             ".mp4", ".mov", ".mxf", ".avi", ".wmv", ".mpg", ".mpeg", ".m2t", ".mts", ".m2ts",
-             // Audio
-             ".mp3", ".wav", ".aac", ".wma", ".ogg", ".flac",
-             // Subtitle
-             ".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc", ".sub", ".sbv", ".vtt",
-             // Image
-             ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp",
-             // Document
-             ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"
-         ];
-        const n = fileName.split(/[\\/]/).pop();
-        const i = n.lastIndexOf('.');
-        return i > 0 && knownExtensions.includes(n.substring(i).toLowerCase()) ? n.slice(0, i) : n;
+
+        const knownExtensions = [
+            ".mp4", ".mov", ".mxf", ".avi", ".wmv", ".mpg", ".mpeg", ".m2t", ".mts", ".m2ts",
+            ".mp3", ".wav", ".aac", ".wma", ".ogg", ".flac",
+            ".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc", ".sub", ".sbv", ".vtt",
+            ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp",
+            ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"
+        ];
+
+        const name = /[/\\]/.test(fileName) && (fileName.includes(':\\') || fileName.startsWith('/'))
+            ? fileName.split(/[/\\]/).pop()
+            : fileName;
+
+        const dotIndex = name.lastIndexOf('.');
+
+        return dotIndex > 0 && knownExtensions.includes(name.substring(dotIndex).toLowerCase())
+            ? name.slice(0, dotIndex)
+            : name;
     };
+
 </script>
 <style>
     span[data-field="ProgrammeName"] .k-input[aria-label="Programme"], span[data-field="ProgrammeName"] .k-button {
@@ -2870,7 +2903,7 @@
         }
 
         .k-dropdown .k-state-focused .k-input {
-            color: #222;
+            color: #fff;
         }
 
         .k-filter-menu.k-popup.k-group.k-reset.k-state-border-up {

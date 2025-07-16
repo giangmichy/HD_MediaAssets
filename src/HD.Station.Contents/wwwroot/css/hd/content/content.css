@@ -275,11 +275,17 @@
     .form-horizontal .control-label {
         text-align: left;
     }
+    fieldsets[name="AdvanceFilterModel"] .fieldset-container {
+        flex-wrap: nowrap !important;
+    }
 }
 
 @media (max-width: 768px) {
     form#filterForm {
         flex-wrap: wrap;
+    }
+    fieldsets[name="AdvanceFilterModel"] .fieldset-container {
+        flex-wrap: wrap !important;
     }
 
     #panel-filter-partial {
@@ -499,10 +505,6 @@ a:hover {
 
 #filterForm .k-multiselect-wrap {
     display: flex;
-}
-
-fieldsets[name="AdvanceFilterModel"] .fieldset-container {
-    flex-wrap: nowrap !important;
 }
 
 #detailContainer:not(.show-detail) .field-detail {

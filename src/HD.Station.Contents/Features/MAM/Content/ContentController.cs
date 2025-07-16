@@ -36,6 +36,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.DependencyInjection;
@@ -3108,6 +3109,8 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     request.Filters.ExcludeMember("MaterialStatus");
                     request.Filters.ExcludeMember("GroupName");
                     request.Filters.ExcludeMember("Episode_Origin");
+
+                    var resultreq = request.Filters.ToList();
                     if (Options?.ContentUIOptions?.ContentColumns != null)
                     {
                         foreach (var item in Options.ContentUIOptions.ContentColumns)
@@ -3150,23 +3153,17 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 {
                     model.Prefix = true;
                     var fulltextTerm = model.SearchText.ToFullTextCondition(true, Options.IsFulltextReversedColumnsSupported);
-                    var reversedColumns = Options.IsFulltextReversedColumnsSupported
-                        ? ", [ReversedName], [ReversedCode], [ReversedDescription]"
-                        : "";
-                    var fts = contentsDbContext.FtsResults
-                        .FromSqlInterpolated($@"
+                    var columns = Options.IsFulltextReversedColumnsSupported
+                    ? "([Name], [Code], [Description], [CreatedUser], [ReversedName], [ReversedCode], [ReversedDescription])"
+                    : "([Name], [Code], [Description], [CreatedUser])";
+
+                    var fts = contentsDbContext.FtsResults.FromSqlRaw($@"
                         SELECT [KEY], [RANK]  
                         FROM CONTAINSTABLE(
                             [MediaAssets].[Content], 
-                            ([Name], [Code], [Description], [CreatedUser] {reversedColumns}), 
-                            {fulltextTerm}
-                        )")
-                        .AsNoTracking()
-                        .Select(x => new
-                        {
-                            Id = x.KEY,
-                            Score = x.RANK
-                        });
+                            {columns}, 
+                            @fulltextTerm
+                        )", new SqlParameter("@fulltextTerm", fulltextTerm)).AsNoTracking().Select(x => new { Id = x.KEY, Score = x.RANK });
 
                     var vm = from f in fts
                              join c in contents on f.Id equals c.Id

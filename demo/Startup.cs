@@ -53,58 +53,58 @@ namespace HD.Station.Startup
             var appName = configuration["AppName"] ?? configuration["App:Name"] ?? Assembly.GetAssembly(typeof(Startup))?.FullName ?? "HD.Station.Oidc";
 
 
-            services.AddAuthentication(options =>
-            {
-                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
-                options.DefaultForbidScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-            })
-                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-                {
-                    options.Cookie.Name = appName;
-                })
-                .AddOpenIdConnect(options =>
-                {
-                    options.Authority = configuration.GetSection("OpenIdConnect:Authority").Get<string>();
-                    //	"https://iisnet6-identity.hdstation.net";
+            //services.AddAuthentication(options =>
+            //{
+            //    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            //    options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+            //    options.DefaultForbidScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            //})
+            //    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+            //    {
+            //        options.Cookie.Name = appName;
+            //    })
+            //    .AddOpenIdConnect(options =>
+            //    {
+            //        options.Authority = configuration.GetSection("OpenIdConnect:Authority").Get<string>();
+            //        //	"https://iisnet6-identity.hdstation.net";
 
-                    options.ClientId = configuration.GetSection("OpenIdConnect:ClientId").Get<string>();
-                    options.ClientSecret = configuration.GetSection("OpenIdConnect:ClientSecret").Get<string>();
+            //        options.ClientId = configuration.GetSection("OpenIdConnect:ClientId").Get<string>();
+            //        options.ClientSecret = configuration.GetSection("OpenIdConnect:ClientSecret").Get<string>();
 
-                    options.ResponseType = "code";
+            //        options.ResponseType = "code";
 
-                    options.Scope.Clear();
-                    options.Scope.Add("openid");
-                    options.Scope.Add("profile");
+            //        options.Scope.Clear();
+            //        options.Scope.Add("openid");
+            //        options.Scope.Add("profile");
 
-                    options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+            //        options.ClaimActions.MapJsonKey("email_verified", "email_verified");
 
-                    options.SaveTokens = true;
-                    options.GetClaimsFromUserInfoEndpoint = true;
+            //        options.SaveTokens = true;
+            //        options.GetClaimsFromUserInfoEndpoint = true;
 
-                    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
-                    {
-                        NameClaimType = "name",
-                        RoleClaimType = "role"
-                    };
+            //        options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+            //        {
+            //            NameClaimType = "name",
+            //            RoleClaimType = "role"
+            //        };
 
-                    options.Events = new OpenIdConnectEvents
-                    {
-                        OnRedirectToIdentityProviderForSignOut = OnRedirectToIdentityProviderForSignOutAsync,
-                        OnAccessDenied = context =>
-                        {
-                            context.Response.Redirect("/Account/Auth/AccessDenied");
-                            return context.Response.CompleteAsync();
-                        },
-                        OnRemoteFailure = context =>
-                        {
-                            context.Response.Redirect("/Account/Auth/AccessDenied");
-                            return context.Response.CompleteAsync();
-                        }
-                    };
+            //        options.Events = new OpenIdConnectEvents
+            //        {
+            //            OnRedirectToIdentityProviderForSignOut = OnRedirectToIdentityProviderForSignOutAsync,
+            //            OnAccessDenied = context =>
+            //            {
+            //                context.Response.Redirect("/Account/Auth/AccessDenied");
+            //                return context.Response.CompleteAsync();
+            //            },
+            //            OnRemoteFailure = context =>
+            //            {
+            //                context.Response.Redirect("/Account/Auth/AccessDenied");
+            //                return context.Response.CompleteAsync();
+            //            }
+            //        };
 
-                    options.AccessDeniedPath = "/Account/Auth/AccessDenied";
-                });
+            //        options.AccessDeniedPath = "/Account/Auth/AccessDenied";
+            //    });
 
             services.ConfigureExternalCookie(options =>
             {
@@ -188,7 +188,7 @@ namespace HD.Station.Startup
 
     [Feature(Required = true,
            Dependencies = new string[] {
-               "DataProtection_DistributedCache",
+            "DataProtection_DistributedCache",
             "HD_SqlLocalization",
             "Contents",
             "Contents_Mvc", "Contents_SqlServer","WebComponents_Mediainfojs",
@@ -202,12 +202,12 @@ namespace HD.Station.Startup
             "Security_SqlServer",
             "Security",
             "Security_Management","Security_SqlServer","Security","Security_Authorization","Security_Authorization_Permissions",
-        "Security_Extensions_Group_Zone","Security_Extensions_Group_SqlServer","Security_Authentication","Security_Extensions_Group_Mvc",
-        "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group",
+            "Security_Extensions_Group_Zone","Security_Extensions_Group_SqlServer","Security_Authentication","Security_Extensions_Group_Mvc",
+            "Security_AccessRestriction","Security_Extensions_Notification","Security_Extensions_Group_ZoneSchedule","Security_AccessRestriction","Security_Extensions_Group",
 
-        "Jobs_SqlServer","Audit_Mvc",
+            "Jobs_SqlServer","Audit_Mvc",
             "AuditV2_SqlServer","States_SqlServer", "States_Mvc",
-              "Reports_Mvc", "Reports_SqlServer","Content_Reports", "WebComponents_Upload_AssetStorage"
+            "Reports_Mvc", "Reports_SqlServer","Content_Reports", "WebComponents_Upload_AssetStorage"
        })]
     public class StartupDemo : ModuleStartup
     {

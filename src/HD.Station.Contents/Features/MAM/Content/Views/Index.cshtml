@@ -663,7 +663,7 @@
             $("#viewWfModal").html("");
             var url = `@Url.Content("~/Workflow/Api/${contentId}/State?layout=_")`;
             $("#viewWfModal").load(url);
-            // $("#viewWfModal").height(window.innerHeight - 200);
+            $("#viewWfModal").height(window.innerHeight - 200);
             $("#viewWorkflowWindow").modal("show");
             $(".k-animation-container").show();
             $("#viewWorkflowWindow .modal-header .modal-title").html("@Localizer["View Workflow"] - " + contentName);
@@ -1820,6 +1820,7 @@
                 var filter = {};
 
                 if (typeof (request.filter) != "undefined") {
+                    const processedFields = ["SubjectsName", "ProgrammeName", "GroupName", "MaterialStatus"];
                     for (var i = 0; i < request.filter.filters.length; i++) {
                         request.filter.filters[i].value = request.filter.filters[i].value.trim();
                         if (request.filter.filters[i].field == "SubjectsName") {
@@ -1832,6 +1833,10 @@
                             filter.MaterialStatus = request.filter.filters[i].value;
                         }
                     }
+                    // Clear all processed fields from request after processing
+                    request.filter.filters = request.filter.filters.filter(filter =>
+                        !processedFields.includes(filter.field)
+                    );
                 }
 
                 filter.SubjectIds = subjectIds;
@@ -1956,9 +1961,28 @@
             setupMobileFilter();
         });
 
+       function loadProgrammes(channelId) {
+            $.ajax({
+                url: "@Url.Action("GetAuthorizedProgrammes")",
+                dataType: "json",
+                data: { channelId: channelId },
+                success: function(data) {
+                    let options = '<option value="">@Localizer["Programmes"]</option>';
+                    $.each(data, function(i, item) {
+                        if (!item.Disabled) {
+                            options += `<option value="${item.Id}">${item.Name}</option>`;
+                        }
+                    });
+                    $("#ProgrammeIds").html(options);
+                }
+            });
+        }
+
         function setupMobileFilter() {
             if (window.mobileCheck() && '@customMobileFilter.ToString().ToLower()' === 'true') {
                 $("#SearchText").parent().html('<input class="form-control" enterkeyhint="search" data-label="Search" id="MobileFilter" name="MobileFilter" placeholder="@customMobilePlaceholder" type="text">');
+                loadProgrammes($("#channelFilter").val());
+
                 $(document).on('keydown', '#MobileFilter', e => {
                     if (e.key === 'Enter') {
                         const grid = $("#asset-grid").data("kendoGrid");
@@ -2020,10 +2044,15 @@
 
         $("#asset-grid .k-grid-header").addClass("hidden-xs");
         $("#channelFilter").change(function () {
-            $("#asset-grid").data("kendoGrid").dataSource.read();
-            $("#asset-grid").data("kendoGrid").dataSource.page(1);
-            if (typeof (refreshProgrammes) == "function") { refreshProgrammes(); }
-            if (programmeFilter) { programmeFilter.dataSource.read(); }
+            const grid = $("#asset-grid").data("kendoGrid");
+            grid.dataSource.filter((grid.dataSource.filter()?.filters || []).filter(f =>  f.field !== "ProgrammeName" || f.operator !== "eq" ));
+            grid.dataSource.read();
+            grid.dataSource.page(1);
+
+            typeof refreshProgrammes === "function" && refreshProgrammes();
+            window.mobileCheck()
+                ? loadProgrammes($(this).val())
+                : programmeFilter && (programmeFilter.value(""), programmeFilter.dataSource.read());
         });
 
         $('#filterForm').on("reset", function () {
@@ -2516,7 +2545,7 @@
         }
 
         .k-dropdown .k-state-focused .k-input {
-            color: #222;
+            color: #fff;
         }
 
         .k-filter-menu.k-popup.k-group.k-reset.k-state-border-up {
