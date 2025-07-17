@@ -69,7 +69,7 @@ namespace HD.Station.Security
                     var isApproved = await _checker.AnyApprovedAsync(content.Id);
                     if ((
                     operation.IsEquals(ContentOperations.Update) || (operation.IsEquals(ContentOperations.Delete) && !isApproved)
-                    || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(PermissionRequirement.Allow)
+                    || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(PermissionRequirement.Allow) || operation.IsEquals(ContentOperations.Download)
                     || operation.IsEquals(ContentOperations.Archiving)
                     || operation.Name.ToLower().Contains("upload")
                     || (operation.Name.ToLower().Contains("ingest") && !content.IsLockedForRawIngest)

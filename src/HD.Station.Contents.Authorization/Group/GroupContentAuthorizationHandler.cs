@@ -82,7 +82,7 @@ namespace HD.Station.Contents.Authorization
                     // Is Author
                     if (
                         (operation.IsEquals(ContentOperations.Delete) && !isApproved) || operation.IsEquals(ContentOperations.Update)
-                        || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(PermissionRequirement.Allow)
+                        || operation.IsEquals(ContentOperations.Read) || operation.IsEquals(PermissionRequirement.Allow) || operation.IsEquals(ContentOperations.Download)
                         || operation.IsEquals(ContentOperations.Archiving)
                         || operation.Name.ToLower().Contains("upload")
                         || operation.Name.ToLower().Contains("ingest")
