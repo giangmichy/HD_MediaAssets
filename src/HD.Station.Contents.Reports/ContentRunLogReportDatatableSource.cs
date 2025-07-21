@@ -147,6 +147,7 @@ namespace HD.Station.Contents.Reports
                     Code = a.Code,
                     DepartmentName = a.Content.Group != null ? a.Content.Group.Name : "",
                     BroadcastDateStr = a.DateTime.ToString("HH:mm dd/MM/yyyy"),
+                    PercentMaterials = a.Content["Percent_materials"]?.ToString(),
 
                 })
                 .OrderBy(a => a.BroadcastDate).ToList();
