@@ -1068,11 +1068,19 @@ else
         });
 
         $("#txtComment").on('keypress', function (e) {
-            var text = $(this).val().trim();
-            if (text.length > 0) {
-                if (e.which == 13 && !e.shiftKey) {
-                    AddScene();
+            if (e.which !== 13 || e.shiftKey) return;
+    
+            const text = $(this).val().trim();
+            if (!text.length) return;
+    
+            const isEdit = $("#isRemarkTimeCode").is(":checked");
+    
+            if (isEdit) {
+                if (confirm("@Localizer["Are you sure you want to edit this caption?"]")) {
+                    UpdateScene($("#remarkSceneId").val(), text);
                 }
+            } else {
+                 AddScene();
             }
         });
 
@@ -2273,8 +2281,10 @@ else
                                     });
                                 });
                             });
-                            $('#commentBadge').text(flattened.length).toggle(flattened.length > 0);
-                            $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened.length > 0);
+
+                            const totalCount = flattened.length;
+                            $('#commentBadge').text(totalCount).toggle(totalCount > 0);
+                            $('#btn-CopyAll, #btn-cutFileAction').toggle(totalCount > 0);
                             return flattened;
                         },
                         total: data => data.Data?.reduce((total, scene) => total + (scene.SceneCaptions?.length || 0), 0) || 0,
@@ -2301,28 +2311,16 @@ else
                     error: () => console.log('@Localizer["An error occurred while loading comments. Please try again later."]')
                 },
                 height: "calc(100% - 2px)",
-                pageable: {
-                    refresh: true,
-                    pageSizes: [5, 10, 20, 50, 100],
-                    buttonCount: 5,
-                    messages: {
-                        display: "{0} - {1} @Localizer["of"] {2} @Localizer["items"]",
-                        page: '@Localizer["Page"]',
-                        of: '@Localizer["of"] {0}',
-                        itemsPerPage: '@Localizer["items per page"]',
-                        first: '@Localizer["Go to the first page"]',
-                        previous: '@Localizer["Go to the previous page"]',
-                        next: '@Localizer["Go to the next page"]',
-                        last: '@Localizer["Go to the last page"]',
-                        refresh: '@Localizer["Refresh"]',
-                        empty: '@Localizer["No items to display"]'
-                    }
-                },
+                pageable: true,
                 sortable: true,
                 navigatable: true,
                 resizable: true,
                 reorderable: true,
                 noRecords: true,
+                filterable: {
+                    extra: false,
+                    operators: { string: { contains: "Contains" } }
+                },
                 messages: {
                     noRecords: '@Localizer["There is no data on current page"]'
                 },
@@ -2363,9 +2361,10 @@ else
 
                     grid.dataSource.sync().done(() => {
                         notification.success("@Localizer["Update scene successfully!"]");
-                        const flattened = grid.dataSource.view().length;
-                        $('#commentBadge').text(flattened).toggle(flattened > 0);
-                        $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened > 0);
+                        const totalCount = grid.dataSource.total();
+                        $('#commentBadge').text(totalCount).toggle(totalCount > 0);
+                        $('#btn-CopyAll, #btn-cutFileAction').toggle(totalCount > 0);
+
                         ResetComment();
                         RefreshScenesOfAsset();
                     }).fail((error) => {
@@ -2388,12 +2387,16 @@ else
                         $("#btn-AddCaption-Cancel, #btn-AddCaption-Approve, #btn-MarkCutScene, #CmtPanel").hide();
                     });
 
-                    const flattened = e.sender.dataSource.view().length;
-                    $('#commentBadge').text(flattened).toggle(flattened > 0);
-                    $('#btn-CopyAll, #btn-cutFileAction').toggle(flattened > 0);
-
+                    const totalCount = e.sender.dataSource.total();
+                    $('#commentBadge').text(totalCount).toggle(totalCount > 0);
+                    $('#btn-CopyAll, #btn-cutFileAction').toggle(totalCount > 0);
                 }
             }).data("kendoGrid");
+
+            var CmtGrid = $("#comment-Grid").data("kendoGrid");
+            CmtGrid.setOptions({
+               pageable: { refresh: true,},
+            });
 
             $("#commentGridContextMenu").removeClass("hidden").kendoContextMenu({
                 target: "#comment-Grid",
