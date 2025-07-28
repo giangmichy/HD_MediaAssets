@@ -1453,7 +1453,7 @@
                 field: "Name", title: "@Localizer["Name"]", width: window.mobileAndTabletCheck() ? 280 : 500, minResizableWidth: 150, headerAttributes: {
                     style: "padding-left: 10px"
                 },
-                template: `#= IsNew ? '<div class="text-info">'+getFileNameWithoutExtension(Name)+'</div>' : '<div class="">'+getFileNameWithoutExtension(Name)+'</div>' #`,
+                template: `#= IsNew ? '<div class="text-info">'+Name+'</div>' : '<div class="">'+Name+'</div>' #`,
                 attributes: {
                     style: "padding-left: 10px"
                 },
@@ -2679,27 +2679,6 @@
         }
     }
 
-     const getFileNameWithoutExtension = fileName => {
-        if (!fileName) return "";
-
-        const knownExtensions = [
-            ".mp4", ".mov", ".mxf", ".avi", ".wmv", ".mpg", ".mpeg", ".m2t", ".mts", ".m2ts",
-            ".mp3", ".wav", ".aac", ".wma", ".ogg", ".flac",
-            ".srt", ".ass", ".cip", ".xml", ".ttml", ".dfxp", ".stl", ".scc", ".sub", ".sbv", ".vtt",
-            ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".webp",
-            ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"
-        ];
-
-        const name = /[/\\]/.test(fileName) && (fileName.includes(':\\') || fileName.startsWith('/'))
-            ? fileName.split(/[/\\]/).pop()
-            : fileName;
-
-        const dotIndex = name.lastIndexOf('.');
-
-        return dotIndex > 0 && knownExtensions.includes(name.substring(dotIndex).toLowerCase())
-            ? name.slice(0, dotIndex)
-            : name;
-    };
 
 </script>
 <style>
