@@ -19,6 +19,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddDashboardComponent<AssetDownloadDashboardComponent>();
             services.AddDashboardComponent<GeneralReportDashboardComponent>();
             services.AddDashboardComponent<GeneralProgrammeDashboardComponent>();
+            services.AddDashboardComponent<MultiPlatformReportDashboardComponent>();
             return services;
         }
     }

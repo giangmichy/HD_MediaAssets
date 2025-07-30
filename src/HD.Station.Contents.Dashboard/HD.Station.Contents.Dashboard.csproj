@@ -40,6 +40,8 @@
     <EmbeddedResource Include="Features\Shared\Components\GeneralReport\_ViewImports.cshtml" />
     <EmbeddedResource Include="Features\Shared\Components\ContentsOfUser\Default.cshtml" />
     <EmbeddedResource Include="Features\Shared\Components\ContentsOfUser\_ViewImports.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\MultiPlatformReport\Default.cshtml" />
+    <EmbeddedResource Include="Features\Shared\Components\MultiPlatformReport\_ViewImports.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HD.Station.Contents.Abstractions\HD.Station.Contents.Abstractions.csproj" />

@@ -1,0 +1,396 @@
+﻿<style>
+    .badge {
+        display: inline-block;
+        padding: 0.25em 0.4em;
+        font-size: 75%;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        margin-top: 5px;
+        -webkit-transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, -webkit-box-shadow 0.15s ease-in-out;
+        transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, -webkit-box-shadow 0.15s ease-in-out;
+        transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, -webkit-box-shadow 0.15s ease-in-out;
+    }
+
+    a.badge:hover, a.badge:focus {
+        text-decoration: none;
+    }
+
+    .badge:empty {
+        display: none;
+    }
+
+    .btn .badge {
+        position: relative;
+        top: -1px;
+    }
+
+    .badge-pill {
+        padding-right: 0.6em;
+        padding-left: 0.6em;
+        border-radius: 10rem;
+    }
+
+    .badge-primary {
+        color: #fff;
+        background-color: #727cf5;
+    }
+
+    a.badge-primary:hover, a.badge-primary:focus {
+        color: #fff;
+        background-color: #4250f2;
+    }
+
+    a.badge-primary:focus, a.badge-primary.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(114, 124, 245, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(114, 124, 245, 0.5);
+    }
+
+    .badge-secondary {
+        color: #fff;
+        background-color: #464f5b;
+    }
+
+    a.badge-secondary:hover, a.badge-secondary:focus {
+        color: #fff;
+        background-color: #30363e;
+    }
+
+    a.badge-secondary:focus, a.badge-secondary.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(70, 79, 91, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(70, 79, 91, 0.5);
+    }
+
+    .badge-success {
+        color: #23282e;
+        background-color: #0acf97 !important;
+    }
+
+    a.badge-success:hover, a.badge-success:focus {
+        color: #23282e;
+        background-color: #089e74;
+    }
+
+    a.badge-success:focus, a.badge-success.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(10, 207, 151, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(10, 207, 151, 0.5);
+    }
+
+    .badge-info {
+        color: #fff;
+        background-color: #39afd1 !important;
+    }
+
+    a.badge-info:hover, a.badge-info:focus {
+        color: #fff;
+        background-color: #2991ae;
+    }
+
+    a.badge-info:focus, a.badge-info.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(57, 175, 209, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(57, 175, 209, 0.5);
+    }
+
+    .badge-warning {
+        color: #37404a;
+        background-color: #ffbc00 !important;
+    }
+
+    a.badge-warning:hover, a.badge-warning:focus {
+        color: #37404a;
+        background-color: #cc9600;
+    }
+
+    a.badge-warning:focus, a.badge-warning.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(255, 188, 0, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(255, 188, 0, 0.5);
+    }
+
+    .badge-danger {
+        color: #000;
+        background-color: #fa5c7c !important;
+    }
+
+    a.badge-danger:hover, a.badge-danger:focus {
+        color: #fff;
+        background-color: #f82b54;
+    }
+
+    a.badge-danger:focus, a.badge-danger.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(250, 92, 124, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(250, 92, 124, 0.5);
+    }
+
+    .badge-light {
+        color: #fff;
+        background-color: #464f5b;
+    }
+
+    a.badge-light:hover, a.badge-light:focus {
+        color: #fff;
+        background-color: #30363e;
+    }
+
+    a.badge-light:focus, a.badge-light.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(70, 79, 91, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(70, 79, 91, 0.5);
+    }
+
+    .badge-dark {
+        color: #37404a;
+        background-color: #f1f1f1;
+    }
+
+    a.badge-dark:hover, a.badge-dark:focus {
+        color: #37404a;
+        background-color: #d8d8d8;
+    }
+
+    a.badge-dark:focus, a.badge-dark.focus {
+        outline: 0;
+        -webkit-box-shadow: 0 0 0 0.2rem rgba(241, 241, 241, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(241, 241, 241, 0.5);
+    }
+
+    .badge-default {
+        background: #dcdcdc;
+    }
+
+    .text-muted {
+        color: #cbc6c6 !important;
+    }
+
+    .col-20vw {
+        width: 20%;
+    }
+
+    .well h4 {
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+
+    .content-name {
+        font-weight: 500;
+    }
+
+    .content-name:hover {
+        color: #1ca8dd;
+        cursor: pointer;
+    }
+
+    .content-link:last-child > .wf-container {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .wf-container {
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #404040;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+        
+</style>
+
+@using System.Linq
+@using HD.Station.Contents
+@using Microsoft.Extensions.Options
+@using Newtonsoft.Json
+@inject IOptionsSnapshot<ContentOptions> _contentOptionsSnapshot
+
+@{
+    var platforms = new[]
+    {
+        new { Name = "Truyền hình", ContentTypeId = "", ProgrammeGroupId = "72cb3abd-f1d9-462c-810f-08d9d283f7fa", IconName = "video-alt", Take = 5, Skip = 0 },
+        new { Name = "Phát thanh", ContentTypeId = "", ProgrammeGroupId = "c2ab9b63-86c2-478e-8112-08d9d283f7fa", IconName = "volume-up", Take = 5, Skip = 0 },
+        new { Name = "Facebook", ContentTypeId = "8076cc36-02fc-45ad-906b-d1fe7e1279fe", ProgrammeGroupId = "",IconName = "facebook-squared", Take = 5, Skip = 0 },
+        new { Name = "Youtube", ContentTypeId = "d8bb0d4c-32cc-4922-9ba6-2da690a69d3c", ProgrammeGroupId = "",IconName = "video", Take = 5, Skip = 0 },
+        new { Name = "TikTok", ContentTypeId = "5cb61d30-1fe5-40e0-bed5-ef94e6d4c1e7", ProgrammeGroupId = "",IconName = "tumblr", Take = 5, Skip = 0 },
+    };
+}
+
+
+<div class="container-fluid">
+    <div class="row" id="panels-container">
+        @foreach (var platform in platforms)
+        {
+            <div class="col-20vw col-md-4 col-sm-6">
+                <div class="panel panel-default panel-flex">
+                    <div class="panel-heading panel-sm form-inline">
+                        <div class="pull-left">
+                            <h5 class="pull-left icon icon-@platform.IconName" style="font-weight:bold;margin-block: 5px;"> @platform.Name</h5>
+                        </div>
+                        <div class="dropdown pull-right" style="margin-block: 5px;">
+                            <a class="dropdown-toggle" data-toggle="dropdown">
+                                <i class="icon icon-dot-3"></i>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a id="view-@(platform.ContentTypeId + platform.ProgrammeGroupId)"
+                                       href="@(platform.ProgrammeGroupId != "" ? $"/PreProduction/Story?ProgrammeGroupId={platform.ProgrammeGroupId}&PageSize=50" : $"/PreProduction/Story?ContentTypeId={platform.ContentTypeId}&PageSize=50")">
+                                        @Localizer["View Details"]
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-body" id="content-container-@(platform.ContentTypeId + platform.ProgrammeGroupId)">
+                        <div class="loading">
+                            <i class="demo-icon icon-spin6 animate-spin"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script id="wfStateTemplate" type="text/x-kendo-template">
+    # if (data && data.length > 0) { #
+        # for (var i = 0; i < data.length; i++) { var a = data[i]; #
+            <span title="#=a.UserName || ''#" style="font-size: 11px; display: flex; align-items: center; margin-right: 3px;" class="badge badge-pill #=activityStateToClass(a.State || 0)#">
+                # if (a.State === 3 || a.State === 4) { #
+                    <img height="14" width="14" class="img-circle" src="/Account/Auth/ProfileImage?username=#=encodeURIComponent(a.UserName || '')#" onerror="this.src='/img/no-thumbnail.jpg';" alt="Profile picture">
+                # } #
+                #=a.Description || ''#
+            </span>
+        # } #
+    # } else { #
+        <span></span>
+    # } #
+</script>
+
+<script>
+    function activityStateToClass(state) {
+        switch (state) {
+            case 0: return "badge-default";
+            case 1: return "badge-primary";
+            case 2: return "badge-warning";
+            case 3: return "badge-success";
+            case 4: return "badge-danger";
+            default: return "badge-default";
+        }
+    }
+
+    require(["jquery", "kendo.all.min"], function ($) {
+        const platforms = @Html.Raw(Json.Serialize(platforms));
+        const translations = {
+            noData: '@Localizer["No data"]',
+            error: '@Localizer["Error"]'
+        };
+
+        function loadContents(contentTypeId, programmeGroupId, skip, take, containerId) {
+            console.log(`Loading contents for ${contentTypeId || programmeGroupId} at ${containerId}`);
+            $.ajax({
+                url: '@Url.Action("MultiplatformReportContent", "Widgets", new { Area = "Dashboard" })',
+                type: 'GET',
+                data: { contentTypeId, programmeGroupId, skip, take },
+                success: function(data) {
+                    console.log(`Data for ${contentTypeId || programmeGroupId}:`, data);
+                    const container = $(containerId);
+                    container.empty();
+                    if (data && data.length > 0) {
+                        data.forEach(item => {
+                            const itemId = item.Id || item.id || '';
+                            const itemName = item.Name || item.name || '';
+                            if (itemId) {
+                                const returnUrl = programmeGroupId
+                                    ? encodeURIComponent(`/PreProduction/Story?ProgrammeGroupId=${encodeURIComponent(programmeGroupId)}&PageSize=50`)
+                                    : encodeURIComponent(`/PreProduction/Story?ContentTypeId=${encodeURIComponent(contentTypeId)}&PageSize=50`);
+                                const link = `/PreProduction/Story/${itemId}/Detail?returnUrl=${returnUrl}`;
+                                container.append(`
+                                    <div class="content-link" onclick="window.location.href='${link}'">
+                                        <div class="content-name">${itemName}</div>
+                                        <div class="wf-container" id="${itemId}" data-id="${itemId}">
+                                            <i class="demo-icon icon-spin6 animate-spin"></i>
+                                        </div>
+                                    </div>
+                                `);
+                            }
+                        });
+                        loadWfStates();
+                    } else {
+                        console.log(`No data for ${contentTypeId || programmeGroupId}`);
+                        container.append(`<div>${translations.noData}</div>`);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error(`Error for ${contentTypeId || programmeGroupId}:`, error, xhr.status);
+                    $(containerId).html(`<div>${translations.error}: ${error}</div>`);
+                }
+            });
+        }
+
+        function loadWfStates() {
+            const url = "/Workflow/Api/BriefActivities";
+            const activityIds = [
+                "36908075-b1c0-e711-8458-00155d0a2e00",
+                "67f3c94e-ed42-e811-846d-00155d0a2e00",
+                "7d17f5ab-7843-e811-846d-00155d0a2e00",
+                "9ad65e92-084f-e811-90eb-588a5a7510ba"
+            ];
+            const ids = [];
+
+            $(".wf-container").each(function() {
+                const id = $(this).attr("data-id");
+                if (id) ids.push(id);
+            });
+
+            if (!ids.length) {
+                console.log("No workflow IDs found");
+                return;
+            }
+
+            console.log("Loading workflow states for IDs:", ids);
+            $.ajax({
+                type: "POST",
+                global: false,
+                url: url,
+                data: { ids, activityIds },
+                success: function(data) {
+                    console.log("Workflow data:", data);
+                    if (data && Object.keys(data).length > 0) {
+                        const template = kendo.template($("#wfStateTemplate").html());
+                        const updatedElements = {};
+
+                        for (let id in data) {
+                            $(`.wf-container[data-id='${id}']`).html(template(data[id]));
+                            updatedElements[id] = true;
+                        }
+                        $(".wf-container").each(function() {
+                            const elementId = $(this).attr("data-id");
+                            if (!updatedElements[elementId]) {
+                                $(this).html('<span><i>&nbsp;</i></span>');
+                            }
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("Workflow error:", error, xhr.status);
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            platforms.forEach(platform => {
+                loadContents(platform.ContentTypeId, platform.ProgrammeGroupId, platform.Skip, platform.Take, `#content-container-${platform.ContentTypeId + platform.ProgrammeGroupId}`);
+            });
+        });
+    });
+</script>
