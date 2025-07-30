@@ -1941,6 +1941,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
         public async Task<bool> CheckContentNameExistAsync(string name, Guid programmeId, Guid? contentId)
         {
             var _checkOption = Options?.SecurityOptions?.CheckDuplicateContentName;
+            var _checkDayAgo = Options?.SecurityOptions?.CheckDuplicateContentNameDayAgo;
             if (string.IsNullOrEmpty(_checkOption))
             {
                 return true;
@@ -1949,6 +1950,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                     .FirstOrDefault(
                         a => (_checkOption.Equals("Programme"))
                             ? (a.ProgrammeId == programmeId && a.Name.Equals(name) && a.Status != MediaStatus.Removed)
+                            && (!_checkDayAgo.HasValue || _checkDayAgo.HasValue && a.CreatedDate >= DateTimeOffset.Now.AddDays(-_checkDayAgo.Value))
                             : (a.Name.Equals(name) && a.Status != MediaStatus.Removed)
                     );
             if ((exist != null && !contentId.HasValue) || (exist != null && contentId.HasValue && exist.Id != contentId))
