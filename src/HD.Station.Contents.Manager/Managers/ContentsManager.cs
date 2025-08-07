@@ -548,6 +548,11 @@ namespace HD.Station.Contents.Manager
             {
                 contents = contents.Where(c => c.Status != MediaStatus.Removed && c.Status != MediaStatus.Purged);
             }
+
+            var approvalRequestTimeoutAfter = Options.ApprovalRequestTimeoutAfter;
+            var currentTime = DateTimeOffset.Now.AddDays(-approvalRequestTimeoutAfter);
+           
+            var isadmin = _currentUserAccessor.ClaimsPrincipal.IsAdministrator();
             switch (filterProfile)
             {
                 case ContentFilterProfile.HasFiles:
@@ -580,14 +585,31 @@ namespace HD.Station.Contents.Manager
                     break;
                 case ContentFilterProfile.ApprovalPending:
                     var activities = GetActivitiesIdFromProviders(providers);
-                    contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending });
+                    if (isadmin)
+                    {
+                        contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending });
+                    }
+                    else
+                    {
+                        contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending })
+                            .Where(ca => approvalRequestTimeoutAfter <= 0  || !ca.BroadcastDate.HasValue || (currentTime <= ca.BroadcastDate));
+                    }
                     break;
                 case ContentFilterProfile.ApprovalPendingByUser:
                     activities = GetActivitiesIdFromProviders(providers);
                     activities = this.GetAuthorizedActivities(activities);
                     var activityProgrammes = this.GetActivityProgrammes(activities);
                     var activityGroups = this.GetActivityGroups(activities);
-                    contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null);
+                    if (isadmin)
+                    {
+                        contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null);
+                    }
+                    else
+                    {
+                        contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null)
+                             .Where(ca => approvalRequestTimeoutAfter <= 0 || !ca.BroadcastDate.HasValue || (currentTime <= ca.BroadcastDate));
+                    }
+                    
                     break;
                 case ContentFilterProfile.UploadPending:
                     var activities2 = new List<Activity>();
