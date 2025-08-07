@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using HD.Station.Contents.Data;
 using HD.Station.Contents.Models;
 using HD.Station.Metadata.V2;
+using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 
@@ -21,7 +22,7 @@ namespace HD.Station.Contents.SqlServer
             {
                 return null;
             }
-            if(request != null && request.Count > 0)
+            if (request != null && request.Count > 0)
             {
                 foreach (var pro in request)
                 {
@@ -32,7 +33,7 @@ namespace HD.Station.Contents.SqlServer
                     var checkEpisode = proName.IndexOf("_");
                     if (checkEpisode >= 0)
                     {
-                        proName  = proName.Split('_')[1];
+                        proName = proName.Split('_')[1];
                         Type epi = typeof(ContentEpisode);
                         var property = epi.GetProperty(proName);
                         if (property != null)
@@ -79,6 +80,14 @@ namespace HD.Station.Contents.SqlServer
                     }
                 }
             }
+            if(model.ContentTypeId.HasValue)
+            {
+                contents = contents.Where(c => c.ContentTypeId == model.ContentTypeId.Value);
+            }
+            else
+            {
+                contents = contents.Where(c => !c.ContentTypeId.HasValue);
+            }
             if (model.CreatedDate.HasValue)
             {
                 contents = contents.Where(a => a.CreatedDate.Date == model.CreatedDate.Value.Date);
@@ -117,32 +126,48 @@ namespace HD.Station.Contents.SqlServer
 
 
             var subjectIds = model.SubjectIds ?? new Guid[0];
+            if (subjectIds.Length > 0)
+            {
+                contents = contents.Where(c => c.ContentSubjects.Any(cs => subjectIds.Contains(cs.SubjectId)));
+            }
+
+            var programmePredicate = PredicateBuilder.New<Programme>();
+
             var programmeIds = model.ProgrammeIds ?? new Guid[0];
+            if (programmeIds.Length > 0)
+            {
+                programmePredicate = programmePredicate.And(p => programmeIds.Contains(p.Id));
+            }
             var programmeGroupIds = model.ProgrammeGroupIds ?? new Guid[0];
-            
-            var groupIds = model.GroupIds ?? new Guid[0];
-            var channelId = model.ChannelId;
-            var origin = model.Origin;
-            var subjects = contentsDbContext.ContentSubjects;
-            var channelProgrammes = contentsDbContext.ProgrammeChannels;
-            var programmeGIds = new Guid[0];
+            if (programmeGroupIds.Length == 0 && model.ProgrammeGroupId.HasValue)
+            {
+                programmeGroupIds = new[] { model.ProgrammeGroupId.Value };
+            }
             if (programmeGroupIds.Length > 0)
             {
-                var programmesData = contentsDbContext.Programmes;
-                programmeGIds = programmesData.Where(p => programmeGroupIds.Contains(p.ProgrammeGroupId ?? Guid.Empty)).Select(p => p.Id).ToArray();
+                programmePredicate = programmePredicate.And(p => p.ProgrammeGroupId.HasValue && programmeGroupIds.Contains(p.ProgrammeGroupId.Value));
             }
-            contents = contents.Where(content => subjectIds.Length == 0
-                                                || subjects.Where(cs => cs.ContentId == content.Id && subjectIds.Contains(cs.SubjectId)).Count() > 0)
-                                .Where(content => programmeIds.Length == 0 || programmeIds.Contains(content.ProgrammeId))
-                                .Where(content => programmeGroupIds.Length == 0 || (programmeGIds.Length > 0 && programmeGIds.Contains(content.ProgrammeId)))
-                                .Where(content => !content.OUId.HasValue || groupIds.Length == 0 || groupIds.Contains(content.OUId.Value));
-            if (channelId.HasValue && !programmeIds.Any())
+
+            var groupIds = model.GroupIds ?? new Guid[0];
+            if (groupIds.Length > 0)
             {
-                var programmes = channelProgrammes.Where(c => c.ChannelId == channelId.Value)
-                        .Select(c => c.ProgrammeId);
+                contents = contents.Where(content => !content.OUId.HasValue || groupIds.Contains(content.OUId.Value));
+
+            }
+            var channelId = model.ChannelId;
+            var origin = model.Origin;
+
+            if (channelId.HasValue)
+            {
+                var programmes = contentsDbContext.ProgrammeChannels.Where(c => c.ChannelId == channelId.Value).Select(c => c.ProgrammeId);
+                programmePredicate = programmePredicate.And(p => programmes.Contains(p.Id));
+            }
+            if (programmePredicate.IsStarted)
+            {
+                var programmes = contentsDbContext.Programmes.Where(programmePredicate).Select(p => p.Id);
                 contents = contents.Where(c => programmes.Contains(c.ProgrammeId));
             }
-           
+
             if (model.GenreIds?.Any() ?? false)
             {
                 var genreIds = model.GenreIds;

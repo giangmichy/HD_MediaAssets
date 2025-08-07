@@ -363,13 +363,19 @@ namespace HD.Station.Contents.SqlServer.Stores
                 : new TaskState[] { TaskState.Empty }
             );
             var anyUser = string.IsNullOrEmpty(user);
-            var predicate = PredicateBuilder.New<Content>();
 
             var activityIds = activityProgrammes.Where(kvp => activityGroups.Keys.Contains(kvp.Key))
                 .Select(kvp => kvp.Key);
-            query = query.Where(c => activityIds.Any());
-            //var approvalRequestTimeoutAfter = Options.ApprovalRequestTimeoutAfter;
-            //var currentTime = DateTimeOffset.Now.AddDays(-approvalRequestTimeoutAfter);
+           
+            var approvals = from ca in DbContext.Set<ContentApproval>()
+                            join wf in DbContext.Set<Workflow.Data.Workflow>() on ca.WorkflowId equals wf.Id
+                            join c in DbContext.Set<Content>() on ca.ContentId equals c.Id
+                            where wf.IsMain && !wf.Disabled
+                            && taskStates.Contains(ca.State)
+                            && (anyUser || ca.CreatedUser == user)
+                            select new ContentApprovalView { ContentId = ca.ContentId, ActivityId= ca.ActivityId, ProgrammeId = c.ProgrammeId, OUId = c.OUId};
+
+        var approvalPredicate = PredicateBuilder.New<ContentApprovalView>();
             foreach (var activityId in activityIds)
             {
                 var pIds = activityProgrammes[activityId]?.ToArray();
@@ -378,18 +384,24 @@ namespace HD.Station.Contents.SqlServer.Stores
                 var anyPId = pIds==null;
                 var anyGId = pIds==null;
 
-                var approvals = DbContext.Set<ContentApproval>().Where(ca => ca.ActivityId == activityId
-                    && taskStates.Contains(ca.State)
-                    && ca.Workflow.IsMain && !ca.Workflow.Disabled
-                    && (anyUser || ca.CreatedUser == user))
-                      //.Where(ca => approvalRequestTimeoutAfter <= 0 || !statuses.Contains(ApprovalStatus.Pending) || (currentTime <= ca.CreatedDate))
-                    .Select(ca => ca.ContentId);
-                predicate = predicate.Or(c => approvals.Contains(c.Id) && (anyPId || pIds.Contains(c.ProgrammeId)) && (anyGId || !c.OUId.HasValue || gIds.Contains(c.OUId.Value)));
+                approvalPredicate = approvalPredicate.Or(ca => ca.ActivityId == activityId
+                    && (anyPId || pIds.Contains(ca.ProgrammeId))
+                    && (anyGId || !ca.OUId.HasValue || gIds.Contains(ca.OUId.Value)));
             }
+            var pendingIds = approvals.Where(approvalPredicate)
+                .Select(ca => ca.ContentId);
 
-            query = query.Where(predicate);
+            query = query.Where(c => pendingIds.Contains(c.Id));
             return query;
         }
+
+        internal class ContentApprovalView
+        {
+            public Guid? ContentId { get; set; }
+            public Guid? ActivityId { get; set; }
+            public Guid ProgrammeId { get; set; }
+            public Guid? OUId { get; set; }
+        };
 
         public IQueryable<Content> FilterByActivity(IQueryable<Content> query, IEnumerable<Guid> activitiesId, IEnumerable<TaskState> statuses, string user = null)
         {

@@ -101,11 +101,13 @@ namespace HD.Station.Kendo.Queryable.Extensions
             => queryable.CreateDataSourceResult<TModel, TModel>(request, null, null);
 
         public static DataSourceResult CreateDataSourceResult<TModel, TResult>(this IQueryable<TModel> queryable,
-            DataSourceRequest request, ModelStateDictionary? modelState, Func<TModel, TResult>? selector,
+            DataSourceRequest request, ModelStateDictionary? modelState,
+            Func<TModel, TResult>? selector,
+            IQueryable? queryable2 = null,
             ITimeTracker? timeTracker = default, ILogger? logger = default)
         {
             DataSourceResult dataSourceResult = new DataSourceResult();
-            IQueryable queryable2 = queryable;
+            queryable2 ??= queryable;
             List<IFilterDescriptor> list = new List<IFilterDescriptor>();
             if (request.Filters != null)
             {
@@ -201,7 +203,7 @@ namespace HD.Station.Kendo.Queryable.Extensions
             var idQueryable = queryable2.SelectField<Guid>("Id");
             if (!request.GroupPaging || !request.Groups.Any())
             {
-                idQueryable = idQueryable.Skip((request.Page - 1)*request.PageSize).Take(request.PageSize);
+                idQueryable = idQueryable.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize);
             }
             else if (request.GroupPaging && !request.Groups.Any())
             {
@@ -222,10 +224,10 @@ namespace HD.Station.Kendo.Queryable.Extensions
             if (!request.IncludeSubGroupCount)
             {
                 IQueryable resultQuery = queryable.Where(c => idQueryable.Contains(EF.Property<Guid>(c, "Id")));
-                if (sort.Any())
-                {
-                    resultQuery = resultQuery.Sort(sort);
-                }
+                //if (sort.Any())
+                //{
+                //    resultQuery = resultQuery.Sort(sort);
+                //}
                 dataSourceResult.Data = resultQuery.Execute(selector);
                 if (logger?.IsEnabled(LogLevel.Debug) ?? false)
                 {
