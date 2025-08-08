@@ -19,6 +19,7 @@ using HD.Station.Jobs.Stores;
 using HD.Station.MediaAssets;
 using HD.Station.MediaAssets.Data;
 using HD.Station.MediaAssets.Models;
+using HD.Station.MediaAssets.Services;
 using HD.Station.MediaAssets.Stores;
 using HD.Station.Security;
 using HD.Station.Security.Data;
@@ -40,7 +41,7 @@ using Newtonsoft.Json.Linq;
 
 namespace HD.Station.Contents.Features.MAM.Contents
 {
-    [AllowAuthenticated]
+    //[AllowAuthenticated]
     [Area("MAM")]
     public class ApiController : Controller
     {
@@ -1116,5 +1117,68 @@ namespace HD.Station.Contents.Features.MAM.Contents
         }
 
         #endregion
+
+
+        [HttpGet]
+        [AllowAnonymous]
+        [AllowKnownService]
+        public async Task<IActionResult> GetContentAssetsAsync([FromServices] IContentActiveAssetStore activeAssetStore, [FromServices] IMediaAssetService mediaAssetService,
+            Guid id, IEnumerable<Guid> assetTypeIds, IEnumerable<Guid> exceptAssetTypeIds, Guid? accessZoneId,
+            int take = 100, int skip = 0, bool includeActiveAsset = false, bool includeAssetParent = false
+            )
+        {
+            var anyAssetType = !assetTypeIds.Any();
+            var notExcept = !exceptAssetTypeIds.Any();
+            var activeAssetIds = new List<Guid>();
+            if (includeActiveAsset)
+            {
+                activeAssetIds = activeAssetStore.Query().Where(a => a.ContentId == id).Select(a => a.ActiveAssetId).ToList();
+            }
+
+            var (Count, Data) = await mediaAssetService.FindAllWithLocationAsync(a => a.ContentId == id
+                && (anyAssetType || !a.AssetTypeId.HasValue || assetTypeIds.Contains(a.AssetTypeId.Value))
+                && (notExcept || (a.AssetTypeId.HasValue && !exceptAssetTypeIds.Contains(a.AssetTypeId.Value))
+
+                ), accessZoneId, take, skip, true);
+
+            if (includeActiveAsset)
+            {
+                Data = Data.Where(a => activeAssetIds.Contains(a.Id));
+            }
+
+            if (includeAssetParent)
+            {
+                var hasAssetTypeIds = Data.Select(a => a.AssetTypeId).ToArray();
+                //get asset in parent if not exists in current content
+                var contentParent = await _contentStore.ReadByIdAsync(id);
+                var contentParentId = contentParent?.ParentId;
+                if (contentParentId.HasValue)
+                {
+                   //get assetTypeId not exists in assetTypeIds
+
+                    var assetTypeIdsOther = assetTypeIds.Where(at => !hasAssetTypeIds.Contains(at))
+                        .ToArray();
+                    if (assetTypeIdsOther.Any())
+                    {
+                        var (countParent,parentAssets) = await mediaAssetService.FindAllWithLocationAsync(a => a.ContentId == contentParentId.Value
+                            && (anyAssetType || !a.AssetTypeId.HasValue || assetTypeIdsOther.Contains(a.AssetTypeId.Value))
+                            && (notExcept || (a.AssetTypeId.HasValue && !exceptAssetTypeIds.Contains(a.AssetTypeId.Value))
+                            ), accessZoneId, take, skip, true);
+                        Data = Data.Concat(parentAssets);
+                        if (includeActiveAsset)
+                        {
+                            activeAssetIds = activeAssetStore.Query().Where(a => a.ContentId == contentParentId.Value).Select(a => a.ActiveAssetId).ToList();
+                            Data = Data.Where(a => activeAssetIds.Contains(a.Id));
+
+                        }
+                       
+                    }
+
+                }
+
+            }
+
+            return Json(new { Data.ToList().Count, Data, Take = take, Skip = skip });
+        }
     }
 }
