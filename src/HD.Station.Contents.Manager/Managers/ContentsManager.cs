@@ -551,8 +551,9 @@ namespace HD.Station.Contents.Manager
 
             var approvalRequestTimeoutAfter = Options.ApprovalRequestTimeoutAfter;
             var currentTime = DateTimeOffset.Now.AddDays(-approvalRequestTimeoutAfter);
-           
+
             var isadmin = _currentUserAccessor.ClaimsPrincipal.IsAdministrator();
+
             switch (filterProfile)
             {
                 case ContentFilterProfile.HasFiles:
@@ -585,31 +586,27 @@ namespace HD.Station.Contents.Manager
                     break;
                 case ContentFilterProfile.ApprovalPending:
                     var activities = GetActivitiesIdFromProviders(providers);
-                    if (isadmin)
+
+                    var qr = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending });
+                    if (!isadmin && approvalRequestTimeoutAfter > 0)
                     {
-                        contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending });
+                        qr = qr.Where(ca => !ca.BroadcastDate.HasValue || ca.BroadcastDate >= currentTime);
                     }
-                    else
-                    {
-                        contents = _contentStore.FilterByApproval(contents, activities.Select(a => a.Id).ToList(), new ApprovalStatus[] { ApprovalStatus.Pending })
-                            .Where(ca => approvalRequestTimeoutAfter <= 0  || !ca.BroadcastDate.HasValue || (currentTime <= ca.BroadcastDate));
-                    }
+                    contents = qr;
                     break;
                 case ContentFilterProfile.ApprovalPendingByUser:
                     activities = GetActivitiesIdFromProviders(providers);
                     activities = this.GetAuthorizedActivities(activities);
                     var activityProgrammes = this.GetActivityProgrammes(activities);
                     var activityGroups = this.GetActivityGroups(activities);
-                    if (isadmin)
+
+                    var query = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new[] { ApprovalStatus.Pending }, null); // .AsNoTracking(); 
+                    if (!isadmin && approvalRequestTimeoutAfter > 0)
                     {
-                        contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null);
+                        query = query.Where(ca => !ca.BroadcastDate.HasValue || ca.BroadcastDate >= currentTime);
                     }
-                    else
-                    {
-                        contents = _contentStore.FilterByApproval(contents, activityProgrammes, activityGroups, new ApprovalStatus[] { ApprovalStatus.Pending }, null)
-                             .Where(ca => approvalRequestTimeoutAfter <= 0 || !ca.BroadcastDate.HasValue || (currentTime <= ca.BroadcastDate));
-                    }
-                    
+                    contents = query;
+
                     break;
                 case ContentFilterProfile.UploadPending:
                     var activities2 = new List<Activity>();

@@ -3208,8 +3208,9 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                  OTT = c.OTT,
                                  Score = f.Score
                              };
-
-                    var clean = from c in contentsDbContext.Contents
+               
+                    var clean = from f in fts
+                                join c in contentsDbContext.Contents on f.Id equals c.Id
                                 join cp in contentsDbContext.Programmes on c.ProgrammeId equals cp.Id into cpjoin
                                 from p in cpjoin.DefaultIfEmpty()
                                 select new ContentVM
@@ -3238,6 +3239,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                                     ContentEpisode = c.Episode,
                                     OTT = c.OTT,
                                     SerializedProperties = c.SerializedProperties,
+                                    Score = f.Score
                                 };
 
                     request.Sorts.Insert(0, new SortDescriptor() { Member = "Score", SortDirection = ListSortDirection.Descending });
