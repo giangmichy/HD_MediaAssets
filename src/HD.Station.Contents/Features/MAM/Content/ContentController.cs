@@ -2821,6 +2821,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 return OperationResult.Failed(ex);
             }
         }
+
         [HttpGet]
         [Permission("PreviewAndApprove")]
         public async Task<IActionResult> GetAllScenesOfAssetAsync(Guid? assetId = null)
@@ -2831,11 +2832,21 @@ namespace HD.Station.Contents.Features.MAM.Contents
             }
             try
             {
+                var webType = _assetOptionsSnapshot.Value.AssetTypes.Web;
+                var webAssetId = await _assetStore.Query()
+                    .Where(a => a.AssetTypeId == webType && a.ReferenceAssetId == assetId)
+                    .Select(a => a.Id)
+                    .FirstOrDefaultAsync();
+
+                var assetIds = new List<Guid>();
+                if (assetId != null && assetId != Guid.Empty) { assetIds.Add((Guid)assetId); }
+                if (webAssetId != Guid.Empty) { assetIds.Add(webAssetId); }
+
                 var sceneTypeComment = await _sceneManager.GetCommentSceneTypeAsync();
                 if (sceneTypeComment != null)
                 {
                     var scenes = (await _sceneManager.QueryAsync())
-                    .Where(a => a.AssetId == assetId)
+                    .Where(s => assetIds.Contains(s.AssetId))
                     .Where(a => a.SceneTypeId == sceneTypeComment.Id)
                     .OrderBy(a => a.StartOffset)
                     .ToList()
@@ -2889,6 +2900,7 @@ namespace HD.Station.Contents.Features.MAM.Contents
                 throw;
             }
         }
+
         [HttpPost]
         [Permission("PreviewAndApprove")]
         public async Task<OperationResult> AddSceneCommentAsync(SceneViewModel viewModel)
