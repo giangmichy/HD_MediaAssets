@@ -116,12 +116,14 @@ namespace HD.Station.Contents.Manager
         {
             var _checkOption = _options?.SecurityOptions?.CheckDuplicateContentName;
             var _checkRemoved = _options?.SecurityOptions?.CheckDuplicateWithRemovedContent ?? true;
+            var _checkDayAgo = Options?.SecurityOptions?.CheckDuplicateContentNameDayAgo;
             var removedStatus = new MediaStatus[] { MediaStatus.Purged, MediaStatus.Removed };
             if (!string.IsNullOrEmpty(_checkOption))
             {
                 var contentName = content.Name.Trim();
                 var contentExist = _contentStore.Query().Where(
                     a => ((_checkOption.Equals("Programme")) ? (a.Name == contentName && a.ProgrammeId == content.ProgrammeId) : (a.Name == contentName))
+                    && (!_checkDayAgo.HasValue || _checkDayAgo.HasValue && a.CreatedDate >= DateTimeOffset.Now.AddDays(-_checkDayAgo.Value))
                     && (_checkRemoved || !removedStatus.Contains(a.Status))
                 ).Any();
                 if (contentExist)
