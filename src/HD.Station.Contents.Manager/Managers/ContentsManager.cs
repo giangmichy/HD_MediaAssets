@@ -216,10 +216,14 @@ namespace HD.Station.Contents.Manager
         {
             // check name exist
             var _checkOption = _options?.SecurityOptions?.CheckDuplicateContentName;
-            if (!string.IsNullOrEmpty(_checkOption))
+            var _checkDayAgo = Options?.SecurityOptions?.CheckDuplicateContentNameDayAgo;
+            var excludeContentNames = Options?.SecurityOptions?.CheckDuplicateEditContentNameExclude;
+            var anyExclude = excludeContentNames != null && excludeContentNames.Any() && excludeContentNames.Any(a => a.Equals(content.Name, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrEmpty(_checkOption) && !anyExclude)
             {
                 var contentExist = await _contentStore.FindAsync(
                     a => (_checkOption.Equals("Programme")) ? (a.Name == content.Name && a.ProgrammeId == content.ProgrammeId && a.Id != content.Id) : (a.Name == content.Name && a.Id != content.Id)
+                    && (!_checkDayAgo.HasValue || _checkDayAgo.HasValue && a.CreatedDate >= DateTimeOffset.Now.AddDays(-_checkDayAgo.Value))
                 );
                 if (contentExist != null)
                 {

@@ -150,6 +150,7 @@ namespace HD.Station.Contents
         public bool AllowDuplicateProgrammeName { get; set; } = false;
         public bool AllowDuplicateProgrammeCode { get; set; } = false;
         public string CheckDuplicateContentName { get; set; }
+        public List<string> CheckDuplicateEditContentNameExclude { get; set; } = new List<string>();
         public int? CheckDuplicateContentNameDayAgo { get; set; }
         public bool CheckDuplicateWithRemovedContent { get; set; } = true;
     }
