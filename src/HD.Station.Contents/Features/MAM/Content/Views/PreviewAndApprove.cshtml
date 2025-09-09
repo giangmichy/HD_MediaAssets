@@ -28,6 +28,7 @@
     }
 
 </head>
+<link href="~/css/hd/content/preview-approve.css" rel="stylesheet" asp-append-version="true" />
 <style>
 
     #approveDiv .panel-default > .panel-heading > .panel-title,
@@ -771,7 +772,7 @@ else
     </li>
 
 </ul>
-<div id="pdfViewModal" class="modal fade" role="dialog">
+@* <div id="pdfViewModal" class="modal fade" role="dialog">
     <div class="modal-dialog" style="width:90%;height:90%;">
         <div class="modal-content container-vertical-flex">
             <div class="modal-header">
@@ -785,7 +786,11 @@ else
             </div>
         </div>
     </div>
-</div>
+</div> *@
+
+<div id="pdfWindow"></div>
+
+
 <script id="activated-template" type="text/x-kendo-template">
     #if(activated == true){#
     <div class="label label-success"><span class="icon icon-check"></span></div>
@@ -1201,26 +1206,41 @@ else
         $("#pdfViewModal").find("button[data-action=close]").click(function () {
             $("#pdfViewModal").modal('hide');
         });
+
         function viewPdf(asset) {
             try {
-                var id = asset.Id
-                var streamUrl = `@Url.Action("Stream", new { id = Guid.Empty, area = "MediaAssets", controller = "Asset" }).Replace(Guid.Empty.ToString(), "${id}")`;
-                var pdfStreamObj = $('<object class="w-full h-100" data="' + streamUrl + '" type="application/pdf""></object>');
-                $("#pdfViewModal").find(".modal-body").empty();
-                $("#pdfViewModal").find(".modal-title").text(asset.Name);
-                $("#pdfViewModal").find(".modal-body").append(pdfStreamObj);
-                $("#pdfViewModal").modal('show');
+                var id = asset.Id;
+                var streamUrl = `@Url.Action("DocumentPreview", new { id = Guid.Empty, area = "MediaAssets", controller = "Asset" }).Replace(Guid.Empty.ToString(), "${id}")`;
+                var pdfStreamObj = '<object style="width:100%;height:99%;" data="' + streamUrl + '" type="application/pdf"></object>';
+
+                if (!$("#pdfWindow").data("kendoWindow")) {
+                    $("#pdfWindow").kendoWindow({
+                        width: "75vw",
+                        height: "80vh",
+                        title: asset.Name || "PDF Viewer",
+                        modal: true,
+                        visible: false,
+                        resizable: true,
+                        visible: false,
+                        actions: [
+                            "Pin",
+                            "Maximize",
+                            "Close"
+                        ],
+                    });
+                }
+
+                var wnd = $("#pdfWindow").data("kendoWindow");
+                wnd.title(asset.Name);
+                wnd.content(pdfStreamObj);
+                wnd.center().open();
+
             } catch (e) {
                 console.log(e);
             }
         }
-        $("#pdfViewModal").unbind("show.bs.modal");
-        $("#pdfViewModal").unbind("hidden.bs.modal");
-        $("#pdfViewModal").on("show.bs.modal", function (e) {
-            e.stopImmediatePropagation();
-        }).on('hidden.bs.modal', function (e) {
-            e.stopImmediatePropagation();
-        });
+
+
         function AccessMedia() {
             $("#imagePreview").remove();
             var parent = $("#player0");
