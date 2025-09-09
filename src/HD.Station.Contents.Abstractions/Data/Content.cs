@@ -25,6 +25,7 @@ namespace HD.Station.Contents.Data
         public string Name { get; set; }
         public long Duration { get; set; }
         public Guid? ContentTypeId { get; set; }
+        public Guid? ContentEditionId { get; set; }
         public string? CreatedUser { get; set; }
         public string? ModifiedUser { get; set; }
         public Guid ProgrammeId { get; set; }
